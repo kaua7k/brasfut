@@ -20,25 +20,21 @@ CHAVES_PAINEL = ("numero", "variacao_4sem", "mensalidade", "referencia", "min", 
                  "receita_mes", "alvo", "tendencia", "causas", "historico", "curva")
 
 
-def achar_const(*tokens, padrao=None):
-    """Acha uma constante do motor cujo nome tem todos os tokens (SOCIOS_..._X).
-    Sem achar, devolve `padrao` (o numero do contrato)."""
-    for nome in dir(eng):
-        if nome.isupper() and all(t in nome for t in tokens):
-            return getattr(eng, nome)
-    return padrao
+def const(nome, padrao=None):
+    """Constante do bloco de socios do motor; sem ela, o numero do contrato."""
+    return getattr(eng, nome, padrao)
 
 
-FAIXA_MIN = achar_const("SOCIOS", "FAIXA", "MIN", padrao=0.5)
-FAIXA_MAX = achar_const("SOCIOS", "FAIXA", "MAX", padrao=2.5)
-SAIDA_SEMANAL = achar_const("SOCIOS", "SAIDA", padrao=0.03)
-ENTRADA_SEMANAL = achar_const("SOCIOS", "ENTRADA", padrao=0.015)
-PISO = achar_const("SOCIOS", "PISO")
-TETO = achar_const("SOCIOS", "TETO")
-for _v in ("FAIXA_MIN", "FAIXA_MAX", "SAIDA_SEMANAL", "ENTRADA_SEMANAL"):
-    if not isinstance(globals()[_v], (int, float)):   # tupla/dict no motor: usa o contrato
-        globals()[_v] = {"FAIXA_MIN": 0.5, "FAIXA_MAX": 2.5, "SAIDA_SEMANAL": 0.03,
-                         "ENTRADA_SEMANAL": 0.015}[_v]
+def _num(valor, padrao):
+    return valor if isinstance(valor, (int, float)) else padrao
+
+
+FAIXA_MIN = _num(const("SOCIOS_FAIXA_MIN"), 0.5)
+FAIXA_MAX = _num(const("SOCIOS_FAIXA_MAX"), 2.5)
+SAIDA_SEMANAL = _num(const("SOCIOS_SAIDA_SEMANA"), 0.03)
+ENTRADA_SEMANAL = _num(const("SOCIOS_ENTRADA_SEMANA"), 0.015)
+PISO = const("SOCIOS_PISO")    # {divisao: multiplo de demanda_torcida}
+TETO = const("SOCIOS_TETO")
 
 
 def mundo_novo(semente, divisao="A"):
@@ -318,12 +314,12 @@ class TestTemporada(Base):
             self.assertGreaterEqual(c["socios_base"], self.antes[cid][1], "campeao da Serie " + d)
 
     def test_base_dentro_do_piso_e_do_teto_da_demanda(self):
-        if not isinstance(PISO, (int, float)) or not isinstance(TETO, (int, float)):
-            self.skipTest("constantes de piso/teto (SOCIOS_*PISO*/*TETO*) nao achadas no motor")
+        if not isinstance(PISO, dict) or not isinstance(TETO, dict):
+            self.skipTest("SOCIOS_PISO / SOCIOS_TETO ainda nao existem no motor")
         for c in clubes_br(self.G):
             d = eng.demanda_torcida(c)
-            self.assertGreaterEqual(c["socios_base"], int(PISO * d) - 1, c["nome"])
-            self.assertLessEqual(c["socios_base"], int(TETO * d) + 1, c["nome"])
+            self.assertGreaterEqual(c["socios_base"], int(PISO[c["divisao"]] * d) - 1, c["nome"])
+            self.assertLessEqual(c["socios_base"], int(TETO[c["divisao"]] * d) + 1, c["nome"])
 
 
 class TestAPI(Base):
