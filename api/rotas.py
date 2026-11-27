@@ -1284,6 +1284,20 @@ def mudar_preco(corpo):
                           % c["preco"], "tela": dto.estadio()}
 
 
+@rota("POST", "/api/financas/mensalidade")
+def mudar_mensalidade(corpo):
+    """O valor e preso na faixa da divisao pelo motor; o recado diz o que valeu."""
+    valor = _inteiro(corpo, "valor", "a mensalidade")
+    with SESSAO.cadeado:
+        G = SESSAO.exigir()
+        c = G["clubes"][G["clube"]]
+        if not eng.brasileiro(c):
+            raise ErroDeUso("Clube de fora do Brasil nao tem socio-torcedor.")
+        _, recado = dto.definir_mensalidade(G, c, valor)
+        eng.salvar_auto(G, forcar=True)
+        return {"recado": recado, "tela": dto.financas()}
+
+
 @rota("POST", "/api/estadio/obra")
 def contratar_obra(corpo):
     """O custo e o prazo sao calculados aqui, nunca aceitos do cliente."""

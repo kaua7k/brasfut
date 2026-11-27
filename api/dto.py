@@ -1115,7 +1115,7 @@ DICA_EXTRATO = {
     "patrocinio": "contratos master e de uniforme, por semana (veja Patrocinio)",
     "patrocinio_bonus": "pago na virada a quem bateu a meta do contrato",
     "bilheteria": "jogos em casa: publico vezes ingresso (veja Estadio)",
-    "socios": "mensalidade do socio-torcedor, por semana: numero de socios vezes o valor da serie",
+    "socios": "mensalidade do socio-torcedor, por semana: numero de socios vezes a mensalidade que voce define (veja Socios)",
     "premio_liga": "paga na virada do ano, pela posicao final",
     "premio_estadual": "so o campeao recebe",
     "premio_copa": "passar de fase, vice e campeao das copas",
@@ -1238,6 +1238,66 @@ def _premiacao_em_jogo(G, c):
     return itens
 
 
+# STUB socios 1127 --------------------------------------------------------
+# Enquanto o motor (feat/motor-1127) nao entrega socios_painel e
+# definir_mensalidade, estas duas funcoes seguem o formato do contrato. Elas
+# SAEM no rebase no branch do motor: `socios_painel` e `definir_mensalidade`
+# la embaixo passam a chamar so o eng.*. Nao ha regra de jogo aqui.
+def _stub_ref(c):  # STUB socios 1127
+    return eng.MENSALIDADE_SOCIO.get(c["divisao"], 0)
+
+
+def _stub_alvo(c, p):  # STUB socios 1127
+    ref = _stub_ref(c)
+    fator = eng.clamp(1.35 - 0.55 * (p / ref), 0.15, 1.35) / 0.80
+    return int(int(c.get("socios_base", c.get("socios", 0))) * fator)
+
+
+def _stub_painel(G, c):  # STUB socios 1127
+    if not eng.brasileiro(c):
+        return None
+    ref = _stub_ref(c)
+    lo, hi = max(1, round(ref * 0.5)), round(ref * 2.5)
+    p = int(c.get("mensalidade") or ref)
+    numero = int(c.get("socios", 0))
+    alvo = _stub_alvo(c, p)
+    causas = []
+    if p != ref:
+        pct = round((p / ref - 1) * 100)
+        efeito = round((_stub_alvo(c, p) / max(1, _stub_alvo(c, ref)) - 1) * 100)
+        causas.append("mensalidade %d%% %s da referencia (%+d%%)"
+                      % (abs(pct), "acima" if pct > 0 else "abaixo", efeito))
+    causas.append("time em boa fase (+8%)")
+    pontos = [lo + (hi - lo) * i // 6 for i in range(7)]
+    return {
+        "numero": numero, "variacao_4sem": 0, "mensalidade": p, "referencia": ref,
+        "min": lo, "max": hi, "receita_mes": numero * p, "alvo": alvo,
+        "tendencia": "sobe" if alvo > numero * 1.01 else "cai" if alvo < numero * 0.99 else "estavel",
+        "causas": causas,
+        "historico": [list(h) for h in c.get("socios_hist", [])],
+        "curva": [{"mensalidade": x, "alvo": _stub_alvo(c, x), "receita_mes": _stub_alvo(c, x) * x}
+                  for x in pontos],
+    }
+
+
+def _stub_definir(G, c, valor):  # STUB socios 1127
+    painel = _stub_painel(G, c)
+    aplicado = int(eng.clamp(valor, painel["min"], painel["max"]))
+    c["mensalidade"] = aplicado
+    return aplicado, "Mensalidade de R$ %d." % aplicado
+
+
+def socios_painel(G, c):
+    """O painel de socios do clube (None para clube de fora do Brasil)."""
+    return getattr(eng, "socios_painel", _stub_painel)(G, c)
+
+
+def definir_mensalidade(G, c, valor):
+    """Muda a mensalidade, presa na faixa da divisao: (valor aplicado, recado)."""
+    return getattr(eng, "definir_mensalidade", _stub_definir)(G, c, valor)
+# fim do STUB socios 1127 --------------------------------------------------
+
+
 def financas():
     G = SESSAO.exigir()
     c = G["clubes"][G["clube"]]
@@ -1279,6 +1339,7 @@ def financas():
                    "folha_mes": eng.din(folha * 4), "jogadores": len(jogs),
                    "emprestados": len(jogs) - len(proprios)},
         "maiores": maiores,
+        "socios": socios_painel(G, c),
     }
 
 
@@ -1831,7 +1892,9 @@ def clube(cid=None):
     info += [
         {"nome": "Estadio", "valor": "%s, %s lugares" % (c["estadio"], "{:,}".format(c["capacidade"]).replace(",", "."))},
         {"nome": "Socios", "valor": "{:,}".format(int(c.get("socios", 0))).replace(",", ".") +
-         (", %s por mes" % eng.din(eng.socios_mensal(c)) if eng.socios_mensal(c) else "")},
+         (", %s por mes (mensalidade de %s)"
+          % (eng.din(eng.socios_mensal(c)), eng.din(c.get("mensalidade") or eng.MENSALIDADE_SOCIO.get(c["divisao"], 0)))
+          if eng.socios_mensal(c) else "")},
         {"nome": "Reputacao", "valor": "%d de 99" % c["reputacao"]},
     ]
     brasileiros = sorted((x for x in G["clubes"].values() if x["divisao"] in eng.DIVISOES_BR),

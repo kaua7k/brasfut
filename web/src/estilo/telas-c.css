@@ -425,3 +425,33 @@ body .recado-app.aviso-save { background: var(--critico-brilho); }
 body .intervalo-listas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* a tragedia do plantao tinha borda preta sobre fundo escuro: invisivel */
 body .plantao-item.tragedia { border-left-color: var(--critico-forte); }
+
+/* ============================================ SOCIOS (cartao em Financas) */
+body .socios { display: flex; flex-direction: column; gap: 12px; }
+body .socios-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+body .socios-numero { font-family: var(--titulo); font-size: var(--fs-gg); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+body .socios-resumo { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+body .socios-tendencia { font-size: var(--fs-mini); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-3); }
+body .socios-tendencia.ok { color: var(--ok); }
+body .socios-tendencia.critico { color: var(--critico); }
+body .socios-causas { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-m); color: var(--txt-2); }
+body .socios-form { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--divisor); padding-top: 12px; }
+body .socios-preco-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+body .socios-form .linha-form { margin-top: 0; gap: 12px; }
+body .socios-previa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body .socios-previa > div { display: flex; flex-direction: column; gap: 2px; background: var(--painel-alto); border-radius: var(--raio-p); padding: 8px 10px; min-width: 0; }
+body .socios-previa strong { font-size: var(--fs-g); font-variant-numeric: tabular-nums; }
+body .socios-previa .tag-fraco { font-size: var(--fs-p); }
+/* subir o preco: o susto e ambar (atencao), nao vermelho */
+body .socios-aviso { margin: 0; padding: 8px 10px; border: 1px solid var(--atencao-borda); background: var(--atencao-brilho); border-radius: var(--raio-p); color: var(--atencao); font-size: var(--fs-m); line-height: 1.45; }
+body .socios-curva { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 96px; }
+body .socios-coluna { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; gap: 4px; min-width: 0; }
+body .socios-coluna i { display: block; width: 100%; background: var(--borda-controle); border-radius: 3px 3px 0 0; }
+body .socios-coluna.melhor i { background: var(--txt-3); }
+body .socios-coluna.aqui i { background: var(--acao); }
+body .socios-coluna span { font-size: var(--fs-mini); color: var(--fraco); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body .socios-coluna.aqui span { color: var(--acao-linha); font-weight: 700; }
+body .socios-curva-nota { margin: 0; font-size: var(--fs-p); line-height: 1.45; }
+body .socios-historico { display: flex; align-items: center; gap: 12px; }
+body .socios-historico svg { flex: 1 1 auto; height: 32px; min-width: 0; }
+body .socios-historico polyline { fill: none; stroke: var(--acao-linha); stroke-width: 2; stroke-linejoin: round; }

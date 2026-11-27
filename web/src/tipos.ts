@@ -753,6 +753,31 @@ export interface Patrocinio {
   explica: string
 }
 
+/** Um ponto da curva de preço: o que a mensalidade rende, já contando quem sai. */
+export interface PontoCurvaSocios {
+  mensalidade: number
+  alvo: number
+  receita_mes: number
+}
+
+/** O painel de sócios-torcedores (`eng.socios_painel`); null para clube de fora do Brasil. */
+export interface Socios {
+  numero: number
+  variacao_4sem: number
+  mensalidade: number
+  referencia: number
+  min: number
+  max: number
+  receita_mes: number
+  alvo: number
+  tendencia: 'sobe' | 'cai' | 'estavel'
+  causas: string[]
+  /** [semana absoluta, sócios], as últimas 20 semanas */
+  historico: [number, number][]
+  /** 7 pontos de min a max, para a prévia do seletor sem ir ao servidor */
+  curva: PontoCurvaSocios[]
+}
+
 export interface TelaFinancas {
   cabecalho: Cabecalho
   titulo: string
@@ -777,6 +802,7 @@ export interface TelaFinancas {
   mensal: VerbaMensal
   elenco: { valor: string; folha_mes: string; jogadores: number; emprestados: number }
   maiores: { id: number; nome: string; pos: string; salario: string; valor: string; obs: string }[]
+  socios: Socios | null
 }
 
 export interface VerbaMensal {
