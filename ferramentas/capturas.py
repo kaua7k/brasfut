@@ -94,6 +94,129 @@ def abrir_carreira(url):
     _post(url, "api/clube", {"id": clubes[0]["id"]})
 
 
+# espera real (ms) de cada tentativa: a maquina carregada (outros agentes, build)
+# atrasava o Edge e a foto saia com a Abertura ou em branco
+ESPERAS = [12000, 25000, 40000]
+
+
+# o Edge headless nao abre janela menor que ~500 px de largura: o --screenshot
+# de 390x844 saia recortado na direita. Abaixo disto a foto vai pelo CDP, com
+# o viewport emulado de verdade (cdp_min.py), e a rolagem horizontal e medida
+LARGURA_MINIMA_JANELA = 500
+PRONTA = ("!!document.querySelector('header.topo') && document.readyState=='complete' && "
+          "!/abrindo o jogo/.test(document.body.innerText)")
+ROLAGEM_HORIZONTAL = {}  # arquivo -> px de rolagem horizontal da pagina (so nas fotos moveis)
+
+
+def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
+    """Foto com viewport de celular emulado (mobile, 1x). `pronta` e o JS que
+    diz que a tela desenhou; sem ele o Edge fotografava a Abertura de passagem."""
+    import cdp_min
+    if os.path.exists(arquivo):
+        os.remove(arquivo)
+    perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
+    porta = PORTA + 100
+    proc = subprocess.Popen([edge, "--headless=new", "--disable-gpu", "--remote-debugging-port=%d" % porta,
+                             "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cdp = None
+    try:
+        cdp = cdp_min.conectar(porta)
+        cdp.call("Page.enable")
+        cdp.viewport(int(w), int(h), True)
+        cdp.call("Page.navigate", url=url)
+        cdp.esperar(pronta, espera / 1000.0)
+        time.sleep(1.0)  # fontes e layout assentam
+        ROLAGEM_HORIZONTAL[arquivo] = cdp.ev(
+            "Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth")
+        with open(arquivo, "wb") as f:
+            f.write(cdp.foto())
+    except Exception as e:
+        print("  CDP falhou: %s" % e)
+    finally:
+        if cdp:
+            cdp.fechar()
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        shutil.rmtree(perfil, ignore_errors=True)
+    return os.path.exists(arquivo)
+
+
+def _foto(edge, url, arquivo, w, h, espera, pronta=PRONTA):
+    """Uma foto; True se o arquivo saiu. O --timeout corta a espera quando a
+    pagina nunca fica ociosa (a Escalacao tem animacao infinita e segurava o
+    Edge para sempre)."""
+    if int(w) < LARGURA_MINIMA_JANELA:
+        return _foto_movel(edge, url, arquivo, w, h, espera, pronta)
+    if os.path.exists(arquivo):
+        os.remove(arquivo)
+    perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
+    try:
+        subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                        "--user-data-dir=" + perfil, "--window-size=%s,%s" % (w, h),
+                        "--virtual-time-budget=6000", "--timeout=%d" % espera,
+                        "--screenshot=" + arquivo, url],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=espera / 1000 + 60)
+    except subprocess.TimeoutExpired:
+        pass
+    # o Edge escreve o arquivo um pouco depois de sair
+    for _ in range(50):
+        if os.path.exists(arquivo):
+            break
+        time.sleep(0.1)
+    shutil.rmtree(perfil, ignore_errors=True)
+    return os.path.exists(arquivo)
+
+
+def _grade(caminho, colunas=24, linhas=14):
+    """Cor media de uma grade sobre a captura: impressao digital barata."""
+    largura, altura, bpp, rows = ler_png(caminho)
+    celulas = []
+    for j in range(linhas):
+        y0, y1 = j * altura // linhas, (j + 1) * altura // linhas
+        for i in range(colunas):
+            x0, x1 = i * largura // colunas, (i + 1) * largura // colunas
+            soma, n = [0, 0, 0], 0
+            for y in range(y0, y1, max(1, (y1 - y0) // 4)):
+                linha = rows[y]
+                for x in range(x0, x1, max(1, (x1 - x0) // 4)):
+                    for c in range(3):
+                        soma[c] += linha[x * bpp + c]
+                    n += 1
+            celulas.append(tuple(v / max(n, 1) for v in soma))
+    return celulas
+
+
+def _distancia(a, b):
+    """Diferenca media por canal (0 a 255) entre duas grades."""
+    return sum(abs(x - y) for ca, cb in zip(a, b) for x, y in zip(ca, cb)) / (3.0 * len(a))
+
+
+def _defeito(arquivo, abertura):
+    """Por que a captura nao serve ('' se serve): em branco ou a Abertura."""
+    grade = _grade(arquivo)
+    if len(set(tuple(int(v) // 12 for v in c) for c in grade)) <= 3:
+        return "em branco"
+    if abertura is not None and _distancia(grade, abertura) < 6:
+        return "saiu a Abertura"
+    return ""
+
+
+def _foto_confiavel(edge, url, arquivo, w, h, abertura):
+    """Tira a foto e repete, com mais espera, se sair em branco ou a Abertura."""
+    defeito = "sem arquivo"
+    for espera in ESPERAS:
+        if _foto(edge, url, arquivo, w, h, espera):
+            defeito = _defeito(arquivo, abertura)
+            if not defeito:
+                return ""
+        print("  tentativa com %ds: %s, repetindo" % (espera // 1000, defeito))
+    return defeito
+
+
 def tirar(destino, telas, resolucoes, avancar=0, query=""):
     os.makedirs(destino, exist_ok=True)
     edge = _edge()
@@ -104,6 +227,16 @@ def tirar(destino, telas, resolucoes, avancar=0, query=""):
     url = "http://127.0.0.1:%d/" % PORTA
     try:
         _esperar_servidor(url)
+        # a Abertura de cada resolucao, antes de abrir a carreira: e o que o
+        # Edge fotografa quando a captura sai antes da tela carregar
+        abertura = {}
+        for res in resolucoes:
+            w, h = res.split("x")
+            ref = os.path.join(tempfile.gettempdir(), "brasfut-abertura-%s.png" % res)
+            if _foto(edge, url + query, ref, w, h, ESPERAS[1], "!!document.querySelector('.ab-titulo')"):
+                abertura[res] = _grade(ref)
+            if os.path.exists(ref):
+                os.remove(ref)
         # sem isto toda captura para no menu principal: abrir e decisao do usuario
         abrir_carreira(url)
         # a copia joga semanas antes da foto (cartao da partida, historico...);
@@ -116,24 +249,10 @@ def tirar(destino, telas, resolucoes, avancar=0, query=""):
             w, h = res.split("x")
             for tela in telas:
                 arquivo = os.path.abspath(os.path.join(destino, "%s-%s.png" % (tela, res)))
-                perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
-                # --timeout corta a espera quando a pagina nunca fica ociosa (a
-                # Escalacao tem animacao infinita e segurava o Edge para sempre)
-                try:
-                    subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                                    "--user-data-dir=" + perfil, "--window-size=%s,%s" % (w, h),
-                                    "--virtual-time-budget=6000", "--timeout=8000",
-                                    "--screenshot=" + arquivo, url + query + "#" + tela],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-                except subprocess.TimeoutExpired:
-                    pass
-                # o Edge escreve o arquivo um pouco depois de sair
-                for _ in range(50):
-                    if os.path.exists(arquivo):
-                        break
-                    time.sleep(0.1)
-                shutil.rmtree(perfil, ignore_errors=True)
-                print("%-10s %-9s %s" % (tela, res, "ok" if os.path.exists(arquivo) else "FALHOU"))
+                defeito = _foto_confiavel(edge, url + query + "#" + tela, arquivo, w, h, abertura.get(res))
+                rolagem = ROLAGEM_HORIZONTAL.get(arquivo, 0)
+                aviso = " ROLAGEM HORIZONTAL de %dpx" % rolagem if rolagem and rolagem > 0 else ""
+                print("%-10s %-9s %s%s" % (tela, res, "ok" if not defeito else "FALHOU (%s)" % defeito, aviso))
     finally:
         servidor.terminate()
         servidor.wait(timeout=10)
