@@ -86,19 +86,23 @@ body {
     display: inline-block;
     padding: 1px 8px;
     border: 1px solid var(--critico-borda);
-    border-radius: 999px;
+    border-radius: var(--raio-p);
     background: var(--critico-fundo);
     color: var(--critico-claro);
-    font-size: var(--fs-p);
+    font-family: var(--titulo);
+    font-size: var(--selo-fs);
     font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .chip-foco {
     display: inline-block;
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: var(--raio-p);
     background: var(--ok-fundo);
     color: var(--ok);
-    font-size: var(--fs-mini);
+    font-family: var(--titulo);
+    font-size: var(--selo-fs);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -138,11 +142,11 @@ body {
   .regime-topo strong { flex: 1; }
   .regime-marca { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--borda-controle); flex: none; }
   .regime.ativo .regime-marca { border-color: var(--acao-linha); background: radial-gradient(circle, var(--acao-linha) 0 40%, transparent 45%); }
-  .regime-uso { padding: 1px 8px; border-radius: 999px; background: var(--acao); color: var(--acao-txt); }
+  .regime-uso { padding: 1px 8px; border-radius: var(--raio-p); background: var(--acao); color: var(--acao-txt); }
   .regime-efeitos { flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
   .regime-efeitos > span {
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: var(--raio-p);
     background: var(--chip);
     border: 1px solid var(--borda-forte);
     font-variant-numeric: tabular-nums;
@@ -185,7 +189,7 @@ body {
   .ficha-ovr-rotulo { margin-top: 4px; font-family: var(--corpo); font-size: var(--fs-mini); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fraco); }
   .modal-ficha h2 { margin: 0 0 8px; font-size: var(--fs-gg); line-height: 1.15; }
   .ficha-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .chip-ficha { padding: 2px 10px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--chip); font-size: var(--fs-p); color: var(--txt-2); }
+  .chip-ficha { padding: 2px 10px; border: 1px solid var(--borda-forte); border-radius: var(--raio-p); background: var(--chip); font-size: var(--fs-p); color: var(--txt-2); }
   .ficha-aviso {
     margin-bottom: 14px;
     padding: 8px 12px;

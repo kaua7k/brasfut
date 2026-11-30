@@ -8,7 +8,6 @@
  * So var(--...): nada de hex, rgba ou font-size solto. */
 
 /* ---------------------------------------------------------- cabecalho de tela */
-body .cabecalho-tela h2 { letter-spacing: -0.01em; }
 body .cabecalho-tela { position: relative; }
 body .metrica { transition: border-color 0.15s ease; }
 body .metrica .valor { font-variant-numeric: tabular-nums; }
@@ -22,7 +21,9 @@ body .metrica:hover { border-color: var(--borda-controle); }
   min-width: 24px;
   height: 22px;
   padding: 0 4px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
+  font-family: var(--titulo);
+  font-size: var(--fs-g);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--txt-3);
@@ -53,7 +54,7 @@ body .noticia-simples:hover { background: var(--painel-alto); }
   flex: none;
   min-width: 78px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-p);
   text-align: center;
   font-size: var(--fs-mini);
   font-weight: 700;

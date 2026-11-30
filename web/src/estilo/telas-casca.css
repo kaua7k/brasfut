@@ -92,11 +92,11 @@ body .topo .valor.estado-critico { color: var(--critico); }
 .tendencia.estavel { color: var(--fraco); }
 .tendencia.estavel .tendencia-seta { clip-path: polygon(0 35%, 100% 35%, 100% 65%, 0 65%); }
 
-/* elenco, depois verba, depois folha saem conforme a largura diminui; caixa e
-   diretoria ficam. Por classe, nunca por posicao */
+/* o que o jogador decide com dinheiro fica sempre: caixa, verba e diretoria.
+   Elenco (ate 1600 px) e folha (ate 1480 px) so entram quando ha lugar. Por
+   classe, nunca por posicao */
 @media (max-width: 1600px) { body .topo .chip-elenco { display: none; } }
-@media (max-width: 1480px) { body .topo .chip-verba { display: none; } }
-@media (max-width: 1180px) { body .topo .chip-folha { display: none; } }
+@media (max-width: 1480px) { body .topo .chip-folha { display: none; } }
 
 /* botoes da acao da semana: Simular, Avancar semana e o do jogo */
 body .topo-acoes { display: flex; align-items: center; gap: var(--pad-mini); flex: none; }

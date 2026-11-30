@@ -28,13 +28,12 @@
   width: 60vmax;
   height: 60vmax;
   border-radius: 50%;
-  filter: blur(90px);
   pointer-events: none;
   animation: ab-flutuar 28s ease-in-out infinite alternate;
 }
-.ab-luz.um { top: -25vmax; left: -15vmax; background: var(--ab-luz-1); }
-.ab-luz.dois { bottom: -30vmax; right: -20vmax; background: var(--ab-luz-2); animation-delay: -9s; }
-.ab-luz.tres { top: 30%; left: 55%; width: 34vmax; height: 34vmax; background: var(--ab-luz-3); animation-delay: -17s; }
+.ab-luz.um { top: -25vmax; left: -15vmax; background: radial-gradient(closest-side, var(--ab-luz-1), transparent); }
+.ab-luz.dois { bottom: -30vmax; right: -20vmax; background: radial-gradient(closest-side, var(--ab-luz-2), transparent); animation-delay: -9s; }
+.ab-luz.tres { top: 30%; left: 55%; width: 34vmax; height: 34vmax; background: radial-gradient(closest-side, var(--ab-luz-3), transparent); animation-delay: -17s; }
 @keyframes ab-flutuar {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(4vmax, 3vmax, 0) scale(1.08); }
@@ -51,8 +50,6 @@
   background: var(--ab-vidro);
   border: 1px solid var(--ab-vidro-borda);
   box-shadow: var(--ab-sombra);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
   animation: ab-entrar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ab-janela.inicio { padding: 44px 36px 22px; }

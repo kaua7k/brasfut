@@ -24,15 +24,15 @@
      Teste: testes/test_tokens.py. */
 
   /* fundos */
-  --fundo: #0b0c0e;
-  --lateral: #101113;
-  --painel: #141518;
-  --painel-alto: #1a1b1f;
-  --linha: #1c1d21;
-  --chip: #17181b;
-  --poco: #0d0d0f;          /* disco, avatar e numero afundados no card */
+  --fundo: #0a0e14;
+  --lateral: #0d131c;
+  --painel: #121a25;
+  --painel-alto: #17222f;
+  --linha: #1a2534;
+  --chip: #121a25;
+  --poco: #0b1017;          /* disco, avatar e numero afundados no card */
   --preto: #000;
-  --neutro: #3a3b40;        /* barra sem estado */
+  --neutro: #34425a;        /* barra sem estado */
   --gramado: #1c5c34;
   --gramado-escuro: #123a21;
   --cal: rgba(255, 255, 255, 0.35);        /* linhas do campo */
@@ -43,32 +43,32 @@
   --veu: rgba(5, 6, 7, 0.72);              /* atras do modal */
 
   /* bordas */
-  --borda: #232428;
-  --borda-forte: #26272b;
-  --borda-media: #2a2b2e;
-  --borda-lateral: #1f2023;
-  --divisor: #1e1f23;
+  --borda: #1f2b3b;
+  --borda-forte: #243247;
+  --borda-media: #2a3a50;
+  --borda-lateral: #1b2636;
+  --divisor: #1a2534;
   /* borda de controle (caixa de marcar, campo, seletor, botao secundario):
      3.3:1 sobre o painel e sobre o fundo, o minimo de 3:1 da WCAG 1.4.11 */
-  --borda-controle: #6b6c73;
+  --borda-controle: #62728a;
 
   /* texto: quatro degraus, do mais forte ao mais fraco (todos >= 4.5:1 no card) */
   --branco: #ffffff;
-  --txt: #f2f2f0;
-  --txt-2: #c9c9cc;
-  --txt-3: #a6a7ac;
-  --fraco: #8b8c92;
-  --apagado: #5c5d61;       /* desabilitado e separador "x": nao e texto de leitura */
+  --txt: #eef2f7;
+  --txt-2: #c3ccd8;
+  --txt-3: #a2aebd;
+  --fraco: #8593a6;
+  --apagado: #566379;       /* desabilitado e separador "x": nao e texto de leitura */
 
   /* acao: azul = voce e o que voce faz (botao principal, aba e alavanca
      ativas, foco, link, caixa marcada, seu clube na tabela, barra de progresso).
      --acao e fundo com texto branco (5.2:1); --acao-linha e texto, borda e
      traco sobre o card (7.2:1). */
-  --acao: #2563eb;
-  --acao-hover: #2f6fed;
+  --acao: #2a66e0;
+  --acao-hover: #2f6ee8;
   --acao-txt: #ffffff;
-  --acao-linha: #60a5fa;
-  --acao-apagado: #1c2740;
+  --acao-linha: #5aa9ff;
+  --acao-apagado: #1b2a47;
   --acao-apagado-txt: #7d8aa6;
   --acao-leve: rgba(96, 165, 250, 0.08);    /* linha "eu" */
   --acao-marcada: rgba(96, 165, 250, 0.12); /* linha marcada */
@@ -119,9 +119,9 @@
   --fs-gg: 22px;     /* titulo de tela, placar */
 
   /* forma */
-  --raio: 16px;
-  --raio-m: 12px;
-  --raio-p: 8px;
+  --raio: 4px;        /* um canto so, igual ao da casca */
+  --raio-m: 4px;
+  --raio-p: 3px;
 
   /* espaco: tres degraus, como no resto do jogo */
   --pad: 18px;
@@ -132,23 +132,23 @@
      sistema do macOS/iOS no escuro, cinzas das listas agrupadas */
   --ab-fonte: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --ab-fundo: #000000;
-  --ab-vidro: rgba(30, 30, 32, 0.62);
-  --ab-vidro-borda: rgba(255, 255, 255, 0.09);
-  --ab-lista: rgba(44, 44, 46, 0.62);
-  --ab-lista-hover: rgba(58, 58, 60, 0.72);
-  --ab-separador: rgba(84, 84, 88, 0.5);
-  --ab-segmento: rgba(118, 118, 128, 0.24);
+  --ab-vidro: #17181d;
+  --ab-vidro-borda: #2a2c33;
+  --ab-lista: #25272e;
+  --ab-lista-hover: #2f3139;
+  --ab-separador: #3a3c44;
+  --ab-segmento: #35363d;
   --ab-segmento-ativo: #636366;
-  --ab-cinza-bt: rgba(120, 120, 128, 0.28);
-  --ab-cinza-bt-hover: rgba(120, 120, 128, 0.4);
+  --ab-cinza-bt: #34353c;
+  --ab-cinza-bt-hover: #44454d;
   --ab-azul: #0a84ff;
   --ab-azul-hover: #409cff;
   --ab-verde: #30d158;
   --ab-vermelho: #ff453a;
-  --ab-vermelho-leve: rgba(255, 69, 58, 0.16);
+  --ab-vermelho-leve: #3a1b1d;
   --ab-txt: #f5f5f7;
-  --ab-txt-2: rgba(235, 235, 245, 0.62);
-  --ab-txt-3: rgba(235, 235, 245, 0.36);
+  --ab-txt-2: #a6a7b2;
+  --ab-txt-3: #8a8b95;
   --ab-luz-1: rgba(10, 132, 255, 0.42);
   --ab-luz-2: rgba(48, 209, 88, 0.26);
   --ab-luz-3: rgba(232, 182, 73, 0.22);
@@ -212,17 +212,28 @@
      Celular-Jogo-CopaDoBrasil.html (celular, os valores do @media em
      telas-celular.css). Azul e acao: aba ativa, foco. */
   --casca-x: 28px;          /* margem lateral do cabecalho e das abas */
+  /* pele das pecas compartilhadas (fase 2): o chanfro do canto do bloco, os
+     rotulos e os numeros na condensada. Escala propria, fora dos 6 degraus --fs-* */
+  --chanfro: 14px;          /* canto superior direito cortado do bloco */
+  --rot-fs: 15px;           /* rotulo do bloco e titulo de coluna (Barlow, caixa alta) */
+  --num-fs: 24px;           /* numero de destaque das metricas */
+  --tela-fs: 30px;          /* titulo da tela */
+  --bt-m-fs: 15px;          /* botao dentro das telas */
+  --bt-m-h: 38px;
+  --bt-mini-fs: 14px;
+  --bt-mini-h: 32px;
+  --selo-fs: 14px;          /* selo de posicao e de overall */
   --raio-casca: 4px;        /* chip, botao e tecla da casca: cantos retos */
-  --topo-h: 72px;           /* altura minima do cabecalho */
+  --topo-h: 60px;           /* altura minima do cabecalho */
   --topo-nome: 28px;        /* nome do clube */
   --topo-valor: 19px;       /* numero dos chips do cabecalho */
-  --aba-h: 50px;            /* fileira de abas */
-  --aba-fs: 19px;           /* Barlow Condensed 600, caixa alta */
+  --aba-h: 44px;            /* fileira de abas */
+  --aba-fs: 18px;           /* Barlow Condensed 600, caixa alta */
   --aba-pad: 18px;
   --aba-linha: 3px;         /* borda de baixo da aba ativa */
-  --subaba-h: 38px;         /* segunda fileira: as telas da aba */
+  --subaba-h: 34px;         /* segunda fileira: as telas da aba */
   --bt-fs: 17px;            /* botao do cabecalho e da barra do pe */
-  --bt-h: 44px;
+  --bt-h: 40px;
   --bt-pe-h: 48px;          /* botao da barra do pe do celular */
   --tecla-lado: 26px;       /* dica de tecla: Q, E, Espaco */
   --barra-pe-h: 70px;       /* barra de acao fixa no pe do celular (sem a area segura) */
@@ -230,6 +241,19 @@
   /* titulos, abas e numeros de destaque: condensada, como no FIFA 17 */
   --titulo: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
   --corpo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* 2560 x 1440 e telas maiores: a mesma interface com texto e controles ~25%
+   maiores. So troca valores de token (o layout e as proporcoes ficam). */
+@media (min-width: 2200px) {
+  :root {
+    --fs-mini: 13px; --fs-p: 15px; --fs-m: 16px; --fs-base: 17px; --fs-g: 21px; --fs-gg: 27px;
+    --rot-fs: 18px; --num-fs: 30px; --tela-fs: 38px; --selo-fs: 17px;
+    --bt-fs: 21px; --bt-m-fs: 18px; --bt-m-h: 46px; --bt-mini-fs: 17px; --bt-mini-h: 38px; --bt-h: 50px;
+    --topo-h: 76px; --topo-nome: 36px; --topo-valor: 24px;
+    --aba-h: 56px; --aba-fs: 23px; --subaba-h: 42px; --tecla-lado: 32px;
+    --casca-x: 40px; --chanfro: 18px;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -302,7 +326,9 @@ button:disabled { cursor: not-allowed; }
   height: 44px;
   font-family: var(--titulo);
   font-weight: 700;
-  font-size: var(--fs-base);
+  font-size: var(--bt-fs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -316,11 +342,14 @@ button:disabled { cursor: not-allowed; }
   background: var(--linha);
   border: 1px solid var(--borda-controle);
   color: var(--txt-2);
-  border-radius: var(--raio-p);
-  padding: 8px 14px;
-  font-size: var(--fs-p);
-  font-weight: 600;
-  min-height: 36px;
+  border-radius: var(--raio-m);
+  padding: 0 14px;
+  font-family: var(--titulo);
+  font-size: var(--bt-m-fs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-height: var(--bt-m-h);
 }
 
 .bt-fantasma:hover { border-color: var(--acao-linha); color: var(--branco); }
@@ -346,12 +375,14 @@ button:disabled { cursor: not-allowed; }
   background: var(--painel);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+  clip-path: polygon(0 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%);
 }
 
 .painel-titulo {
-  font-size: var(--fs-mini);
+  font-family: var(--titulo);
+  font-size: var(--rot-fs);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fraco);
 }
@@ -374,7 +405,7 @@ button:disabled { cursor: not-allowed; }
 .faixa-icone {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--raio);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -383,22 +414,23 @@ button:disabled { cursor: not-allowed; }
 
 .faixa-titulo {
   font-weight: 700;
-  font-size: var(--fs-base);
+  font-size: var(--fs-g);
   font-family: var(--titulo);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .faixa-detalhe { font-size: var(--fs-p); color: var(--txt-3); margin-top: 2px; }
 
-.faixa.ok { border-color: var(--ok-fundo); background: linear-gradient(90deg, var(--ok-brilho), transparent); }
+.faixa.ok { border-color: var(--ok-fundo); border-left: 3px solid var(--ok); background: linear-gradient(90deg, var(--ok-brilho), transparent); }
 .faixa.ok .faixa-icone { background: var(--ok-fundo); color: var(--ok); }
 .faixa.ok .faixa-titulo { color: var(--ok); }
 
-.faixa.atencao { border-color: var(--atencao-borda); background: linear-gradient(90deg, var(--atencao-brilho), transparent); }
+.faixa.atencao { border-color: var(--atencao-borda); border-left: 3px solid var(--atencao); background: linear-gradient(90deg, var(--atencao-brilho), transparent); }
 .faixa.atencao .faixa-icone { background: var(--atencao-borda); color: var(--atencao); }
 .faixa.atencao .faixa-titulo { color: var(--atencao); }
 
-.faixa.critico { border-color: var(--critico-borda); background: linear-gradient(90deg, var(--critico-brilho), transparent); }
+.faixa.critico { border-color: var(--critico-borda); border-left: 3px solid var(--critico); background: linear-gradient(90deg, var(--critico-brilho), transparent); }
 .faixa.critico .faixa-icone { background: var(--critico-borda); color: var(--critico); }
 .faixa.critico .faixa-titulo { color: var(--critico); }
 
@@ -794,20 +826,28 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 .tela > * { flex-shrink: 0; }
 .tela::after { content: ""; flex: none; height: 24px; }
 
-.cabecalho-tela h2 { font-size: var(--fs-gg); font-weight: 700; }
+.cabecalho-tela { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.cabecalho-titulo { margin-right: auto; min-width: 0; }
+.cabecalho-tela h2 {
+  font-size: var(--tela-fs);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
 .cabecalho-tela .sub { font-size: var(--fs-p); color: var(--fraco); margin-top: 3px; }
 
-.metricas { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.metricas { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .metrica {
   background: var(--chip);
   border: 1px solid var(--borda-forte);
   border-radius: var(--raio-m);
-  padding: 8px 14px;
-  min-width: 108px;
+  padding: 6px 14px;
+  min-width: 96px;
 }
 
-.metrica .valor { font-family: var(--titulo); font-size: var(--fs-g); font-weight: 700; }
+.metrica .valor { font-family: var(--titulo); font-size: var(--num-fs); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .metrica .valor.ok { color: var(--ok); }
 .metrica .valor.atencao { color: var(--atencao); }
 .metrica .valor.critico { color: var(--critico); }
@@ -817,7 +857,7 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
   text-transform: uppercase;
   color: var(--fraco);
   font-weight: 700;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* ------------------------------------------------------------------- grade */
@@ -838,11 +878,12 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 
 .grade-linha.cab {
   color: var(--fraco);
-  font-size: var(--fs-mini);
+  font-family: var(--titulo);
+  font-size: var(--rot-fs);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   font-weight: 700;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda-media);
   position: sticky;
   top: 0;
   background: var(--painel);
@@ -850,7 +891,7 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 }
 
 .grade-linha.abrivel { cursor: pointer; }
-.grade-linha.abrivel:hover { background: var(--painel-alto); }
+.grade-linha.abrivel:hover { background: var(--painel-alto); box-shadow: inset 3px 0 0 var(--acao-linha); }
 .grade-linha.marcada { background: var(--acao-marcada); }
 .grade-linha.eu { background: var(--acao-leve); font-weight: 700; }
 
@@ -872,7 +913,7 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 .marca-caixa {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  border-radius: var(--raio-p);
   border: 1.5px solid var(--borda-controle);
   background: var(--fundo);
   display: flex;
@@ -912,13 +953,16 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 /* ------------------------------------------------------------------- acoes */
 .barra-acoes {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
-  padding: 12px 16px;
+  padding: 10px 16px;
 }
 
 .barra-acoes .resumo { font-size: var(--fs-p); color: var(--fraco); margin-right: auto; }
+/* a barra de acoes em lote tem ate oito botoes: cabe em uma fileira em 1280 px */
+.barra-acoes > .bt-fantasma,
+.barra-acoes > .bt-acao { min-height: var(--bt-mini-h); height: var(--bt-mini-h); padding: 0 12px; font-size: var(--bt-mini-fs); }
 .barra-acoes .aviso { font-size: var(--fs-p); color: var(--atencao); }
 
 .bt-perigo { border-color: var(--critico-borda); color: var(--critico-claro); }
@@ -930,12 +974,13 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
   background: var(--painel);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+  clip-path: polygon(0 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%);
   padding: 14px 18px;
   max-width: 760px;
 }
 
 .cartao + .cartao { margin-top: 8px; }
-.cartao .titulo { font-size: var(--fs-base); font-weight: 700; font-family: var(--titulo); }
+.cartao .titulo { font-size: var(--fs-g); font-weight: 700; font-family: var(--titulo); letter-spacing: 0.03em; text-transform: uppercase; }
 .cartao .desc { font-size: var(--fs-p); color: var(--fraco); margin-top: 2px; }
 
 /* rotulo numa coluna so, valor alinhado na mesma linha vertical */
@@ -1015,10 +1060,10 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 
 /* --------------------------------------------------------------- seletores */
 .seletor {
-  background: var(--chip);
+  background: var(--poco);
   border: 1px solid var(--borda-controle);
   color: var(--txt);
-  border-radius: var(--raio-p);
+  border-radius: var(--raio-m);
   padding: 9px 12px;
   font-family: var(--corpo);
   font-size: var(--fs-m);
@@ -1047,8 +1092,8 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 .tag-critico { color: var(--critico); }
 .tag-neutro { color: var(--fraco); }
 
-.bt-mini { height: 30px; padding: 0 10px; font-size: var(--fs-p); }
-.bt-media { height: 36px; border-radius: var(--raio-p); padding: 0 16px; }
+.bt-mini { height: var(--bt-mini-h); min-height: var(--bt-mini-h); padding: 0 10px; font-size: var(--bt-mini-fs); }
+.bt-media { height: var(--bt-m-h); border-radius: var(--raio-m); padding: 0 16px; }
 
 .campo-rotulo {
   display: flex;
@@ -1084,7 +1129,7 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 
 .faixa.compacta { padding: 10px 16px; }
 .faixa.compacta .faixa-icone { width: 30px; height: 30px; }
-.faixa.compacta .faixa-titulo { font-size: var(--fs-m); }
+.faixa.compacta .faixa-titulo { font-size: var(--fs-base); }
 
 .plano-efeitos {
   display: flex;
@@ -1158,7 +1203,7 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
   color: var(--txt-3);
   background: var(--chip);
   border: 1px solid var(--borda-forte);
-  border-radius: 999px;
+  border-radius: var(--raio-p);
   padding: 0 8px;
   line-height: 18px;
 }
@@ -1319,19 +1364,22 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: var(--raio-p);
+  border-radius: var(--raio-m);
   border: 1px solid var(--borda-forte);
   background: var(--painel);
   color: var(--txt-2);
+  font-family: var(--titulo);
   font-weight: 700;
-  font-size: var(--fs-m);
+  font-size: var(--bt-fs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .aba:hover:not(:disabled) { border-color: var(--acao-linha); color: var(--branco); }
 .aba.ativa { background: var(--acao); color: var(--acao-txt); border-color: var(--acao); }
 .aba .contador {
   min-width: 20px;
   height: 20px;
-  border-radius: 10px;
+  border-radius: var(--raio-m);
   padding: 0 6px;
   background: var(--atencao);
   color: var(--atencao-txt);
@@ -1829,7 +1877,7 @@ button.forma-badge { border: 0; padding: 0; cursor: pointer; }
 .modal.largo { max-width: 820px; }
 .modal-acoes.a-esquerda { justify-content: flex-start; }
 .barra-acoes.colada { padding-top: 0; }
-.bt-acao.medio { height: 36px; border-radius: var(--raio-p); padding: 0 16px; }
+.bt-acao.medio { height: var(--bt-m-h); font-size: var(--bt-m-fs); padding: 0 16px; }
 .escudo.centralizado { margin: 0 auto 18px; }
 .ficha-numeros .cx .n.menor { font-size: var(--fs-m); }
 .barra > div.atencao { background: var(--atencao); }
@@ -1855,6 +1903,7 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 
 /* jogos da mesma semana (liga + copa) no cartao da partida */
 .partida-semana { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; }
+.partida-semana-jogo { font-family: var(--corpo); font-size: var(--fs-p); font-weight: 600; letter-spacing: 0; text-transform: none; }
 .partida-semana-jogo.ok { border-color: var(--ok); }
 .partida-semana-jogo.critico { border-color: var(--critico); }
 .partida-semana-jogo.atencao { border-color: var(--atencao); }
@@ -1862,7 +1911,7 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 
 /* -------------------------------------------------------------------- clube */
 .clube-seletor { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--fs-p); }
-.clube-seletor select { background: var(--chip); color: var(--txt); border: 1px solid var(--borda-controle); border-radius: 6px; padding: 4px 8px; font: inherit; }
+.clube-seletor select { background: var(--poco); color: var(--txt); border: 1px solid var(--borda-controle); border-radius: var(--raio-m); padding: 4px 8px; font: inherit; }
 .clube-topo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .clube-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
 .clube-info dt { font-size: var(--fs-mini); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fraco); }
@@ -1884,14 +1933,14 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 .clube-linha-tempo .nome { color: var(--conquista); font-weight: 700; }
 
 /* ------------------------------------------------ celulas de jogador (listas) */
-.selo-pos { display: inline-block; min-width: 34px; padding: 1px 4px; border: 1px solid currentColor; border-radius: 4px; font-size: var(--fs-mini); font-weight: 700; letter-spacing: 0.04em; text-align: center; color: var(--txt-3); }
+.selo-pos { display: inline-block; min-width: 36px; padding: 1px 4px; border: 1px solid currentColor; border-radius: var(--raio-p); font-family: var(--titulo); font-size: var(--selo-fs); font-weight: 700; letter-spacing: 0.06em; line-height: 1.25; text-align: center; color: var(--txt-3); }
 .selo-pos.gol { color: var(--atencao); }
 .selo-pos.def { color: var(--acao-linha); }
 .selo-pos.lat { color: var(--pos-lat); }
 .selo-pos.vol { color: var(--pos-vol); }
 .selo-pos.mei { color: var(--ok); }
 .selo-pos.ata { color: var(--critico); }
-.selo-ovr { display: inline-block; min-width: 28px; padding: 2px 4px; border-radius: 4px; font-family: var(--titulo); font-weight: 700; font-size: var(--fs-m); text-align: center; font-variant-numeric: tabular-nums; }
+.selo-ovr { display: inline-block; min-width: 30px; padding: 1px 4px; border-radius: var(--raio-p); font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
 .selo-ovr.elite { background: var(--titular); color: var(--conquista-txt); }
 .selo-ovr.bom { background: var(--ok-fundo); color: var(--ok); }
 .selo-ovr.medio { background: var(--neutro); color: var(--txt); }
@@ -1910,7 +1959,7 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 .carreira-avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--poco); border: 2px solid var(--conquista); color: var(--conquista); font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); }
 .carreira-rotulo { font-size: var(--fs-m); color: var(--txt-2); }
 .carreira-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.carreira-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--chip); border: 1px solid var(--borda-media); font-size: var(--fs-mini); color: var(--txt-3); }
+.carreira-chip { display: inline-block; padding: 2px 8px; border-radius: var(--raio-p); background: var(--chip); border: 1px solid var(--borda-media); font-size: var(--fs-mini); color: var(--txt-3); }
 .carreira-chip.atual { border-color: var(--ok-fundo); color: var(--ok); }
 .carreira-chip.ruim { border-color: var(--critico-borda); color: var(--critico); }
 .carreira-rep { display: block; min-width: 0; }
@@ -1936,7 +1985,7 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 .carreira-aprov-barra { display: block; height: 4px; border-radius: 2px; background: var(--neutro); overflow: hidden; margin-top: 4px; }
 .carreira-aprov-barra span { display: block; height: 100%; background: var(--ok); }
 .carreira-selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.carreira-selo { padding: 3px 9px; border-radius: 999px; background: var(--conquista-fundo); border: 1px solid var(--conquista-borda); color: var(--conquista); font-size: var(--fs-p); font-weight: 700; }
+.carreira-selo { padding: 3px 9px; border-radius: var(--raio-p); background: var(--conquista-fundo); border: 1px solid var(--conquista-borda); color: var(--conquista); font-size: var(--fs-p); font-weight: 700; }
 @media (max-width: 720px) {
   .carreira-heroi { grid-template-columns: auto 1fr; }
   .carreira-rep { grid-column: 1 / -1; }
@@ -1970,7 +2019,7 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 .plantao-selo { font-size: var(--fs-mini); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--atencao); }
 .plantao-item.grave .plantao-selo, .plantao-item.tragedia .plantao-selo { color: var(--critico); }
 .plantao-clube { font-weight: 700; font-size: var(--fs-p); }
-.plantao-meu { font-size: var(--fs-mini); padding: 1px 6px; border-radius: 999px; background: var(--acao); color: var(--acao-txt); font-weight: 700; }
+.plantao-meu { font-size: var(--fs-mini); padding: 1px 6px; border-radius: var(--raio-p); background: var(--acao); color: var(--acao-txt); font-weight: 700; }
 .plantao-quando { margin-left: auto; font-size: var(--fs-mini); }
 .plantao-titulo { font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); margin-top: 4px; }
 .plantao-ondas { padding: 10px 20px; background: var(--painel-alto); border-bottom: 1px solid var(--borda); display: grid; gap: 6px; }

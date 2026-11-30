@@ -114,6 +114,17 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     return `${plural(js.length, 'marcado')} · folha ${dinheiro(folha)} por mes · valor somado ${dinheiro(valor)}`
   }, [tela.jogadores, marcados])
 
+  // Jogo e Mercado so falam quando ha o que dizer (lesao, selecao, suspensao,
+  // a venda): sem nenhuma linha com texto a coluna sai, em vez de uma faixa vazia
+  const colunas = useMemo(
+    () => COLUNAS.filter((c) => {
+      if (c.chave === 'jogo') return tela.jogadores.some((j) => j.jogo)
+      if (c.chave === 'mercado') return tela.jogadores.some((j) => j.mercado)
+      return true
+    }),
+    [tela.jogadores],
+  )
+
   const ids = [...marcados]
   const nenhum = ids.length === 0
   // emprestado aqui nao conta: o contrato dele e com o dono
@@ -125,7 +136,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
 
       <section className="painel painel-lista">
         <Grade
-          colunas={COLUNAS}
+          colunas={colunas}
           itens={tela.jogadores}
           idDe={(j) => j.id}
           classeDe={(j) => (j.estado === 'critico' ? 'linha-critica' : '')}

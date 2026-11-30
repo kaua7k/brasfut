@@ -319,7 +319,7 @@ body .dlg-sub { font-size: var(--fs-p); color: var(--txt-3); margin-top: 4px; li
 body .dlg-selo {
   flex: none;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--raio-p);
   background: var(--acao-marcada);
   border: 1px solid var(--acao-linha);
   color: var(--branco);
