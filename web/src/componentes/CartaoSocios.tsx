@@ -192,8 +192,8 @@ export function CartaoSocios({ socios: s, ocupado, aoAplicar }: Props) {
 
         {mudou && sobe && (
           <p className="socios-aviso">
-            Subir a mensalidade faz metade da saída de sócios acontecer na hora. O resto vem semana a semana, e
-            voltar atrás não traz ninguém de volta de uma vez.
+            Subir a mensalidade tira na hora metade dos sócios que passariam a sair. O resto vai saindo semana a
+            semana, e baixar de novo não traz ninguém de volta de uma vez.
           </p>
         )}
       </form>
