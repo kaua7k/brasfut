@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Celular A · Mosaico</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0a0e14;font-family:'Manrope',system-ui,sans-serif;color:#eef2f7;}
+a{color:#5aa9ff;}a:hover{color:#ffffff;}
+.cd{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+.aba{height:44px;display:flex;align-items:center;padding:0 14px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8593a6;border-bottom:3px solid transparent;white-space:nowrap;flex:none;}
+.aba.ativa{color:#ffffff;border-bottom-color:#5aa9ff;}
+.tile{background:#121a25;border:1px solid #1f2b3b;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);}
+.tile.foco{border-color:#5aa9ff;box-shadow:inset 0 0 0 1px #5aa9ff;background:#142133;}
+.rot{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8593a6;}
+.bt{height:48px;border-radius:4px;border:1px solid #2a3a50;background:#121a25;color:#eef2f7;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+.bt-acao{background:#2f6fed;border-color:#2f6fed;color:#ffffff;}
+.forma{width:22px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:#0a0e14;}
+.mini{width:92px;height:128px;position:relative;clip-path:polygon(14% 0,86% 0,100% 7%,100% 89%,50% 100%,0 89%,0 7%);color:#2a1f05;display:flex;flex-direction:column;align-items:center;padding-top:12px;box-sizing:border-box;background:linear-gradient(160deg,#f8e7ad 0%,#e2b85a 45%,#b8872c 100%);}
+</style>
+</helmet>
+
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0a0e14;overflow:hidden;">
+  <header style="height:60px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;background:#0e141d;">
+    <svg width="30" height="33" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="#000000" stroke="#ffffff" stroke-width="1.2"/><path d="M12 7.5l1.5 3.9h4.1l-3.3 2.5 1.2 4-3.5-2.4-3.5 2.4 1.2-4-3.3-2.5h4.1z" fill="#ffffff"/></svg>
+    <div style="flex-grow:1;min-width:0;">
+      <h1 class="cd" style="margin:0;font-size:22px;font-weight:700;line-height:1;">Botafogo</h1>
+      <div style="font-size:11px;color:#8593a6;font-weight:600;">Semana 12 de 38 · 3º</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.07em;color:#8593a6;">CAIXA</div>
+      <div class="cd" style="font-size:17px;font-weight:700;">R$ 30,9 mi</div>
+    </div>
+  </header>
+  <nav aria-label="Telas do jogo" style="flex:none;display:flex;overflow:hidden;background:#0e141d;border-bottom:1px solid #1f2b3b;padding:0 4px;">
+    <span class="aba ativa">Central</span><span class="aba">Elenco</span><span class="aba">Transferências</span><span class="aba">Competições</span>
+  </nav>
+
+  <main style="flex-grow:1;min-height:0;overflow:hidden;padding:12px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;gap:10px;">
+    <section class="tile foco" style="grid-column:1 / span 2;">
+      <div style="display:flex;align-items:center;gap:8px;"><span class="rot" style="color:#5aa9ff;">Próximo · Rodada 12</span><span class="cd" style="font-size:12px;font-weight:700;color:#fbbf24;border:1px solid #5a4a1f;padding:1px 6px;border-radius:3px;">Clássico</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;">
+          <svg width="56" height="61" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="#000000" stroke="#ffffff" stroke-width="1"/><path d="M12 7.5l1.5 3.9h4.1l-3.3 2.5 1.2 4-3.5-2.4-3.5 2.4 1.2-4-3.3-2.5h4.1z" fill="#ffffff"/></svg>
+          <span class="cd" style="font-size:18px;font-weight:700;">Botafogo</span>
+        </div>
+        <div style="text-align:center;"><div class="cd" style="font-size:30px;font-weight:700;color:#3d4f66;">VS</div><div style="font-size:11px;color:#8593a6;">em casa</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;">
+          <svg width="56" height="61" viewBox="0 0 24 26" aria-hidden="true"><defs><linearGradient id="flaMA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4161c"/><stop offset=".2" stop-color="#c4161c"/><stop offset=".2" stop-color="#111111"/><stop offset=".4" stop-color="#111111"/><stop offset=".4" stop-color="#c4161c"/><stop offset=".6" stop-color="#c4161c"/><stop offset=".6" stop-color="#111111"/><stop offset=".8" stop-color="#111111"/><stop offset=".8" stop-color="#c4161c"/><stop offset="1" stop-color="#c4161c"/></linearGradient></defs><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="url(#flaMA)" stroke="#ffffff" stroke-width="1"/></svg>
+          <span class="cd" style="font-size:18px;font-weight:700;">Flamengo</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#b9c3d0;"><span>Ataque <strong style="color:#4ade80;">71,4</strong> x 68,2</span><span>Defesa <strong style="color:#f87171;">69,0</strong> x 72,5</span></div>
+      <div style="display:flex;gap:4px;margin-top:10px;"><span class="forma" style="background:#4ade80;">V</span><span class="forma" style="background:#4ade80;">V</span><span class="forma" style="background:#c9d1db;">E</span><span class="forma" style="background:#f87171;">D</span><span class="forma" style="background:#4ade80;">V</span></div>
+    </section>
+
+    <section class="tile" style="align-items:center;">
+      <span class="rot" style="align-self:flex-start;">Destaque</span>
+      <div class="mini" style="margin-top:8px;"><span class="cd" style="font-size:30px;font-weight:700;line-height:1;">78</span><span class="cd" style="font-size:13px;font-weight:700;">ATA</span><span class="cd" style="font-size:14px;font-weight:700;margin-top:auto;margin-bottom:22px;">Cabral</span></div>
+      <span style="font-size:11px;color:#b9c3d0;margin-top:6px;">7 gols · 2 assist.</span>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <section class="tile">
+        <span class="rot">Série A</span>
+        <div class="cd" style="font-size:32px;font-weight:700;line-height:1;margin-top:4px;">3º</div>
+        <span style="font-size:11px;color:#b9c3d0;">24 pts · líder tem 27</span>
+      </section>
+      <section class="tile">
+        <span class="rot">Diretoria</span>
+        <div class="cd" style="font-size:32px;font-weight:700;line-height:1;margin-top:4px;color:#4ade80;">72 <span style="font-size:15px;">▲ +6</span></div>
+        <span style="font-size:11px;color:#b9c3d0;">meta top 4</span>
+      </section>
+    </div>
+
+    <section class="tile">
+      <span class="rot">Escalação</span>
+      <div style="font-size:12px;color:#4ade80;font-weight:700;margin-top:6px;">XI pronto · 4-3-3</div>
+    </section>
+    <section class="tile">
+      <span class="rot">Transferências</span>
+      <div style="font-size:12px;color:#b9c3d0;margin-top:6px;">1 proposta por Ferraresi</div>
+    </section>
+  </main>
+
+  <div style="flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px 16px 16px 16px;background:#0e141d;border-top:1px solid #1f2b3b;">
+    <button type="button" class="bt">Avançar</button>
+    <button type="button" class="bt bt-acao">Jogar x Flamengo</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

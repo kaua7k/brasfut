@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Celular · dia de jogo · Copa do Brasil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0a0e14;font-family:'Manrope',system-ui,sans-serif;color:#eef2f7;}
+a{color:#5aa9ff;}a:hover{color:#ffffff;}
+.cd{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+.aba{height:44px;display:flex;align-items:center;padding:0 14px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8593a6;border-bottom:3px solid transparent;white-space:nowrap;flex:none;}
+.aba.ativa{color:#ffffff;border-bottom-color:#5aa9ff;}
+.bt{height:48px;border-radius:4px;border:1px solid #2a3a50;background:#121a25;color:#eef2f7;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+.bt-acao{background:#2f6fed;border-color:#2f6fed;color:#ffffff;}
+.tile{width:170px;flex:none;background:#121a25;border:1px solid #1f2b3b;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;box-sizing:border-box;}
+.rot{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8593a6;}
+.perna{flex:1;background:rgba(6,14,32,.8);border:1px solid #2a3a62;border-radius:3px;padding:6px 10px;}
+.passo{flex:1;height:5px;border-radius:2px;}
+</style>
+</helmet>
+
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0a0e14;overflow:hidden;">
+  <header style="height:60px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;background:#0e141d;">
+    <svg width="30" height="33" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="#000000" stroke="#ffffff" stroke-width="1.2"/><path d="M12 7.5l1.5 3.9h4.1l-3.3 2.5 1.2 4-3.5-2.4-3.5 2.4 1.2-4-3.3-2.5h4.1z" fill="#ffffff"/></svg>
+    <div style="flex-grow:1;min-width:0;">
+      <h1 class="cd" style="margin:0;font-size:22px;font-weight:700;line-height:1;">Botafogo</h1>
+      <div style="font-size:11px;color:#8593a6;font-weight:600;">Semana 14 de 38</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.07em;color:#8593a6;">CAIXA</div>
+      <div class="cd" style="font-size:17px;font-weight:700;">R$ 32,1 mi</div>
+    </div>
+  </header>
+  <nav aria-label="Telas do jogo" style="flex:none;display:flex;overflow:hidden;background:#0e141d;border-bottom:1px solid #1f2b3b;padding:0 4px;">
+    <span class="aba ativa">Central</span><span class="aba">Elenco</span><span class="aba">Transferências</span><span class="aba">Competições</span>
+  </nav>
+
+  <section style="flex:none;border-bottom:3px solid #facc15;background:linear-gradient(115deg,#0b1a3a 0 72%,#facc15 72% 73.5%,#0b1a3a 73.5% 100%);">
+    <div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;background:rgba(4,10,24,.7);border-bottom:1px solid #2a3a62;">
+      <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0b1a3a" stroke="#facc15" stroke-width="3"/><path d="M16 12h16v6a8 8 0 0 1-16 0z" fill="#facc15"/><rect x="22" y="26" width="4" height="6" fill="#facc15"/><rect x="18" y="32" width="12" height="3" fill="#facc15"/></svg>
+      <span class="cd" style="font-size:18px;font-weight:700;">Copa do Brasil</span>
+      <span class="cd" style="font-size:14px;font-weight:700;color:#facc15;margin-left:auto;">3ª fase de 6</span>
+    </div>
+    <div style="display:flex;gap:3px;padding:8px 14px 0 14px;"><span class="passo" style="background:#facc15;"></span><span class="passo" style="background:#facc15;"></span><span class="passo" style="background:#8a6d0c;"></span><span class="passo" style="background:#1f2b4b;"></span><span class="passo" style="background:#1f2b4b;"></span><span class="passo" style="background:#1f2b4b;"></span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px 18px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;">
+        <svg width="64" height="70" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="#000000" stroke="#ffffff" stroke-width="1"/><path d="M12 7.5l1.5 3.9h4.1l-3.3 2.5 1.2 4-3.5-2.4-3.5 2.4 1.2-4-3.3-2.5h4.1z" fill="#ffffff"/></svg>
+        <span class="cd" style="font-size:18px;font-weight:700;">Botafogo</span>
+      </div>
+      <div style="text-align:center;">
+        <div class="cd" style="font-size:12px;font-weight:700;color:#93a3c8;">Agregado</div>
+        <div class="cd" style="font-size:38px;font-weight:700;line-height:1;color:#facc15;">0 – 0</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;">
+        <svg width="64" height="70" viewBox="0 0 24 26" aria-hidden="true"><defs><linearGradient id="juvC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f7a3a"/><stop offset=".5" stop-color="#0f7a3a"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="url(#juvC)" stroke="#ffffff" stroke-width="1"/><text x="12" y="15.5" text-anchor="middle" font-family="sans-serif" font-size="5.5" font-weight="700" fill="#0b3d1e">JUV</text></svg>
+        <span class="cd" style="font-size:18px;font-weight:700;">Juventude</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;padding:6px 14px 14px 14px;">
+      <div class="perna"><div class="cd" style="font-size:12px;font-weight:700;color:#facc15;">Ida · em casa</div><div style="font-size:11px;color:#c3cde6;">Nilton Santos</div></div>
+      <div class="perna"><div class="cd" style="font-size:12px;font-weight:700;color:#facc15;">Volta · fora</div><div style="font-size:11px;color:#c3cde6;">Caxias do Sul</div></div>
+    </div>
+    <div style="font-size:12px;color:#c3cde6;padding:0 14px 12px 14px;">Passar vale <strong style="color:#eef2f7;">R$ 3,4 mi</strong> · 4ª fase na semana 19</div>
+  </section>
+
+  <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px 16px;">
+    <span class="cd" style="font-size:18px;font-weight:700;">Antes do jogo</span>
+    <span style="font-size:11px;color:#8593a6;">deslize →</span>
+  </div>
+  <div style="flex-grow:1;min-height:0;display:flex;gap:10px;padding:0 16px 12px 16px;overflow:hidden;">
+    <section class="tile" style="border-color:#fbbf24;background:#1d1a10;">
+      <span class="rot" style="color:#fbbf24;">Semana com 3 jogos</span>
+      <div style="font-size:12px;color:#b9c3d0;margin-top:6px;line-height:1.4;">Ida, volta e Série A. Edenilson chega com 58 de físico.</div>
+      <span class="cd" style="font-size:13px;font-weight:700;color:#fbbf24;margin-top:auto;padding-top:8px;">Rodízio →</span>
+    </section>
+    <section class="tile">
+      <span class="rot">Seu XI</span>
+      <div style="font-size:12px;color:#4ade80;font-weight:700;margin-top:6px;">pronto · 4-3-3</div>
+      <div style="font-size:12px;color:#b9c3d0;">automático</div>
+      <span class="cd" style="font-size:13px;font-weight:700;color:#5aa9ff;margin-top:auto;padding-top:8px;">Escalação →</span>
+    </section>
+    <section class="tile" style="width:120px;">
+      <span class="rot">Chave</span>
+    </section>
+  </div>
+
+  <div style="flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:10px;padding:10px 16px 16px 16px;background:#0e141d;border-top:1px solid #1f2b3b;">
+    <button type="button" class="bt">Sem assistir</button>
+    <button type="button" class="bt bt-acao">Jogar a ida ao vivo</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
