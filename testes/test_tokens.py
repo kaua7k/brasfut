@@ -24,6 +24,8 @@ ESTILO = re.compile(r"style=\{\{(.*?)\}\}", re.S)
 
 # os refinos por grupo de telas seguem as mesmas regras de base.css
 EXTRAS = sorted(glob.glob(os.path.join(RAIZ, "web", "src", "estilo", "telas-*.css")))
+# pecas.css (carta, avatar, competicoes) e vitrine.css (so dev) seguem a mesma regra
+EXTRAS += [os.path.join(RAIZ, "web", "src", "estilo", n) for n in ("pecas.css", "vitrine.css")]
 
 
 def _css():
@@ -61,6 +63,9 @@ class TestTokens(unittest.TestCase):
     def test_todo_token_usado_existe(self):
         raiz, corpo = _css()
         definidos = set(re.findall(r"--([\w-]+):", raiz))
+        # propriedade local de uma regra (a pele da competicao escolhe --c, --f)
+        # tambem conta: o que nao pode e usar nome que ninguem define
+        definidos |= set(re.findall(r"(?<![\w-])--([\w-]+)\s*:", _sem_comentario(corpo)))
         usados = set(re.findall(r"var\(--([\w-]+)\)", corpo))
         for caminho in TSX:
             with open(caminho, encoding="utf-8") as f:
