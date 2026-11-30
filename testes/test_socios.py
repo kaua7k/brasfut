@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 """Socios reagem a resultado e ao preco da mensalidade (contrato socios 1127).
 
+Divisao dos testes: test_socios_preco.py (motor) cobre a regra unitaria
+(faixa, saida imediata, limites semanais, IA, eventos, painel); a rota POST e o
+painel na tela ficam em test_api_mensalidade.py (web). Aqui ficam so o que os
+dois nao cobrem: ida e volta do save, curva monotona, tendencia, IA ao longo de
+semanas reais pela API, temporada inteira (acesso/rebaixamento/campeao/piso e
+teto) e o POST persistindo no save.
+
 Escrito contra o contrato, antes do motor: ate a entrega do branch do motor,
 varios testes falham de proposito. Nao fixa numero de calibracao (o Design
 ainda ajusta): testa direcao e limites, lendo as constantes do motor quando o
@@ -86,14 +93,10 @@ class TestMigracao(Base):
         for c in clubes_br(novo):
             self.assertEqual(c["mensalidade"], referencia(c), "migracao: referencia da divisao")
             self.assertIsInstance(c["mensalidade"], int)
-            self.assertEqual(c["socios_base"], c["socios"], "migracao: socios_base = socios")
+            lo, hi = eng.limites_base_socios(c)
+            self.assertEqual(c["socios_base"], max(lo, min(hi, c["socios"])),
+                             "migracao: socios_base = socios, preso entre piso e teto")
             self.assertIsInstance(c["socios_base"], int)
-
-    def test_carreira_nova_ja_nasce_com_os_campos(self):
-        G = mundo_novo(1128)
-        for c in clubes_br(G):
-            self.assertIn("mensalidade", c)
-            self.assertIn("socios_base", c)
 
     def test_salvar_e_carregar_preservam_os_campos(self):
         G = mundo_novo(1129)
@@ -119,21 +122,6 @@ class TestPainelEFaixa(Base):
         cls.G = mundo_novo(1130)
         cls.c = cls.G["clubes"][cls.G["clube"]]
 
-    def test_painel_tem_todas_as_chaves_e_curva_de_7_pontos(self):
-        p = eng.socios_painel(self.G, self.c)
-        for chave in CHAVES_PAINEL:
-            self.assertIn(chave, p)
-        self.assertEqual(len(p["curva"]), 7)
-        for ponto in p["curva"]:
-            self.assertEqual(set(ponto), {"mensalidade", "alvo", "receita_mes"})
-        self.assertIn(p["tendencia"], ("sobe", "cai", "estavel"))
-        self.assertIsInstance(p["causas"], list)
-        self.assertEqual(p["referencia"], referencia(self.c))
-        self.assertAlmostEqual(p["min"], FAIXA_MIN * p["referencia"], delta=1)
-        self.assertAlmostEqual(p["max"], FAIXA_MAX * p["referencia"], delta=1)
-        self.assertEqual(p["curva"][0]["mensalidade"], p["min"])
-        self.assertEqual(p["curva"][-1]["mensalidade"], p["max"])
-
     def test_preco_maior_alvo_menor_e_receita_por_socio_maior(self):
         curva = eng.socios_painel(self.G, self.c)["curva"]
         precos = [x["mensalidade"] for x in curva]
@@ -146,29 +134,11 @@ class TestPainelEFaixa(Base):
             if x["alvo"]:
                 self.assertAlmostEqual(x["receita_mes"] / x["alvo"], x["mensalidade"], delta=1)
 
-    def test_definir_mensalidade_prende_na_faixa_e_devolve_int_e_str(self):
-        ref = referencia(self.c)
-        lo, hi = round(FAIXA_MIN * ref), round(FAIXA_MAX * ref)
-        for pedido, esperado in ((10 ** 6, hi), (0, lo), (-50, lo), (ref, ref)):
-            G = mundo_novo(1131)
-            c = G["clubes"][G["clube"]]
-            aplicado, recado = eng.definir_mensalidade(G, c, pedido)
-            self.assertIsInstance(aplicado, int)
-            self.assertIsInstance(recado, str)
-            self.assertAlmostEqual(aplicado, esperado, delta=1, msg="pedido %s" % pedido)
-            self.assertEqual(c["mensalidade"], aplicado)
-
     def test_socios_mensal_usa_a_mensalidade_do_clube(self):
         G = mundo_novo(1132)
         c = G["clubes"][G["clube"]]
         c["mensalidade"] = 77
         self.assertEqual(eng.socios_mensal(c), c["socios"] * 77)
-
-    def test_clube_de_fora_sem_painel_e_sem_mensalidade_de_socio(self):
-        G = mundo_novo(1133)
-        fora = clube_de_fora(G)
-        self.assertIsNone(eng.socios_painel(G, fora))
-        self.assertEqual(eng.socios_mensal(fora), 0)
 
 
 class TestSaidaImediataEConvergencia(Base):
@@ -177,62 +147,6 @@ class TestSaidaImediataEConvergencia(Base):
         c = G["clubes"][G["clube"]]
         c["socios"] = int(eng.socios_painel(G, c)["alvo"])  # parte do equilibrio na referencia
         return G, c
-
-    def test_subir_o_preco_tira_socios_na_hora(self):
-        G, c = self._equilibrado(1140)
-        antes = c["socios"]
-        eng.definir_mensalidade(G, c, round(FAIXA_MAX * referencia(c)))
-        self.assertLess(c["socios"], antes, "subir o preco nao tem saida imediata")
-        self.assertGreater(c["socios"], 0)
-
-    def test_descer_o_preco_nao_traz_socios_na_hora(self):
-        G, c = self._equilibrado(1141)
-        antes = c["socios"]
-        eng.definir_mensalidade(G, c, round(FAIXA_MIN * referencia(c)))
-        self.assertEqual(c["socios"], antes, "entrada so vem aos poucos, nunca de uma vez")
-
-    def test_anti_ciclo_sobe_embolsa_baixa_nao_devolve_os_socios(self):
-        G, c = self._equilibrado(1142)
-        antes = c["socios"]
-        ref = referencia(c)
-        eng.definir_mensalidade(G, c, round(FAIXA_MAX * ref))
-        eng.definir_mensalidade(G, c, ref)
-        self.assertLess(c["socios"], antes)
-
-    def test_semana_respeita_limite_de_saida(self):
-        G, c = self._equilibrado(1143)
-        eng.definir_mensalidade(G, c, round(FAIXA_MAX * referencia(c)))
-        for _ in range(6):
-            antes = c["socios"]
-            eng.economia_semanal(G)
-            self.assertGreaterEqual(c["socios"], int(antes * (1 - SAIDA_SEMANAL)) - 1,
-                                    "saiu mais que o limite semanal")
-            self.assertLessEqual(c["socios"], antes, "preco alto demais: ninguem entra")
-
-    def test_semana_respeita_limite_de_entrada(self):
-        G, c = self._equilibrado(1144)
-        eng.definir_mensalidade(G, c, round(FAIXA_MIN * referencia(c)))
-        subiu = False
-        for _ in range(6):
-            antes = c["socios"]
-            eng.economia_semanal(G)
-            self.assertLessEqual(c["socios"], int(antes * (1 + ENTRADA_SEMANAL)) + 1,
-                                 "entrou mais que o limite semanal")
-            self.assertGreaterEqual(c["socios"], antes)
-            subiu = subiu or c["socios"] > antes
-        self.assertTrue(subiu, "preco baixo e ninguem entrou em 6 semanas")
-
-    def test_historico_so_do_clube_do_jogador_e_com_20_semanas_no_maximo(self):
-        G, c = self._equilibrado(1145)
-        for _ in range(25):
-            eng.economia_semanal(G)
-            G["semana_abs"] = G.get("semana_abs", 0) + 1
-        self.assertLessEqual(len(c["socios_hist"]), 20)
-        self.assertGreater(len(c["socios_hist"]), 0)
-        for par in c["socios_hist"]:
-            self.assertEqual(len(par), 2)
-        ia = clube_ia(G)
-        self.assertFalse(ia.get("socios_hist"), "historico e so do clube do jogador")
 
     def test_painel_fala_a_verdade_da_tendencia(self):
         G, c = self._equilibrado(1146)
@@ -328,33 +242,6 @@ class TestAPI(Base):
         super().setUpClass()
         cls.G = mundo_novo(1170)
         cls.c = cls.G["clubes"][cls.G["clube"]]
-
-    def test_get_financas_traz_socios(self):
-        tela = apoio.chamar("GET", "/api/financas")["tela"]
-        self.assertIn("socios", tela)
-        for chave in CHAVES_PAINEL:
-            self.assertIn(chave, tela["socios"])
-        self.assertEqual(len(tela["socios"]["curva"]), 7)
-
-    def test_post_mensalidade_aplica_e_devolve_recado_e_tela(self):
-        ref = referencia(self.c)
-        alvo = ref + 4
-        r = apoio.chamar("POST", "/api/financas/mensalidade", {"valor": alvo})
-        self.assertIsInstance(r["recado"], str)
-        self.assertTrue(r["recado"])
-        self.assertEqual(self.c["mensalidade"], alvo)
-        self.assertEqual(r["tela"]["socios"]["mensalidade"], alvo)
-
-    def test_post_mensalidade_prende_na_faixa(self):
-        ref = referencia(self.c)
-        r = apoio.chamar("POST", "/api/financas/mensalidade", {"valor": 10 ** 6})
-        self.assertAlmostEqual(r["tela"]["socios"]["mensalidade"], FAIXA_MAX * ref, delta=1)
-        r = apoio.chamar("POST", "/api/financas/mensalidade", {"valor": 1})
-        self.assertAlmostEqual(r["tela"]["socios"]["mensalidade"], FAIXA_MIN * ref, delta=1)
-
-    def test_post_mensalidade_valida_inteiro(self):
-        for corpo in ({}, {"valor": "abc"}, {"valor": None}, {"valor": [1]}, {"valor": {}}):
-            apoio.chamar("POST", "/api/financas/mensalidade", corpo, status=400)
 
     def test_post_mensalidade_persiste_no_save(self):
         apoio.chamar("POST", "/api/financas/mensalidade", {"valor": referencia(self.c) + 2})
