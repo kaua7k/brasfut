@@ -1268,7 +1268,7 @@ def ver_estadio(_corpo):
 def _inteiro(corpo, campo, nome):
     try:
         return int(corpo.get(campo))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # None, "abc", NaN, Infinity, 1e999
         raise ErroDeUso("%s precisa ser um numero inteiro" % nome)
 
 

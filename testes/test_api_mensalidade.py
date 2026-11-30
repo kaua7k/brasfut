@@ -63,6 +63,13 @@ class TestApiMensalidade(unittest.TestCase):
             r = apoio.chamar("POST", "/api/financas/mensalidade", {"valor": lixo}, status=400)
             self.assertIn("erro", r)
 
+    def test_numero_que_nao_cabe_e_400_e_nao_500(self):
+        # json.loads aceita 1e999, Infinity e NaN: viram float nao finito
+        for rota, campo in (("/api/financas/mensalidade", "valor"), ("/api/estadio/preco", "preco")):
+            for lixo in (float("inf"), float("-inf"), float("nan"), 1e999):
+                r = apoio.chamar("POST", rota, {campo: lixo}, status=400)
+                self.assertIn("erro", r)
+
     def test_clube_mostra_a_mensalidade(self):
         info = {i["nome"]: i["valor"] for i in apoio.chamar("GET", "/api/clube/ficha")["tela"]["info"]}
         self.assertIn("mensalidade", info["Socios"])
