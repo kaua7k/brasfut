@@ -357,7 +357,8 @@ def ate_o_jogo(corpo):
             recado = "Andou %s sem achar jogo do seu time." % eng.plural(semanas, "semana")
         return {"semanas": semanas, "parou": motivo, "recado": recado, "encerrada": encerrada,
                 "painel": dto.painel(), "cabecalho": dto.cabecalho(G),
-                "pendencia": SESSAO.pendencia, "plantao": plantao}
+                "pendencia": SESSAO.pendencia, "plantao": plantao,
+                "ondas_caos": dto.ondas_caos(G)}
 
 
 @rota("POST", "/api/partida/segundo-tempo")
@@ -445,8 +446,9 @@ def _avancar_agora(G, corpo):
             fora["painel"] = dto.painel()
         fora["cabecalho"] = dto.cabecalho(G)
         fora["pendencia"] = SESSAO.pendencia
-        # modo caos: os plantoes desta semana, para a tela abrir o boletim
+        # modo caos: os plantoes desta semana e ondas ativas, para a tela abrir o boletim
         fora["plantao"] = list((G.get("caos") or {}).get("plantao") or []) if eng.modo_caos(G) else []
+        fora["ondas_caos"] = dto.ondas_caos(G)
         return fora
 
 

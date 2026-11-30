@@ -50,6 +50,7 @@ import type {
   OpcoesCarreira,
   SlotSave,
   EventoCaos,
+  OndaCaos,
   RespostaAvanco,
   Confirmar,
   DadosPainel,
@@ -110,6 +111,7 @@ export function App() {
   const [versao, setVersao] = useState('')
   const [slots, setSlots] = useState<SlotSave[]>([])
   const [plantao, setPlantao] = useState<EventoCaos[]>([])
+  const [ondasCaos, setOndasCaos] = useState<OndaCaos[]>([])
   const [jogo, setJogo] = useState<ModoJogo | null>(null)
   // muda a cada jogo da semana: a tela do jogo ao vivo recomeca do zero no proximo
   const [jogoN, setJogoN] = useState(0)
@@ -387,6 +389,7 @@ export function App() {
     setJogo(null)
     setPergunta(null)
     if (r.plantao?.length) setPlantao(r.plantao)
+    if (r.ondas_caos) setOndasCaos(r.ondas_caos)
     if (r.painel) setConteudo({ tipo: 'painel', dados: r.painel })
     if (r.resumo) setResumo(r.resumo)
     if (r.pendencia) setPendencia(r.pendencia)
@@ -474,6 +477,7 @@ export function App() {
       try {
         const r = await api.ateOJogo()
         if (r.plantao?.length) setPlantao(r.plantao)
+        if (r.ondas_caos) setOndasCaos(r.ondas_caos)
         setConteudo({ tipo: 'painel', dados: r.painel })
         if (r.pendencia) setPendencia(r.pendencia)
         setRecado(r.recado)
@@ -1032,10 +1036,11 @@ export function App() {
             setSimulando(false)
             irPara('escalacao')
           }}
-          aoFechar={(houve, p, eventos, recado) => {
+          aoFechar={(houve, p, eventos, recado, ondas) => {
             setSimulando(false)
             if (p) setPendencia(p)
             if (eventos?.length) setPlantao(eventos)
+            if (ondas) setOndasCaos(ondas)
             // o mundo andou: a tela de tras (e o topo) se refazem
             if (houve && conteudo) {
               if (conteudo.tipo === 'mercado') recarregarAtual()
@@ -1124,7 +1129,9 @@ export function App() {
         />
       )}
 
-      {plantao.length > 0 && !resumo && <Plantao eventos={plantao} aoFechar={() => setPlantao([])} />}
+      {plantao.length > 0 && !resumo && (
+        <Plantao eventos={plantao} ondas={ondasCaos} aoFechar={() => setPlantao([])} />
+      )}
       {jogo && (
         <JogoAoVivo
           modo={jogo}
