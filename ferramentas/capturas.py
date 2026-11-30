@@ -112,18 +112,20 @@ def abrir_carreira(url):
 ESPERAS = [12000, 25000, 40000]
 
 
-# o Edge headless nao abre janela menor que ~500 px de largura: o --screenshot
-# de 390x844 saia recortado na direita. Abaixo disto a foto vai pelo CDP, com
-# o viewport emulado de verdade (cdp_min.py), e a rolagem horizontal e medida
+# A foto vai pelo CDP (cdp_min.py), com o viewport emulado e esperando a tela
+# desenhar; a rolagem horizontal e medida. O --screenshot do Edge headless nao
+# abre janela menor que ~500 px (390x844 saia recortado na direita) e nao
+# espera a tela (em 1920/2560 saia a Abertura, mesmo repetindo)
 LARGURA_MINIMA_JANELA = 500
 PRONTA = ("!!document.querySelector('header.topo') && document.readyState=='complete' && "
           "!/abrindo o jogo/.test(document.body.innerText)")
-ROLAGEM_HORIZONTAL = {}  # arquivo -> px de rolagem horizontal da pagina (so nas fotos moveis)
+ROLAGEM_HORIZONTAL = {}  # arquivo -> px de rolagem horizontal da pagina
 
 
-def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
-    """Foto com viewport de celular emulado (mobile, 1x). `pronta` e o JS que
-    diz que a tela desenhou; sem ele o Edge fotografava a Abertura de passagem."""
+def _foto_cdp(edge, url, arquivo, w, h, espera, pronta):
+    """Foto pelo CDP, com o viewport emulado (mobile abaixo de 500 px, 1x). `pronta`
+    e o JS que diz que a tela desenhou: o --screenshot do Edge nao espera por isso
+    e fotografava a Abertura de passagem, sobretudo em 1920 e 2560."""
     import cdp_min
     if os.path.exists(arquivo):
         os.remove(arquivo)
@@ -137,7 +139,7 @@ def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
     try:
         cdp = cdp_min.conectar(porta)
         cdp.call("Page.enable")
-        cdp.viewport(int(w), int(h), True)
+        cdp.viewport(int(w), int(h), int(w) < LARGURA_MINIMA_JANELA)
         cdp.call("Page.navigate", url=url)
         cdp.esperar(pronta, espera / 1000.0)
         time.sleep(1.0)  # fontes e layout assentam
@@ -160,29 +162,8 @@ def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
 
 
 def _foto(edge, url, arquivo, w, h, espera, pronta=PRONTA):
-    """Uma foto; True se o arquivo saiu. O --timeout corta a espera quando a
-    pagina nunca fica ociosa (a Escalacao tem animacao infinita e segurava o
-    Edge para sempre)."""
-    if int(w) < LARGURA_MINIMA_JANELA:
-        return _foto_movel(edge, url, arquivo, w, h, espera, pronta)
-    if os.path.exists(arquivo):
-        os.remove(arquivo)
-    perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
-    try:
-        subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                        "--user-data-dir=" + perfil, "--window-size=%s,%s" % (w, h),
-                        "--virtual-time-budget=6000", "--timeout=%d" % espera,
-                        "--screenshot=" + arquivo, url],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=espera / 1000 + 60)
-    except subprocess.TimeoutExpired:
-        pass
-    # o Edge escreve o arquivo um pouco depois de sair
-    for _ in range(50):
-        if os.path.exists(arquivo):
-            break
-        time.sleep(0.1)
-    shutil.rmtree(perfil, ignore_errors=True)
-    return os.path.exists(arquivo)
+    """Uma foto; True se o arquivo saiu."""
+    return _foto_cdp(edge, url, arquivo, w, h, espera, pronta)
 
 
 def _grade(caminho, colunas=24, linhas=14):
