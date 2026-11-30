@@ -42,7 +42,7 @@ def _edge():
 
 def _copia_isolada():
     pasta = tempfile.mkdtemp(prefix="brasfut-cap-")
-    for nome in ("brasfut.py", "dados_mundo.py", "server.py", "brasfut_save.json"):
+    for nome in ("brasfut.py", "dados_mundo.py", "dados_clubes.py", "server.py", "brasfut_save.json"):
         origem = os.path.join(RAIZ, nome)
         if os.path.exists(origem):
             shutil.copy2(origem, pasta)
