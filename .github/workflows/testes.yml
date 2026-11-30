@@ -48,6 +48,10 @@ jobs:
       - name: Build
         working-directory: web
         run: npm run build
+      # orcamento de peso (gzip de web/dist): falha o job se passar de
+      # web/orcamento.json. Python stdlib; o runner ja traz o python3
+      - name: Orcamento de peso
+        run: python3 ferramentas/orcamento_peso.py
       # web/dist e versionado; aviso (nao erro) se o build do commit ficou velho
       - name: web/dist em dia?
         run: |
