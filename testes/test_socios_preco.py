@@ -271,15 +271,35 @@ class TestSociosPreco(unittest.TestCase):
         self.assertIsNone(eng.mensalidade_nova_divisao(self.G, c))
         self.assertEqual(c["mensalidade"], 50)
 
-    def test_mudou_de_divisao_jogador_fica_preso_na_faixa_com_aviso(self):
+    def test_mudou_de_divisao_jogador_mantem_a_proporcao_com_aviso(self):
         G = copy.deepcopy(self.G)
         meu = G["clubes"][G["clube"]]
-        meu["mensalidade"] = 50                   # maximo da Serie C
+        meu["mensalidade"] = 50                   # 2,5x da referencia da Serie C
+        n = meu["socios"]
         meu["divisao"] = "D"
-        aviso = eng.mensalidade_nova_divisao(G, meu)
-        self.assertEqual(meu["mensalidade"], 30)
-        self.assertIn("R$ 30", aviso)
+        aviso = eng.mensalidade_nova_divisao(G, meu, "C")
+        self.assertEqual(meu["mensalidade"], 30)  # 2,5x da referencia da D
+        self.assertEqual(meu["socios"], n)        # a razao nao mudou: ninguem sai na hora
+        self.assertIn("R$ 50 para R$ 30", aviso)
+        self.assertIn("mesma proporcao", aviso)
         self.assertIn(aviso, G["noticias"][-1])
+
+    def test_b_c_d_na_referencia_termina_na_referencia_da_d(self):
+        G = copy.deepcopy(self.G)
+        meu = G["clubes"][G["clube"]]
+        meu["divisao"], meu["mensalidade"] = "B", 30
+        for de, para in (("B", "C"), ("C", "D")):
+            meu["divisao"] = para
+            eng.mensalidade_nova_divisao(G, meu, de)
+        self.assertEqual(meu["mensalidade"], eng.MENSALIDADE_SOCIO["D"])
+
+    def test_subindo_a_proporcao_acompanha(self):
+        G = copy.deepcopy(self.G)
+        meu = G["clubes"][G["clube"]]
+        meu["divisao"], meu["mensalidade"] = "D", 18      # 1,5x
+        meu["divisao"] = "C"
+        eng.mensalidade_nova_divisao(G, meu, "D")
+        self.assertEqual(meu["mensalidade"], 30)          # 1,5x de 20
 
     # --- painel ------------------------------------------------------------
 

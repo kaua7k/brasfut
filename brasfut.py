@@ -4816,7 +4816,7 @@ SOCIOS_SAIDA_IMEDIATA = 0.5          # subiu o preco: sai na hora esta fracao do
 # base e alvo, em multiplos de demanda_torcida(c). A base fica em [piso, teto];
 # o alvo (com preco e momento) em [ALVO_PISO x piso, ALVO_TETO x teto]
 SOCIOS_PISO = {"A": 0.25, "B": 0.25, "C": 0.35, "D": 0.50}
-SOCIOS_TETO = {"A": 1.1, "B": 1.5, "C": 3.0, "D": 4.0}
+SOCIOS_TETO = {"A": 1.1, "B": 1.5, "C": 2.5, "D": 3.0}
 SOCIOS_ALVO_PISO, SOCIOS_ALVO_TETO = 0.8, 1.2
 # a base anda na virada: as fracoes do ano SOMAM, com teto de +20% no ano
 SOCIOS_EVENTO = {"estadual": 0.04,   # estadual, regional e supercopa
@@ -5027,10 +5027,11 @@ def eventos_socios(G: Mundo, c, movimento: Optional[str] = None) -> List[str]:
     return causas
 
 
-def mensalidade_nova_divisao(G: Mundo, c) -> Optional[str]:
-    """Mudou de divisao: a IA volta para a referencia nova; o jogador fica com
-    o preco dele, preso na faixa nova (com aviso). A base volta para os
-    limites da serie nova. Devolve o aviso, se houver."""
+def mensalidade_nova_divisao(G: Mundo, c, divisao_antes: Optional[str] = None) -> Optional[str]:
+    """Mudou de divisao: a IA volta para a referencia nova; o jogador mantem a
+    mesma proporcao da referencia (2x na C vira 2x na D), presa na faixa nova,
+    com aviso. A razao nao muda, entao ninguem sai na hora. A base volta para
+    os limites da serie nova. Devolve o aviso, se houver."""
     garantir_socios(c)
     prender_base_socios(c)
     ref = mensalidade_referencia(c)
@@ -5039,13 +5040,10 @@ def mensalidade_nova_divisao(G: Mundo, c) -> Optional[str]:
         c["mensalidade"] = ref
         return None
     antes = mensalidade_de(c)
-    c["mensalidade"] = int(clamp(antes, lo, hi))
-    if c["mensalidade"] != antes:
-        aviso = ("Socios: na Serie %s a mensalidade vai de R$ %d a R$ %d (referencia R$ %d). "
-                 "A sua passou de R$ %d para R$ %d." % (c["divisao"], lo, hi, ref, antes, c["mensalidade"]))
-    else:
-        aviso = ("Socios: na Serie %s a referencia da mensalidade e R$ %d (faixa de R$ %d a R$ %d). "
-                 "A sua continua em R$ %d." % (c["divisao"], ref, lo, hi, antes))
+    ref_antes = int(MENSALIDADE_SOCIO.get(divisao_antes or "", 0)) or ref
+    c["mensalidade"] = int(clamp(int(round(antes / float(ref_antes) * ref)), lo, hi))
+    aviso = ("Socios: mensalidade passa de R$ %d para R$ %d (mesma proporcao da referencia "
+             "da Serie %s, R$ %d)." % (antes, c["mensalidade"], c["divisao"], ref))
     noticia(G, aviso)
     return aviso
 
@@ -11175,10 +11173,11 @@ def encerrar_temporada(G: Mundo, resumo: Dict[str, Any]) -> Tuple[bool, Dict[str
     ok, msg = avaliar_diretoria(G, pos_final)
     resumo["diretoria"], resumo["diretoria_ok"] = msg, bool(ok)
 
-    mudou = {}
+    mudou, divisao_antes = {}, {}
     for cid, de, para in acesso_rebaixamento(G):
         subiu = "ABCD".index(para) < "ABCD".index(de)
         mudou[cid] = "acesso" if subiu else "rebaixamento"
+        divisao_antes[cid] = de
         if cid == G["clube"]:
             resumo["movimento"] = [mudou[cid], de, para]
     # socios: a base anda com os titulos e a mudanca de serie; o preco acompanha
@@ -11186,7 +11185,7 @@ def encerrar_temporada(G: Mundo, resumo: Dict[str, Any]) -> Tuple[bool, Dict[str
         if brasileiro(cl):
             eventos_socios(G, cl, mudou.get(cl["id"]))
             if cl["id"] in mudou:
-                mensalidade_nova_divisao(G, cl)     # o meu clube ganha o aviso
+                mensalidade_nova_divisao(G, cl, divisao_antes[cl["id"]])  # o meu ganha aviso
 
     # a sala de trofeus guarda a temporada; a reputacao do treinador anda
     marco(G, "%do lugar na %s, meta %s" % (
