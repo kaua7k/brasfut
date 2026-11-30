@@ -13,6 +13,7 @@ import type { Atalho, Leitura, Mesa as DadosMesa, PropostaMesa, TipoMesa } from 
 import { dinheiro } from '../formato'
 import { CampoDinheiro } from './CampoDinheiro'
 import { Escudo } from './Escudo'
+import { anunciarReforco } from '../momentos'
 
 interface Props {
   tipo: TipoMesa
@@ -117,7 +118,11 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
     try {
       const r = await api.propor(tipo, id, proposta)
       setMesa(r.mesa)
-      if (r.fechou) setFechou(r.recado)
+      if (r.fechou) {
+        setFechou(r.recado)
+        // compra, emprestimo ou livre: a carta do reforco
+        anunciarReforco(r.reforco)
+      }
     } catch (e) {
       setErro(e instanceof ErroDaApi ? e.message : String(e))
     } finally {

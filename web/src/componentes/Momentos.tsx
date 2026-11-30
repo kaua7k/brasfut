@@ -73,18 +73,20 @@ interface PropsGol extends OpcoesMomento {
   contra?: boolean
   autor?: string
   minuto?: number
+  /** 4x no jogo ao vivo: a faixa dura 0,7 s no lugar de 1,1 s, para nao empilhar */
+  curto?: boolean
 }
 
 /** A faixa "GOL" com o escudo e o placar que pulsa. Curta: 1,1 s, sem pegar o foco. */
-export function MomentoGol({ casa, fora, marcou, contra = false, autor, minuto, ...opcoes }: PropsGol) {
-  const alvo = useMomento<HTMLDivElement>('gol', opcoes, 1100, false)
+export function MomentoGol({ casa, fora, marcou, contra = false, autor, minuto, curto = false, ...opcoes }: PropsGol) {
+  const alvo = useMomento<HTMLDivElement>('gol', opcoes, curto ? 700 : 1100, false)
   const quem = marcou === 'casa' ? casa : fora
   const detalhe = [autor, minuto === undefined ? undefined : `${minuto}'`].filter(Boolean).join(' · ')
   return (
     <div className="mom mom-gol-camada">
       <div
         ref={alvo}
-        className={`mom-gol${contra ? ' contra' : ''}`}
+        className={`mom-gol${contra ? ' contra' : ''}${curto ? ' curto' : ''}`}
         role="status"
         aria-label={`Gol do ${quem.nome}. ${casa.nome} ${casa.gols} x ${fora.gols} ${fora.nome}`}
         onClick={opcoes.aoFechar}

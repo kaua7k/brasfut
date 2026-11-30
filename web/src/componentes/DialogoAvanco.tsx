@@ -16,6 +16,7 @@ import { plural } from '../formato'
 import { iconeDeEstado } from '../icones'
 import type { EventoCaos, OndaCaos, OpcaoAvanco, Paradas, Partida, Pendencia, RelatoSemana } from '../tipos'
 import { ResumoPartida } from './Partida'
+import { anunciarTitulos } from '../momentos'
 
 interface Props {
   /** houve = pelo menos uma semana andou; a tela de tras precisa se refazer. */
@@ -136,6 +137,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao }: Props) {
         // o Simular nao para por plantao: junta tudo e o boletim abre no fim
         if (r.plantao?.length) plantao.current = [...plantao.current, ...r.plantao]
         if (r.ondas_caos) ondas.current = r.ondas_caos
+        anunciarTitulos(r)
         // a janela abriu: a simulacao acaba aqui e o dialogo fecha - seguir
         // dali atravessava a janela inteira sem o tecnico ver
         if (r.janela_abriu) {

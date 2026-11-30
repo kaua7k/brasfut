@@ -15,6 +15,7 @@ import { Escudo } from './Escudo'
 import { DetalhePartida } from './Partida'
 import { DecisoesIntervalo } from './Intervalo'
 import { descreve, lancesDaPartida, type Lance } from './AoVivo'
+import { useGolDoJogo } from '../momentos'
 import type { Intervalo as DadosIntervalo, Lado, Partida, RespostaAvanco } from '../tipos'
 
 export type ModoJogo =
@@ -122,6 +123,8 @@ export function JogoAoVivo({ modo, ocupado, aoSegundoTempo, aoTerminar }: Props)
   const estado = gm > gs ? 'ok' : gm === gs ? 'atencao' : 'critico'
   const ultimoGol = [...vistos].reverse().find((l) => l.tipo === 'gol')
   const golAgora = !!ultimoGol && minuto - ultimoGol.minuto < 3 && !acabou
+  // a faixa de GOL do momento-chave: so um efeito e uma chamada ao store, nao mexe no relogio
+  useGolDoJogo({ lances, minuto, eu, times, velocidade: vel })
 
   const segundoTempo = async (tatica: string, trocas: [number, number][], desligar: boolean) => {
     const r = await aoSegundoTempo(tatica, trocas, desligar)
