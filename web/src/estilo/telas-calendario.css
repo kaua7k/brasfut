@@ -134,7 +134,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cal-detalhe { color: var(--fraco); }
 .cal-linha-adv { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pad-mini); min-width: 0; }
 .cal-adv {
   font-size: var(--fs-m);

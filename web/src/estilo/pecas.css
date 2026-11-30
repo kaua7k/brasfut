@@ -269,3 +269,36 @@
 }
 .comp-chip .comp-emb { flex: none; }
 .comp-chip-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- ligacao nas telas (fase 2) ---------- */
+
+.pele-nota { font-family: var(--titulo); font-weight: 700; font-size: var(--fs-m); letter-spacing: 0.04em; text-transform: uppercase; color: var(--txt); }
+
+/* chip dentro de texto corrido (noticia, manchete) e do calendario */
+.not-texto .comp-chip, .manchete-texto .comp-chip { margin-left: 8px; vertical-align: middle; }
+.noticia .quando .comp-chip { margin-right: 8px; }
+.cal-comp .comp-chip { max-width: 100%; }
+.placar-comp { display: block; margin-bottom: 3px; }
+.placar-comp .comp-chip { font-size: var(--fs-p); }
+.partida-topo .comp-chip { font-size: var(--fs-base); }
+
+/* Proximo jogo: a pele no topo do cartao e o corpo com o respiro de antes */
+.proximo-corpo { padding: var(--pad) 22px; }
+
+/* topo da aba Competicoes */
+.comp-topo { border-radius: var(--raio-m); overflow: hidden; margin-bottom: var(--pad-meio); }
+
+/* Destaques do elenco: tres cartas medias lado a lado */
+.destaques-cartas { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: var(--pad-meio); }
+.destaque-carta { display: flex; flex-direction: column; align-items: center; gap: var(--pad-mini); }
+.destaque-linha { font-size: var(--fs-mini); color: var(--txt-3); }
+
+/* carta grande no topo da ficha do jogador */
+.ficha-topo .carta-fut { margin-right: var(--pad-meio); }
+
+@media (max-width: 640px) {
+  /* celular: a carta grande vai em cima do nome, e o resto da ficha desce */
+  .modal-ficha .ficha-topo { flex-direction: column; align-items: center; text-align: center; }
+  .modal-ficha .ficha-topo .carta-fut { margin-right: 0; }
+  .modal-ficha .ficha-chips { justify-content: center; }
+}

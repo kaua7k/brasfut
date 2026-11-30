@@ -12,6 +12,7 @@ import { porque, AGUARDE } from '../motivo'
 import { useEffect, useState } from 'react'
 import { agrupar } from '../formato'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
+import { Pele } from '../componentes/Competicao'
 import { Grade, type Coluna } from '../componentes/Grade'
 import { LegendaZonas, MarcaZona } from '../componentes/Zona'
 import { iconeDeEstado } from '../icones'
@@ -343,6 +344,7 @@ function Grupos({ grupos, titulo, nota }: { grupos: GrupoCopa[]; titulo: string;
 
 // ======================================================================= tela
 export function Competicoes({ tela, ocupado, aoTrocar }: Props) {
+  const atual = tela.lista.find((c) => c.id === tela.alvo)
   const meus = tela.lista.filter((c) => c.meu)
   const outros = tela.lista.filter((c) => !c.meu)
   const alvoEOutro = outros.some((c) => c.id === tela.alvo)
@@ -387,6 +389,12 @@ export function Competicoes({ tela, ocupado, aoTrocar }: Props) {
             ))}
           </select>
         </label>
+      </div>
+
+      <div className="comp-topo">
+        <Pele chave={tela.detalhe.competicao_chave} titulo={atual?.nome}>
+          {atual && <span className="pele-nota">{atual.estado}</span>}
+        </Pele>
       </div>
 
       {tela.detalhe.tipo === 'pontos' ? <Pontos d={tela.detalhe} /> : <Copa d={tela.detalhe} />}

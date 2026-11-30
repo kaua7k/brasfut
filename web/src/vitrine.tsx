@@ -10,10 +10,12 @@ import './estilo/base.css'
 import './estilo/vitrine.css'
 import { Avatar } from './componentes/Avatar'
 import { CartaFut, type DadosCarta } from './componentes/CartaFut'
-import { Chip, Emblema, Pele, type ChaveCompeticao } from './componentes/Competicao'
+import { Chip, Emblema, Pele } from './componentes/Competicao'
 import { Escudo, guardarEscudos } from './componentes/Escudo'
+import { Ficha } from './componentes/Ficha'
+import { Calendario } from './telas/Calendario'
 import escudos from './vitrine-escudos.json'
-import type { DadosEscudo } from './tipos'
+import type { ChaveCompeticao, DadosEscudo, FichaJogador, TelaCalendario } from './tipos'
 
 const CLUBES = escudos as DadosEscudo[]
 
@@ -41,6 +43,37 @@ const COMPETICOES: ChaveCompeticao[] = [
 
 // ?w=390 trava a coluna em 390 px (o Edge headless nao encolhe a janela abaixo de ~500)
 const estreita = new URLSearchParams(location.search).get('w') === '390'
+
+
+// ?ver=ficha e ?ver=calendario: as telas ligadas as pecas, com dado de exemplo
+const FICHA = {
+  id: 1, nome: 'Rodrigo Alves', capitao: true, pode_capitao: false, observado: false, pode_observar: false,
+  pos: 'ATA', posicao_nome: 'Atacante', idade: 27, pais: 'BRA', teto: '84-88', cond: 91,
+  clube: CLUBES[0].nome, ovr: 84, papel: 'de referencia', olheiro: 'Potencial 84-88 (leitura do olheiro)',
+  notas: ['Finaliza bem com as duas pernas.'], situacao: '',
+  barras: [{ nome: 'Condicao', valor: 91 }, { nome: 'Forma', valor: 70 }, { nome: 'Moral', valor: 60 }, { nome: 'Entrosamento', valor: 40 }],
+  temporada: { j: 12, g: 9, a: 3, ca: 1, cv: 0 }, carreira: { j: 200, g: 90, tit: 180 }, premios: [],
+  convocacoes: null, moral_causas: [],
+  contrato: { anos: 3, salario: 'R$ 400 mil', valor: 'R$ 30 mi', emprestado_aqui: false, emp_pct: 100 },
+} as FichaJogador
+
+const jogo = (competicao_chave: ChaveCompeticao, competicao: string, detalhe: string, adversario: string) => ({
+  competicao_chave, competicao_formato: 'pontos' as const, comp: competicao, competicao, detalhe,
+  adversario_id: 1, adversario, mando: 'casa' as const, placar: null, resultado: null,
+})
+const CALENDARIO = {
+  cabecalho: {}, titulo: 'Calendario', subtitulo: 'Temporada 2026',
+  resumo: { agora: 'Semana 7', janela: 'fechada', janela_aberta: false, proximo: 'Serie A, rodada 7' },
+  blocos: [{
+    id: 'a', titulo: 'Temporada', subtitulo: 'jogos do clube',
+    semanas: [
+      { numero: 1, rotulo: 'Semana 1', atual: false, passada: true, janela: null, fifa: false, jogos: [jogo('estadual:RJ', 'Campeonato Carioca', 'rodada 1', 'Vasco da Gama')] },
+      { numero: 2, rotulo: 'Semana 2', atual: true, passada: false, janela: 'aberta', fifa: false, jogos: [jogo('serie-a', 'Brasileirao Serie A', 'rodada 7', 'Atletico-MG'), jogo('copa-do-brasil', 'Copa do Brasil', 'terceira fase, ida', 'Cruzeiro')] },
+      { numero: 3, rotulo: 'Semana 3', atual: false, passada: false, janela: null, fifa: true, jogos: [jogo('libertadores', 'Libertadores', 'oitavas de final', 'Boca')] },
+      { numero: 4, rotulo: 'Semana 4', atual: false, passada: false, janela: null, fifa: false, jogos: [jogo('copa-do-nordeste', 'Copa do Nordeste', 'quartas', 'Fortaleza')] },
+    ],
+  }],
+} as unknown as TelaCalendario
 
 function Vitrine() {
   return (
@@ -108,5 +141,10 @@ function Vitrine() {
 
 if (import.meta.env.DEV) {
   guardarEscudos(CLUBES)
-  createRoot(document.getElementById('vitrine')!).render(<Vitrine />)
+  const ver = new URLSearchParams(location.search).get('ver')
+  createRoot(document.getElementById('vitrine')!).render(
+    ver === 'ficha' ? <Ficha ficha={FICHA} aoFechar={() => {}} />
+      : ver === 'calendario' ? <Calendario tela={CALENDARIO} />
+      : <Vitrine />,
+  )
 }

@@ -171,22 +171,6 @@ body {
     border-bottom: 1px solid var(--borda);
     border-radius: var(--raio) var(--raio) 0 0;
   }
-  .modal-ficha .ficha-ovr {
-    flex-direction: column;
-    width: 84px;
-    height: 84px;
-    gap: 0;
-    border-radius: var(--raio);
-    font-size: calc(var(--fs-gg) + var(--fs-g));
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    background: var(--poco);
-  }
-  .modal-ficha .ficha-ovr.elite { border-color: var(--titular); color: var(--titular); }
-  .modal-ficha .ficha-ovr.bom { border-color: var(--ok); color: var(--ok); }
-  .modal-ficha .ficha-ovr.medio { border-color: var(--txt-3); color: var(--txt); }
-  .modal-ficha .ficha-ovr.fraco { border-color: var(--borda-controle); color: var(--fraco); }
-  .ficha-ovr-rotulo { margin-top: 4px; font-family: var(--corpo); font-size: var(--fs-mini); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fraco); }
   .modal-ficha h2 { margin: 0 0 8px; font-size: var(--fs-gg); line-height: 1.15; }
   .ficha-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
   .chip-ficha { padding: 2px 10px; border: 1px solid var(--borda-forte); border-radius: var(--raio-p); background: var(--chip); font-size: var(--fs-p); color: var(--txt-2); }

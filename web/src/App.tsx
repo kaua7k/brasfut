@@ -5,7 +5,7 @@
 // nunca tenta adivinhar sozinha o que mudou. Foi assim que a janela tkinter
 // manteve cinco pontos da interface dando o mesmo veredito.
 
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { api, ErroDaApi, ouvirFalhaAoSalvar } from './api'
 import { MODO_NAVEGADOR } from './modo'
 import { BarraTopo } from './componentes/BarraTopo'
@@ -14,7 +14,8 @@ import { DialogoAvanco } from './componentes/DialogoAvanco'
 import { DialogoCeder } from './componentes/DialogoCeder'
 import { DialogoVitrine } from './componentes/DialogoVitrine'
 import { DialogoRenovar } from './componentes/DialogoRenovar'
-import { Ficha } from './componentes/Ficha'
+// a ficha traz a carta FUT e o avatar: carrega so quando a primeira abre
+const Ficha = lazy(() => import('./componentes/Ficha').then((m) => ({ default: m.Ficha })))
 import { JogoAoVivo, type ModoJogo } from './componentes/JogoAoVivo'
 import { JanelaPendencia } from './componentes/JanelaPendencia'
 import { Mesa } from './componentes/Mesa'
@@ -1033,6 +1034,7 @@ export function App() {
       </div>
 
       {ficha && (
+        <Suspense fallback={null}>
         <Ficha
           ficha={ficha}
           aoFechar={() => setFicha(null)}
@@ -1059,6 +1061,7 @@ export function App() {
                   ]) ?? []),
           ]}
         />
+        </Suspense>
       )}
 
       {simulando && (

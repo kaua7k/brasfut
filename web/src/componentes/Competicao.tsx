@@ -9,26 +9,8 @@
 // nem estado: azul continua acao, dourado conquista, ambar atencao.
 
 import type { CSSProperties, ReactNode } from 'react'
+import type { ChaveCompeticao } from '../tipos'
 import '../estilo/pecas.css'
-
-export type ChaveCompeticao =
-  | 'serie-a'
-  | 'serie-b'
-  | 'serie-c'
-  | 'serie-d'
-  | `estadual:${string}`
-  | 'copa-do-brasil'
-  | 'libertadores'
-  | 'sul-americana'
-  | 'supercopa'
-  | 'recopa'
-  | 'copa-do-nordeste'
-  | 'copa-verde'
-  | 'regional'
-  | 'copinha'
-  | 'intercontinental'
-  | 'mundial'
-  | 'outra'
 
 type Forma = 'hex' | 'losango' | 'taca' | 'estrela' | 'hex-triangulo' | 'taca-dupla' | 'escudo-20' | 'globo' | 'taca-inicial'
 

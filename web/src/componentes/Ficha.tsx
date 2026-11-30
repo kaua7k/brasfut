@@ -5,6 +5,7 @@
 // e barra de verdade e o numero fica legivel de relance.
 
 import { useFocoInicial } from '../foco'
+import { CartaFut } from './CartaFut'
 import { seloCapitao, seloPos } from './Celulas'
 import type { FichaJogador } from '../tipos'
 
@@ -22,11 +23,6 @@ function estadoDaBarra(valor: number) {
   return 'critico'
 }
 
-// mesmas faixas do selo de overall das listas
-function faixaOvr(ovr: number) {
-  return ovr >= 80 ? 'elite' : ovr >= 70 ? 'bom' : ovr >= 55 ? 'medio' : 'fraco'
-}
-
 export function Ficha({ ficha, aoFechar, acoes }: Props) {
   const caixa = useFocoInicial()
   return (
@@ -40,10 +36,17 @@ export function Ficha({ ficha, aoFechar, acoes }: Props) {
     >
       <div className="modal modal-ficha" ref={caixa} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div className="ficha-topo">
-          <div className={`ficha-ovr ${faixaOvr(ficha.ovr)}`}>
-            {ficha.ovr}
-            <span className="ficha-ovr-rotulo">overall</span>
-          </div>
+          <CartaFut
+            tamanho="grande"
+            nome={ficha.nome}
+            overall={ficha.ovr}
+            posicao={ficha.pos}
+            idade={ficha.idade}
+            pais={ficha.pais}
+            potencial={ficha.teto}
+            fisico={ficha.cond}
+            clube={ficha.clube}
+          />
           <div className="encolhe">
             <h2>
               {ficha.nome}

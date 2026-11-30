@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { useFocoInicial } from '../foco'
 import { iconeDeEstado } from '../icones'
 import { AoVivo } from './AoVivo'
+import { Chip } from './Competicao'
 import { Escudo } from './Escudo'
 import type { Estado, Lado, LinhaNota, Partida } from '../tipos'
 
@@ -40,9 +41,7 @@ export function ResumoPartida({ partidas, historico = 5, alerta }: PropsResumo) 
   return (
     <section className="painel partida" aria-label="Ultima partida">
       <div className="partida-topo">
-        <span className="painel-titulo">
-          {p.comp} · {p.rodada}
-        </span>
+        <Chip chave={p.competicao_chave} rotulo={`${p.comp} · ${p.rodada}`} />
         {recentes.length > 1 && (
           <div className="partida-historico">
             <span className="painel-titulo">
