@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Identidade das competições</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0a0e14;font-family:'Manrope',system-ui,sans-serif;color:#eef2f7;}
+a{color:#5aa9ff;}a:hover{color:#ffffff;}
+.cd{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+.comp{background:#121a25;border:1px solid #1f2b3b;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;}
+.faixa{height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:3px solid;}
+.corpo{padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#b9c3d0;line-height:1.4;}
+.fmt{align-self:flex-start;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;border:1px solid #2a3a50;color:#eef2f7;}
+.chip{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px 2px 4px;border-radius:3px;background:#0e141d;border-left:3px solid;color:#eef2f7;}
+.sw{width:18px;height:18px;border-radius:3px;border:1px solid rgba(255,255,255,.15);}
+</style>
+</helmet>
+
+<div style="width:1440px;height:900px;box-sizing:border-box;padding:32px 36px;display:flex;flex-direction:column;gap:20px;background:#0a0e14;">
+  <div style="display:flex;align-items:flex-end;gap:24px;">
+    <div>
+      <h1 class="cd" style="margin:0;font-size:40px;font-weight:700;line-height:1;">Identidade das competições</h1>
+      <div style="font-size:14px;color:#b9c3d0;margin-top:6px;">Cada campeonato tem cor, emblema próprio e formato. Aparece no hero do dia de jogo, nos chips do calendário e dos resultados e no topo de tabelas e chaves.</div>
+    </div>
+    <div style="flex-grow:1;"></div>
+    <div style="font-size:12px;color:#8593a6;max-width:360px;line-height:1.5;">Cor de competição nunca vira botão nem estado: <strong style="color:#eef2f7;">azul</strong> continua ação, <strong style="color:#e8b649;">dourado</strong> conquista, <strong style="color:#fbbf24;">âmbar</strong> atenção. Emblemas desenhados por nós, sem marca oficial.</div>
+  </div>
+
+  <div style="flex-grow:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:16px;">
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#22c55e;background:repeating-linear-gradient(90deg,#06200f 0 26px,#082812 26px 52px);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#06200f" stroke="#22c55e" stroke-width="2.5"/><text x="24" y="31" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="700" fill="#22c55e">A</text></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Brasileirão</div><div style="font-size:11px;color:#b9c3d0;">Séries A, B, C e D</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Pontos corridos · 38 rodadas</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <svg width="26" height="26" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#06200f" stroke="#22c55e" stroke-width="3"/><text x="24" y="31" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="700" fill="#22c55e">A</text></svg>
+          <svg width="26" height="26" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#0b2433" stroke="#38bdf8" stroke-width="3"/><text x="24" y="31" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="700" fill="#38bdf8">B</text></svg>
+          <svg width="26" height="26" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#2a1607" stroke="#fb923c" stroke-width="3"/><text x="24" y="31" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="700" fill="#fb923c">C</text></svg>
+          <svg width="26" height="26" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#1c2029" stroke="#cbd5e1" stroke-width="3"/><text x="24" y="31" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="700" fill="#cbd5e1">D</text></svg>
+          <span style="font-size:11px;">uma cor por série</span>
+        </div>
+        <div>Hero mostra posição e pontos dos dois e o que vitória, empate e derrota mudam na tabela.</div>
+        <span class="chip" style="border-color:#22c55e;"><svg width="16" height="16" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#06200f" stroke="#22c55e" stroke-width="4"/></svg>Série A · R12</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#3b6fd8;background:repeating-linear-gradient(135deg,#0f1d4a 0 18px,#132458 18px 36px);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="14" font-weight="700" fill="#ffffff">RJ</text></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Estaduais</div><div style="font-size:11px;color:#b9c3d0;">cores da bandeira do estado</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Formato real de cada estado</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <svg width="26" height="26" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)" fill="#1e3a8a" stroke="#ffffff" stroke-width="3"/></svg>
+          <svg width="26" height="26" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)" fill="#111111" stroke="#dc2626" stroke-width="3"/></svg>
+          <svg width="26" height="26" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)" fill="#7f1d1d" stroke="#ffffff" stroke-width="3"/></svg>
+          <svg width="26" height="26" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)" fill="#14532d" stroke="#facc15" stroke-width="3"/></svg>
+          <span style="font-size:11px;">RJ · SP · MG · RS</span>
+        </div>
+        <div>Hero mostra a fase do estadual (grupos, mata-mata) e quantos se classificam.</div>
+        <span class="chip" style="border-color:#3b6fd8;"><svg width="16" height="16" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)" fill="#1e3a8a" stroke="#fff" stroke-width="4"/></svg>Carioca · R6</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#facc15;background:linear-gradient(100deg,#0b1a3a 0 62%,#facc15 62% 64%,#0b1a3a 64% 100%);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0b1a3a" stroke="#facc15" stroke-width="2.5"/><path d="M16 12h16v6a8 8 0 0 1-16 0z" fill="#facc15"/><rect x="22" y="26" width="4" height="6" fill="#facc15"/><rect x="18" y="32" width="12" height="3" fill="#facc15"/></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Copa do Brasil</div><div style="font-size:11px;color:#b9c3d0;">64 times · 6 fases</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Mata-mata · ida e volta na semana</span>
+        <div style="display:flex;gap:6px;align-items:center;"><span class="sw" style="background:#0b1a3a;"></span><span class="sw" style="background:#facc15;"></span><span style="font-size:11px;">azul-noite e amarelo</span></div>
+        <div>Hero mostra as duas pernas, o agregado, o prêmio da fase e quem espera na próxima.</div>
+        <span class="chip" style="border-color:#facc15;"><svg width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0b1a3a" stroke="#facc15" stroke-width="4"/></svg>Copa do Brasil · 3ª fase</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#d6a740;background:repeating-linear-gradient(135deg,#0b0906 0 14px,#15110a 14px 16px);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0a0a0a" stroke="#d6a740" stroke-width="2.5"/><path d="M24 10l3.6 9.6H37l-7.6 5.8 2.9 9.6-8.3-5.9-8.3 5.9 2.9-9.6L11 19.6h9.4z" fill="#d6a740"/></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Libertadores</div><div style="font-size:11px;color:#b9c3d0;">noite de gala</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Grupos + mata-mata · final única</span>
+        <div style="display:flex;gap:6px;align-items:center;"><span class="sw" style="background:#0a0a0a;"></span><span class="sw" style="background:#d6a740;"></span><span style="font-size:11px;">preto e ouro velho</span></div>
+        <div>Grupos: tabela do grupo no hero (2 avançam). Mata-mata: pernas e chave até a final.</div>
+        <span class="chip" style="border-color:#d6a740;"><svg width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0a0a0a" stroke="#d6a740" stroke-width="4"/></svg>Libertadores · Oitavas</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#14b8a6;background:repeating-linear-gradient(60deg,#04201d 0 20px,#062a26 20px 40px);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#04201d" stroke="#14b8a6" stroke-width="2.5"/><path d="M24 14l10 18H14z" fill="#14b8a6"/></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Sul-Americana</div><div style="font-size:11px;color:#b9c3d0;">grupos, playoff e mata-mata</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Grupos + playoff + mata-mata</span>
+        <div style="display:flex;gap:6px;align-items:center;"><span class="sw" style="background:#04201d;"></span><span class="sw" style="background:#14b8a6;"></span><span style="font-size:11px;">verde-petróleo</span></div>
+        <div>O 2º do grupo vai ao playoff contra o 3º da Libertadores: o hero avisa quem cai de lá.</div>
+        <span class="chip" style="border-color:#14b8a6;"><svg width="16" height="16" viewBox="0 0 48 48"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#04201d" stroke="#14b8a6" stroke-width="4"/></svg>Sul-Americana · G3</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#cbd5e1;background:linear-gradient(180deg,#1c222b,#121820);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#15191f" stroke="#cbd5e1" stroke-width="2.5"/><path d="M10 14h11v5a5.5 5.5 0 0 1-11 0zM27 14h11v5a5.5 5.5 0 0 1-11 0z" fill="#cbd5e1"/><rect x="14" y="25" width="3" height="6" fill="#cbd5e1"/><rect x="31" y="25" width="3" height="6" fill="#cbd5e1"/><rect x="11" y="31" width="26" height="3" fill="#cbd5e1"/></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Supercopa e Recopa</div><div style="font-size:11px;color:#b9c3d0;">campeão contra campeão</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Decisão · semana do estadual</span>
+        <div style="display:flex;gap:6px;align-items:center;"><span class="sw" style="background:#15191f;"></span><span class="sw" style="background:#cbd5e1;"></span><span style="font-size:11px;">prata</span></div>
+        <div>Hero de final: troféu no centro, sem tabela, título em jogo.</div>
+        <span class="chip" style="border-color:#cbd5e1;"><svg width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#15191f" stroke="#cbd5e1" stroke-width="4"/></svg>Supercopa · Final</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#a3e635;background:repeating-linear-gradient(90deg,#142006 0 10px,#18270a 10px 20px);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 5v11c0 11-7 19-16 23C15 39 8 31 8 20V9z" fill="#142006" stroke="#a3e635" stroke-width="2.5"/><text x="24" y="30" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="17" font-weight="700" fill="#a3e635">20</text></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Copinha</div><div style="font-size:11px;color:#b9c3d0;">sub-20 · 32 academias</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Mata-mata da base · janeiro</span>
+        <div style="display:flex;gap:6px;align-items:center;"><span class="sw" style="background:#142006;"></span><span class="sw" style="background:#a3e635;"></span><span style="font-size:11px;">verde-limão</span></div>
+        <div>Hero destaca os garotos (cartas da base) em vez do XI profissional.</div>
+        <span class="chip" style="border-color:#a3e635;"><svg width="16" height="16" viewBox="0 0 48 48"><path d="M24 4l16 5v11c0 11-7 19-16 23C15 39 8 31 8 20V9z" fill="#142006" stroke="#a3e635" stroke-width="4"/></svg>Copinha · Quartas</span>
+      </div>
+    </section>
+
+    <section class="comp">
+      <div class="faixa" style="border-color:#f8fafc;background:radial-gradient(circle at 85% 50%,#1b2540 0 30%,#0b1020 31%);">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0b1020" stroke="#e8c76a" stroke-width="2.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#f8fafc" stroke-width="2"/><ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="#f8fafc" stroke-width="1.6"/><path d="M11 24h26" stroke="#f8fafc" stroke-width="1.6"/></svg>
+        <div><div class="cd" style="font-size:22px;font-weight:700;line-height:1;">Intercontinental · Mundial</div><div style="font-size:11px;color:#b9c3d0;">campo neutro</div></div>
+      </div>
+      <div class="corpo">
+        <span class="fmt">Jogo único · campo neutro</span>
+        <div style="display:flex;gap:6px;align-items:center;"><span class="sw" style="background:#0b1020;"></span><span class="sw" style="background:#f8fafc;"></span><span class="sw" style="background:#e8c76a;"></span><span style="font-size:11px;">branco, noite e ouro</span></div>
+        <div>Hero mostra a cidade-sede no lugar de "em casa/fora" e o rival de outro continente.</div>
+        <span class="chip" style="border-color:#f8fafc;"><svg width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0b1020" stroke="#f8fafc" stroke-width="4"/></svg>Intercontinental · Final</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

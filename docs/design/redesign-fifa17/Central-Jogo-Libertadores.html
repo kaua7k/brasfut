@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Central · dia de jogo · Libertadores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0a0e14;font-family:'Manrope',system-ui,sans-serif;color:#eef2f7;}
+a{color:#5aa9ff;}a:hover{color:#ffffff;}
+.cd{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+.chip{display:flex;flex-direction:column;gap:1px;padding:7px 14px;background:#121a25;border:1px solid #1f2b3b;border-radius:4px;}
+.chip .r{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8593a6;}
+.chip .v{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;line-height:1.1;}
+.bt{height:44px;padding:0 18px;border-radius:4px;border:1px solid #2a3a50;background:#121a25;color:#eef2f7;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;}
+.bt-acao{background:#2f6fed;border-color:#2f6fed;color:#ffffff;}
+.aba{height:50px;display:flex;align-items:center;padding:0 18px;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8593a6;border-bottom:3px solid transparent;}
+.aba.ativa{color:#ffffff;border-bottom-color:#5aa9ff;}
+.tecla{width:26px;height:26px;border-radius:4px;border:1px solid #2a3a50;background:#0e141d;color:#b9c3d0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.tile{position:relative;background:#121a25;border:1px solid #1f2b3b;border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);transition:transform .16s ease;}
+.tile:hover{transform:translateY(-2px);}
+.rot{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8593a6;}
+.perna{flex:1;background:rgba(10,8,4,.7);border:1px solid #3d3016;border-radius:3px;padding:8px 12px;text-align:left;}
+.chave{background:#0e141d;border:1px solid #1f2b3b;border-radius:3px;padding:5px 8px;font-size:12px;display:flex;justify-content:space-between;gap:6px;}
+.cchip{display:inline-flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px 2px 4px;border-radius:3px;background:#0e141d;border-left:3px solid;}
+.fis{display:grid;grid-template-columns:1fr 40px 70px;gap:8px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid #1a2534;}
+</style>
+</helmet>
+
+<div style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;background:#0a0e14;">
+
+  <header style="height:72px;flex:none;display:flex;align-items:center;gap:14px;padding:0 28px;background:#0e141d;border-bottom:1px solid #1f2b3b;">
+    <svg width="40" height="44" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="#000000" stroke="#ffffff" stroke-width="1.2"/><path d="M12 7.5l1.5 3.9h4.1l-3.3 2.5 1.2 4-3.5-2.4-3.5 2.4 1.2-4-3.3-2.5h4.1z" fill="#ffffff"/></svg>
+    <div>
+      <h1 class="cd" style="margin:0;font-size:28px;font-weight:700;line-height:1;">Botafogo</h1>
+      <div style="font-size:12px;color:#8593a6;font-weight:600;margin-top:3px;">Temporada 2026 · Semana 22 de 38</div>
+    </div>
+    <div style="flex-grow:1;"></div>
+    <div class="chip"><span class="r">Caixa</span><span class="v">R$ 41,2 mi</span></div>
+    <div class="chip"><span class="r">Folha/mês</span><span class="v">R$ 3,9 mi</span></div>
+    <div class="chip"><span class="r">Diretoria</span><span class="v" style="color:#4ade80;">78 ▲</span></div>
+    <button type="button" class="bt">Simular…</button>
+  </header>
+
+  <nav aria-label="Telas do jogo" style="height:50px;flex:none;display:flex;align-items:center;gap:4px;padding:0 28px;background:#0e141d;border-bottom:1px solid #1f2b3b;">
+    <span class="tecla">Q</span>
+    <span class="aba ativa">Central</span><span class="aba">Elenco</span><span class="aba">Transferências</span><span class="aba">Competições</span><span class="aba">Clube</span><span class="aba">Carreira</span>
+    <span class="tecla">E</span>
+    <div style="flex-grow:1;"></div>
+    <span style="font-size:12px;color:#8593a6;display:flex;align-items:center;gap:8px;"><span class="tecla" style="width:auto;padding:0 8px;">Espaço</span>joga a semana</span>
+  </nav>
+
+  <main style="flex-grow:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:16px 28px 18px 28px;">
+
+    <section style="flex:none;height:380px;border-radius:4px;overflow:hidden;border:1px solid #3d3016;border-bottom:3px solid #d6a740;display:flex;flex-direction:column;background:repeating-linear-gradient(135deg,#0b0906 0 22px,#120e08 22px 24px);">
+      <div style="height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;background:rgba(0,0,0,.6);border-bottom:1px solid #3d3016;">
+        <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0a0a0a" stroke="#d6a740" stroke-width="3"/><path d="M24 10l3.6 9.6H37l-7.6 5.8 2.9 9.6-8.3-5.9-8.3 5.9 2.9-9.6L11 19.6h9.4z" fill="#d6a740"/></svg>
+        <span class="cd" style="font-size:22px;font-weight:700;">Libertadores</span>
+        <span class="cd" style="font-size:16px;font-weight:700;color:#d6a740;">Oitavas de final</span>
+        <span style="font-size:12px;color:#d9c79b;border:1px solid #3d3016;padding:2px 8px;border-radius:3px;">ida e volta nesta semana</span>
+        <div style="flex-grow:1;"></div>
+        <div style="display:flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">
+          <span style="color:#0a0a0a;background:#d6a740;padding:2px 8px;border-radius:2px;">Oitavas</span><span style="color:#6b5a32;">›</span>
+          <span style="color:#a8976d;padding:2px 6px;">Quartas</span><span style="color:#6b5a32;">›</span>
+          <span style="color:#a8976d;padding:2px 6px;">Semi</span><span style="color:#6b5a32;">›</span>
+          <span style="color:#a8976d;padding:2px 6px;">Final única</span>
+        </div>
+      </div>
+
+      <div style="flex-grow:1;display:grid;grid-template-columns:1fr 500px 1fr;align-items:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <svg width="120" height="130" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="#000000" stroke="#ffffff" stroke-width=".8"/><path d="M12 7.5l1.5 3.9h4.1l-3.3 2.5 1.2 4-3.5-2.4-3.5 2.4 1.2-4-3.3-2.5h4.1z" fill="#ffffff"/></svg>
+          <span class="cd" style="font-size:36px;font-weight:700;line-height:1;">Botafogo</span>
+          <span style="font-size:12px;color:#d9c79b;">1º do grupo 5 · 13 pts</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;">
+          <span class="cd" style="font-size:15px;font-weight:700;color:#a8976d;letter-spacing:.14em;">Agregado</span>
+          <span class="cd" style="font-size:64px;font-weight:700;line-height:.9;color:#d6a740;">0 – 0</span>
+          <div style="display:flex;gap:10px;width:100%;">
+            <div class="perna"><div class="cd" style="font-size:13px;font-weight:700;color:#d6a740;">Ida · em casa</div><div style="font-size:12px;color:#d9c79b;">Nilton Santos</div></div>
+            <div class="perna"><div class="cd" style="font-size:13px;font-weight:700;color:#d6a740;">Volta · fora</div><div style="font-size:12px;color:#d9c79b;">Avellaneda</div></div>
+          </div>
+          <span style="font-size:12px;color:#d9c79b;">Passar às quartas vale <strong style="color:#eef2f7;">R$ 7,2 mi</strong> · quem passa pega Palmeiras ou Peñarol</span>
+          <div style="display:flex;gap:10px;margin-top:2px;">
+            <button type="button" class="bt">Jogar sem assistir</button>
+            <button type="button" class="bt bt-acao" style="height:48px;padding:0 30px;font-size:20px;">Jogar a ida ao vivo</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <svg width="120" height="130" viewBox="0 0 24 26" aria-hidden="true"><defs><linearGradient id="racL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7cc6f0"/><stop offset=".2" stop-color="#7cc6f0"/><stop offset=".2" stop-color="#ffffff"/><stop offset=".4" stop-color="#ffffff"/><stop offset=".4" stop-color="#7cc6f0"/><stop offset=".6" stop-color="#7cc6f0"/><stop offset=".6" stop-color="#ffffff"/><stop offset=".8" stop-color="#ffffff"/><stop offset=".8" stop-color="#7cc6f0"/><stop offset="1" stop-color="#7cc6f0"/></linearGradient></defs><path d="M12 1l10 3.4V12c0 6-4.2 10.4-10 12.6C6.2 22.4 2 18 2 12V4.4z" fill="url(#racL)" stroke="#0f2a44" stroke-width=".8"/><text x="12" y="15.5" text-anchor="middle" font-family="sans-serif" font-size="5.5" font-weight="700" fill="#0f2a44">RAC</text></svg>
+          <span class="cd" style="font-size:36px;font-weight:700;line-height:1;">Racing</span>
+          <span style="font-size:12px;color:#d9c79b;">ARG · 2º do grupo 2</span>
+        </div>
+      </div>
+    </section>
+
+    <div style="flex-grow:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;">
+
+      <section class="tile" style="border-color:#fbbf24;box-shadow:inset 0 0 0 1px #fbbf24;background:#1d1a10;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+          <span class="rot" style="color:#fbbf24;">Semana com 3 jogos</span>
+        </div>
+        <div style="font-size:13px;color:#b9c3d0;margin-top:6px;">Ida, volta e a Série A. Três titulares chegam à volta abaixo de 70 de físico.</div>
+        <div style="margin-top:8px;">
+          <div class="fis"><span>Edenilson · MEI</span><span style="text-align:right;color:#f87171;font-weight:700;">58</span><span style="font-size:11px;color:#8593a6;">cobra caro</span></div>
+          <div class="fis"><span>Alex Telles · LAT</span><span style="text-align:right;color:#fbbf24;font-weight:700;">64</span><span style="font-size:11px;color:#8593a6;">custa</span></div>
+          <div class="fis" style="border-bottom:none;"><span>Allan · VOL</span><span style="text-align:right;color:#fbbf24;font-weight:700;">66</span><span style="font-size:11px;color:#8593a6;">custa</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:auto;">
+          <button type="button" class="bt" style="height:40px;font-size:15px;">Ver escalação</button>
+          <button type="button" class="bt" style="height:40px;font-size:15px;border-color:#5a4a1f;color:#fbbf24;">Poupar na Série A</button>
+        </div>
+      </section>
+
+      <section class="tile">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <svg width="18" height="18" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0a0a0a" stroke="#d6a740" stroke-width="4"/></svg>
+          <span class="rot">Seu caminho na chave</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;flex-grow:1;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="chave" style="border-color:#d6a740;"><strong>Botafogo</strong><span style="color:#8593a6;">–</span></div>
+            <div class="chave"><span>Racing</span><span style="color:#8593a6;">–</span></div>
+            <div class="chave" style="margin-top:8px;"><span>Palmeiras</span><span style="color:#8593a6;">–</span></div>
+            <div class="chave"><span>Peñarol</span><span style="color:#8593a6;">–</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="chave" style="color:#8593a6;"><span>Quartas</span><span>sem 27</span></div>
+            <div class="chave" style="color:#8593a6;"><span>Semi</span><span>sem 32</span></div>
+          </div>
+          <div class="chave" style="flex-direction:column;align-items:center;border-color:#3d3016;color:#d6a740;">
+            <svg width="28" height="28" viewBox="0 0 48 48"><path d="M24 10l3.6 9.6H37l-7.6 5.8 2.9 9.6-8.3-5.9-8.3 5.9 2.9-9.6L11 19.6h9.4z" fill="#d6a740"/></svg>
+            <span class="cd" style="font-size:14px;font-weight:700;">Final única</span>
+            <span style="font-size:11px;color:#8593a6;">semana 36</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tile">
+        <span class="rot">Também nesta semana</span>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;font-size:13px;">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="cchip" style="border-color:#d6a740;">Libertadores</span><span>ida x Racing</span><span style="margin-left:auto;font-size:11px;color:#5aa9ff;font-weight:700;">agora</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="cchip" style="border-color:#d6a740;">Libertadores</span><span>volta em Racing</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="cchip" style="border-color:#22c55e;">Série A</span><span>R22 x Grêmio</span></div>
+        </div>
+        <div style="height:1px;background:#1f2b3b;margin:12px 0;"></div>
+        <span class="rot">Pelo continente</span>
+        <div style="font-size:12px;color:#b9c3d0;margin-top:6px;line-height:1.5;">Flamengo x Olimpia e São Paulo x LDU também jogam as oitavas.</div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

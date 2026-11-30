@@ -116,6 +116,14 @@ amarelo).
 
 ## 3. Pronto para codar (sem decisão pendente)
 
+- **Redesign FIFA 17 da web** (decidido em 2026-11-30, `docs/three-amigos/2026-11-30-redesign-fifa17.md`,
+  desenhos em `docs/design/redesign-fifa17/`). Começa pela **fase 0, sem mudança visível**:
+  tokens de CSS completos no `:root` (com as cores de competição `--comp-*`), telas com
+  `React.lazy` e orçamento de peso no CI (hoje 133 KB de JS e 24 KB de CSS gzip). Depois:
+  casca com abas no topo, peças compartilhadas, telas principais, momentos-chave e partida 2D.
+  Como verificar: `npm run build` mostra o peso, o CI falha acima do orçamento e
+  `ferramentas/capturas.py` não acusa diferença visual na fase 0.
+
 - ~~**Partida lance a lance na web**~~ — feito: "Ver lance a lance" no cartão da partida abre `componentes/AoVivo.tsx` (relógio, placar, lances no minuto, intervalo, 1x/2x/4x, estatísticas no apito).
 - **Testes do React** — hoje só a API tem teste; o CI já roda `npm run build`, falta ao menos um teste de fumaça das telas.
 - **Onda 3 sem spike** (`docs/three-amigos/2026-09-24-rodada-de-melhorias.md`, item 18): ~~mercado disputado e pré-contrato~~ (feito: pré-contrato a partir da semana 19 nos dois sentidos, rival que cobre o lance), ~~olheiros e lista de observação~~ (feito: aba Observados no Mercado, leitura que aperta por mês, avisos do olheiro), ~~Copinha e convocações~~ (feito: Copinha de 32 academias nas rodadas 1 a 5 do estadual, com prêmio, taça do clube e vitrine aos destaques; três datas FIFA nas semanas 8, 24 e 33, 23 por seleção sul-americana, desfalque na semana e histórico na ficha). História do clube já saiu (tela Clube); falta conferir os números de `dados_clubes.py`. Economia com escolhas já andou (crédito, sete espaços de patrocínio, sócios e bicho por vitória: nenhum, normal, alto ou dobrado nas Finanças).
