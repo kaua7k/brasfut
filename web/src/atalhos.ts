@@ -4,9 +4,11 @@
 // A tecla so vale quando ninguem esta usando o teclado para outra coisa:
 // campo de texto (input, textarea, select, contenteditable), dialogo aberto e
 // qualquer combinacao com Ctrl, Alt ou Meta ficam de fora. O Espaco ainda
-// espera o foco sair de botao e link, onde ele ja tem outro significado
-// (acionar o controle); os botoes das abas do topo sao a excecao, para o
-// jogador que acabou de tocar numa aba poder apertar Espaco em seguida.
+// espera o foco sair de botao, link e de qualquer elemento que o teclado
+// alcance com Tab (linha de grade, por exemplo), onde ele ja tem outro
+// significado: acionar o controle. Quem clica numa aba com o mouse ou o dedo
+// perde o foco do botao (AbasTopo), entao o Espaco seguinte avanca a semana;
+// quem chegou na aba com Tab continua com o Espaco ativando a aba.
 
 import { useEffect, useRef } from 'react'
 
@@ -20,10 +22,9 @@ export interface Atalhos {
 }
 
 const CAMPO = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
-const CONTROLE = 'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"]'
+const CONTROLE =
+  'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [tabindex]:not([tabindex="-1"])'
 const DIALOGO = '.fundo-modal, [aria-modal="true"], [role="dialog"]'
-/** onde o Espaco nao e do controle: a fileira de abas do topo */
-const ABAS_DO_TOPO = '.abas-topo, .subabas-topo'
 
 function emCampo(alvo: EventTarget | null): boolean {
   if (!(alvo instanceof Element)) return false
@@ -52,24 +53,16 @@ export function useAtalhos(a: Atalhos) {
       }
       if (e.key === ' ') {
         const alvo = e.target instanceof Element ? e.target : null
-        const emControle = alvo?.closest(CONTROLE) && !alvo.closest(ABAS_DO_TOPO)
-        if (emControle) return
+        if (alvo?.closest(CONTROLE)) return
         // o Espaco rolaria a pagina: aqui ele e a acao da semana
         e.preventDefault()
         if (e.repeat || atual.ocupado) return
         atual.aoAvancar()
       }
     }
-    // numa aba do topo o Espaco tambem "clicaria" o botao ao soltar a tecla
-    const aoSoltar = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || !vivo.current.ativo) return
-      if (e.target instanceof Element && e.target.closest(ABAS_DO_TOPO)) e.preventDefault()
-    }
     window.addEventListener('keydown', aoTecla)
-    window.addEventListener('keyup', aoSoltar)
     return () => {
       window.removeEventListener('keydown', aoTecla)
-      window.removeEventListener('keyup', aoSoltar)
     }
   }, [])
 }

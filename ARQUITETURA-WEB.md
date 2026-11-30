@@ -707,8 +707,11 @@ Ata e desenhos em `docs/three-amigos/2026-11-30-redesign-fifa17.md` e
 - **Atalhos** (`atalhos.ts`): Q e E trocam de aba (com volta ao inicio), Espaço faz o mesmo
   que o botão Avançar. Ignorados em campo de texto, com diálogo aberto (`.fundo-modal`,
   `aria-modal`), enquanto o jogo responde e com Ctrl, Alt ou Meta. O Espaço também ignora
-  botão e link com foco (onde ele já aciona o controle), menos nas abas do topo; tocar numa
-  aba com o mouse ou o dedo tira o foco dela para o Espaço seguinte avançar.
+  botão, link e qualquer elemento que o Tab alcança (`[tabindex]` diferente de -1, como a
+  linha da Grade), onde ele já aciona o controle, abas do topo incluídas; tocar numa aba com
+  o mouse ou o dedo tira o foco dela para o Espaço seguinte avançar. O menu de três pontos
+  é `role="menu"` (setas, Home e End; Esc, escolher um item ou Q/E fecham e devolvem o foco
+  ao botão).
 - **Estilo**: `estilo/telas-casca.css` (desktop) e o bloco da casca em `telas-celular.css`
   (abas de 44 px, barra fixa no pé). Medidas e tons nos tokens `--aba-*`, `--topo-*`,
   `--casca-x`, `--bt-*` do `:root`. Sem `transition`/`animation` na casca.

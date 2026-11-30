@@ -23,7 +23,7 @@ function Lista({ itens }: { itens: ItemAjuda[] }) {
 const ATALHOS: ItemAjuda[] = [
   { nome: 'Q', texto: 'Vai para a aba anterior (Central, Elenco, Transferências, Competições, Clube, Carreira). Na primeira, volta para a última.' },
   { nome: 'E', texto: 'Vai para a próxima aba. Na última, volta para a primeira. Cada aba abre na tela em que você estava; tocar na aba em que já está volta à primeira tela dela.' },
-  { nome: 'Espaço', texto: 'Faz o mesmo que o botão de avançar do topo: joga a semana (ou a rodada) sem assistir.' },
+  { nome: 'Espaço', texto: 'Faz o mesmo que o botão de avançar do topo: joga a semana (ou a rodada) sem assistir. Com o foco num botão, aba ou linha de lista (chegando por Tab), o Espaço aciona esse item em vez de avançar.' },
   { nome: 'Tab e Enter', texto: 'Percorrem as abas e as telas de cada aba; a aba aberta fica marcada.' },
   { nome: 'Esc', texto: 'Fecha a janela aberta.' },
   { nome: 'Quando não valem', texto: 'Com o cursor num campo de texto ou lista, com uma janela aberta, enquanto o jogo responde ao último pedido e junto de Ctrl, Alt ou Cmd.' },

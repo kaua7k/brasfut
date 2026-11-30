@@ -1,7 +1,9 @@
 // O menu de utilidades do jogo, no canto do topo: Salvar, Ajuda e Menu
 // principal. Era o rodape do menu lateral; com as abas no topo ganhou este
-// botao de tres pontos. Esc fecha e devolve o foco ao botao; tocar fora tambem
-// fecha; escolher um item fecha e executa.
+// botao de tres pontos. Aberto, o foco vai para o primeiro item e as setas
+// (cima, baixo, Home, End) andam pela lista. Esc fecha e devolve o foco ao
+// botao; escolher um item tambem; tocar fora fecha; Q e E (trocar de aba)
+// fecham o menu antes de a aba mudar por tras dele.
 
 import { useEffect, useRef, useState } from 'react'
 import { porque, AGUARDE } from '../motivo'
@@ -26,7 +28,8 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
       if (raiz.current && !raiz.current.contains(e.target as Node)) setAberto(false)
     }
     const tecla = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      const troca = !e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E')
+      if (e.key !== 'Escape' && !troca) return
       setAberto(false)
       botao.current?.focus()
     }
@@ -38,8 +41,33 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
     }
   }, [aberto])
 
+  // ao abrir, o foco entra no primeiro item que nao esta desligado
+  useEffect(() => {
+    if (aberto) itens()[0]?.focus()
+  }, [aberto])
+
+  function itens(): HTMLButtonElement[] {
+    return Array.from(raiz.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])
+  }
+
+  const aoTeclaNaLista = (e: React.KeyboardEvent) => {
+    const lista = itens()
+    if (lista.length === 0) return
+    const i = lista.indexOf(document.activeElement as HTMLButtonElement)
+    let proximo = -1
+    if (e.key === 'ArrowDown') proximo = (i + 1) % lista.length
+    else if (e.key === 'ArrowUp') proximo = (i - 1 + lista.length) % lista.length
+    else if (e.key === 'Home') proximo = 0
+    else if (e.key === 'End') proximo = lista.length - 1
+    if (proximo < 0) return
+    e.preventDefault()
+    lista[proximo].focus()
+  }
+
+  // o foco volta ao botao antes da acao: se ela abrir um dialogo, ele toma o foco
   const escolher = (acao: () => void) => () => {
     setAberto(false)
+    botao.current?.focus()
     acao()
   }
 
@@ -50,7 +78,7 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
         type="button"
         className="bt-icone"
         aria-label="Mais opções do jogo"
-        aria-haspopup="true"
+        aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls="menu-jogo-lista"
         title="Salvar, Ajuda e Menu principal"
@@ -59,17 +87,18 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
         <IconeMais />
       </button>
       {aberto && (
-        <div className="menu-jogo-lista" id="menu-jogo-lista">
-          <button type="button" disabled={salvando} title={porque([[salvando, AGUARDE]], 'Salvar o jogo agora')} onClick={escolher(aoSalvar)}>
+        <div className="menu-jogo-lista" id="menu-jogo-lista" role="menu" aria-label="Opções do jogo" onKeyDown={aoTeclaNaLista}>
+          <button type="button" role="menuitem" disabled={salvando} title={porque([[salvando, AGUARDE]], 'Salvar o jogo agora')} onClick={escolher(aoSalvar)}>
             <IconeSalvar />
             {salvando ? 'Salvando…' : 'Salvar'}
           </button>
-          <button type="button" onClick={escolher(aoAjuda)} title="Ajuda e atalhos">
+          <button type="button" role="menuitem" onClick={escolher(aoAjuda)} title="Ajuda e atalhos">
             <IconeAjuda />
             Ajuda
           </button>
           <button
             type="button"
+            role="menuitem"
             disabled={salvando}
             title="Salva e volta ao menu principal (trocar de slot)"
             onClick={escolher(aoMenu)}
