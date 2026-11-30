@@ -1293,7 +1293,7 @@ def mudar_mensalidade(corpo):
         c = G["clubes"][G["clube"]]
         if not eng.brasileiro(c):
             raise ErroDeUso("Clube de fora do Brasil nao tem socio-torcedor.")
-        _, recado = dto.definir_mensalidade(G, c, valor)
+        _, recado = eng.definir_mensalidade(G, c, valor)
         eng.salvar_auto(G, forcar=True)
         return {"recado": recado, "tela": dto.financas()}
 
