@@ -235,9 +235,9 @@ negociação, com três tentativas.
 
 O clube vive de cinco receitas: **cotas de TV** (fixas por semana, pela série e pela
 reputação), **patrocínio** (os contratos, abaixo), **bilheteria**, **sócios** e
-**premiação**. Cada sócio paga uma mensalidade pela série do clube (R$ 50 na A, 30 na B,
-20 na C e 12 na D), que entra toda semana e soma perto de 6% da receita; o número de
-sócios está na tela do clube. Nas ligas de fora não há mensalidade. Os custos
+**premiação**. Cada sócio paga uma mensalidade, que entra toda semana e soma uns 4% a 10%
+da receita (regras em **Sócios e mensalidade**, abaixo); o número de sócios está na tela do
+clube. Nas ligas de fora não há mensalidade. Os custos
 são a folha, a estrutura (comissão, viagens, impostos e a manutenção do CT, da base, do
 departamento médico e de cada lugar do estádio) e a operação de cada jogo em casa, que
 leva 45% da renda.
@@ -281,6 +281,38 @@ ano o efeito é neutro. A tela do Estádio mostra o momento atual.
 em 6, 12 ou 24 parcelas fixas que saem na virada do mês. Uma operação por vez, e dá para
 quitar antes. Sem caixa para a parcela, ela atrasa: o juro do mês e uma multa de 2% entram no
 saldo, o prazo anda um mês e a diretoria perde 4 de confiança.
+
+## Sócios e mensalidade
+
+Só clubes brasileiros têm sócio-torcedor. O preço da mensalidade é seu: em **Finanças**,
+no cartão **Sócios** da versão web, você escolhe o valor, vê a prévia (quantos sócios o
+clube teria e quanto renderia por mês) e aplica. O terminal e a janela só mostram o número.
+
+- **Referência e faixa.** A mensalidade de referência é R$ 50 na Série A, 30 na B, 20 na C e
+  12 na D. Você pode cobrar de metade a duas vezes e meia a referência (na A, de R$ 25 a
+  R$ 125). Todo clube começa na referência; a máquina também mexe no preço dos clubes dela,
+  uma vez por mês, devagar.
+- **Preço e número de sócios.** Cada clube tem uma *base* de sócios (o tamanho da sua
+  torcida organizada) e um *alvo* que depende do preço e da fase do time. Preço na
+  referência deixa o alvo igual à base; mais caro afasta gente, mais barato atrai. O ponto
+  de maior receita fica por volta de 20% acima da referência e rende só uns 3% a mais que a
+  referência: não existe preço mágico. Muito acima, o clube perde mais sócios do que ganha
+  em mensalidade.
+- **Sobe devagar, cai depressa.** Toda semana o número de sócios anda em direção ao alvo: até
+  3% saem, só 1,5% entram. Ao **subir** o preço, metade da saída acontece na hora; ao
+  baixar, os novos chegam aos poucos. Por isso subir e descer o preço de tempos em tempos
+  dá prejuízo, não lucro.
+- **A fase do time conta.** Os últimos jogos e a posição na tabela mexem no alvo, de 20% a
+  menos até 20% a mais (o mesmo "momento" do público). O cartão lista as causas: "time em
+  boa fase", "mensalidade 40% acima da referência" e assim por diante.
+- **A base muda na virada da temporada.** Título estadual: +4%. Título da Série ou da Copa do
+  Brasil: +10%. Título continental: +12%. Acesso: +8%. Rebaixamento: −12%. Os ganhos de um
+  mesmo ano se somam, até +20% no ano. A base tem piso e teto pelo tamanho da torcida (na A,
+  de 25% a 110% da torcida de um jogo comum; na D, de 50% a 300%): campeão eterno não vira
+  sócio infinito, e clube rebaixado não perde a torcida toda.
+- **Subiu ou caiu de série.** A referência troca e o seu preço acompanha: quem cobrava a
+  referência (1,0×) continua cobrando 1,0× da referência nova, por exemplo R$ 30 na B viram
+  R$ 12 na D. Ninguém sai na hora por causa da troca, e um aviso mostra o valor novo.
 
 ## Patrocínio
 

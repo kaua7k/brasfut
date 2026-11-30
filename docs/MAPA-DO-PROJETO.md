@@ -8,7 +8,7 @@
 > descobre algo que devia estar aqui, **edite a seção correspondente deste
 > mapa** (não regenere o arquivo inteiro) — é assim que ele se paga.
 
-Última atualização: 2026-10-16 · commit de referência: `4fd318b` (+ Copinha e convocações)
+Última atualização: 2026-11-30 · commit de referência: `e525474` (+ sócios e mensalidade)
 
 ## O que é
 
@@ -44,11 +44,11 @@ Atas de decisão de roadmap: `docs/three-amigos/`.
 | `api/navegador.py` | — | Modo navegador (versão do celular): `pedido(metodo, caminho, corpo_json)` para o Web Worker do Pyodide, sobre o mesmo `rotas.despachar`; `iniciar(pasta)` aponta o save para o IndexedDB; `medir(N)` = carreira de teste fora do save (`test_navegador.py`) | Versão do celular, medição de desempenho no navegador |
 | `web/src/telas/*.tsx` | 17 arquivos | Uma tela por arquivo (Painel, Elenco, Escalação, Mercado, Financas, Clube, Estatísticas, etc.) | Ao mexer numa tela específica |
 | `web/src/telas/Calendario.tsx` + `estilo/telas-calendario.css` | — | A temporada do meu clube semana a semana (`GET /api/calendario`, `dto.calendario`): estadual e 38 semanas da liga, jogos com placar depois de jogados, copas vivas (adversário quando já saiu do grupo/sorteio), janela abre/aberta/fecha e datas FIFA. Só lê o motor (`test_calendario.py`) | Ao mexer no calendário |
-| `web/src/componentes/*.tsx` | 25 arquivos (`Ajuda.tsx`: ajuda e boas-vindas; `Partida.tsx`: resumo e detalhe da partida; `AoVivo.tsx`: a partida lance a lance, relógio e lances no minuto; `JogoAoVivo.tsx`: o Jogar ao vivo (1º tempo, intervalo, 2º tempo); `Intervalo.tsx`: as decisões do intervalo (mentalidade e trocas); `DialogoRenovar.tsx`: renovação em lote; `Celulas.tsx`: selo de posição, selo de overall e barra de físico das listas; `Resumo.tsx`: resumo da temporada; `Escudo.tsx`: escudo SVG de cada clube pelo nome, com o mapa de `/api/escudos`; `Plantao.tsx`: boletim do modo caos) | Diálogos e peças reusáveis (Mesa, Grade, Campo, Ficha...) | Componente compartilhado entre telas |
+| `web/src/componentes/*.tsx` | 26 arquivos (`CartaoSocios.tsx`: cartão Sócios das Finanças — número, causas, seletor de preço com prévia pela curva e histórico; `POST /api/financas/mensalidade`, `dto.financas()["socios"]`; `Ajuda.tsx`: ajuda e boas-vindas; `Partida.tsx`: resumo e detalhe da partida; `AoVivo.tsx`: a partida lance a lance, relógio e lances no minuto; `JogoAoVivo.tsx`: o Jogar ao vivo (1º tempo, intervalo, 2º tempo); `Intervalo.tsx`: as decisões do intervalo (mentalidade e trocas); `DialogoRenovar.tsx`: renovação em lote; `Celulas.tsx`: selo de posição, selo de overall e barra de físico das listas; `Resumo.tsx`: resumo da temporada; `Escudo.tsx`: escudo SVG de cada clube pelo nome, com o mapa de `/api/escudos`; `Plantao.tsx`: boletim do modo caos) | Diálogos e peças reusáveis (Mesa, Grade, Campo, Ficha...) | Componente compartilhado entre telas |
 | `web/src/api.ts`, `tipos.ts`, `formato.ts` | — | Cliente HTTP, tipos TS espelhando os DTOs, formatação (dinheiro, número) | Contrato front↔back |
 | `web/src/motor/` (`worker.ts`, `cliente.ts`, `protocolo.ts`), `web/src/modo.ts`, `web/pages/` (`montar.mjs`, `sw.js`, `icones/`), `.github/workflows/pages.yml` | — | **Versão do celular**: motor no navegador (Pyodide num Web Worker, save no IndexedDB), PWA offline e publicação no GitHub Pages. `npm run build:pages` gera `web/dist-pages` (não versionado). Detalhes e números em `ARQUITETURA-WEB.md`, seção *Versão do celular* | Mexer no modo navegador, na PWA ou no deploy do Pages |
 | `web/src/estilo/telas-celular.css`, `web/src/estreita.ts` | — | Layout até 640 px (alvo 390): menu vira gaveta, topo em três linhas, colunas `secundaria` da `<Grade>` somem, campo em pé | Ajuste de layout no celular |
-| `testes/*.py` | 63 arquivos (`desempenho.py`, `balanceamento.py` e `economia.py` são harness lentos, fora da suíte; `test_copinha.py` e `test_convocacoes.py` cobrem a Copinha e as datas FIFA) | `unittest` da stdlib, sem dependência externa. `cd testes && python -m unittest -v` (~4 min, ~305 testes) | Rodar antes de qualquer PR |
+| `testes/*.py` | ~72 arquivos (`test_socios.py`, `test_socios_preco.py` e `test_api_mensalidade.py` cobrem sócios e mensalidade; `desempenho.py`, `balanceamento.py` e `economia.py` são harness lentos, fora da suíte; `test_copinha.py` e `test_convocacoes.py` cobrem a Copinha e as datas FIFA) | `unittest` da stdlib, sem dependência externa. `cd testes && python -m unittest -v` (~4 min, ~305 testes) | Rodar antes de qualquer PR |
 | `docs/proxima-onda.md` | — | **Backlog da próxima onda**: o que espera decisão, o que espera exemplo do testador, o que está pronto para codar e como verificar | Antes de começar a próxima rodada |
 | `.github/workflows/testes.yml` | — | CI (GitHub Actions): a cada push na `main` e em toda PR roda a suíte `unittest` e o `npm run build` da web; avisa se `web/dist` ficou velho | Ao mudar o que a suíte ou o build precisam |
 | `ferramentas/capturas.py` | — | Capturas das 13 telas em 5 resoluções (Edge headless, cópia isolada) e comparação por pixel | Antes/depois de mexer em CSS ou tela |
@@ -74,6 +74,7 @@ achar o nome exato, ou abra só a faixa abaixo:
 | 3230–4240 | Classificação, clássicos, **estaduais reais** (`_formato_estadual`, `montar_estaduais`), semana de estadual (joga Supercopa/Recopa) |
 | 4240–4680 | Economia semanal, manchetes, mata-mata (`jogar_fase_copa`: jogo único, campo neutro, segundo plano), `avancar_semana` |
 | 4680–4790 | Mercado — transferência/empréstimo básicos, IA de mercado |
+| 4788–5125 | **Sócios e mensalidade** (`SOCIOS_*` e `SOCIOS_PISO`/`SOCIOS_TETO`: todos os números da regra num bloco só; `socios_alvo`, `definir_mensalidade`, `mensalidade_nova_divisao`, `ia_mensalidade`, `socios_painel`; `economia_semanal` fecha o bloco; os eventos da base entram em `encerrar_temporada`) |
 | 4790–6080 | Mercado — propostas, negociação (`Proposta`/`Resposta`), salário do livre e do veterano, agendadas, contraproposta, **pré-contrato e disputa** (`pode_precontrato`, `fechar_precontrato`, `rivais_assediam`, `disputa`, `rival_leva`) |
 | 5960–6420 | Evolução de jogador (potencial, declínio, leitura do olheiro `scout`), **lista de observação** (`observar`, `observados`, `avisos_observados`, `observar_mes`), treino |
 | 6734–7028 | Base: categoria de base, peneira regional, promoção |
@@ -161,6 +162,14 @@ público com momento, renovação com idade, avisos no Painel, e a folha da IA
 fantasmas" e com a Série D quebrando em 5 anos). Em aberto: ver as
 `docs/proxima-onda.md` (notícia de gol e o exemplo das contratações
 fantasmas, com o testador).
+
+**Sócios e mensalidade — feito** (PRs #51 motor, #52 web e a do QA, 2026-11-30;
+contrato aprovado em 2026-11-27): o número de sócios reage ao preço da mensalidade
+(faixa de 0,5× a 2,5× a referência da série), à fase do time e aos eventos da virada
+(`socios_base` com piso e teto pela torcida); a IA ajusta o preço uma vez por mês; o
+controle de preço é só da web (`CartaoSocios.tsx`, `POST /api/financas/mensalidade`).
+Regra para o jogador em `COMO-JOGAR.md`, seção *Sócios e mensalidade*. Harness:
+`testes/economia.py` e `testes/desempenho.py` (sem regressão contra a `main`).
 
 **Mundo — concluído** (2026-09-26): nove ligas sul-americanas (ARG 20,
 URU, PAR, CHI, COL, EQU, PER, BOL, VEN) com as vagas da Libertadores e da
