@@ -95,7 +95,9 @@ amarelo).
   competições (o jogo guarda o total por jogador, não por competição).
 - ~~Sócios~~ feito: o número passa a pagar mensalidade por série (R$ 50 na A, 30 na B, 20
   na C, 12 na D), perto de 6% da receita do mês; linha própria no extrato e no mês de
-  Finanças. Fica para depois: o número de sócios reagir a resultado e preço.
+  Finanças. ~~O número de sócios reagir a resultado e preço~~ feito (2026-11-30, PRs #51 e #52):
+  mensalidade escolhida na web, faixa de 0,5× a 2,5× a referência, base com piso e teto,
+  eventos na virada e IA de preço (regra em `COMO-JOGAR.md`).
 
 **Modo Caos (pedido depois da lista, com print de 5 plantões)**
 - ~~Mais diversidade~~ feito: 11 eventos novos (36 no total: cachorro mascote, reality,
@@ -127,6 +129,16 @@ amarelo).
   passa a pagar mais que a europeia.
 - **Mundo mais rico depois do patrocínio novo** (PR #13): em 12 temporadas ninguém quebra, mas os caixas sobem e depois descem devagar pela folha. Ver se a IA não passa a comprar demais.
 - **Tempo da semana**: ~0,48 s de média na semana de liga (limite 0,6 s); o pior caso já passou de 0,6 s uma vez. Qualquer competição nova precisa medir.
+- **Sócios e mensalidade (2026-11-30)** — três pontos:
+  - *Cauda acima de 10% da receita na C e na D*: as medianas ficam em 4–6%, mas poucos clubes
+    de estádio enorme passam de 10% (p90 da C ~12%, máximo ~21% antes do teto novo). Teto da
+    C em 2,5 e da D em 3,0 deve encolher; conferir com `testes/economia.py`.
+  - *Tempo da semana em máquina descarregada*: lado a lado com a `main` não há regressão
+    (1,09–1,25 s contra 1,10–1,13 s numa máquina ~2× mais lenta que a da linha de base de
+    0,56 s). O valor absoluto contra o limite de 0,6 s só vale medido sem carga.
+  - *Número com casa decimal vira inteiro em silêncio nas rotas de preço*: `_inteiro` faz
+    `int()`, então 50,9 vira 50 (preço do ingresso e mensalidade). Decidir se rejeita ou
+    arredonda e avisar.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
 ## 5. Como verificar uma mudança (antes de abrir a PR)
