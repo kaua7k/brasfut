@@ -970,6 +970,7 @@ def novo_clube(G, dados, divisao, usados):
         "plano": dict(PLANO_PADRAO),
         "socios": int(cap * rng.uniform(0.15, 0.55)),
     }
+    garantir_socios(c)          # mensalidade na referencia e socios_base (so no Brasil)
     nivel = 26 + rep * 0.58
     for pos, qtd in ELENCO_PADRAO.items():
         for _ in range(qtd):
@@ -2706,10 +2707,11 @@ def publico_esperado(c: Clube) -> int:
 MOMENTO_JOGOS = 5            # ultimos jogos de liga que contam para o publico
 
 
-def momento_do_clube(G: Mundo, c: Clube) -> Tuple[float, str]:
+def momento_do_clube(G: Mundo, c: Clube, ordem: Optional[List[int]] = None) -> Tuple[float, str]:
     """Quanto a fase do time mexe no publico: pontos nos ultimos 5 jogos de liga
     (7 e o normal) e a posicao na tabela. De 0,80 a 1,20; 1,0 no comeco do ano.
-    Nao sorteia nada."""
+    Nao sorteia nada. ordem: a classificacao da liga ja calculada (quem passa
+    por todos os clubes calcula uma vez por liga, nao uma por clube)."""
     liga = G["ligas"].get(c["divisao"])
     if not liga or liga.get("rodada", 0) < 3:
         return 1.0, ""
@@ -2725,7 +2727,8 @@ def momento_do_clube(G: Mundo, c: Clube) -> Tuple[float, str]:
     if not jogos:
         return 1.0, ""
     ritmo = pts * MOMENTO_JOGOS / float(jogos)        # pontos numa janela de 5
-    ordem = classificacao(G, liga)
+    if ordem is None:
+        ordem = classificacao_da_semana(G, liga)
     frac = ordem.index(c["id"]) / float(max(1, len(ordem) - 1)) if c["id"] in ordem else 0.5
     fator = clamp(1.0 + 0.025 * (ritmo - 7) + 0.10 * (0.5 - frac), 0.80, 1.20)
     return fator, "%d pontos nos ultimos %s, %do na tabela" % (
@@ -3676,6 +3679,25 @@ def classificacao(G, liga):
         t = liga["tabela"][str(i)]
         return (-t["p"], -t["v"], -(t["gp"] - t["gc"]), -t["gp"], G["clubes"][i]["nome"])
     return sorted(ids, key=chave)
+
+
+# Classificacao em cache por (liga, temporada, semana, rodada): o momento do
+# clube e lido por todo clube toda semana (publico e socios) e reordenar a
+# tabela inteira a cada leitura pesava na semana. So memoria, nunca no save.
+# Guarda a propria liga junto: o id() de uma liga que morreu pode voltar.
+_CACHE_CLASSIFICACAO: Dict[Tuple[int, int, int, int], Tuple[Any, List[int]]] = {}
+
+
+def classificacao_da_semana(G, liga):
+    chave = (id(liga), int(G.get("temporada", 0)), semana_absoluta(G), int(liga.get("rodada", 0)))
+    achado = _CACHE_CLASSIFICACAO.get(chave)
+    if achado is not None and achado[0] is liga:
+        return achado[1]
+    if len(_CACHE_CLASSIFICACAO) > 64:
+        _CACHE_CLASSIFICACAO.clear()
+    ordem = classificacao(G, liga)
+    _CACHE_CLASSIFICACAO[chave] = (liga, ordem)
+    return ordem
 
 
 def posicao_na_liga(G, cid):
@@ -4763,20 +4785,313 @@ def saneamento_ia(G):
         G["livres"].append(pid)
 
 
-# Socios: o numero vem do sorteio do clube (15% a 55% da capacidade) e agora
-# paga mensalidade, por divisao (decidido em 2026-09-29). Soma perto de 6% da
-# receita do mes em todas as series. So no Brasil: a economia de fora ja fecha.
-MENSALIDADE_SOCIO = {"A": 50, "B": 30, "C": 20, "D": 12}
+# ----------------------------------------------------------------------------
+# SOCIOS
+#
+# O numero nasce do sorteio do clube (15% a 55% da capacidade) e paga uma
+# mensalidade (decidido em 2026-09-29; soma perto de 6% da receita do mes em
+# todas as series). Desde 2026-11-27 ele reage ao time e ao preco:
+#
+#   alvo = socios_base x fator_preco(mensalidade) x momento_do_clube
+#
+# socios_base e a torcida fiel: so anda na virada (titulo, acesso,
+# rebaixamento), entre um piso e um teto proporcionais a demanda_torcida.
+# fator_preco e a mesma curva do ingresso (1,0 na referencia da divisao). O
+# numero de verdade (c["socios"]) caminha toda semana rumo ao alvo: sai mais
+# rapido do que entra, e ao SUBIR o preco metade da saida vem na hora - subir,
+# embolsar e baixar de novo nao compensa. So no Brasil: a economia de fora ja
+# fecha. O preco o jogador muda na web; a IA mexe no dela uma vez por mes.
+#
+# Todos os numeros da regra estao neste bloco (o Design calibra aqui).
+# ----------------------------------------------------------------------------
+MENSALIDADE_SOCIO = {"A": 50, "B": 30, "C": 20, "D": 12}  # referencia da divisao, R$/mes
+SOCIOS_FAIXA_MIN = 0.5               # mensalidade minima, x referencia
+SOCIOS_FAIXA_MAX = 2.5               # e maxima
+# fator_preco = clamp(A - B*(p/ref), MIN, MAX) / (A - B): mesma curva do ingresso
+SOCIOS_CURVA_A, SOCIOS_CURVA_B = 1.35, 0.55
+SOCIOS_CURVA_MIN, SOCIOS_CURVA_MAX = 0.15, 1.35
+SOCIOS_SAIDA_SEMANA = 0.03           # no maximo 3% dos socios saem por semana
+SOCIOS_ENTRADA_SEMANA = 0.015        # e 1,5% entram
+SOCIOS_SAIDA_IMEDIATA = 0.5          # subiu o preco: sai na hora esta fracao do excesso sobre o alvo novo
+# base e alvo, em multiplos de demanda_torcida(c). A base fica em [piso, teto];
+# o alvo (com preco e momento) em [ALVO_PISO x piso, ALVO_TETO x teto]
+SOCIOS_PISO = {"A": 0.25, "B": 0.25, "C": 0.35, "D": 0.50}
+SOCIOS_TETO = {"A": 1.1, "B": 1.5, "C": 2.5, "D": 3.0}
+SOCIOS_ALVO_PISO, SOCIOS_ALVO_TETO = 0.8, 1.2
+# a base anda na virada: as fracoes do ano SOMAM, com teto de +20% no ano
+SOCIOS_EVENTO = {"estadual": 0.04,   # estadual, regional e supercopa
+                 "nacional": 0.10,   # Serie (qualquer uma) ou Copa do Brasil
+                 "continental": 0.12,
+                 "acesso": 0.08, "rebaixamento": -0.12}
+SOCIOS_CAP_EVENTOS_ANO = 0.20
+SOCIOS_TITULO_NACIONAL = {"Copa do Brasil", "Brasileirao Serie A", "Brasileirao Serie B",
+                          "Brasileirao Serie C", "Brasileirao Serie D"}
+SOCIOS_TITULO_CONTINENTAL = {"Libertadores", "Sul-Americana", "Recopa Sul-Americana",
+                             "Copa Intercontinental", "Mundial de Clubes"}
+SOCIOS_HIST = 20                     # semanas guardadas em socios_hist (so o meu clube)
+SOCIOS_TENDENCIA = 0.005             # alvo a menos de 0,5% do numero = estavel
+SOCIOS_CURVA_PONTOS = 7              # pontos da curva do painel, de min a max
+# IA de preco (clubes brasileiros dela, uma vez por mes)
+SOCIOS_IA_SOBE, SOCIOS_IA_TETO = 0.10, 1.4    # no aperto sobe 10%, ate 1,4x a referencia
+SOCIOS_IA_DESCE, SOCIOS_IA_PISO = 0.10, 0.8   # sobrando caixa e faltando socio, desce 10%, ate 0,8x
+SOCIOS_IA_ABAIXO = 0.85              # "bem abaixo": menos de 85% do alvo
+SOCIOS_IA_VOLTA = 0.05               # senao anda 5% da referencia rumo a ela
+
+
+def mensalidade_referencia(c) -> int:
+    return int(MENSALIDADE_SOCIO.get(c["divisao"], 0))
+
+
+def faixa_mensalidade(c) -> Tuple[int, int]:
+    ref = mensalidade_referencia(c)
+    return (max(1, int(round(ref * SOCIOS_FAIXA_MIN))),
+            max(1, int(round(ref * SOCIOS_FAIXA_MAX))))
+
+
+def mensalidade_de(c) -> int:
+    """A mensalidade cobrada (clube sem o campo, de save velho: a referencia)."""
+    return int(c.get("mensalidade") or mensalidade_referencia(c))
+
+
+def fator_preco_socio(c, preco: Optional[float] = None) -> float:
+    """Quanto o preco mexe no alvo: 1,0 na referencia, mais caro afasta."""
+    ref = max(1, mensalidade_referencia(c))
+    p = mensalidade_de(c) if preco is None else preco
+    norma = SOCIOS_CURVA_A - SOCIOS_CURVA_B
+    return clamp(SOCIOS_CURVA_A - SOCIOS_CURVA_B * (p / float(ref)),
+                 SOCIOS_CURVA_MIN, SOCIOS_CURVA_MAX) / norma
+
+
+def limites_base_socios(c) -> Tuple[int, int]:
+    """Piso e teto da base de socios, pela demanda da torcida."""
+    dem = demanda_torcida(c)
+    return (int(round(SOCIOS_PISO.get(c["divisao"], 0) * dem)),
+            int(round(SOCIOS_TETO.get(c["divisao"], 0) * dem)))
+
+
+def prender_base_socios(c) -> None:
+    lo, hi = limites_base_socios(c)
+    c["socios_base"] = int(clamp(int(c["socios_base"]), lo, hi))
+
+
+def garantir_socios(c) -> None:
+    """Campos de socio no clube brasileiro (clube novo, save velho)."""
+    if not brasileiro(c):
+        return
+    c.setdefault("socios", 0)
+    if not c.get("mensalidade"):
+        c["mensalidade"] = mensalidade_referencia(c)
+    if "socios_base" not in c:
+        c["socios_base"] = int(c["socios"])
+        prender_base_socios(c)
+
+
+def socios_alvo(G: Mundo, c, momento: Optional[float] = None, preco: Optional[float] = None) -> int:
+    if momento is None:
+        momento = momento_do_clube(G, c)[0]
+    base = int(c.get("socios_base", c.get("socios", 0)))
+    lo, hi = limites_base_socios(c)
+    alvo = base * fator_preco_socio(c, preco) * momento
+    return int(round(clamp(alvo, SOCIOS_ALVO_PISO * lo, SOCIOS_ALVO_TETO * hi)))
 
 
 def socios_mensal(c) -> int:
     """O que os socios pagam por mes ao clube."""
     if not brasileiro(c):
         return 0
-    return int(c.get("socios", 0)) * MENSALIDADE_SOCIO.get(c["divisao"], 0)
+    return int(c.get("socios", 0)) * mensalidade_de(c)
+
+
+def _passo_socios(c, alvo: int) -> None:
+    """Uma semana rumo ao alvo: sai ate 3%, entra ate 1,5%."""
+    n = int(c.get("socios", 0))
+    delta = clamp(alvo - n, -SOCIOS_SAIDA_SEMANA * n, SOCIOS_ENTRADA_SEMANA * n)
+    c["socios"] = max(0, n + int(round(delta)))
+
+
+def _aplicar_mensalidade(G: Mundo, c, valor: int, momento: float) -> int:
+    """Muda o preco (ja dentro da faixa). Subiu: sai na hora metade do que
+    passa do alvo novo. Devolve quantos socios sairam agora."""
+    antes = mensalidade_de(c)
+    c["mensalidade"] = int(valor)
+    if valor <= antes:
+        return 0
+    n = int(c.get("socios", 0))
+    saem = int(round(SOCIOS_SAIDA_IMEDIATA * max(0, n - socios_alvo(G, c, momento))))
+    c["socios"] = n - saem
+    return saem
+
+
+def _milhar(n: int) -> str:
+    return f"{int(n):,}".replace(",", ".")
+
+
+def definir_mensalidade(G: Mundo, c, valor) -> Tuple[int, str]:
+    """O jogador muda a mensalidade. Prende na faixa da divisao e, se subiu,
+    metade do excesso sobre o alvo novo sai na hora. Devolve (aplicado, recado)."""
+    if not brasileiro(c):
+        return 0, "Clube de fora nao tem programa de socios."
+    garantir_socios(c)
+    lo, hi = faixa_mensalidade(c)
+    aplicado = int(clamp(int(valor), lo, hi))
+    antes = mensalidade_de(c)
+    if aplicado == antes:
+        return aplicado, "A mensalidade continua em R$ %d." % aplicado
+    saem = _aplicar_mensalidade(G, c, aplicado, momento_do_clube(G, c)[0])
+    preso = "" if aplicado == int(valor) else " (a faixa da Serie %s vai de R$ %d a R$ %d)" % (
+        c["divisao"], lo, hi)
+    if aplicado > antes:
+        recado = "Mensalidade sobe de R$ %d para R$ %d%s." % (antes, aplicado, preso)
+        if saem:
+            recado += " %s %s na hora; outros podem sair nas proximas semanas." % (
+                _milhar(saem), "socio cancelou" if saem == 1 else "socios cancelaram")
+    else:
+        recado = "Mensalidade cai de R$ %d para R$ %d%s. Socio novo chega aos poucos, " \
+                 "semana a semana." % (antes, aplicado, preso)
+    if c["id"] == G.get("clube"):
+        noticia(G, recado)
+    return aplicado, recado
+
+
+def ia_mensalidade(G: Mundo, c, momento: float) -> None:
+    """A IA mexe no preco do socio: no aperto sobe, sobrando caixa e faltando
+    socio desce, senao volta aos poucos para a referencia."""
+    ref = mensalidade_referencia(c)
+    atual = mensalidade_de(c)
+    lo, hi = faixa_mensalidade(c)
+    if c["dinheiro"] < 0 or sob_pressao(G, c):
+        novo = min(int(round(atual * (1 + SOCIOS_IA_SOBE))), int(round(ref * SOCIOS_IA_TETO)))
+        novo = max(novo, atual)          # ja passou do teto da IA: nao desce por isso
+    elif c["socios"] < SOCIOS_IA_ABAIXO * socios_alvo(G, c, momento) and \
+            c["dinheiro"] > reserva_custos(G, c):
+        novo = max(int(round(atual * (1 - SOCIOS_IA_DESCE))), int(round(ref * SOCIOS_IA_PISO)))
+        novo = min(novo, atual)
+    else:
+        passo = max(1, int(round(ref * SOCIOS_IA_VOLTA)))
+        novo = atual + clamp(ref - atual, -passo, passo)
+    novo = int(clamp(novo, lo, hi))
+    if novo != atual:
+        _aplicar_mensalidade(G, c, novo, momento)
+
+
+def socios_semana(G: Mundo) -> None:
+    """Toda semana: cada clube brasileiro caminha rumo ao alvo; o meu guarda
+    o historico; uma vez por mes a IA reve o preco dela."""
+    agora = semana_absoluta(G)
+    mes = agora > 0 and agora % SEMANAS_POR_MES == 0      # o comeco do jogo nao conta
+    meu = G.get("clube")
+    for c in G["clubes"].values():
+        if not brasileiro(c):
+            continue
+        garantir_socios(c)
+        momento = momento_do_clube(G, c)[0]     # tabela em cache: uma por liga na semana
+        if mes and c["id"] != meu:
+            ia_mensalidade(G, c, momento)
+        _passo_socios(c, socios_alvo(G, c, momento))
+        if c["id"] == meu:
+            hist = c.setdefault("socios_hist", [])
+            if hist and hist[-1][0] == agora:
+                hist[-1] = [agora, int(c["socios"])]      # mesma semana: substitui
+            else:
+                hist.append([agora, int(c["socios"])])
+            del hist[:-SOCIOS_HIST]
+        elif "socios_hist" in c:
+            del c["socios_hist"]         # deixou de ser o meu clube
+
+
+def eventos_socios(G: Mundo, c, movimento: Optional[str] = None) -> List[str]:
+    """A virada mexe na base: titulos do ano, acesso ou rebaixamento (as
+    fracoes somam, com teto no ano). Chamada depois de acesso_rebaixamento: a
+    divisao e a reputacao ja sao as novas, e a base volta para [piso, teto].
+    Devolve as causas em texto e guarda em c["socios_eventos"]."""
+    garantir_socios(c)
+    temporada = int(G["temporada"])
+    causas, soma = [], 0.0
+    for t in c.get("titulos_hist") or []:
+        if t.get("temporada") != temporada or t.get("nome") == COPINHA_NOME:
+            continue
+        nome = t.get("nome", "")
+        tipo = ("continental" if nome in SOCIOS_TITULO_CONTINENTAL else
+                "nacional" if nome in SOCIOS_TITULO_NACIONAL else "estadual")
+        soma += SOCIOS_EVENTO[tipo]
+        causas.append("titulo: %s (%+d%%)" % (nome, round(SOCIOS_EVENTO[tipo] * 100)))
+    if movimento in ("acesso", "rebaixamento"):
+        soma += SOCIOS_EVENTO[movimento]
+        causas.append("%s (%+d%%)" % (movimento, round(SOCIOS_EVENTO[movimento] * 100)))
+    if soma > SOCIOS_CAP_EVENTOS_ANO:
+        causas.append("limite do ano: %+d%% no total" % round(SOCIOS_CAP_EVENTOS_ANO * 100))
+    soma = min(soma, SOCIOS_CAP_EVENTOS_ANO)
+    c["socios_base"] = int(round(int(c["socios_base"]) * (1 + soma)))
+    prender_base_socios(c)
+    c["socios_eventos"] = causas
+    return causas
+
+
+def mensalidade_nova_divisao(G: Mundo, c, divisao_antes: Optional[str] = None) -> Optional[str]:
+    """Mudou de divisao: a IA volta para a referencia nova; o jogador mantem a
+    mesma proporcao da referencia (2x na C vira 2x na D), presa na faixa nova,
+    com aviso. A razao nao muda, entao ninguem sai na hora. A base volta para
+    os limites da serie nova. Devolve o aviso, se houver."""
+    garantir_socios(c)
+    prender_base_socios(c)
+    ref = mensalidade_referencia(c)
+    lo, hi = faixa_mensalidade(c)
+    if c["id"] != G.get("clube"):
+        c["mensalidade"] = ref
+        return None
+    antes = mensalidade_de(c)
+    ref_antes = int(MENSALIDADE_SOCIO.get(divisao_antes or "", 0)) or ref
+    c["mensalidade"] = int(clamp(int(round(antes / float(ref_antes) * ref)), lo, hi))
+    aviso = ("Socios: mensalidade passa de R$ %d para R$ %d (mesma proporcao da referencia "
+             "da Serie %s, R$ %d)." % (antes, c["mensalidade"], c["divisao"], ref))
+    noticia(G, aviso)
+    return aviso
+
+
+def socios_painel(G: Mundo, c) -> Optional[Dict[str, Any]]:
+    """O cartao de socios da tela de financas. None para clube de fora."""
+    if not brasileiro(c):
+        return None
+    garantir_socios(c)
+    fator_m, _ = momento_do_clube(G, c)
+    ref = mensalidade_referencia(c)
+    preco = mensalidade_de(c)
+    lo, hi = faixa_mensalidade(c)
+    n = int(c["socios"])
+    alvo = socios_alvo(G, c, fator_m)
+    hist = [list(x) for x in c.get("socios_hist") or []]
+    antes = None
+    agora = semana_absoluta(G)
+    for s, v in hist:
+        if s <= agora - 4:
+            antes = v
+    if antes is None and hist:
+        antes = hist[0][1]
+    margem = max(1, n * SOCIOS_TENDENCIA)
+    tendencia = "sobe" if alvo - n > margem else ("cai" if n - alvo > margem else "estavel")
+    causas = []
+    if abs(fator_m - 1) >= 0.005:
+        causas.append("time em %s fase (%+d%%)" % ("boa" if fator_m > 1 else "ma",
+                                                     round((fator_m - 1) * 100)))
+    fp = fator_preco_socio(c)
+    if preco != ref:
+        causas.append("mensalidade %d%% %s da referencia (%+d%%)" % (
+            round(abs(preco - ref) * 100.0 / max(1, ref)), "acima" if preco > ref else "abaixo",
+            round((fp - 1) * 100)))
+    causas.extend(c.get("socios_eventos") or [])
+    curva = []
+    for i in range(SOCIOS_CURVA_PONTOS):
+        p = int(round(lo + (hi - lo) * i / float(SOCIOS_CURVA_PONTOS - 1)))
+        a = socios_alvo(G, c, fator_m, preco=p)
+        curva.append({"mensalidade": p, "alvo": a, "receita_mes": a * p})
+    return {"numero": n, "variacao_4sem": n - antes if antes is not None else 0,
+            "mensalidade": preco, "referencia": ref, "min": lo, "max": hi,
+            "receita_mes": socios_mensal(c), "alvo": alvo, "tendencia": tendencia,
+            "causas": causas, "historico": hist, "curva": curva}
 
 
 def economia_semanal(G):
+    socios_semana(G)
     for c in G["clubes"].values():
         if c["divisao"] == "EX":
             continue
@@ -9588,8 +9903,9 @@ def tela_estadio(G):
     c = G["clubes"][G["clube"]]
     while True:
         titulo("estadio", c["estadio"])
-        caixa(["Capacidade %s lugares   Socios %s" %
-               (f"{c['capacidade']:,}".replace(",", "."), f"{c['socios']:,}".replace(",", ".")),
+        caixa(["Capacidade %s lugares   Socios %s%s" %
+               (f"{c['capacidade']:,}".replace(",", "."), f"{c['socios']:,}".replace(",", "."),
+                " a R$ %d/mes" % mensalidade_de(c) if brasileiro(c) else ""),
                "Preco do ingresso R$ %d   Caixa %s" % (c["preco"], din(c["dinheiro"])),
                "Obra: %s" % ("+%d lugares, faltam %d semanas" % (c["obra_lugares"], c["obra_semanas"])
                              if c["obra_semanas"] else "nenhuma")])
@@ -10857,10 +11173,19 @@ def encerrar_temporada(G: Mundo, resumo: Dict[str, Any]) -> Tuple[bool, Dict[str
     ok, msg = avaliar_diretoria(G, pos_final)
     resumo["diretoria"], resumo["diretoria_ok"] = msg, bool(ok)
 
+    mudou, divisao_antes = {}, {}
     for cid, de, para in acesso_rebaixamento(G):
+        subiu = "ABCD".index(para) < "ABCD".index(de)
+        mudou[cid] = "acesso" if subiu else "rebaixamento"
+        divisao_antes[cid] = de
         if cid == G["clube"]:
-            subiu = "ABCD".index(para) < "ABCD".index(de)
-            resumo["movimento"] = ["acesso" if subiu else "rebaixamento", de, para]
+            resumo["movimento"] = [mudou[cid], de, para]
+    # socios: a base anda com os titulos e a mudanca de serie; o preco acompanha
+    for cl in G["clubes"].values():
+        if brasileiro(cl):
+            eventos_socios(G, cl, mudou.get(cl["id"]))
+            if cl["id"] in mudou:
+                mensalidade_nova_divisao(G, cl, divisao_antes[cl["id"]])  # o meu ganha aviso
 
     # a sala de trofeus guarda a temporada; a reputacao do treinador anda
     marco(G, "%do lugar na %s, meta %s" % (
@@ -13364,6 +13689,9 @@ def migrar(G):
             if isinstance(j.get(chave), float):
                 j[chave] = int(round(j[chave]))
     for c in G["clubes"].values():
+        garantir_socios(c)      # socios reagem ao preco (2026-11-27)
+        if brasileiro(c):
+            prender_base_socios(c)
         c.setdefault("base_elenco", [])
         c.setdefault("treino", REGIME_PADRAO)
         c.setdefault("treino_foco", [])
