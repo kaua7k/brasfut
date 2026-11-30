@@ -8,6 +8,7 @@ import unittest
 import apoio
 
 eng = apoio.eng
+from api import dto  # noqa: E402
 
 
 def por_nome(G, nome):
@@ -114,6 +115,111 @@ class TestAberturaBrasileirao(unittest.TestCase):
         G["clube"] = next(c["id"] for c in G["clubes"].values() if c["divisao"] == "ENG")
         G["estaduais"] = {}
         self.assertIsNone(eng.manchete_abertura_brasileirao(G))
+
+
+class TestCompetirNaManchete(unittest.TestCase):
+    """A manchete e a nota do clube guardam a competicao de que falam (campo
+    opcional `comp`, e `sub` onde a chave sozinha nao basta); a API usa isso no
+    lugar de adivinhar pelo texto, e save antigo, sem o campo, segue abrindo."""
+
+    @classmethod
+    def setUpClass(cls):
+        eng.rng.seed(44)
+        with contextlib.redirect_stdout(io.StringIO()):
+            cls.G = eng.criar_mundo("T")
+        cls.G["clube"] = por_nome(cls.G, "Flamengo")      # Serie A
+
+    def setUp(self):
+        self.G["feed"] = []
+        self.G["noticias"] = []
+        self.G.pop("noticias_comp", None)
+
+    def chave_do_feed(self):
+        return [i["competicao_chave"] for i in dto._mundo(self.G, 50)][::-1]
+
+    def test_manchete_sem_competicao_fica_como_sempre(self):
+        eng.manchete(self.G, "mercado", "Fulano assina com o Sicrano.")
+        item = self.G["feed"][0]
+        self.assertEqual(sorted(item), ["s", "t", "texto", "tipo"])
+
+    def test_o_campo_vale_mais_que_o_nome_no_texto(self):
+        G = self.G
+        # o texto cita a Serie A, mas quem sabe e o motor: e jogo de copa
+        eng.manchete(G, "resultado", "Zebra: A 1 x 0 B (Serie A).", comp="copa")
+        eng.manchete(G, "copa", "Fulano cai na fase de grupos.", comp="lib")
+        eng.manchete(G, "copa", "Sicrano sem nome de torneio.", comp="sul")
+        eng.manchete(G, "titulo", "A e campeao.", comp="copinha")
+        eng.manchete(G, "mercado", "Sem competicao nenhuma.")
+        self.assertEqual(self.chave_do_feed(),
+                         ["copa-do-brasil", "libertadores", "sul-americana", "copinha", None])
+
+    def test_serie_e_estadual_vem_do_sub(self):
+        G = self.G
+        # meu clube e da A: sem o sub, a B viraria serie-a
+        eng.manchete(G, "tabela", "X assume a lideranca.", comp="liga", sub="B")
+        eng.manchete(G, "tabela", "Y assume a lideranca.", comp="liga", sub="A")
+        eng.manchete(G, "tabela", "Z assume a lideranca.", comp="liga", sub="ARG")
+        eng.manchete(G, "titulo", "W e campeao.", comp="estadual", sub="uf-RJ")
+        eng.manchete(G, "titulo", "V e campeao.", comp="estadual", sub="reg-Verde")
+        self.assertEqual(self.chave_do_feed(),
+                         ["serie-b", "serie-a", "outra", "estadual:RJ", "copa-verde"])
+
+    def test_resultado_da_semana_traz_a_competicao_do_jogo(self):
+        G = self.G
+        b1, b2 = [c["id"] for c in G["clubes"].values() if c["divisao"] == "B"][:2]
+        jogo_b = {"casa": b1, "fora": b2, "gc": 5, "gf": 0, "comp": "liga"}
+        jogo_copa = {"casa": por_nome(G, "Palmeiras"), "fora": por_nome(G, "Juventude"),
+                     "gc": 0, "gf": 6, "comp": "copa"}
+        eng.manchetes_da_semana(G, [jogo_b, jogo_copa], {})
+        self.assertEqual(sorted((i["comp"], i.get("sub")) for i in G["feed"]),
+                         [("copa", None), ("liga", "B")])
+        self.assertEqual(sorted(self.chave_do_feed()), ["copa-do-brasil", "serie-b"])
+
+    def test_copa_jogada_pelo_motor_grava_a_chave_dela(self):
+        G = self.G
+        cp = G["copas"]["copa"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            while len(cp["vivos"]) > 1:
+                eng.jogar_fase_copa(G, "copa")
+        for f in G["feed"]:
+            self.assertEqual(f.get("comp"), "copa", f)
+        self.assertTrue(any(f["tipo"] == "titulo" for f in G["feed"]))
+        self.assertEqual(set(self.chave_do_feed()), {"copa-do-brasil"})
+
+    def test_nota_do_clube_grava_a_competicao(self):
+        G = self.G
+        eng.noticia(G, "Texto sem nome de torneio.", comp="lib")
+        eng.noticia(G, "Nota de mercado.")
+        eng.noticia(G, "Serie A: tabela.", comp="copa")
+        itens = dto._com_competicao(G, [{"texto": t, "_gravada": g}
+                                        for t, g in eng.noticias_com_comp(G, 10)])
+        self.assertEqual([i["competicao_chave"] for i in itens],
+                         ["libertadores", None, "copa-do-brasil"])
+        self.assertEqual(len(G["noticias"]), len(G["noticias_comp"]))
+
+    def test_save_antigo_sem_o_campo_continua_abrindo(self):
+        G = self.G
+        G["noticias"] = ["S01: Serie A: o time abre a rodada.", "S02: Nota de mercado."]
+        G["feed"] = [{"t": 1, "s": 1, "tipo": "copa", "texto": "A elimina B na Libertadores."}]
+        self.assertNotIn("noticias_comp", G)
+        # sem o campo: cai no palpite pelo nome do texto, como antes
+        self.assertEqual([i["competicao_chave"] for i in dto._mundo(G, 5)], ["libertadores"])
+        self.assertEqual([t for t, _g in eng.noticias_com_comp(G, 5)], G["noticias"])
+        self.assertEqual([g for _t, g in eng.noticias_com_comp(G, 5)], [None, None])
+        # a primeira nota nova alinha a lista paralela sem migracao
+        eng.noticia(G, "Fim da fase.", comp="copa")
+        self.assertEqual([g for _t, g in eng.noticias_com_comp(G, 5)], [None, None, ["copa", None]])
+        self.assertEqual(len(G["noticias"]), len(G["noticias_comp"]))
+
+    def test_notas_alem_do_limite_seguem_alinhadas(self):
+        G = self.G
+        for i in range(eng.LIMITE_NOTICIAS + 7):
+            eng.noticia(G, "Nota %d." % i, comp="lib" if i % 2 else None)
+        self.assertEqual(len(G["noticias"]), eng.LIMITE_NOTICIAS)
+        self.assertEqual(len(G["noticias_comp"]), eng.LIMITE_NOTICIAS)
+        for texto, g in eng.noticias_com_comp(G, eng.LIMITE_NOTICIAS):
+            n = int(texto.split()[2].rstrip("."))
+            self.assertEqual(g, ["lib", None] if n % 2 else None, texto)
 
 
 if __name__ == "__main__":

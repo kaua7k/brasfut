@@ -241,16 +241,37 @@ def _chaves_por_nome(G):
     return sorted(nomes.items(), key=lambda kv: -len(kv[0]))
 
 
+def _chave_gravada(G, gravada):
+    """A chave da pele da competicao que o motor gravou na manchete/nota
+    ([comp, sub]); None se nao gravou."""
+    if not gravada or not gravada[0]:
+        return None
+    comp, sub = gravada[0], gravada[1] if len(gravada) > 1 else None
+    if comp == "liga":
+        return competicao(G, "liga", div=sub)["competicao_chave"]
+    if comp == "estadual":
+        return competicao(G, "estadual", est=sub)["competicao_chave"]
+    return competicao(G, comp)["competicao_chave"]
+
+
 def _com_competicao(G, itens):
-    """Poe `competicao_chave` (ou None) em cada item de noticia pelo nome da
-    competicao que o texto cita. O ideal e o motor gravar a competicao na
-    manchete (pedido no QUADRO); ate la, isto le o texto."""
+    """Poe `competicao_chave` (ou None) em cada item de noticia. Vale o que o
+    motor gravou (`_gravada` = [comp, sub], posto por quem monta o item); so
+    quando falta (save antigo, manchete sem competicao) cai no palpite de ler o
+    nome da competicao no texto."""
     if not itens:
         return itens
-    nomes = _chaves_por_nome(G)
+    nomes = None
     for it in itens:
-        if "competicao_chave" not in it:
-            it["competicao_chave"] = next((c for n, c in nomes if n in it["texto"]), None)
+        gravada = it.pop("_gravada", None)
+        if "competicao_chave" in it:
+            continue
+        chave = _chave_gravada(G, gravada)
+        if chave is None:
+            if nomes is None:
+                nomes = _chaves_por_nome(G)
+            chave = next((c for n, c in nomes if n in it["texto"]), None)
+        it["competicao_chave"] = chave
     return itens
 
 
@@ -719,10 +740,10 @@ def _noticias(G, quantas=6):
                               "estado": "critico", "quando": marca,
                               "competicao_chave": _competicao_do_jogo(
                                   G, r["comp"], r["casa"])["competicao_chave"]})
-    for n in reversed(G["noticias"][-quantas:]):
+    for n, gravada in reversed(eng.noticias_com_comp(G, quantas)):
         limpo = LIMPA_COR.sub("", n).strip().replace("\n", " ")
         itens.append({"texto": _corta(limpo, 150), "estado": "neutro",
-                      "quando": "semana %d" % G["semana"]})
+                      "quando": "semana %d" % G["semana"], "_gravada": gravada})
     return _com_competicao(G, itens[:quantas])
 
 
@@ -1029,7 +1050,8 @@ def _mundo(G, quantas):
     return _com_competicao(G, [
         {"texto": f["texto"], "tipo": f["tipo"], "rotulo": ROTULO_FEED.get(f["tipo"], ""),
          "quando": ("semana %d" % f["s"]) if f["t"] == G["temporada"]
-                   else "%d, semana %d" % (f["t"], f["s"])}
+                   else "%d, semana %d" % (f["t"], f["s"]),
+         "_gravada": [f.get("comp"), f.get("sub")]}
         for f in reversed(G.get("feed", [])[-quantas:])])
 
 
@@ -1732,8 +1754,8 @@ def infra():
 def noticias():
     G = SESSAO.exigir()
     itens = []
-    for n in reversed(G["noticias"][-25:]):
-        itens.append({"texto": _limpo(n).replace("\n", " ")})
+    for n, gravada in reversed(eng.noticias_com_comp(G, 25)):
+        itens.append({"texto": _limpo(n).replace("\n", " "), "_gravada": gravada})
     return {"cabecalho": cabecalho(G), "titulo": "Noticias",
             "subtitulo": "o seu clube e o resto do futebol",
             "itens": _com_competicao(G, itens), "mundo": _mundo(G, 80)}

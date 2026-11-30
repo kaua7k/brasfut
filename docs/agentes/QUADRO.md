@@ -8,7 +8,7 @@ Formato: `- [de -> para] branch: o que precisa (arquivo:linha se houver)`
 
 ## Abertos
 
-- [api-web -> motor] feat/api-fifa-contrato: gravar a competição em cada manchete do feed (`manchete(G, tipo, texto)` guarda só `t`, `s`, `tipo`, `texto`) e na nota do clube (`noticia`). Hoje a API acha a chave lendo o nome da competição no texto (`dto._com_competicao`); um campo opcional `comp` (chave do motor: `liga`/`estadual`/copa) tira o palpite. Save antigo segue sem o campo.
+(nada aberto)
 
 ## Contratos motor -> web
 
