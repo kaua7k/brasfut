@@ -112,18 +112,20 @@ def abrir_carreira(url):
 ESPERAS = [12000, 25000, 40000]
 
 
-# o Edge headless nao abre janela menor que ~500 px de largura: o --screenshot
-# de 390x844 saia recortado na direita. Abaixo disto a foto vai pelo CDP, com
-# o viewport emulado de verdade (cdp_min.py), e a rolagem horizontal e medida
+# A foto vai pelo CDP (cdp_min.py), com o viewport emulado e esperando a tela
+# desenhar; a rolagem horizontal e medida. O --screenshot do Edge headless nao
+# abre janela menor que ~500 px (390x844 saia recortado na direita) e nao
+# espera a tela (em 1920/2560 saia a Abertura, mesmo repetindo)
 LARGURA_MINIMA_JANELA = 500
 PRONTA = ("!!document.querySelector('header.topo') && document.readyState=='complete' && "
           "!/abrindo o jogo/.test(document.body.innerText)")
-ROLAGEM_HORIZONTAL = {}  # arquivo -> px de rolagem horizontal da pagina (so nas fotos moveis)
+ROLAGEM_HORIZONTAL = {}  # arquivo -> px de rolagem horizontal da pagina
 
 
-def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
-    """Foto com viewport de celular emulado (mobile, 1x). `pronta` e o JS que
-    diz que a tela desenhou; sem ele o Edge fotografava a Abertura de passagem."""
+def _foto_cdp(edge, url, arquivo, w, h, espera, pronta):
+    """Foto pelo CDP, com o viewport emulado (mobile abaixo de 500 px, 1x). `pronta`
+    e o JS que diz que a tela desenhou: o --screenshot do Edge nao espera por isso
+    e fotografava a Abertura de passagem, sobretudo em 1920 e 2560."""
     import cdp_min
     if os.path.exists(arquivo):
         os.remove(arquivo)
@@ -137,9 +139,11 @@ def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
     try:
         cdp = cdp_min.conectar(porta)
         cdp.call("Page.enable")
-        cdp.viewport(int(w), int(h), True)
+        cdp.viewport(int(w), int(h), int(w) < LARGURA_MINIMA_JANELA)
         cdp.call("Page.navigate", url=url)
-        cdp.esperar(pronta, espera / 1000.0)
+        if not cdp.esperar(pronta, espera / 1000.0):
+            print("  a tela nao desenhou em %ds" % (espera // 1000))
+            return False
         time.sleep(1.0)  # fontes e layout assentam
         ROLAGEM_HORIZONTAL[arquivo] = cdp.ev(
             "Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth")
@@ -160,29 +164,8 @@ def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
 
 
 def _foto(edge, url, arquivo, w, h, espera, pronta=PRONTA):
-    """Uma foto; True se o arquivo saiu. O --timeout corta a espera quando a
-    pagina nunca fica ociosa (a Escalacao tem animacao infinita e segurava o
-    Edge para sempre)."""
-    if int(w) < LARGURA_MINIMA_JANELA:
-        return _foto_movel(edge, url, arquivo, w, h, espera, pronta)
-    if os.path.exists(arquivo):
-        os.remove(arquivo)
-    perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
-    try:
-        subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                        "--user-data-dir=" + perfil, "--window-size=%s,%s" % (w, h),
-                        "--virtual-time-budget=6000", "--timeout=%d" % espera,
-                        "--screenshot=" + arquivo, url],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=espera / 1000 + 60)
-    except subprocess.TimeoutExpired:
-        pass
-    # o Edge escreve o arquivo um pouco depois de sair
-    for _ in range(50):
-        if os.path.exists(arquivo):
-            break
-        time.sleep(0.1)
-    shutil.rmtree(perfil, ignore_errors=True)
-    return os.path.exists(arquivo)
+    """Uma foto; True se o arquivo saiu."""
+    return _foto_cdp(edge, url, arquivo, w, h, espera, pronta)
 
 
 def _grade(caminho, colunas=24, linhas=14):
@@ -204,27 +187,21 @@ def _grade(caminho, colunas=24, linhas=14):
     return celulas
 
 
-def _distancia(a, b):
-    """Diferenca media por canal (0 a 255) entre duas grades."""
-    return sum(abs(x - y) for ca, cb in zip(a, b) for x, y in zip(ca, cb)) / (3.0 * len(a))
-
-
-def _defeito(arquivo, abertura):
-    """Por que a captura nao serve ('' se serve): em branco ou a Abertura."""
+def _defeito(arquivo):
+    """Por que a captura nao serve ('' se serve): saiu em branco."""
     grade = _grade(arquivo)
     if len(set(tuple(int(v) // 12 for v in c) for c in grade)) <= 3:
         return "em branco"
-    if abertura is not None and _distancia(grade, abertura) < 6:
-        return "saiu a Abertura"
     return ""
 
 
-def _foto_confiavel(edge, url, arquivo, w, h, abertura):
-    """Tira a foto e repete, com mais espera, se sair em branco ou a Abertura."""
-    defeito = "sem arquivo"
+def _foto_confiavel(edge, url, arquivo, w, h):
+    """Tira a foto e repete, com mais espera, se a tela nao desenhou ou saiu em branco.
+    A foto so sai depois que o cabecalho da casca existe (PRONTA): nada de Abertura."""
+    defeito = "a tela nao desenhou"
     for espera in ESPERAS:
         if _foto(edge, url, arquivo, w, h, espera):
-            defeito = _defeito(arquivo, abertura)
+            defeito = _defeito(arquivo)
             if not defeito:
                 return ""
         print("  tentativa com %ds: %s, repetindo" % (espera // 1000, defeito))
@@ -241,16 +218,6 @@ def tirar(destino, telas, resolucoes, avancar=0, query=""):
     url = "http://127.0.0.1:%d/" % PORTA
     try:
         _esperar_servidor(url)
-        # a Abertura de cada resolucao, antes de abrir a carreira: e o que o
-        # Edge fotografa quando a captura sai antes da tela carregar
-        abertura = {}
-        for res in resolucoes:
-            w, h = res.split("x")
-            ref = os.path.join(tempfile.gettempdir(), "brasfut-abertura-%s.png" % res)
-            if _foto(edge, url + query, ref, w, h, ESPERAS[1], "!!document.querySelector('.ab-titulo')"):
-                abertura[res] = _grade(ref)
-            if os.path.exists(ref):
-                os.remove(ref)
         # sem isto toda captura para no menu principal: abrir e decisao do usuario
         abrir_carreira(url)
         # a copia joga semanas antes da foto (cartao da partida, historico...);
@@ -263,7 +230,7 @@ def tirar(destino, telas, resolucoes, avancar=0, query=""):
             w, h = res.split("x")
             for tela in telas:
                 arquivo = os.path.abspath(os.path.join(destino, "%s-%s.png" % (tela, res)))
-                defeito = _foto_confiavel(edge, url + query + "#" + tela, arquivo, w, h, abertura.get(res))
+                defeito = _foto_confiavel(edge, url + query + "#" + tela, arquivo, w, h)
                 rolagem = ROLAGEM_HORIZONTAL.get(arquivo, 0)
                 aviso = " ROLAGEM HORIZONTAL de %dpx" % rolagem if rolagem and rolagem > 0 else ""
                 print("%-10s %-9s %s%s" % (tela, res, "ok" if not defeito else "FALHOU (%s)" % defeito, aviso))
