@@ -57,6 +57,18 @@ class TestSociosPreco(unittest.TestCase):
         lo, hi = eng.limites_base_socios(c)
         self.assertEqual(c["socios_base"], min(max(c["socios"], lo), hi))
 
+    def test_reabrir_o_save_nao_mexe_na_base(self):
+        """A reputacao caiu no meio da temporada (o teto cai junto): reabrir o
+        save nao pode prender a base de novo, so a virada prende."""
+        G = copy.deepcopy(self.G)
+        c = next(c for c in G["clubes"].values() if c["divisao"] == "A")
+        c["socios_base"] = eng.limites_base_socios(c)[1]
+        antes = c["socios_base"]
+        c["reputacao"] = max(1, c["reputacao"] - 30)
+        self.assertGreater(antes, eng.limites_base_socios(c)[1])
+        eng.migrar(G)
+        self.assertEqual(c["socios_base"], antes)
+
     # --- preco -------------------------------------------------------------
 
     def test_faixa_relativa_a_divisao(self):
