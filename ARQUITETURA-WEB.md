@@ -857,9 +857,15 @@ Onde a chave aparece: jogos do Calendário (`JogoCalendario`), `placares` e
 (topo e `torneios[]`), `GET /api/competicoes` (`lista[]` e `detalhe`),
 `GET /api/copas`, `jogos_semana`. **Notícias** (`noticias` do Painel,
 `GET /api/noticias`, `mundo`) levam só `competicao_chave` (`null` se nenhuma):
-o gol, a lesão e o vermelho da semana vêm do jogo; o feed e as notas do clube
-só guardam texto, então a chave sai do nome da competição citado nele (pedido
-ao motor: gravar a competição na manchete, ver `docs/agentes/QUADRO.md`).
+o gol, a lesão e o vermelho da semana vêm do jogo. No feed e nas notas do clube
+o motor grava a competição: `manchete(G, tipo, texto, comp=None, sub=None)` põe
+`comp` (chave do motor: `liga`, `estadual`, `copinha` ou a de `G["copas"]`) e,
+onde só a chave não basta, `sub` (série da liga, `"A"`/`"ARG"`; torneio
+estadual, `"uf-RJ"`) no item do feed; `noticia(G, txt, comp, sub)` guarda o par
+em `G["noticias_comp"]`, lista paralela a `G["noticias"]` (que segue de texto).
+`dto._com_competicao` usa o gravado e só cai no palpite pelo nome no texto
+quando falta (manchete sem competição, como mercado/seleção, ou save antigo,
+sem o campo e sem migração: `eng.noticias_com_comp` completa com `None`).
 
 **Painel `jogos_semana`** (`dto.jogos_semana(G)`): os jogos do meu clube nesta
 semana, na ordem em que a semana joga (a mesma fila do intervalo interativo,

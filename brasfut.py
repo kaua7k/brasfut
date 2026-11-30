@@ -1386,7 +1386,7 @@ def fechar_ligas_ext(G):
     for codigo, liga in list(ligas_ext(G).items()):
         if liga["rodada"] >= len(liga["rodadas"]) and liga["times"]:
             ordem = classificacao(G, liga)
-            dar_titulo(G, G["clubes"][ordem[0]], liga["nome"])
+            dar_titulo(G, G["clubes"][ordem[0]], liga["nome"], comp="liga", sub=codigo)
             anterior[codigo] = ordem
         vivos = [i for i in liga["times"] if i in G["clubes"]]
         G["ligas"][codigo] = nova_liga_ext(codigo, liga["nome"], vivos)
@@ -1826,7 +1826,7 @@ def fechar_grupos(G):
         cp["vivos"] = ordem[8:24]
         cp["sorteio"] = cruzar(G, ordem[8:16], ordem[16:24])
         manchete(G, "copa", "%s: %s termina a fase de liga em primeiro." %
-                 (cp["nome"], G["clubes"][ordem[0]]["nome"]))
+                 (cp["nome"], G["clubes"][ordem[0]]["nome"]), comp=chave)
     for chave, cp in G["copas"].items():
         if cp.get("formato") != "grupos_top2" or cp.get("grupos_fechados") or em_grupos(cp):
             continue
@@ -1836,7 +1836,7 @@ def fechar_grupos(G):
         cp["vivos"] = primeiros + segundos
         cp["sorteio"] = cruzar(G, primeiros, segundos)
         if meu in cp["vivos"]:
-            noticia(G, "%s: classificado para o mata-mata." % cp["nome"])
+            noticia(G, "%s: classificado para o mata-mata." % cp["nome"], comp=chave)
     for chave in ("lib", "sul"):
         cp = G["copas"].get(chave)
         if not cp or not cp.get("grupos") or cp.get("grupos_fechados") or em_grupos(cp):
@@ -1857,7 +1857,7 @@ def fechar_grupos(G):
                 sul["terceiros_lib"] = terceiros
                 if meu in terceiros:
                     noticia(G, "Terceiro no grupo da Libertadores: o time cai para o playoff "
-                               "da Sul-Americana.")
+                               "da Sul-Americana.", comp="lib")
         else:
             vindos = cp.pop("terceiros_lib", None)
             if vindos:
@@ -1873,14 +1873,15 @@ def fechar_grupos(G):
                 cp["sorteio"] = cruzar(G, primeiros, segundos)
         if meu in [i for o in ordens for i in o]:
             if meu in cp["vivos"] or meu in cp.get("espera", []):
-                noticia(G, "%s: classificado para o mata-mata." % cp["nome"])
+                noticia(G, "%s: classificado para o mata-mata." % cp["nome"], comp=chave)
             elif not (chave == "lib" and meu in terceiros):
-                noticia(G, "%s: eliminado na fase de grupos." % cp["nome"])
+                noticia(G, "%s: eliminado na fase de grupos." % cp["nome"], comp=chave)
         for o in ordens:
             for cid in o[2 if chave == "lib" else 1:]:
                 cl = G["clubes"][cid]
                 if cl["reputacao"] >= GRANDE_REP and cl["divisao"] != "EX":
-                    manchete(G, "copa", "%s cai na fase de grupos da %s." % (cl["nome"], cp["nome"]))
+                    manchete(G, "copa", "%s cai na fase de grupos da %s." % (cl["nome"], cp["nome"]),
+                             comp=chave)
 
 
 def sortear_confrontos(G, vivos):
@@ -3429,7 +3430,8 @@ def partida(G, casa_id, fora_id, comp="liga", neutro=False, pausar_lado=None):
                         j["lesao"] = rng.choice(SEMANAS_LESAO) + 1
                         if j["ovr"] >= CRAQUE_OVR and j["lesao"] >= LESAO_MANCHETE:
                             manchete(G, "lesao", "%s, do %s, se machuca e fica %d semanas fora." % (
-                                j["nome"], dono["nome"], j["lesao"]))
+                                j["nome"], dono["nome"], j["lesao"]),
+                                comp=comp, sub=sub_do_jogo(G, comp, casa_id))
                         eventos.append((rng.randint(ini, fim), lado, "lesao", pid, None))
                         usou = _trocar(G, dono, esc, banco, vagas, jogaram,
                                        rng.randint(ini, fim), lado, eventos, subs,
@@ -4299,7 +4301,7 @@ def manchete_abertura_brasileirao(G: Mundo) -> Optional[str]:
         # estadual so de pontos corridos (save antigo): conta a colocacao
         texto = "%s termina o %s em %s e vira a chave para a %s." % (
             c["nome"], est["nome"], campanha, liga)
-    manchete(G, "abertura", texto)
+    manchete(G, "abertura", texto, comp="liga", sub=c["divisao"])
     return texto
 
 
@@ -4316,7 +4318,7 @@ def encerrar_estaduais(G: Mundo) -> List[str]:
         campeao = est["campeao"]
         est["premiado"] = True
         cl = G["clubes"][campeao]
-        dar_titulo(G, cl, est["nome"])
+        dar_titulo(G, cl, est["nome"], comp="estadual", sub=est.get("chave"))
         premio = int(premio_estadual(est) + cl["reputacao"] * 22_000)
         lancar(G, cl, premio, "premio_estadual")
         if campeao == G.get("clube"):
@@ -5159,9 +5161,31 @@ def salvar_auto(G, forcar=False):
         return False
 
 
-def noticia(G, txt):
+LIMITE_NOTICIAS = 40
+
+
+def noticia(G, txt, comp=None, sub=None):
+    """Nota do clube. `comp`/`sub` (opcionais) dizem de que competicao ela fala,
+    como em manchete(); ficam em G["noticias_comp"], paralela a G["noticias"]
+    (que segue lista de texto para o terminal e a janela). Save antigo nao tem
+    a lista: ela e completada com None pela esquerda, sem migracao."""
     G["noticias"].append("S%02d: %s" % (G["semana"], txt))
-    G["noticias"] = G["noticias"][-40:]
+    comps = G.get("noticias_comp") or []
+    comps = [None] * (len(G["noticias"]) - 1 - len(comps)) + comps
+    comps.append([comp, sub] if comp else None)
+    G["noticias"] = G["noticias"][-LIMITE_NOTICIAS:]
+    G["noticias_comp"] = comps[-LIMITE_NOTICIAS:]
+
+
+def noticias_com_comp(G, quantas):
+    """As ultimas `quantas` notas do clube, como [(texto, [comp, sub] | None)].
+    Nota de save antigo, ou que nao fala de competicao, vem com None."""
+    textos = G["noticias"]
+    if not textos:
+        return []
+    comps = G.get("noticias_comp") or []
+    comps = [None] * (len(textos) - len(comps)) + comps[-len(textos):]
+    return list(zip(textos, comps))[-quantas:]
 
 
 # ----------------------------------------------------------------------------
@@ -5186,11 +5210,32 @@ NOME_COMP = {"liga": None, "copa": "Copa do Brasil", "lib": "Libertadores",
              "sul": "Sul-Americana", "estadual": None}
 
 
-def manchete(G: Mundo, tipo: str, texto: str) -> None:
+def manchete(G: Mundo, tipo: str, texto: str, comp: Optional[str] = None,
+             sub: Optional[str] = None) -> None:
+    """Uma linha do feed. `comp` (opcional) e a chave da competicao de que ela
+    fala, a mesma de simular(): "liga", "estadual", "copinha" ou a de G["copas"].
+    `sub` completa onde so a chave nao basta: a serie da liga ("A", "ARG") ou o
+    torneio estadual ("uf-RJ"). Manchete sem competicao (mercado, selecao...) e
+    save antigo ficam sem o campo."""
     feed = G.setdefault("feed", [])
-    feed.append({"t": int(G.get("temporada", 0)), "s": int(G.get("semana", 0)),
-                 "tipo": tipo, "texto": texto})
+    item = {"t": int(G.get("temporada", 0)), "s": int(G.get("semana", 0)),
+            "tipo": tipo, "texto": texto}
+    if comp:
+        item["comp"] = comp
+        if sub:
+            item["sub"] = sub
+    feed.append(item)
     del feed[:-LIMITE_FEED]
+
+
+def sub_do_jogo(G: Mundo, comp: str, casa_id: int) -> Optional[str]:
+    """O `sub` de um jogo: a serie da liga e a do mandante; no estadual, o
+    torneio em que ele joga. Copa nao precisa."""
+    if comp == "liga":
+        return G["clubes"][casa_id]["divisao"]
+    if comp == "estadual":
+        return next((k for k, e in estaduais(G).items() if casa_id in e["times"]), None)
+    return None
 
 
 def _onde(G: Mundo, r: Dict[str, Any]) -> str:
@@ -5206,7 +5251,7 @@ def _onde(G: Mundo, r: Dict[str, Any]) -> str:
 
 def manchetes_da_semana(G: Mundo, jogos: List[Dict[str, Any]],
                         lideres_antes: Dict[str, Optional[int]]) -> None:
-    candidatas = []   # (peso, texto): so as maiores da semana viram manchete
+    candidatas = []   # (peso, texto, comp, casa): so as maiores da semana viram manchete
     # a liga do meu clube sempre interessa: treinando fora (ou na Serie C/D), a
     # goleada, a zebra e o classico da minha liga nunca viravam manchete
     meu = G["clubes"].get(G.get("clube"))
@@ -5234,12 +5279,14 @@ def manchetes_da_semana(G: Mundo, jogos: List[Dict[str, Any]],
             texto = "%s: %s (%s)." % (nome_classico(G, r["casa"], r["fora"]), placar, _onde(G, r))
             if marca:
                 texto += " %s." % marca
-            candidatas.append((PESO_CLASSICO + peso, texto))
+            candidatas.append((PESO_CLASSICO + peso, texto, r.get("comp"), r["casa"]))
         elif marca:
-            candidatas.append((peso, "%s: %s (%s)." % (marca, placar, _onde(G, r))))
+            candidatas.append((peso, "%s: %s (%s)." % (marca, placar, _onde(G, r)),
+                               r.get("comp"), r["casa"]))
     candidatas.sort(key=lambda x: -x[0])
-    for _peso, texto in candidatas[:RESULTADOS_POR_SEMANA]:
-        manchete(G, "resultado", texto)
+    for _peso, texto, comp, casa_id in candidatas[:RESULTADOS_POR_SEMANA]:
+        manchete(G, "resultado", texto, comp=comp,
+                 sub=sub_do_jogo(G, comp, casa_id) if comp else None)
     for div, liga, nome, minimo in _ligas_de_manchete(G):
         if liga["rodada"] < minimo:
             continue
@@ -5247,7 +5294,8 @@ def manchetes_da_semana(G: Mundo, jogos: List[Dict[str, Any]],
         if lideres_antes.get(div) is not None and lider != lideres_antes[div]:
             t = liga["tabela"].get(str(lider)) or {}
             manchete(G, "tabela", "%s assume a lideranca da %s, com %d pontos." %
-                     (G["clubes"][lider]["nome"], nome, t.get("p", 0)))
+                     (G["clubes"][lider]["nome"], nome, t.get("p", 0)),
+                     comp="liga", sub=div)
 
 
 def _ligas_de_manchete(G):
@@ -5350,7 +5398,8 @@ def jogar_fase_copa(G, chave):
             lancar(G, G["clubes"][venc], premio_fase_copa(chave, len(vivos)), "premio_copa")
         if perd["reputacao"] >= GRANDE_REP and perd["divisao"] != "EX" and not final and not fundo:
             manchete(G, "copa", "%s elimina %s na %s (%s)." % (
-                G["clubes"][venc]["nome"], perd["nome"], cp["nome"], registro["fase"].lower()))
+                G["clubes"][venc]["nome"], perd["nome"], cp["nome"], registro["fase"].lower()),
+                     comp=chave)
     cp.setdefault("historico", []).append(registro)
     cp["vivos"] = prox
     cp["fase"] += 1
@@ -5364,13 +5413,13 @@ def jogar_fase_copa(G, chave):
     if len(cp["vivos"]) == 1:
         cp["campeao"] = cp["vivos"][0]
         c = G["clubes"][cp["campeao"]]
-        dar_titulo(G, c, cp["nome"])
+        dar_titulo(G, c, cp["nome"], comp=chave)
         premio = PREMIO_COPA.get(chave, 0)
         if c["divisao"] != "EX":
             lancar(G, c, premio, "premio_copa")
             c["reputacao"] = clamp(c["reputacao"] + 2, 10, 99)
         if not fundo:
-            noticia(G, "%s: %s e campeao." % (cp["nome"], c["nome"]))
+            noticia(G, "%s: %s e campeao." % (cp["nome"], c["nome"]), comp=chave)
     return res
 
 
@@ -7864,7 +7913,7 @@ def jogar_fase_copinha(G: Mundo, avisar: bool = True) -> List[Dict[str, Any]]:
         registro["jogos"].append(jogo)
         prox.append(jogo["venc"])
         if avisar and meu in (a, b) and len(cp["vivos"]) > 2:
-            noticia(G, _texto_copinha(G, jogo, meu, nome, len(cp["vivos"]) // 2))
+            noticia(G, _texto_copinha(G, jogo, meu, nome, len(cp["vivos"]) // 2), comp="copinha")
     cp["historico"].append(registro)
     cp["vivos"] = prox
     cp["fase"] += 1
@@ -7899,14 +7948,15 @@ def coroar_copinha(G: Mundo, cp: Dict[str, Any], final: Dict[str, Any]) -> None:
     gc, gf = final["ida"] if campeao == final["a"] else final["ida"][::-1]
     placar = "%d x %d%s" % (gc, gf, " nos penaltis" if final["penaltis"] else "")
     manchete(G, "titulo", "%s e campeao da Copinha %d: %s sobre o %s na final." % (
-        cl["nome"], int(G["temporada"]), placar, G["clubes"][vice]["nome"]))
+        cl["nome"], int(G["temporada"]), placar, G["clubes"][vice]["nome"]), comp="copinha")
     meu = G.get("clube")
     if campeao == meu:
         noticia(G, "COPINHA: o sub-20 e campeao da Copa Sao Paulo (%s na final contra o %s) e "
-                   "leva %s." % (placar, G["clubes"][vice]["nome"], din(COPINHA_PREMIO)))
+                   "leva %s." % (placar, G["clubes"][vice]["nome"], din(COPINHA_PREMIO)),
+                comp="copinha")
     elif vice == meu:
         noticia(G, "Copinha: o sub-20 foi vice-campeao (perdeu a final para o %s) e leva %s."
-                % (cl["nome"], din(COPINHA_PREMIO_VICE)))
+                % (cl["nome"], din(COPINHA_PREMIO_VICE)), comp="copinha")
     for pid, premio in destaques_copinha(G, cp):
         premiar_destaque_copinha(G, cp, G["jogadores"][pid], premio)
 
@@ -7951,10 +8001,12 @@ def premiar_destaque_copinha(G: Mundo, cp: Dict[str, Any], j: Jogador, premio: s
                             "clube": clube["nome"] if clube else "", "clube_id": j["clube"],
                             "premio": premio, "gols": gols})
     manchete(G, "premio", "%s: %s, %d anos, do %s (%s)." % (
-        premio, j["nome"], j["idade"], clube["nome"] if clube else "sem clube", plural(gols, "gol")))
+        premio, j["nome"], j["idade"], clube["nome"] if clube else "sem clube", plural(gols, "gol")),
+        comp="copinha")
     if j["clube"] == G.get("clube"):
         noticia(G, "%s: %s (%d anos, %s) ganhou vitrine - overall %d, teto revisto%s." % (
-            premio, j["nome"], j["idade"], j["pos"], j["ovr"], " para cima" if sobe else ""))
+            premio, j["nome"], j["idade"], j["pos"], j["ovr"], " para cima" if sobe else ""),
+            comp="copinha")
 
 
 def semana_copinha(G: Mundo, rodada: int) -> None:
@@ -7984,7 +8036,8 @@ def copinha_de_janeiro(G: Mundo) -> None:
     if not cp or meu not in cp["times"] or meu in (cp["campeao"], cp["vice"]):
         return
     noticia(G, "Copinha %d, jogada em janeiro: campanha do sub-20 - %s. Campeao: %s." % (
-        int(G["temporada"]), campanha_copinha(G, meu), G["clubes"][cp["campeao"]]["nome"]))
+        int(G["temporada"]), campanha_copinha(G, meu), G["clubes"][cp["campeao"]]["nome"]),
+        comp="copinha")
 
 
 def campanha_copinha(G: Mundo, cid: int) -> str:
@@ -9057,11 +9110,14 @@ def contar_jogo_na_carreira(G: Mundo, gm: int, gs: int) -> None:
     p["v" if gm > gs else ("e" if gm == gs else "d")] += 1
 
 
-def dar_titulo(G: Mundo, cl: Clube, nome: str) -> None:
-    """Conta a taca para o clube e, se for o meu, para a sala de trofeus."""
+def dar_titulo(G: Mundo, cl: Clube, nome: str, comp: Optional[str] = None,
+               sub: Optional[str] = None) -> None:
+    """Conta a taca para o clube e, se for o meu, para a sala de trofeus.
+    `comp`/`sub` vao para a manchete (ver manchete())."""
     cl["titulos"][nome] = cl["titulos"].get(nome, 0) + 1
     cl.setdefault("titulos_hist", []).append({"nome": nome, "temporada": int(G["temporada"])})
-    manchete(G, "titulo", "%s e campeao: %s %d." % (cl["nome"], nome, int(G["temporada"])))
+    manchete(G, "titulo", "%s e campeao: %s %d." % (cl["nome"], nome, int(G["temporada"])),
+             comp=comp, sub=sub)
     if cl["id"] != G.get("clube"):
         return
     p = passagem_atual(G)
@@ -10977,19 +11033,23 @@ def premiar_ano(G: Mundo) -> List[Dict[str, Any]]:
             m = p["melhor"]
             if m:
                 manchete(G, "premio", "%s, do %s, e o melhor jogador da %s %d (media %.2f)."
-                         % (m["nome"], m["clube"], p["liga"], int(G["temporada"]), m["media"]))
+                         % (m["nome"], m["clube"], p["liga"], int(G["temporada"]), m["media"]),
+                         comp="liga", sub=d)
             a = p["artilheiro"]
             if a:
                 manchete(G, "premio", "%s, do %s, e o artilheiro da %s %d com %s."
-                         % (a["nome"], a["clube"], p["liga"], int(G["temporada"]), plural(a["gols"], "gol")))
+                         % (a["nome"], a["clube"], p["liga"], int(G["temporada"]), plural(a["gols"], "gol")),
+                         comp="liga", sub=d)
         if d == meu:
             nossos = [g for g in ganhos if g["clube_id"] == G["clube"]]
             for g in nossos:
                 if g["premio"] != "selecao":
-                    noticia(G, "%s: %s." % (_rotulo_premio(g["premio"], p["liga"]), g["nome"]))
+                    noticia(G, "%s: %s." % (_rotulo_premio(g["premio"], p["liga"]), g["nome"]),
+                            comp="liga", sub=d)
             na_selecao = [g["nome"] for g in p["selecao"] if g["clube_id"] == G["clube"]]
             if na_selecao:
-                noticia(G, "Na selecao da %s: %s." % (p["liga"], ", ".join(na_selecao)))
+                noticia(G, "Na selecao da %s: %s." % (p["liga"], ", ".join(na_selecao)),
+                        comp="liga", sub=d)
     return todos
 
 
@@ -11153,7 +11213,7 @@ def encerrar_temporada(G: Mundo, resumo: Dict[str, Any]) -> Tuple[bool, Dict[str
         cid = classificacao(G, G["ligas"][d])[0]
         cl = G["clubes"][cid]
         chave = "Brasileirao Serie " + d
-        dar_titulo(G, cl, chave)
+        dar_titulo(G, cl, chave, comp="liga", sub=d)
     fechar_ligas_ext(G)
     if modo_caos(G):
         soltar_presos(G)

@@ -195,6 +195,21 @@ class TestContratoDoRedesign(unittest.TestCase):
         for n in dto._mundo(G, 40) + dto.noticias()["itens"]:
             self.assertIn("competicao_chave", n)
 
+    def test_manchete_da_carreira_grava_a_competicao(self):
+        """No feed de uma temporada jogada de verdade, resultado, titulo e
+        eliminacao de copa saem do motor com `comp`; a chave que a API entrega
+        e a gravada, nao a do texto."""
+        G = self.G
+        marcadas = [f for f in G["feed"] if f["tipo"] in ("resultado", "titulo", "copa")]
+        self.assertTrue(marcadas, "a carreira nao gerou manchete de competicao")
+        for f in marcadas:
+            self.assertTrue(f.get("comp"), f)
+        mundo = dto._mundo(G, 300)
+        self.assertEqual(len(mundo), len(G["feed"]))
+        for n in mundo:
+            self.assertRegex(n["competicao_chave"] or "outra", CHAVE_VALIDA)
+            self.assertNotIn("_gravada", n)
+
     # ------------------------------------------------------------- em_jogo (liga)
     def test_em_jogo_coerente(self):
         com_liga = self.jogos(lambda j: j["competicao_chave"].startswith("serie-"))
