@@ -159,6 +159,54 @@
   --ab-raio-janela: 26px;
   --ab-raio-lista: 12px;
 
+  /* identidade das competicoes (redesign FIFA 17, ata 2026-11-30 secao 4;
+     valores de docs/design/redesign-fifa17/Kit-Competicoes.html).
+     --comp-* e so pele, chip e emblema da competicao: NUNCA vira botao nem
+     estado (azul continua acao, dourado conquista, ambar atencao). Ainda nao
+     e usado por nenhuma regra. Cada competicao tem a cor (borda e emblema) e
+     um ou dois fundos escuros para o padrao da faixa. */
+  --comp-serie-a: #22c55e;
+  --comp-serie-a-fundo: #06200f;
+  --comp-serie-a-fundo-2: #082812;
+  --comp-serie-b: #38bdf8;
+  --comp-serie-b-fundo: #0b2433;
+  --comp-serie-c: #fb923c;
+  --comp-serie-c-fundo: #2a1607;
+  --comp-serie-d: #cbd5e1;
+  --comp-serie-d-fundo: #1c2029;
+  --comp-copa-do-brasil: #facc15;
+  --comp-copa-do-brasil-fundo: #0b1a3a;
+  --comp-libertadores: #d6a740;
+  --comp-libertadores-fundo: #0a0a0a;
+  --comp-libertadores-fundo-2: #15110a;
+  --comp-sul-americana: #14b8a6;
+  --comp-sul-americana-fundo: #04201d;
+  --comp-sul-americana-fundo-2: #062a26;
+  --comp-supercopa: #cbd5e1;      /* Supercopa e Recopa: prata */
+  --comp-supercopa-fundo: #15191f;
+  --comp-supercopa-fundo-2: #1c222b;
+  --comp-copinha: #a3e635;
+  --comp-copinha-fundo: #142006;
+  --comp-copinha-fundo-2: #18270a;
+  --comp-mundial: #f8fafc;        /* Intercontinental e Mundial: branco, noite e ouro */
+  --comp-mundial-fundo: #0b1020;
+  --comp-mundial-fundo-2: #1b2540;
+  --comp-mundial-ouro: #e8c76a;
+  /* estaduais: cada estado na cor da bandeira. RJ vem do Kit; SP, MG e RS
+     seguem a ata (preto/vermelho, vinho/branco, verde/amarelo) */
+  --comp-estadual-rj: #1e3a8a;
+  --comp-estadual-rj-2: #ffffff;
+  --comp-estadual-sp: #0a0a0a;
+  --comp-estadual-sp-2: #dc2626;
+  --comp-estadual-mg: #7f1d1d;
+  --comp-estadual-mg-2: #ffffff;
+  --comp-estadual-rs: #14532d;
+  --comp-estadual-rs-2: #facc15;
+  --comp-estadual-linha: #3b6fd8;  /* borda da faixa "Estaduais" no Kit */
+  /* competicao em que o meu clube nao joga: neutro */
+  --comp-neutro: #8593a6;
+  --comp-neutro-fundo: #1c222b;
+
   --titulo: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
   --corpo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
 }

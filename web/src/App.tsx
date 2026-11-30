@@ -5,7 +5,7 @@
 // nunca tenta adivinhar sozinha o que mudou. Foi assim que a janela tkinter
 // manteve cinco pontos da interface dando o mesmo veredito.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { api, ErroDaApi, ouvirFalhaAoSalvar } from './api'
 import { MODO_NAVEGADOR } from './modo'
 import { BarraTopo } from './componentes/BarraTopo'
@@ -21,25 +21,18 @@ import { Mesa } from './componentes/Mesa'
 import { Resumo } from './componentes/Resumo'
 import { Ajuda, BoasVindas } from './componentes/Ajuda'
 import { MenuLateral } from './componentes/MenuLateral'
-import { Abertura } from './telas/Abertura'
-import { Base, type AcaoBase } from './telas/Base'
-import { Classificacao } from './telas/Classificacao'
-import { Competicoes } from './telas/Competicoes'
-import { Elenco, type AcaoElenco } from './telas/Elenco'
-import { Escalacao, type AcaoEscalacao } from './telas/Escalacao'
-import { Estadio, type AcaoEstadio } from './telas/Estadio'
-import { Financas } from './telas/Financas'
-import { Infra } from './telas/Infra'
-import { Mercado, type AcaoMercado } from './telas/Mercado'
-import { Noticias } from './telas/Noticias'
-import { Calendario } from './telas/Calendario'
-import { Carreira } from './telas/Carreira'
-import { Clube } from './telas/Clube'
-import { Estatisticas } from './telas/Estatisticas'
+import type { AcaoBase } from './telas/Base'
+import type { AcaoElenco } from './telas/Elenco'
+import type { AcaoEscalacao } from './telas/Escalacao'
+import type { AcaoEstadio } from './telas/Estadio'
+import type { AcaoMercado } from './telas/Mercado'
+import type { AcaoTreino } from './telas/Treino'
+import {
+  Abertura, Base, Calendario, Carreira, Classificacao, Clube, Competicoes, Elenco, Escalacao,
+  Estadio, Estatisticas, Financas, Infra, Mercado, Noticias, Painel, Treino, carregarTela,
+} from './telas/sobDemanda'
 import { Plantao } from './componentes/Plantao'
 import { guardarEscudos } from './componentes/Escudo'
-import { Painel } from './telas/Painel'
-import { Treino, type AcaoTreino } from './telas/Treino'
 import type {
   AbaMercado,
   Ajuda as DadosAjuda,
@@ -189,57 +182,65 @@ export function App() {
       comErro(async () => {
         setOcupado(true)
         setRecado(null)
+        // o arquivo da tela baixa junto da busca na API; a tela so entra
+        // depois dos dois, entao o Suspense nao chega a aparecer
+        const baixando = carregarTela(id)
+        baixando.catch(() => {})
+        const mostrar = async (novo: Conteudo) => {
+          await baixando
+          setConteudo(novo)
+        }
         try {
           switch (id) {
             case 'painel':
-              setConteudo({ tipo: 'painel', dados: (await api.painel()).painel })
+              await mostrar({ tipo: 'painel', dados: (await api.painel()).painel })
               break
             case 'elenco':
-              setConteudo({ tipo: 'elenco', dados: (await api.elenco()).tela })
+              await mostrar({ tipo: 'elenco', dados: (await api.elenco()).tela })
               break
             case 'base':
-              setConteudo({ tipo: 'base', dados: (await api.base()).tela })
+              await mostrar({ tipo: 'base', dados: (await api.base()).tela })
               break
             case 'tabela':
-              setConteudo({ tipo: 'tabela', dados: (await api.tabela(alvo)).tela })
+              await mostrar({ tipo: 'tabela', dados: (await api.tabela(alvo)).tela })
               break
             case 'copas':
               // o item do menu continua 'copas' (hash antigo segue valendo), mas
               // a tela agora e Competicoes: estaduais, series e copas juntos
-              setConteudo({ tipo: 'copas', dados: (await api.competicoes(alvo)).tela })
+              await mostrar({ tipo: 'copas', dados: (await api.competicoes(alvo)).tela })
               break
             case 'financas':
-              setConteudo({ tipo: 'financas', dados: (await api.financas()).tela })
+              await mostrar({ tipo: 'financas', dados: (await api.financas()).tela })
               break
             case 'infra':
-              setConteudo({ tipo: 'infra', dados: (await api.infra()).tela })
+              await mostrar({ tipo: 'infra', dados: (await api.infra()).tela })
               break
             case 'noticias':
-              setConteudo({ tipo: 'noticias', dados: (await api.noticias()).tela })
+              await mostrar({ tipo: 'noticias', dados: (await api.noticias()).tela })
               break
             case 'calendario':
-              setConteudo({ tipo: 'calendario', dados: (await api.calendario()).tela })
+              await mostrar({ tipo: 'calendario', dados: (await api.calendario()).tela })
               break
             case 'estatisticas':
-              setConteudo({ tipo: 'estatisticas', dados: (await api.estatisticas(alvo)).tela })
+              await mostrar({ tipo: 'estatisticas', dados: (await api.estatisticas(alvo)).tela })
               break
             case 'clube':
-              setConteudo({ tipo: 'clube', dados: (await api.clube(alvo ? Number(alvo) : undefined)).tela })
+              await mostrar({ tipo: 'clube', dados: (await api.clube(alvo ? Number(alvo) : undefined)).tela })
               break
             case 'carreira':
-              setConteudo({ tipo: 'carreira', dados: (await api.carreira()).tela })
+              await mostrar({ tipo: 'carreira', dados: (await api.carreira()).tela })
               break
             case 'escalacao':
-              setConteudo({ tipo: 'escalacao', dados: (await api.escalacao()).tela })
+              await mostrar({ tipo: 'escalacao', dados: (await api.escalacao()).tela })
               break
             case 'treino':
-              setConteudo({ tipo: 'treino', dados: (await api.treino()).tela })
+              await mostrar({ tipo: 'treino', dados: (await api.treino()).tela })
               break
             case 'estadio':
-              setConteudo({ tipo: 'estadio', dados: (await api.estadio()).tela })
+              await mostrar({ tipo: 'estadio', dados: (await api.estadio()).tela })
               break
             case 'mercado':
-              setConteudo({ tipo: 'mercado', dados: (await api.mercado((alvo as AbaMercado) || 'compra')).tela })
+              await mostrar({ tipo: 'mercado', dados: (await api.mercado((alvo as AbaMercado) || 'compra')).tela })
               break
             default:
               // tela ainda nao migrada: o menu ja impede o clique, isto e a rede
@@ -262,7 +263,11 @@ export function App() {
 
   useEffect(() => {
     comErro(async () => {
+      // os arquivos das duas telas de entrada baixam junto da primeira chamada
+      const abertura = carregarTela('abertura')
+      carregarTela('painel').catch(() => {})
       const r = await api.estado()
+      await abertura
       setSituacao(r.jogo)
       setVersao(r.versao ?? '')
       setSlots(r.slots ?? [])
@@ -775,20 +780,22 @@ export function App() {
 
   if (situacao !== 'pronto' || !conteudo) {
     return (
-      <Abertura
-        situacao={situacao}
-        clubes={clubes}
-        versao={versao}
-        slots={slots}
-        config={config}
-        erro={erro}
-        ocupado={ocupado}
-        aoAbrir={abrir}
-        aoCriar={criar}
-        aoApagar={apagarSlot}
-        aoEscolher={escolherClube}
-        aoConfig={gravarConfig}
-      />
+      <Suspense fallback={null}>
+        <Abertura
+          situacao={situacao}
+          clubes={clubes}
+          versao={versao}
+          slots={slots}
+          config={config}
+          erro={erro}
+          ocupado={ocupado}
+          aoAbrir={abrir}
+          aoCriar={criar}
+          aoApagar={apagarSlot}
+          aoEscolher={escolherClube}
+          aoConfig={gravarConfig}
+        />
+      </Suspense>
     )
   }
 
@@ -839,6 +846,7 @@ export function App() {
           </div>
         )}
 
+        <Suspense fallback={null}>
         {conteudo.tipo === 'painel' && (
           <Painel
             dados={conteudo.dados}
@@ -999,6 +1007,7 @@ export function App() {
         {conteudo.tipo === 'estadio' && (
           <Estadio tela={conteudo.dados} ocupado={ocupado} aoAgir={agirEstadio} />
         )}
+        </Suspense>
       </div>
 
       {ficha && (
