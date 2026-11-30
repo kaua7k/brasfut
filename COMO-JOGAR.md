@@ -308,10 +308,11 @@ clube teria e quanto renderia por mês) e aplica. O terminal e a janela só most
 - **A base muda na virada da temporada.** Título estadual: +4%. Título da Série ou da Copa do
   Brasil: +10%. Título continental: +12%. Acesso: +8%. Rebaixamento: −12%. Os ganhos de um
   mesmo ano se somam, até +20% no ano. A base tem piso e teto pelo tamanho da torcida (na A,
-  de 25% a 110% da torcida de um jogo comum; na D, de 50% a 400%): campeão eterno não vira
+  de 25% a 110% da torcida de um jogo comum; na D, de 50% a 300%): campeão eterno não vira
   sócio infinito, e clube rebaixado não perde a torcida toda.
-- **Subiu ou caiu de série.** A referência troca e o seu preço é puxado para a faixa nova,
-  com um aviso. Confira o cartão: um preço bom na B pode ser caro demais na D.
+- **Subiu ou caiu de série.** A referência troca e o seu preço acompanha: quem cobrava a
+  referência (1,0×) continua cobrando 1,0× da referência nova, por exemplo R$ 30 na B viram
+  R$ 12 na D. Ninguém sai na hora por causa da troca, e um aviso mostra o valor novo.
 
 ## Patrocínio
 
