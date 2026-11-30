@@ -117,6 +117,143 @@ def jogo_da_semana(G):
             "em_casa": None if casa is None else casa == meu, "jogos": len(jogos)}
 
 
+
+# ------------------------------------------------- competicao (redesign FIFA 17)
+# Contrato novo da secao 6 da ata do redesign (docs/three-amigos/2026-11-30-
+# redesign-fifa17.md): cada jogo, tabela e chave diz de que competicao e, com
+# uma chave estavel que a tela usa para escolher a pele, e em que formato.
+# Nada aqui e regra de jogo: so leitura do G e de funcoes do motor.
+FORMATO_PONTOS = "pontos"
+FORMATO_MATA = "mata-mata"
+FORMATO_GRUPOS = "grupos"
+
+# chave do motor (G["copas"]) -> chave da pele. Copa que nao esta aqui (Champions,
+# Europa League, copas nacionais de fora, Supercopa da UEFA) e "outra".
+CHAVE_COPA = {"copa": "copa-do-brasil", "lib": "libertadores", "sul": "sul-americana",
+              "supercopa": "supercopa", "recopa": "recopa",
+              "intercontinental": "intercontinental", "mundial": "mundial"}
+
+# titular com fisico abaixo disto entra no aviso de cansaco (ata, secao 3)
+LIMITE_CANSADO = 70
+
+
+# os tres torneios regionais (grupos "reg-*" de _grupos_estaduais) tem chave propria
+CHAVE_REGIONAL = {"Verde": "copa-verde", "Nordeste": "copa-do-nordeste", "Regional": "regional"}
+
+
+def _chave_estadual(chave):
+    """'uf-RJ' -> 'estadual:RJ'; os regionais: 'reg-Verde' -> 'copa-verde',
+    'reg-Nordeste' -> 'copa-do-nordeste', 'reg-Regional' -> 'regional'."""
+    tipo, _, resto = str(chave).partition("-")
+    if tipo == "reg":
+        return CHAVE_REGIONAL.get(resto, "regional")
+    return "estadual:" + resto
+
+
+def competicao(G, comp, div=None, est=None, formato=None):
+    """A chave estavel e o formato de uma competicao. Unica funcao que sabe
+    isso: jogo do calendario, resultado, tabela, chave e noticia chamam esta.
+
+    `comp` e a chave do motor: "liga", "estadual", "copinha" ou a de G["copas"].
+    `div` escolhe a serie da liga (padrao: a do meu clube); `est` e o torneio
+    estadual (dict ou a chave "uf-RJ"; padrao: o do meu clube). `formato` so
+    para quem ja sabe (um jogo de grupo de uma copa que hoje esta no mata-mata);
+    sem ele vale o formato da fase em que a competicao esta agora.
+
+    Devolve {"competicao_chave", "competicao_formato"} para espalhar no item.
+    """
+    if comp == "liga":
+        d = div or G["clubes"][G["clube"]]["divisao"]
+        chave = "serie-" + d.lower() if d in eng.DIVISOES_BR else "outra"
+        fmt = FORMATO_PONTOS
+    elif comp == "estadual":
+        if isinstance(est, str):
+            chave_est, est = est, eng.estaduais(G).get(est)
+        else:
+            est = est or eng.meu_estadual(G)
+            chave_est = (est.get("chave") or next(
+                (k for k, v in eng.estaduais(G).items() if v is est), None)) if est else None
+        chave = _chave_estadual(chave_est) if chave_est else "outra"
+        if est and eng.tem_mata(est) and est["rodada"] >= len(est["rodadas"]):
+            fmt = FORMATO_MATA
+        else:
+            fmt = FORMATO_GRUPOS if est and est.get("grupos") else FORMATO_PONTOS
+    elif comp == "copinha":
+        chave, fmt = "copinha", FORMATO_MATA
+    else:
+        cp = G["copas"].get(comp)
+        chave = CHAVE_COPA.get(comp, "outra")
+        fmt = FORMATO_GRUPOS if cp and eng.em_grupos(cp) else FORMATO_MATA
+    return {"competicao_chave": chave, "competicao_formato": formato or fmt}
+
+
+def competicao_do_alvo(G, alvo):
+    """O mesmo para os ids das telas Classificacao e Competicoes: 'liga:A',
+    'ext:ARG', 'est:uf-RJ', 'copa:lib', 'copinha'."""
+    tipo, _, resto = (alvo or "").partition(":")
+    if alvo == "copinha":
+        return competicao(G, "copinha")
+    if tipo == "copa":
+        return competicao(G, resto)
+    if tipo == "est":
+        return competicao(G, "estadual", est=resto)
+    return competicao(G, "liga", div=resto or None)
+
+
+def _competicao_do_jogo(G, comp, casa_id):
+    """Para um jogo meu (resultado da semana): a serie e a da casa."""
+    div = G["clubes"][casa_id]["divisao"] if comp == "liga" and casa_id in G["clubes"] else None
+    return competicao(G, comp, div=div)
+
+
+def _competicao_do_registro(G, reg):
+    """Para uma partida guardada: o registro so tem o nome da competicao, e o
+    estadual e a serie de anos atras nao se deduzem do clube de hoje."""
+    comp = reg["comp"]
+    nome = reg.get("comp_nome")
+    if comp == "liga":
+        for d in eng.DIVISOES_BR:
+            if nome == eng.nome_competicao(G, "liga", {"divisao": d}):
+                return competicao(G, "liga", div=d)
+        return competicao(G, "liga", div="?")
+    if comp == "estadual":
+        est = next((e for e in eng.estaduais(G).values() if e["nome"] == nome), None)
+        if est is None:
+            return {"competicao_chave": "outra", "competicao_formato": FORMATO_PONTOS}
+        return competicao(G, "estadual", est=est)
+    return competicao(G, comp)
+
+
+def _chaves_por_nome(G):
+    """[(nome da competicao, chave)], o nome mais longo primeiro ('Serie A
+    Italiana' antes de 'Serie A'). O feed e as notas do clube so guardam texto:
+    e daqui que a noticia descobre de que competicao fala."""
+    nomes = {"Copinha": "copinha", eng.COPINHA_NOME: "copinha"}
+    for d in G["ligas"]:
+        chave = competicao(G, "liga", div=d)["competicao_chave"]
+        nomes[eng.nome_da_liga(G, d)] = chave
+        if d in eng.DIVISOES_BR:
+            nomes[eng.nome_competicao(G, "liga", {"divisao": d})] = chave
+    for k, cp in G["copas"].items():
+        nomes[cp["nome"]] = CHAVE_COPA.get(k, "outra")
+    for k, est in eng.estaduais(G).items():
+        nomes[est["nome"]] = _chave_estadual(k)
+    return sorted(nomes.items(), key=lambda kv: -len(kv[0]))
+
+
+def _com_competicao(G, itens):
+    """Poe `competicao_chave` (ou None) em cada item de noticia pelo nome da
+    competicao que o texto cita. O ideal e o motor gravar a competicao na
+    manchete (pedido no QUADRO); ate la, isto le o texto."""
+    if not itens:
+        return itens
+    nomes = _chaves_por_nome(G)
+    for it in itens:
+        if "competicao_chave" not in it:
+            it["competicao_chave"] = next((c for n, c in nomes if n in it["texto"]), None)
+    return itens
+
+
 # -------------------------------------------------------------------- painel
 def _prontidao(G, d):
     if eng.temporada_encerrada(G):
@@ -358,10 +495,11 @@ def _tabela(G, quantas=6):
         # no estadual com grupos, a briga e dentro do meu grupo
         liga = eng.subtabela(est, est["grupos"][g])
         titulo = "%s · Grupo %s" % (est["nome"], "ABCDEFGH"[g])
+    comp = competicao(G, "estadual", est=est) if est else competicao(G, "liga")
     if liga["rodada"] <= 0 or c["id"] not in liga["times"]:
-        return {"titulo": titulo, "linhas": [],
-                "vazio": "Ainda nao comecou." if liga["rodada"] <= 0
-                         else "Seu clube nao esta neste torneio."}
+        return dict(comp, titulo=titulo, linhas=[],
+                    vazio="Ainda nao comecou." if liga["rodada"] <= 0
+                    else "Seu clube nao esta neste torneio.")
     ordem = eng.classificacao(G, liga)
     meu = ordem.index(c["id"])
     # a janela mostra a minha vizinhanca, nao o topo: o que importa e com quem
@@ -382,7 +520,7 @@ def _tabela(G, quantas=6):
                        "j": t["j"], "sg": t["gp"] - t["gc"], "v": t.get("v", 0),
                        "pts": t["p"], "eu": cid == c["id"], "zona": zona,
                        "zona_texto": rotulo_zona(zona, c["divisao"], bool(est))})
-    return {"titulo": titulo, "vazio": None, "linhas": linhas}
+    return dict(comp, titulo=titulo, vazio=None, linhas=linhas)
 
 
 def _destaques(G, quantos=3):
@@ -426,23 +564,25 @@ def _resultados(G):
         em_casa = r["casa"] == c["id"]
         gm, gs = (r["gc"], r["gf"]) if em_casa else (r["gf"], r["gc"])
         adv = G["clubes"].get(r["fora"] if em_casa else r["casa"])
-        placares.append({"eu": gm, "ele": gs, "em_casa": em_casa,
-                         "adversario": _corta(adv["nome"] if adv else "-", 20),
-                         "estado": "ok" if gm > gs else ("atencao" if gm == gs else "critico")})
+        placares.append(dict(_competicao_do_jogo(G, r["comp"], r["casa"]),
+                             eu=gm, ele=gs, em_casa=em_casa,
+                             adversario=_corta(adv["nome"] if adv else "-", 20),
+                             estado="ok" if gm > gs else ("atencao" if gm == gs else "critico")))
     forma = [{"letra": l, "descricao": t} for l, t in eng.forma_recente(G, 5)]
     return {"placares": placares, "forma": forma, "alerta": _alerta_de_fase(G),
-            "partidas": [partida(reg) for reg in eng.historico_do_clube(G)]}
+            "partidas": [partida(reg, G) for reg in eng.historico_do_clube(G)]}
 
 
 ESTATISTICAS = (("chutes", "Chutes"), ("no_gol", "No gol"), ("posse", "Posse (%)"),
                 ("escanteios", "Escanteios"), ("faltas", "Faltas"), ("defesas", "Defesas"))
 
 
-def partida(reg):
+def partida(reg, G=None):
     """Um registro de eng.historico_meus no formato do cartao e do detalhe.
 
     Mandante sempre primeiro (lado 0); `eu` diz de que lado o meu clube esta.
     """
+    G = G or SESSAO.exigir()
     eu = reg["eu"]
     gm, gs = (reg["gc"], reg["gf"]) if eu == 0 else (reg["gf"], reg["gc"])
     resultado = "V" if gm > gs else ("E" if gm == gs else "D")
@@ -461,7 +601,7 @@ def partida(reg):
         decisao = "Agregado: %s %d x %d %s" % (a, ga, gb, b)
     if reg.get("penaltis"):
         decisao = (decisao + " · " if decisao else "") + "nos penaltis avanca o %s" % reg["penaltis"]
-    return {
+    return dict(_competicao_do_registro(G, reg), **{
         "chave": "%d-%s-%d-%d" % (reg["semana_abs"], reg["comp"], reg["casa"], reg["fora"]),
         "comp": reg["comp_nome"], "rodada": reg["rodada"],
         "resultado": resultado,
@@ -484,7 +624,7 @@ def partida(reg):
                         if reg.get("pub") else None),
             "decisao": decisao,
         },
-    }
+    })
 
 
 def _nome_do_jogo(G, comp, casa, perna=None):
@@ -566,18 +706,243 @@ def _noticias(G, quantas=6):
                 if ass and ass in jogs:
                     extra = " (assist. %s)" % _corta(jogs[ass]["nome"], 16)
                 itens.append({"texto": "Gol de %s%s" % (j["nome"], extra),
-                              "estado": "ok", "quando": marca})
+                              "estado": "ok", "quando": marca,
+                              "competicao_chave": _competicao_do_jogo(
+                                  G, r["comp"], r["casa"])["competicao_chave"]})
             elif j["clube"] == c["id"] and tipo == "lesao":
                 itens.append({"texto": "Lesao: %s, %s fora" % (j["nome"], eng.plural(j["lesao"], "semana")),
-                              "estado": "critico", "quando": marca})
+                              "estado": "critico", "quando": marca,
+                              "competicao_chave": _competicao_do_jogo(
+                                  G, r["comp"], r["casa"])["competicao_chave"]})
             elif j["clube"] == c["id"] and tipo == "vermelho":
                 itens.append({"texto": "Cartao vermelho: %s" % j["nome"],
-                              "estado": "critico", "quando": marca})
+                              "estado": "critico", "quando": marca,
+                              "competicao_chave": _competicao_do_jogo(
+                                  G, r["comp"], r["casa"])["competicao_chave"]})
     for n in reversed(G["noticias"][-quantas:]):
         limpo = LIMPA_COR.sub("", n).strip().replace("\n", " ")
         itens.append({"texto": _corta(limpo, 150), "estado": "neutro",
                       "quando": "semana %d" % G["semana"]})
-    return itens[:quantas]
+    return _com_competicao(G, itens[:quantas])
+
+
+# ------------------------------------------------------- jogos da semana (Central)
+def vagas_grupo_copa(cp):
+    """Quantos de cada grupo seguem: 8 na fase de liga (Champions), 2 na
+    Libertadores, 1 na Sul-Americana."""
+    if cp.get("formato") == "suico":
+        return 8
+    return 2 if cp["nome"] == "Libertadores" else 1
+
+
+def _em_jogo(G, liga, cid, adv, vagas, rotulo):
+    """O que o jogo muda na tabela: a posicao do meu clube hoje e depois de
+    vitoria, empate e derrota, sobre uma copia das duas linhas (a tabela do G
+    nao se mexe). O resultado e o menor placar de cada tipo (1x0, 0x0, 0x1),
+    contado pela mesma `registrar` e ordenado pela mesma `classificacao` do
+    motor. `adv` fora desta tabela (estadual com grupos cruza grupos) so mexe
+    na minha linha."""
+    tab = liga["tabela"]
+    atual = eng.classificacao(G, liga).index(cid) + 1
+    pts = {"atual": tab[str(cid)]["p"]}
+    pos = {}
+    for nome, (gm, gs) in (("vitoria", (1, 0)), ("empate", (0, 0)), ("derrota", (0, 1))):
+        t = dict(tab)
+        linhas = {str(cid): dict(tab[str(cid)])}
+        no_grupo = str(adv) in tab
+        linhas[str(adv)] = dict(tab[str(adv)]) if no_grupo else {
+            "p": 0, "j": 0, "v": 0, "e": 0, "d": 0, "gp": 0, "gc": 0}
+        eng.registrar({"tabela": linhas}, cid, adv, gm, gs)
+        t[str(cid)] = linhas[str(cid)]
+        if no_grupo:
+            t[str(adv)] = linhas[str(adv)]
+        pos[nome] = eng.classificacao(G, {"times": liga["times"], "tabela": t}).index(cid) + 1
+        pts[nome] = linhas[str(cid)]["p"]
+    return {"vitoria": pos["vitoria"], "empate": pos["empate"], "derrota": pos["derrota"],
+            "atual": atual, "pontos": pts, "vagas": vagas, "vagas_rotulo": rotulo}
+
+
+def _linhas_do_grupo(G, g, vagas):
+    meu = G["clube"]
+    linhas = []
+    for i, cid in enumerate(eng.classificacao(G, g), 1):
+        t = g["tabela"][str(cid)]
+        linhas.append({"pos": i, "clube": _corta(G["clubes"][cid]["nome"], 18), "p": t["p"],
+                       "j": t["j"], "sg": t["gp"] - t["gc"], "eu": cid == meu,
+                       "zona": "alta" if i <= vagas else ""})
+    return {"nome": g.get("nome"), "vagas": vagas, "linhas": linhas}
+
+
+def _pronto(G, comp, casa, fora):
+    """Placar [gols da casa, gols do fora] de um jogo meu ja jogado no intervalo
+    interativo e ainda nao gravado na semana (PARTIDA_PRONTA, so memoria)."""
+    r = eng.PARTIDA_PRONTA.get((casa, fora, comp, eng.semana_absoluta(G)))
+    return [r["gc"], r["gf"]] if r else None
+
+
+def _agregado(G, comp, a, b, ida, volta):
+    """[meus gols, gols dele] somados nas pernas ja jogadas do confronto a x b
+    (a recebe a ida). `ida` e `volta` sao os placares ja gravados no G ([gols
+    de a, gols de b]) ou None; o que so existe em PARTIDA_PRONTA entra tambem."""
+    ida = ida or _pronto(G, comp, a, b)
+    volta = volta or _pronto(G, comp, b, a)
+    sou_a = a == G["clube"]
+    eu = ele = 0
+    for gols, de_a in ((ida, True), (volta, False)):
+        if not gols:
+            continue
+        ga, gb = (gols[0], gols[1]) if de_a else (gols[1], gols[0])
+        eu += ga if sou_a else gb
+        ele += gb if sou_a else ga
+    return [eu, ele]
+
+
+def _jogo_da_semana(G, jg):
+    """Um jogo meu desta semana (um item de eng.meus_jogos_ao_vivo)."""
+    meu = G["clube"]
+    comp, casa, fora = jg["comp"], jg["casa"], jg["fora"]
+    adv = fora if casa == meu else casa
+    item = {"competicao": eng.nome_competicao(G, comp, G["clubes"][meu]),
+            "fase": None, "fase_n": None, "fase_total": None,
+            "mando": "neutro" if jg["neutro"] else ("casa" if casa == meu else "fora"),
+            "adversario_id": adv, "adversario": eng.nome_clube(G, adv),
+            "perna": None, "agregado": None, "espera": None, "premio_fase": None,
+            "proxima_fase": None, "final": False, "em_jogo": None, "grupo": None}
+    if comp == "liga":
+        c = G["clubes"][meu]
+        liga = G["ligas"][c["divisao"]]
+        item.update(competicao(G, comp))
+        item["fase"] = "Rodada %d de %d" % (liga["rodada"] + 1, len(liga["rodadas"]))
+        item["em_jogo"] = _em_jogo(G, liga, meu, adv, vagas_topo(c["divisao"])[0],
+                                   rotulo_zona("alta", c["divisao"]))
+        return item
+    if comp == "estadual":
+        return _jogo_estadual(G, item, meu, adv)
+    cp = G["copas"][comp]
+    item.update(competicao(G, comp))
+    if eng.em_grupos(cp):
+        g = eng.grupo_de(cp, meu)
+        item["fase"] = "%s, rodada %d de %d" % (
+            eng.FASE_LIGA if cp.get("formato") == "suico" else g["nome"],
+            g["rodada"] + 1, len(g["rodadas"]))
+        item["grupo"] = _linhas_do_grupo(G, g, vagas_grupo_copa(cp))
+        return item
+    item.update(_mata_da_copa(G, comp, cp, jg))
+    return item
+
+
+def _mata_da_copa(G, comp, cp, jg):
+    """Perna, agregado, quem espera, premio e a fase que vem de um jogo de copa."""
+    vivos, espera = len(cp["vivos"]), cp.get("espera") or []
+    decisao = vivos == 2 and not espera
+    k = cp["fase"]
+    fases = cp.get("fases") or []
+    proxima = None
+    if k + 1 < len(cp["semanas"]) and not decisao:
+        n = vivos // 2 + len(espera)
+        proxima = {"nome": fases[k + 1] if k + 1 < len(fases) else eng.nome_fase(n),
+                   "semana": cp["semanas"][k + 1]}
+    perna = jg["perna"] or "unica"
+    a, b = (jg["casa"], jg["fora"]) if perna != "volta" else (jg["fora"], jg["casa"])
+    premio = eng.PREMIO_COPA.get(comp, 0) if vivos == 2 else eng.premio_fase_copa(comp, vivos)
+    return {"fase": eng.fase_da_copa(cp), "fase_n": k + 1, "fase_total": len(cp["semanas"]),
+            "perna": perna,
+            "agregado": None if perna == "unica" else _agregado(G, comp, a, b, None, None),
+            "espera": [eng.nome_clube(G, x) for x in espera],
+            "premio_fase": premio or None, "proxima_fase": proxima, "final": decisao}
+
+
+def _jogo_estadual(G, item, meu, adv):
+    est = eng.meu_estadual(G)
+    item["competicao"] = est["nome"]
+    item.update(competicao(G, "estadual", est=est))
+    if est["rodada"] < len(est["rodadas"]):
+        # primeira fase: pontos ou grupos; o grupo e onde a briga acontece
+        item["fase"] = eng.etapa_estadual(est)
+        g = eng.grupo_do_clube(est, meu)
+        liga = est if g is None else eng.subtabela(est, est["grupos"][g])
+        vagas = eng.vagas_por_grupo(est)
+        item["em_jogo"] = _em_jogo(G, liga, meu, adv, vagas, rotulo_zona("alta", None, True))
+        if g is not None:
+            item["grupo"] = dict(_linhas_do_grupo(G, liga, vagas), nome="Grupo " + "ABCDEFGH"[g])
+        return item
+    k = est["mata_fase"]
+    f = est["mata"][k]
+    perna = ("volta" if est.get("perna") else "ida") if f["ida_volta"] else "unica"
+    j = next((j for j in f["jogos"] if meu in (j["a"], j["b"])), None)
+    proxima = None
+    if k + 1 < len(est["mata"]):
+        proxima = {"nome": est["mata"][k + 1]["nome"], "semana": eng.semana_da_fase(est, k + 1)}
+    item.update(fase=f["nome"], fase_n=k + 1, fase_total=len(est["mata"]), perna=perna,
+                proxima_fase=proxima, final=k + 1 == len(est["mata"]))
+    if j and perna != "unica":
+        item["agregado"] = _agregado(G, "estadual", j["a"], j["b"], j.get("ida"), None)
+    return item
+
+
+def _jogo_da_copinha(G):
+    """A Copinha nao entra em jogos_da_semana (o sub-20 joga sozinho nas rodadas
+    1 a 5 do estadual); o desenho do Carioca mostra ela como jogo da semana."""
+    cp = eng.copinha(G)
+    meu = G["clube"]
+    if not cp or G.get("fase") != "estadual" or cp["campeao"] or meu not in cp["vivos"]:
+        return None
+    if cp["fase"] >= len(eng.COPINHA_RODADAS) \
+            or eng.COPINHA_RODADAS[cp["fase"]] > int(G.get("semana_est", 1)):
+        return None
+    par = next((p for p in cp.get("sorteio") or [] if meu in p), None)
+    if not par:
+        return None
+    adv = par[1] if par[0] == meu else par[0]
+    item = {"competicao": eng.COPINHA_NOME, "fase": eng.nome_fase(len(cp["vivos"])),
+            "fase_n": cp["fase"] + 1, "fase_total": len(eng.COPINHA_RODADAS),
+            "mando": "neutro", "adversario_id": adv, "adversario": eng.nome_clube(G, adv),
+            "perna": "unica", "agregado": None, "espera": None, "premio_fase": None,
+            "proxima_fase": None, "final": len(cp["vivos"]) == 2, "em_jogo": None, "grupo": None}
+    item.update(competicao(G, "copinha"))
+    return item
+
+
+def jogos_semana(G):
+    """Os jogos do meu clube nesta semana, na ordem em que a semana joga (pode
+    ser mais de um: ida e volta da copa mais a liga). Vazio na pre-temporada,
+    na semana livre e com a temporada encerrada.
+
+    Cada item traz a competicao (nome, chave, formato), o mando, o adversario e,
+    conforme o caso: `em_jogo` (liga e primeira fase do estadual), `perna`,
+    `agregado`, `espera`, `premio_fase` e `proxima_fase` (mata-mata) ou `grupo`
+    (a tabela do meu grupo). A fonte e a mesma da fila do intervalo
+    (meus_jogos_ao_vivo), entao mando e campo batem com o que a semana joga."""
+    if G.get("fase") not in ("liga", "estadual") or eng.temporada_encerrada(G):
+        return []
+    fila = eng.meus_jogos_ao_vivo(G)
+    jogos = [_jogo_da_semana(G, jg) for jg in fila]
+    # o que a fila deixa de fora, mas a semana joga (Intercontinental: o
+    # confronto so existe na hora do jogo)
+    vistas = {jg["comp"] for jg in fila}
+    for comp, casa, _fora in eng.jogos_da_semana(G, G["clube"]):
+        if comp in vistas or casa is not None or comp not in G["copas"]:
+            continue
+        cp = G["copas"][comp]
+        item = {"competicao": cp["nome"], "fase": eng.fase_da_copa(cp), "fase_n": cp["fase"] + 1,
+                "fase_total": len(cp["semanas"]), "mando": "neutro", "adversario_id": None,
+                "adversario": None, "perna": "unica", "agregado": None, "espera": None,
+                "premio_fase": eng.PREMIO_COPA.get(comp) or None, "proxima_fase": None,
+                "final": len(cp["vivos"]) == 2, "em_jogo": None, "grupo": None}
+        item.update(competicao(G, comp))
+        jogos.append(item)
+    copinha = _jogo_da_copinha(G)
+    if copinha:
+        jogos.append(copinha)
+    return jogos
+
+
+def _cansados(xi):
+    """Titulares do XI com fisico abaixo de 70, o mais cansado primeiro."""
+    return [{"id": j["id"], "nome": j["nome"], "curto": j["curto"], "iniciais": j["iniciais"],
+             "pos": j["pos"], "vaga": j["vaga"], "cond": j["cond"]}
+            for j in sorted(xi, key=lambda x: x["cond"]) if j["cond"] < LIMITE_CANSADO]
+
 
 
 def painel():
@@ -595,6 +960,8 @@ def painel():
         "destaques": _destaques(G),
         "resultados": _resultados(G),
         "noticias": _noticias(G),
+        "jogos_semana": jogos_semana(G),
+        "cansados": _cansados(xi),
         "contratos": _contratos_acabando(G),
         "propostas_jogadores": _propostas_jogadores(G),
         "propostas_emprego": _propostas_emprego(G),
@@ -659,10 +1026,11 @@ ROTULO_FEED = {"resultado": "Resultado", "tabela": "Classificacao", "copa": "Cop
 
 def _mundo(G, quantas):
     """O feed do resto do futebol, do mais novo para o mais velho."""
-    return [{"texto": f["texto"], "tipo": f["tipo"], "rotulo": ROTULO_FEED.get(f["tipo"], ""),
-             "quando": ("semana %d" % f["s"]) if f["t"] == G["temporada"]
-                       else "%d, semana %d" % (f["t"], f["s"])}
-            for f in reversed(G.get("feed", [])[-quantas:])]
+    return _com_competicao(G, [
+        {"texto": f["texto"], "tipo": f["tipo"], "rotulo": ROTULO_FEED.get(f["tipo"], ""),
+         "quando": ("semana %d" % f["s"]) if f["t"] == G["temporada"]
+                   else "%d, semana %d" % (f["t"], f["s"])}
+        for f in reversed(G.get("feed", [])[-quantas:])])
 
 
 def _propostas_jogadores(G):
@@ -931,12 +1299,14 @@ def regiao_copa(chave, cp):
 
 def _torneios(G):
     """Os quatro pontos fixos e os estaduais do ano, no mesmo seletor."""
-    out = [{"id": "liga:" + d, "nome": "Serie " + d, "grupo": BRASIL} for d in "ABCD"]
+    out = [{"id": "liga:" + d, "nome": "Serie " + d, "grupo": BRASIL,
+            **competicao(G, "liga", div=d)} for d in "ABCD"]
     for chave, est in sorted(eng.estaduais(G).items(),
                              key=lambda kv: (-len(kv[1]["times"]), kv[1]["nome"])):
-        out.append({"id": "est:" + str(chave), "nome": est["nome"], "grupo": ESTADUAIS})
-    ext = [{"id": "liga:" + k, "nome": l["nome"], "grupo": regiao_liga(k)}
-           for k, l in eng.ligas_ext(G).items()]
+        out.append({"id": "est:" + str(chave), "nome": est["nome"], "grupo": ESTADUAIS,
+                    **competicao(G, "estadual", est=est)})
+    ext = [{"id": "liga:" + k, "nome": l["nome"], "grupo": regiao_liga(k),
+            **competicao(G, "liga", div=k)} for k, l in eng.ligas_ext(G).items()]
     ordem = (AMERICA_SUL, EUROPA, OUTRAS)
     out += sorted(ext, key=lambda t: ordem.index(t["grupo"]))
     return out
@@ -1033,7 +1403,8 @@ def tabela(alvo=None):
     liga = _liga_por_id(G, alvo)
     if liga is None:
         return {"cabecalho": cabecalho(G), "titulo": "Classificacao", "torneios": _torneios(G),
-                "alvo": alvo, "legenda": None, "linhas": [], "vazio": "Torneio nao encontrado."}
+                "alvo": alvo, "legenda": None, "linhas": [], "vazio": "Torneio nao encontrado.",
+                "competicao_chave": "outra", "competicao_formato": FORMATO_PONTOS}
 
     e_estadual = "campeao" in liga
     if e_estadual:
@@ -1075,6 +1446,7 @@ def tabela(alvo=None):
                 grupos.append({"nome": nome_grupo, "linhas": do_grupo})
 
     return {
+        **competicao_do_alvo(G, alvo),
         "cabecalho": cabecalho(G),
         "titulo": "Classificacao",
         "subtitulo": "as quatro series e os %d estaduais do ano" % len(eng.estaduais(G)),
@@ -1093,13 +1465,14 @@ def copas():
     itens = []
     for chave, cp in G["copas"].items():
         if cp["campeao"]:
-            itens.append({"id": chave, "nome": cp["nome"], "encerrada": True,
+            itens.append({**competicao(G, chave), "id": chave, "nome": cp["nome"], "encerrada": True,
                           "campeao": G["clubes"][cp["campeao"]]["nome"],
                           "fase": None, "clubes": 0, "proxima": None,
                           "vivo": cp["campeao"] == G["clube"]})
             continue
         n = len(cp["vivos"]) + len(cp.get("espera", []))
         itens.append({
+            **competicao(G, chave),
             "id": chave, "nome": cp["nome"], "encerrada": False, "campeao": None,
             "fase": eng.fase_da_copa(cp), "clubes": n,
             "proxima": eng.proxima_semana_copa(cp),
@@ -1363,7 +1736,7 @@ def noticias():
         itens.append({"texto": _limpo(n).replace("\n", " ")})
     return {"cabecalho": cabecalho(G), "titulo": "Noticias",
             "subtitulo": "o seu clube e o resto do futebol",
-            "itens": itens, "mundo": _mundo(G, 80)}
+            "itens": _com_competicao(G, itens), "mundo": _mundo(G, 80)}
 
 
 # ----------------------------------------------------------------- calendario
@@ -1380,8 +1753,10 @@ def _resultado(gm, gs):
     return "v" if gm > gs else ("e" if gm == gs else "d")
 
 
-def _jogo_cal(G, comp, nome, detalhe, adv=None, mando=None, placar=None):
+def _jogo_cal(G, comp, nome, detalhe, adv=None, mando=None, placar=None, formato=None, est=None):
+    # o formato do jogo, nao o de hoje: grupo jogado de uma copa que ja esta no mata-mata
     return {"comp": comp, "competicao": nome, "detalhe": detalhe,
+            **competicao(G, comp, est=est, formato=formato),
             # o nome curto: a competicao ja esta na linha, o sufixo de liga so poluia
             "adversario_id": adv, "adversario": G["clubes"][adv]["nome"] if adv is not None else None,
             "mando": mando, "placar": list(placar) if placar else None,
@@ -1419,7 +1794,8 @@ def _semanas_do_estadual(G, est, meu):
                 placar = (r[2], r[3]) if r[0] == meu else (r[3], r[2])
         out[i + 1] = [_jogo_cal(G, "estadual", nome, "%s, rodada %d" % (nome1, i + 1),
                                 fora if casa == meu else casa,
-                                "casa" if casa == meu else "fora", placar)]
+                                "casa" if casa == meu else "fora", placar,
+                                FORMATO_GRUPOS if est.get("grupos") else FORMATO_PONTOS, est)]
     mata = est.get("mata") or []
     # vivo no mata-mata: primeira fase em andamento, ou estou na ultima fase
     # com jogos e nao perdi
@@ -1444,11 +1820,12 @@ def _semanas_do_estadual(G, est, meu):
                     placar = tuple(gols) if j["a"] == meu else (gols[1], gols[0])
                 detalhe = f["nome"] if perna == "unico" else "%s, %s" % (f["nome"], perna)
                 out.setdefault(semana + n, []).append(_jogo_cal(
-                    G, "estadual", nome, detalhe, adv, "casa" if em_casa else "fora", placar))
+                    G, "estadual", nome, detalhe, adv, "casa" if em_casa else "fora", placar,
+                    FORMATO_MATA, est))
             elif not f["jogos"] and vivo:
                 detalhe = f["nome"] if perna == "unico" else "%s, %s" % (f["nome"], perna)
                 out.setdefault(semana + n, []).append(_jogo_cal(
-                    G, "estadual", nome, detalhe + " (se classificar)"))
+                    G, "estadual", nome, detalhe + " (se classificar)", formato=FORMATO_MATA, est=est))
     return out
 
 
@@ -1482,12 +1859,13 @@ def _copas_futuras(G, meu):
                     adv = par[1] if par[0] == meu else par[0]
                     mando = "neutro" if cp.get("neutro") else ("casa" if par[0] == meu else "fora")
                 out.setdefault(("liga", cp["semanas_grupos"][r]), []).append(_jogo_cal(
-                    G, chave, nome, "%s, rodada %d" % (nome_g, r + 1), adv, mando))
+                    G, chave, nome, "%s, rodada %d" % (nome_g, r + 1), adv, mando,
+                    formato=FORMATO_GRUPOS))
             for k in range(cp["fase"], len(cp["semanas"])):
                 fases = cp.get("fases")
                 fase = fases[k] if fases and k < len(fases) else "Mata-mata"
                 out.setdefault(("liga", cp["semanas"][k]), []).append(_jogo_cal(
-                    G, chave, nome, fase + " (se classificar)"))
+                    G, chave, nome, fase + " (se classificar)", formato=FORMATO_MATA))
             continue
         for k in range(cp["fase"], len(cp["semanas"])):
             fases = cp.get("fases")
@@ -1534,7 +1912,7 @@ def _copas_jogadas(G, meu, ano):
                 mando = "neutro" if cp.get("neutro") else ("casa" if casa == meu else "fora")
                 out.setdefault(("liga", cp["semanas_grupos"][r]), []).append(_jogo_cal(
                     G, chave, nome, "%s, rodada %d" % (nome_g, r + 1), fora if casa == meu else casa,
-                    mando, (gc, gf) if casa == meu else (gf, gc)))
+                    mando, (gc, gf) if casa == meu else (gf, gc), FORMATO_GRUPOS))
         for h in cp.get("historico") or []:
             if h.get("temporada", ano) != ano:
                 continue
@@ -1563,7 +1941,7 @@ def _copas_jogadas(G, meu, ano):
                     mando = "casa" if em_casa else "fora"
                 out.setdefault(onde, []).append(_jogo_cal(
                     G, chave, nome, detalhe, adv, mando,
-                    tuple(gols) if sou_a else (gols[1], gols[0])))
+                    tuple(gols) if sou_a else (gols[1], gols[0]), FORMATO_MATA))
     return out
 
 

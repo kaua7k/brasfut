@@ -35,24 +35,28 @@ def _lista(G):
             estado = "campeao: %s" % _nome(G, cp["campeao"])
         else:
             estado = eng.fase_da_copa(cp).lower()
-        itens.append({"id": "copa:" + chave, "nome": cp["nome"], "tipo": "mata-mata",
+        itens.append({**dto.competicao(G, chave),
+                      "id": "copa:" + chave, "nome": cp["nome"], "tipo": "mata-mata",
                       "meu": participa, "estado": estado,
                       "vivo": eng.vivo_na_copa(cp, meu), "grupo": dto.regiao_copa(chave, cp)})
     cp = eng.copinha(G)
     if cp:
-        itens.append({"id": "copinha", "nome": "Copinha (sub-20)", "tipo": "mata-mata",
+        itens.append({**dto.competicao(G, "copinha"),
+                      "id": "copinha", "nome": "Copinha (sub-20)", "tipo": "mata-mata",
                       "grupo": dto.BRASIL, "meu": meu in cp["times"],
                       "estado": ("campeao: %s" % _nome(G, cp["campeao"]) if cp["campeao"]
                                  else eng.nome_fase(len(cp["vivos"])).lower()),
                       "vivo": meu in cp["vivos"] and not cp["campeao"]})
     for d in "ABCD":
         liga = G["ligas"][d]
-        itens.append({"id": "liga:" + d, "nome": "Serie " + d, "tipo": "pontos", "grupo": dto.BRASIL,
+        itens.append({**dto.competicao(G, "liga", div=d),
+                      "id": "liga:" + d, "nome": "Serie " + d, "tipo": "pontos", "grupo": dto.BRASIL,
                       "meu": c["divisao"] == d,
                       "estado": "rodada %d de %d" % (liga["rodada"], len(liga["rodadas"])),
                       "vivo": c["divisao"] == d})
     for k, liga in eng.ligas_ext(G).items():
-        itens.append({"id": "liga:" + k, "nome": liga["nome"], "tipo": "pontos",
+        itens.append({**dto.competicao(G, "liga", div=k),
+                      "id": "liga:" + k, "nome": liga["nome"], "tipo": "pontos",
                       "grupo": dto.regiao_liga(k), "meu": c["divisao"] == k,
                       "estado": "rodada %d de %d" % (liga["rodada"], len(liga["rodadas"])),
                       "vivo": c["divisao"] == k})
@@ -60,7 +64,8 @@ def _lista(G):
                              key=lambda kv: (meu not in kv[1]["times"], kv[1]["nome"])):
         campanha = eng.campanha_estadual(G, est, meu)
         caiu = campanha.startswith("eliminado") or campanha.endswith("mata-mata")
-        itens.append({"id": "est:" + chave, "nome": est["nome"], "tipo": "pontos",
+        itens.append({**dto.competicao(G, "estadual", est=est),
+                      "id": "est:" + chave, "nome": est["nome"], "tipo": "pontos",
                       "grupo": dto.ESTADUAIS, "meu": meu in est["times"],
                       "estado": ("campeao: %s" % _nome(G, est["campeao"])
                                  if eng.estadual_terminado(est) and est.get("campeao")
@@ -253,7 +258,7 @@ def _grupos_copa(G, cp):
         return None
     meu = G["clube"]
     suico = cp.get("formato") == "suico"
-    vagas = 8 if suico else (2 if cp["nome"] == "Libertadores" else 1)
+    vagas = dto.vagas_grupo_copa(cp)
     fora = []
     for g in cp["grupos"]:
         linhas = []
@@ -416,6 +421,7 @@ def tela(alvo=None):
             G["clubes"][G["clube"]]["divisao"]
         alvo = "liga:" + d
         detalhe = _pontos(G, G["ligas"][d], alvo, eng.nome_da_liga(G, d))
+    detalhe.update(dto.competicao_do_alvo(G, alvo))
     return {"cabecalho": dto.cabecalho(G), "titulo": "Competicoes",
             "subtitulo": "Temporada %d · tudo o que o seu clube disputa, e o resto do pais"
                          % G["temporada"],

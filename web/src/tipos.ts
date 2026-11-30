@@ -42,6 +42,89 @@ export interface Forca {
   dele: number | null
 }
 
+// ---------------------------------------------------------------------------
+// Contrato do redesign FIFA 17 (api/dto.py, `competicao`): a chave estavel
+// escolhe a pele da competicao; o formato diz se a tela mostra tabela, chave
+// ou grupos. Detalhes em ARQUITETURA-WEB.md, secao "Contrato do redesign".
+// ---------------------------------------------------------------------------
+export type ChaveCompeticao =
+  | 'serie-a' | 'serie-b' | 'serie-c' | 'serie-d'
+  | `estadual:${string}`
+  | 'copa-do-nordeste' | 'copa-verde' | 'regional'
+  | 'copa-do-brasil' | 'libertadores' | 'sul-americana' | 'supercopa' | 'recopa'
+  | 'copinha' | 'intercontinental' | 'mundial' | 'outra'
+
+export type FormatoCompeticao = 'pontos' | 'mata-mata' | 'grupos'
+
+/** Espalhado em todo jogo, tabela e chave que pertence a uma competicao. */
+export interface DeCompeticao {
+  competicao_chave: ChaveCompeticao
+  competicao_formato: FormatoCompeticao
+}
+
+/** Noticia ligada a uma competicao pelo nome que o texto cita (null se nenhuma). */
+export interface ComChaveOpcional {
+  competicao_chave: ChaveCompeticao | null
+}
+
+/** Posicao do meu clube hoje e com vitoria, empate e derrota (placar minimo: 1x0, 0x0, 0x1). */
+export interface EmJogo {
+  vitoria: number
+  empate: number
+  derrota: number
+  atual: number
+  pontos: { atual: number; vitoria: number; empate: number; derrota: number }
+  /** quantos de cima seguem (G4, acesso, mata-mata) e o que isso quer dizer */
+  vagas: number
+  vagas_rotulo: string | null
+}
+
+export interface GrupoDaSemana {
+  nome: string | null
+  vagas: number
+  linhas: { pos: number; clube: string; p: number; j: number; sg: number; eu: boolean; zona: 'alta' | '' }[]
+}
+
+/** Um jogo do meu clube nesta semana (Painel `jogos_semana`), na ordem em que a semana joga. */
+export interface JogoDaSemana extends DeCompeticao {
+  /** nome da competicao como o motor escreve (sem acento) */
+  competicao: string
+  /** "Rodada 12 de 38", "Oitavas de final", "Grupo A, rodada 3 de 6" */
+  fase: string | null
+  /** mata-mata: fase_n de fase_total ("3a fase de 6") */
+  fase_n: number | null
+  fase_total: number | null
+  mando: 'casa' | 'fora' | 'neutro'
+  /** null so quando o confronto ainda nao existe (Intercontinental) */
+  adversario_id: number | null
+  adversario: string | null
+  /** so no mata-mata (estadual inclusive); "unica" = jogo unico */
+  perna: 'ida' | 'volta' | 'unica' | null
+  /** [meus gols, gols dele] nas pernas ja jogadas; [0, 0] antes da ida; null no jogo unico */
+  agregado: [number, number] | null
+  /** clubes que ja esperam a proxima fase (os sorteios sao refeitos a cada fase: sem "ou") */
+  espera: string[] | null
+  /** passar de fase vale; na decisao (`final`) e o premio do titulo; null sem premio */
+  premio_fase: number | null
+  proxima_fase: { nome: string; semana: number } | null
+  final: boolean
+  /** liga e primeira fase do estadual */
+  em_jogo: EmJogo | null
+  /** fase de grupos (copa) e estadual com grupos: a tabela do meu grupo */
+  grupo: GrupoDaSemana | null
+}
+
+/** Titular do XI com fisico abaixo de 70 (Painel `cansados`), o mais cansado primeiro. */
+export interface Cansado {
+  id: number
+  nome: string
+  curto: string
+  iniciais: string
+  pos: string
+  vaga: string
+  cond: number
+}
+
 export interface Proximo {
   tipo: 'jogo' | 'copa' | 'folga' | 'pretemporada'
   adversario: string
@@ -124,7 +207,7 @@ export interface LinhaTabela {
   zona_texto?: string | null
 }
 
-export interface Tabela {
+export interface Tabela extends DeCompeticao {
   titulo: string
   vazio: string | null
   linhas: LinhaTabela[]
@@ -140,7 +223,7 @@ export interface Destaque {
   a: number
 }
 
-export interface Placar {
+export interface Placar extends DeCompeticao {
   eu: number
   ele: number
   em_casa: boolean
@@ -165,7 +248,7 @@ export interface LinhaNota {
   nota: number
 }
 
-export interface Partida {
+export interface Partida extends DeCompeticao {
   chave: string
   comp: string
   rodada: string
@@ -192,7 +275,7 @@ export interface Partida {
   }
 }
 
-export interface Noticia {
+export interface Noticia extends ComChaveOpcional {
   texto: string
   estado: Estado
   quando: string
@@ -208,6 +291,10 @@ export interface DadosPainel {
   destaques: Destaque[]
   resultados: Resultados
   noticias: Noticia[]
+  /** os jogos do meu clube nesta semana (vazio sem jogo); dto.jogos_semana */
+  jogos_semana: JogoDaSemana[]
+  /** titulares do XI com fisico abaixo de 70 */
+  cansados: Cansado[]
   /** quem esta no ultimo ano (ou venceu): atalho para a fila de renovacao */
   contratos: AvisoContratos | null
   /** propostas da semana pelos meus jogadores (dto._propostas_jogadores) */
@@ -237,7 +324,7 @@ export interface PropostaEmprego {
   semanas: number
 }
 
-export interface Manchete {
+export interface Manchete extends ComChaveOpcional {
   texto: string
   tipo: 'resultado' | 'tabela' | 'copa' | 'titulo' | 'mercado' | 'lesao' | string
   rotulo: string
@@ -276,7 +363,7 @@ export interface TelaEstatisticas {
   titulo: string
   subtitulo: string
   alvo: string
-  torneios: { id: string; nome: string; grupo: string }[]
+  torneios: (DeCompeticao & { id: string; nome: string; grupo: string })[]
   rankings: RankingEstat[]
 }
 
@@ -709,11 +796,11 @@ export interface GrupoTabela {
   linhas: LinhaClassificacao[]
 }
 
-export interface TelaTabela {
+export interface TelaTabela extends DeCompeticao {
   cabecalho: Cabecalho
   titulo: string
   subtitulo?: string
-  torneios: { id: string; nome: string; grupo: string }[]
+  torneios: (DeCompeticao & { id: string; nome: string; grupo: string })[]
   alvo: string
   legenda: string | null
   vazio: string | null
@@ -721,7 +808,7 @@ export interface TelaTabela {
   grupos?: GrupoTabela[] | null
 }
 
-export interface CopaItem {
+export interface CopaItem extends DeCompeticao {
   id: string
   nome: string
   encerrada: boolean
@@ -845,7 +932,7 @@ export interface TelaInfra {
 }
 
 /** Um jogo do meu clube no calendario. placar e [meus gols, gols dele], so depois de jogado. */
-export interface JogoCalendario {
+export interface JogoCalendario extends DeCompeticao {
   comp: string
   competicao: string
   detalhe: string
@@ -878,7 +965,7 @@ export interface TelaNoticias {
   cabecalho: Cabecalho
   titulo: string
   subtitulo: string
-  itens: { texto: string }[]
+  itens: (ComChaveOpcional & { texto: string })[]
   mundo: Manchete[]
 }
 
@@ -1363,7 +1450,7 @@ export type Origem = { tela: 'elenco' } | { tela: 'mercado'; aba: AbaMercado; fi
 // Competicoes
 // ============================================================================
 
-export interface ItemCompeticao {
+export interface ItemCompeticao extends DeCompeticao {
   id: string
   nome: string
   tipo: 'pontos' | 'mata-mata'
@@ -1390,7 +1477,7 @@ export interface Rodada {
   jogos: JogoRodada[]
 }
 
-export interface DetalhePontos {
+export interface DetalhePontos extends DeCompeticao {
   tipo: 'pontos'
   titulo: string
   id: string
@@ -1432,7 +1519,7 @@ export interface FaseCopa {
   jogos: JogoCopa[]
 }
 
-export interface DetalheCopa {
+export interface DetalheCopa extends DeCompeticao {
   tipo: 'mata-mata'
   titulo: string
   id: string
