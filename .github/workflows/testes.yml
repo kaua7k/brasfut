@@ -58,6 +58,12 @@ jobs:
       # web/dist recem-compilado. Python stdlib
       - name: Fumaca das telas
         run: python3 ferramentas/fumaca_telas.py
+      # roteiro de interacao da casca: dirige o Chrome headless pelo CDP (tecla e
+      # clique reais, viewport de celular emulado): abas, Q/E/Espaco, menu de tres
+      # pontos, mesa e renovar, barra do pe em 390. Python stdlib. Roda neste job,
+      # em paralelo ao do motor
+      - name: Roteiro de interacao da casca
+        run: python3 ferramentas/interacao_casca.py
       # web/dist e versionado; aviso (nao erro) se o build do commit ficou velho
       - name: web/dist em dia?
         run: |

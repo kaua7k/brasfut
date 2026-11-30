@@ -35,10 +35,23 @@ EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
 
 
 def _edge():
+    """Chrome/Edge/Chromium: BRASFUT_NAVEGADOR, o do PATH (Linux, CI) ou o Edge do Windows."""
+    pedido = os.environ.get("BRASFUT_NAVEGADOR")
+    if pedido:
+        return pedido
+    for nome in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge"):
+        achado = shutil.which(nome)
+        if achado:
+            return achado
     for caminho in EDGE:
         if os.path.exists(caminho):
             return caminho
-    sys.exit("Edge nao encontrado em %s" % " nem ".join(EDGE))
+    sys.exit("nenhum Chrome/Edge/Chromium achado (defina BRASFUT_NAVEGADOR)")
+
+
+def flags_do_sistema():
+    """O runner do CI roda sem user namespace para o sandbox do Chrome e com /dev/shm pequeno."""
+    return [] if os.name == "nt" else ["--no-sandbox", "--disable-dev-shm-usage"]
 
 
 def _copia_isolada():
@@ -117,7 +130,8 @@ def _foto_movel(edge, url, arquivo, w, h, espera, pronta):
     perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
     porta = PORTA + 100
     proc = subprocess.Popen([edge, "--headless=new", "--disable-gpu", "--remote-debugging-port=%d" % porta,
-                             "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"],
+                             "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"]
+                            + flags_do_sistema(),
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     cdp = None
     try:
