@@ -1,0 +1,509 @@
+"""Roteiro de interacao da casca da web (abas do topo, atalhos, dialogos, barra do pe).
+
+Complementa fumaca_telas.py (que so confere que a tela desenhou): aqui o
+navegador e dirigido de verdade pelo CDP (cdp_min.py), com tecla real e viewport
+de celular emulado. Sobe a copia isolada do capturas.py (sem save cria carreira
+nova; nada toca o save de verdade) e confere:
+
+  teclado   (por ultimo: avanca semanas) aria-current na aba e na tela abertas; Q/E trocam de aba (com volta
+            nas pontas); Q/E/Espaco ignorados em campo de texto, select, dialogo
+            aberto e com Ctrl/Alt/Meta; Tab mostra foco visivel; Espaco com o
+            foco numa ABA ou numa LINHA da grade NAO avanca a semana (ali ele
+            ativa o controle); Espaco no corpo da pagina avanca
+  mesa      Mercado -> Negociar abre a mesa; Elenco -> marcar 2 -> Renovar abre
+            o dialogo em lote; os dois cabem na tela e o ultimo botao fica
+            clicavel (nada atras da barra do pe) em 1280x720 e 390x844
+  pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
+            fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
+            ficam visiveis
+
+    python ferramentas/interacao_casca.py
+    python ferramentas/interacao_casca.py --secoes pe,teclado --salvar pasta
+
+Seletores da casca da fase 1 do redesign FIFA 17 (.aba-topo, header.topo,
+.topo-acoes, .fundo-modal): na casca antiga (menu lateral) as verificacoes de
+teclado falham de proposito. Fora do CI por enquanto (~3 min). Sai com 1 se
+alguma verificacao falhar. Portas: BRASFUT_PORTA (jogo, 8796) e
+BRASFUT_PORTA_CDP (navegador, 9333). So stdlib.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import capturas  # noqa: E402  (copia isolada, abrir_carreira, _edge)
+import cdp_min  # noqa: E402
+
+PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA", "8796"))
+PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP", "9333"))
+SECOES = ["pe", "mesa1280", "mesa390", "teclado"]  # o teclado avanca semanas: por ultimo
+TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
+         "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
+RESULTADOS = []
+SALVAR = None
+
+DESENHOU = ("!!document.querySelector('header.topo') && !!document.querySelector('.conteudo') && "
+            "document.readyState=='complete' && !/abrindo o jogo/.test(document.body.innerText) && "
+            "document.body.innerText.length > 300")
+
+
+def reg(nome, ok, detalhe=""):
+    RESULTADOS.append((nome, ok, detalhe))
+    print("%-5s %s%s" % ("ok" if ok else "FALHA", nome, (" - " + detalhe) if detalhe else ""), flush=True)
+
+
+def foto(cdp, nome):
+    if not SALVAR:
+        return
+    os.makedirs(SALVAR, exist_ok=True)
+    with open(os.path.join(SALVAR, nome + ".png"), "wb") as f:
+        f.write(cdp.foto())
+
+
+def quando(url):
+    """'Temporada 2026 . semana N de 38': muda quando a semana avanca."""
+    return json.loads(urllib.request.urlopen(url + "api/painel", timeout=30).read())["painel"]["cabecalho"]["quando"]
+
+
+def abrir_tela(cdp, url, tela):
+    cdp.call("Page.navigate", url="about:blank")
+    cdp.call("Page.navigate", url=url + "#" + tela)
+    return cdp.esperar(DESENHOU, 30)
+
+
+def hash_atual(cdp):
+    return cdp.ev("location.hash.slice(1)")
+
+
+def esperar_lista(cdp, seletor, minimo=3):
+    return cdp.esperar("document.querySelectorAll('%s').length > %d" % (seletor, minimo), 25)
+
+
+# ------------------------------------------------------------------- teclado
+def teclado_abas(cdp, url):
+    reg("painel abre com a casca", bool(abrir_tela(cdp, url, "painel")))
+    atuais = cdp.ev("[...document.querySelectorAll('[aria-current]')].map(e=>e.textContent.trim())")
+    reg("aria-current na aba e na tela abertas", atuais == ["Central", "Painel"], str(atuais))
+
+    cdp.ev("document.body.focus()")
+    cdp.letra("e")
+    cdp.esperar("location.hash=='#elenco'", 10)
+    reg("E vai para a aba Elenco", hash_atual(cdp) == "elenco", hash_atual(cdp))
+    cdp.letra("q")
+    cdp.esperar("location.hash=='#painel'", 10)
+    reg("Q volta para a Central, na tela em que estava", hash_atual(cdp) == "painel", hash_atual(cdp))
+    cdp.letra("q")
+    cdp.esperar("location.hash=='#carreira'", 10)
+    reg("Q na primeira aba da a volta e vai a Carreira", hash_atual(cdp) == "carreira", hash_atual(cdp))
+    cdp.letra("e")
+    cdp.esperar("location.hash=='#painel'", 10)
+    reg("E na ultima aba da a volta e vai a Central", hash_atual(cdp) == "painel", hash_atual(cdp))
+
+    h0, s0 = hash_atual(cdp), quando(url)
+    cdp.letra("e", mods=2)
+    cdp.letra("q", mods=1)
+    cdp.letra("e", mods=4)
+    cdp.espaco(mods=2)
+    cdp.espaco(mods=1)
+    reg("Ctrl, Alt e Meta com Q/E/Espaco ignorados", hash_atual(cdp) == h0 and quando(url) == s0,
+        "hash=%s %s" % (hash_atual(cdp), quando(url)))
+
+
+
+def teclado_campos(cdp, url):
+    # campo de texto, select e dialogo
+    abrir_tela(cdp, url, "mercado")
+    campo = "'.conteudo input[type=text], .conteudo input:not([type]), .conteudo input[type=search]'"
+    cdp.esperar("!!document.querySelector(%s)" % campo, 15)
+    achou = cdp.ev("(()=>{const i=document.querySelector(%s); if(!i) return false; i.focus(); return true})()" % campo)
+    reg("Mercado tem campo de texto para o teste", bool(achou))
+    if achou:
+        h0, s0 = hash_atual(cdp), quando(url)
+        cdp.letra("q")
+        cdp.letra("e")
+        cdp.espaco()
+        reg("Q/E/Espaco ignorados com o foco num campo de texto", hash_atual(cdp) == h0 and quando(url) == s0,
+            "hash=%s %s" % (hash_atual(cdp), quando(url)))
+    cdp.ev("document.activeElement && document.activeElement.blur()")
+    if cdp.ev("(()=>{const i=document.querySelector('.conteudo select'); if(!i) return false; i.focus(); return true})()"):
+        h0, s0 = hash_atual(cdp), quando(url)
+        cdp.letra("e")
+        cdp.espaco()
+        reg("Q/E/Espaco ignorados com o foco num select", hash_atual(cdp) == h0 and quando(url) == s0)
+    cdp.ev("document.activeElement && document.activeElement.blur()")
+
+    # dialogo (a ficha do jogador, aberta pelo Enter na linha do Elenco)
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, ".grade-linha.abrivel")
+    cdp.ev("document.querySelector('.grade-linha.abrivel').focus()")
+    cdp.tecla("Enter", "Enter", 13)
+    aberta = cdp.esperar("!!document.querySelector('.fundo-modal')", 15)
+    reg("Enter na linha do Elenco abre a ficha (dialogo)", bool(aberta))
+    if aberta:
+        h0, s0 = hash_atual(cdp), quando(url)
+        # o foco fica onde o dialogo o pos: e dentro dele que o Esc e tratado
+        cdp.letra("e")
+        cdp.letra("q")
+        cdp.espaco()
+        reg("Q/E/Espaco ignorados com dialogo aberto", hash_atual(cdp) == h0 and quando(url) == s0,
+            "hash=%s %s" % (hash_atual(cdp), quando(url)))
+        cdp.tecla("Escape", "Escape", 27)
+        reg("Esc fecha o dialogo", bool(cdp.esperar("!document.querySelector('.fundo-modal')", 8)))
+
+
+
+def teclado_espaco(cdp, url):
+    # foco visivel por teclado e o que o Espaco faz em cada foco
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, ".grade-linha.abrivel")
+    cdp.ev("document.body.focus()")
+    cdp.tecla("Tab", "Tab", 9)
+    foco = cdp.ev("(()=>{const e=document.activeElement; const cs=getComputedStyle(e); "
+                  "return {vis:e.matches(':focus-visible'), borda:cs.outlineStyle+' '+cs.outlineWidth}})()")
+    reg("Tab leva o foco a um controle com contorno visivel", bool(foco and foco["vis"] and "none" not in foco["borda"]),
+        str(foco))
+
+    # Espaco com o foco num controle: ativa o controle, nao avanca a semana
+    cdp.ev("document.querySelector('.aba-topo:not(.ativa):not(:disabled)').focus()")
+    foto(cdp, "foco-aba")
+    s0, h0 = quando(url), hash_atual(cdp)
+    cdp.espaco()
+    time.sleep(1.5)
+    reg("Espaco com o foco numa aba do topo NAO avanca a semana", quando(url) == s0,
+        "antes=%s depois=%s" % (s0, quando(url)))
+    reg("Espaco com o foco numa aba do topo ATIVA a aba (a tela muda)", hash_atual(cdp) != h0,
+        "%s -> %s" % (h0, hash_atual(cdp)))
+    abrir_tela(cdp, url, "elenco")
+    cdp.ev("document.querySelector('.subaba-topo:not(.ativa)').focus()")
+    s0, h0 = quando(url), hash_atual(cdp)
+    cdp.espaco()
+    time.sleep(1.5)
+    reg("Espaco com o foco numa sub-aba NAO avanca a semana e ativa a sub-aba",
+        quando(url) == s0 and hash_atual(cdp) != h0,
+        "semana %s -> %s; tela %s -> %s" % (s0, quando(url), h0, hash_atual(cdp)))
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, ".grade-linha.abrivel")
+    cdp.ev("document.querySelector('.grade-linha.abrivel').focus()")
+    s0 = quando(url)
+    cdp.espaco()
+    time.sleep(1.5)
+    reg("Espaco com o foco numa linha da grade NAO avanca a semana", quando(url) == s0,
+        "antes=%s depois=%s" % (s0, quando(url)))
+
+
+def teclado_clique(cdp, url):
+    # clicar numa aba com o mouse e apertar Espaco em seguida avanca a semana
+    abrir_tela(cdp, url, "painel")
+    alvo = cdp.ev("""(()=>{const e=document.querySelector('.aba-topo:not(.ativa):not(:disabled)');
+        const r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]})()""")
+    h0 = hash_atual(cdp)
+    cdp.clique(*alvo)
+    cdp.esperar("location.hash.slice(1) != %s" % json.dumps(h0), 10)
+    cdp.esperar(DESENHOU, 15)
+    time.sleep(0.8)
+    reg("clique de mouse na aba troca de tela", hash_atual(cdp) != h0, "%s -> %s" % (h0, hash_atual(cdp)))
+    fechar_dialogos(cdp)
+    s0 = quando(url)
+    cdp.espaco()
+    avancou = False
+    for _ in range(30):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("Espaco logo apos clicar numa aba (mouse) avanca a semana", avancou,
+        "antes=%s depois=%s" % (s0, quando(url)))
+
+    # e no corpo da pagina ele avanca
+    fechar_dialogos(cdp)
+    abrir_tela(cdp, url, "painel")
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    s0 = quando(url)
+    cdp.espaco()
+    avancou = False
+    for _ in range(30):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("Espaco no corpo da pagina avanca a semana", avancou, "antes=%s depois=%s" % (s0, quando(url)))
+
+
+def fechar_dialogos(cdp):
+    """O avanco da semana pode abrir o plantao ou o resumo: fecha antes do proximo teste."""
+    for _ in range(3):
+        if not cdp.ev("!!document.querySelector('.fundo-modal')"):
+            return
+        cdp.tecla("Escape", "Escape", 27)
+        time.sleep(0.5)
+
+
+def menu_de_tres_pontos(cdp, url):
+    abrir_tela(cdp, url, "painel")
+    botao = "header.topo .menu-jogo > button"
+    cdp.ev("document.querySelector('%s').focus()" % botao)
+    s0 = quando(url)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    aberto = cdp.esperar("!!document.querySelector('[role=menu]')", 8)
+    reg("Enter no botao de tres pontos abre um menu (role=menu)", bool(aberto))
+    if not aberto:
+        return
+    info = cdp.ev("""(()=>{const b=document.querySelector('%s'); const a=document.activeElement;
+        return {haspopup:b.getAttribute('aria-haspopup'), expandido:b.getAttribute('aria-expanded'),
+                itens:[...document.querySelectorAll('[role=menu] [role=menuitem]')].map(i=>i.textContent.trim()),
+                foco:a.getAttribute('role'), focoTexto:a.textContent.trim()}})()""" % botao)
+    reg("menu: aria-haspopup=menu, aria-expanded=true, 3 itens e o foco entra no primeiro",
+        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 3
+        and info["foco"] == "menuitem" and info["focoTexto"] == info["itens"][0],
+        json.dumps(info, ensure_ascii=True))
+    texto = "document.activeElement.textContent.trim()"
+    cdp.tecla("ArrowDown", "ArrowDown", 40)
+    segundo = cdp.ev(texto)
+    cdp.tecla("End", "End", 35)
+    ultimo = cdp.ev(texto)
+    cdp.tecla("Home", "Home", 36)
+    primeiro = cdp.ev(texto)
+    reg("menu: seta para baixo, End e Home andam pelos itens",
+        segundo == info["itens"][1] and ultimo == info["itens"][-1] and primeiro == info["itens"][0],
+        "%s / %s / %s" % (segundo, ultimo, primeiro))
+    cdp.tecla("Escape", "Escape", 27)
+    fechado = not cdp.ev("!!document.querySelector('[role=menu]')")
+    voltou = cdp.ev("document.activeElement === document.querySelector('%s')" % botao)
+    reg("menu: Esc fecha e devolve o foco ao botao", fechado and voltou,
+        "fechado=%s foco_no_botao=%s" % (fechado, voltou))
+
+    # Q/E fecham o menu antes de a aba mudar
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("!!document.querySelector('[role=menu]')", 8)
+    h0 = hash_atual(cdp)
+    cdp.letra("e")
+    cdp.esperar("location.hash.slice(1) != %s" % json.dumps(h0), 10)
+    time.sleep(0.5)
+    reg("menu: E fecha o menu e troca de aba",
+        not cdp.ev("!!document.querySelector('[role=menu]')") and hash_atual(cdp) != h0,
+        "%s -> %s" % (h0, hash_atual(cdp)))
+
+    # Espaco num item ativa o item (Ajuda abre o dialogo) e nao avanca a semana
+    abrir_tela(cdp, url, "painel")
+    cdp.ev("document.querySelector('%s').focus()" % botao)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("!!document.querySelector('[role=menu]')", 8)
+    cdp.tecla("ArrowDown", "ArrowDown", 40)
+    cdp.espaco()
+    abriu = cdp.esperar("!!document.querySelector('.fundo-modal')", 8)
+    reg("menu: Espaco no item Ajuda abre a Ajuda e nao avanca a semana", bool(abriu) and quando(url) == s0,
+        "dialogo=%s semana %s -> %s" % (bool(abriu), s0, quando(url)))
+    cdp.tecla("Escape", "Escape", 27)
+
+
+# ------------------------------------------------------------ mesa e renovar
+def checar_dialogo(cdp, nome, tag):
+    cdp.esperar("!!document.querySelector('.fundo-modal .modal')", 15)
+    time.sleep(0.8)
+    info = cdp.ev("""(()=>{
+      const vw=innerWidth, vh=innerHeight;
+      const m=document.querySelector('.fundo-modal .modal'); if(!m) return null;
+      const r=m.getBoundingClientRect();
+      const bs=[...m.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().height>0);
+      const ult=bs.length?bs[bs.length-1]:null; const ur=ult?ult.getBoundingClientRect():null;
+      let no=null;
+      if(ur){const el=document.elementFromPoint(ur.left+ur.width/2, Math.min(ur.top+ur.height/2, vh-1));
+             no=el?(m.contains(el)?'modal':(el.closest('.topo-acoes')?'barra do pe':'outro')):null}
+      return {vw, vh, modal:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)],
+              ultimoBotao:ult?ult.textContent.trim().slice(0,30):null, noPontoDoBotao:no}})()""")
+    foto(cdp, "%s-%s" % (nome, tag))
+    if not info:
+        reg("%s %s: o dialogo abriu" % (nome, tag), False)
+        return
+    cabe = info["modal"][3] <= info["vh"] + 1 and info["modal"][2] <= info["vw"] + 1 and info["modal"][0] >= -1
+    reg("%s %s: cabe na tela e o ultimo botao e clicavel (nada atras da barra do pe)" % (nome, tag),
+        cabe and info["noPontoDoBotao"] == "modal", json.dumps(info))
+
+
+def fechar_pelo_botao(cdp):
+    cdp.ev("""(()=>{const b=[...document.querySelectorAll('.fundo-modal button')]
+       .find(b=>/^(Fechar|Cancelar|Sair|Desistir)/.test(b.textContent.trim())); if(b) b.click()})()""")
+
+
+def mesa_e_renovar(cdp, url, tag):
+    abrir_tela(cdp, url, "mercado")
+    esperar_lista(cdp, ".conteudo .grade-linha")
+    cdp.ev("""(()=>{const l=document.querySelector('.conteudo .grade-linha:not(.cab)');
+       const cx=l.querySelector('.marca-caixa'); (cx||l).click()})()""")
+    time.sleep(0.8)
+    clicou = cdp.ev("""(()=>{const b=[...document.querySelectorAll('.conteudo button')]
+       .find(b=>/Negociar (compra|contrato)/.test(b.textContent)&&!b.disabled);
+       if(!b) return false; b.scrollIntoView({block:'center'}); b.click(); return true})()""")
+    if clicou:
+        checar_dialogo(cdp, "mesa de negociacao", tag)
+        fechar_pelo_botao(cdp)
+        time.sleep(0.8)
+    else:
+        reg("mesa de negociacao %s: botao Negociar habilitado" % tag, False)
+
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, ".conteudo .grade-linha")
+    cdp.ev("""(()=>{[...document.querySelectorAll('.conteudo .grade-linha:not(.cab)')].slice(0,2)
+       .forEach(l=>{const cx=l.querySelector('.marca-caixa'); (cx||l).click()})})()""")
+    time.sleep(0.8)
+    clicou = cdp.ev("""(()=>{const b=[...document.querySelectorAll('.conteudo button')]
+       .find(b=>b.textContent.trim()==='Renovar'&&!b.disabled);
+       if(!b) return false; b.scrollIntoView({block:'center'}); b.click(); return true})()""")
+    if clicou:
+        checar_dialogo(cdp, "renovar em lote", tag)
+        fechar_pelo_botao(cdp)
+    else:
+        reg("renovar em lote %s: botao Renovar habilitado" % tag, False)
+
+
+# -------------------------------------------------------------- barra do pe
+MEDIR_PE = """(()=>{
+  const bar=document.querySelector('.topo-acoes'); const br=bar.getBoundingClientRect();
+  // rola ate o fim todo conteiner rolavel (a pagina, .corpo, .tela...): o que sobrar
+  // abaixo da barra depois disso e conteudo que o usuario nao alcanca
+  for(const e of [document.scrollingElement, ...document.querySelectorAll('*')]){
+    if(e.closest&&e.closest('.fundo-modal')) continue;
+    const o=getComputedStyle(e).overflowY;
+    if(e===document.scrollingElement||((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+2)) e.scrollTop=e.scrollHeight}
+  let maxB=0;
+  for(const e of document.querySelector('.conteudo').querySelectorAll('*')){
+    if(e.closest('.topo, .navtopo')||getComputedStyle(e).position==='fixed') continue;
+    const r=e.getBoundingClientRect(); if(r.height>0&&r.width>0&&r.bottom>maxB) maxB=r.bottom}
+  return {barraTop:Math.round(br.top), barraAltura:Math.round(br.height), ultimoConteudo:Math.round(maxB),
+          folga:Math.round(br.top-maxB), horizontal:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()"""
+
+BOTOES_PRESOS = """(()=>{const bp=document.querySelector('.barra-presa, .barra-acoes'); if(!bp) return null;
+  bp.scrollIntoView({block:'end'}); const out=[];
+  for(const b of bp.querySelectorAll('button')){const r=b.getBoundingClientRect(); if(r.height<=0) continue;
+    const el=document.elementFromPoint(r.left+r.width/2, Math.min(r.top+r.height/2, innerHeight-1));
+    out.push([b.textContent.trim().slice(0,22), (el===b||b.contains(el))?'visivel':'COBERTO'])}
+  return out})()"""
+
+
+def barra_do_pe(cdp, url):
+    for tela in TELAS:
+        if not abrir_tela(cdp, url, tela):
+            reg("barra do pe 390 %s: a tela abriu" % tela, False)
+            continue
+        time.sleep(1.2)
+        cdp.ev(MEDIR_PE)
+        time.sleep(0.3)
+        m = cdp.ev(MEDIR_PE)
+        foto(cdp, "pe-%s-390" % tela)
+        reg("barra do pe 390 %s: conteudo acaba acima da barra, sem rolagem horizontal" % tela,
+            m["folga"] >= 0 and m["horizontal"] <= 0, json.dumps(m))
+    for tela, quantos in (("elenco", 2), ("mercado", 1)):
+        abrir_tela(cdp, url, tela)
+        esperar_lista(cdp, ".conteudo .grade-linha")
+        cdp.ev("""(()=>{[...document.querySelectorAll('.conteudo .grade-linha:not(.cab)')].slice(0,%d)
+           .forEach(l=>{const cx=l.querySelector('.marca-caixa'); (cx||l).click()})})()""" % quantos)
+        time.sleep(0.8)
+        botoes = cdp.ev(BOTOES_PRESOS)
+        foto(cdp, "barra-de-acoes-%s-390" % tela)
+        reg("barra de acoes do %s em 390: botoes visiveis, nenhum atras da barra do pe" % tela,
+            bool(botoes) and all(b[1] == "visivel" for b in botoes), json.dumps(botoes))
+
+
+# ------------------------------------------------------------------- motor
+def _esperar_porta_livre(limite=20.0):
+    """O navegador da secao anterior ainda pode estar fechando e segurando a porta
+    do CDP: ligar nele derrubaria a conexao no meio da secao."""
+    fim = time.time() + limite
+    while time.time() < fim:
+        try:
+            urllib.request.urlopen("http://127.0.0.1:%d/json/version" % PORTA_CDP, timeout=1).read()
+        except Exception:
+            return
+        time.sleep(0.3)
+
+
+def com_navegador(secao, url, *args, viewport=(1280, 720, False)):
+    """Um navegador novo por secao. Se ele cair no meio (acontece em maquina com
+    pouca memoria) a secao repete uma vez; erro de JS vira falha, nao trava."""
+    for tentativa in (1, 2):
+        marca = len(RESULTADOS)
+        _esperar_porta_livre()
+        perfil = tempfile.mkdtemp(prefix="brasfut-cdp-")
+        navegador = subprocess.Popen(
+            [capturas._edge(), "--headless=new", "--disable-gpu", "--remote-debugging-port=%d" % PORTA_CDP,
+             "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cdp = None
+        caiu = False
+        try:
+            cdp = cdp_min.conectar(PORTA_CDP)
+            cdp.call("Page.enable")
+            cdp.viewport(*viewport)
+            secao(cdp, url, *args)
+        except (ConnectionError, OSError) as e:
+            caiu = True
+            print("  (o navegador caiu em %s: %r)" % (secao.__name__, e), flush=True)
+        except Exception as e:
+            reg("ERRO em %s" % secao.__name__, False, repr(e)[:300])
+        finally:
+            if cdp:
+                cdp.fechar()
+            navegador.terminate()
+            try:
+                navegador.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                navegador.kill()
+            shutil.rmtree(perfil, ignore_errors=True)
+        if not caiu:
+            return
+        del RESULTADOS[marca:]
+        if tentativa == 2:
+            reg("ERRO em %s" % secao.__name__, False, "o navegador caiu duas vezes")
+        else:
+            print("  repetindo a secao %s" % secao.__name__, flush=True)
+
+
+def main(args):
+    global SALVAR
+    secoes = SECOES
+    if "--secoes" in args:
+        secoes = args[args.index("--secoes") + 1].split(",")
+        desconhecidas = [s for s in secoes if s not in SECOES]
+        if desconhecidas:
+            sys.exit("secao desconhecida: %s (validas: %s)" % (", ".join(desconhecidas), ", ".join(SECOES)))
+    if "--salvar" in args:
+        SALVAR = os.path.abspath(args[args.index("--salvar") + 1])
+    pasta = capturas._copia_isolada()
+    env = dict(os.environ, BRASFUT_PORTA=str(PORTA_JOGO))
+    servidor = subprocess.Popen([sys.executable, "lancador_capturas.py"], cwd=pasta, env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = "http://127.0.0.1:%d/" % PORTA_JOGO
+    inicio = time.time()
+    try:
+        capturas._esperar_servidor(url)
+        capturas.abrir_carreira(url)
+        if "pe" in secoes:
+            com_navegador(barra_do_pe, url, viewport=(390, 844, True))
+        if "mesa1280" in secoes:
+            com_navegador(mesa_e_renovar, url, "1280", viewport=(1280, 720, False))
+        if "mesa390" in secoes:
+            com_navegador(mesa_e_renovar, url, "390", viewport=(390, 844, True))
+        if "teclado" in secoes:
+            # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
+            # depois de muita atividade); as duas ultimas avancam semanas
+            for parte in (teclado_abas, teclado_campos, menu_de_tres_pontos, teclado_espaco, teclado_clique):
+                com_navegador(parte, url)
+    finally:
+        servidor.terminate()
+        servidor.wait(timeout=10)
+        shutil.rmtree(pasta, ignore_errors=True)
+    falhas = [r for r in RESULTADOS if not r[1]]
+    print("%d verificacoes, %d falhas (%.0fs)" % (len(RESULTADOS), len(falhas), time.time() - inicio))
+    sys.exit(1 if falhas else 0)
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    main(sys.argv[1:])
