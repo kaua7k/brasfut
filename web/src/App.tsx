@@ -477,7 +477,7 @@ export function App() {
       try {
         const r = await api.ateOJogo()
         if (r.plantao?.length) setPlantao(r.plantao)
-    if (r.ondas_caos) setOndasCaos(r.ondas_caos)
+        if (r.ondas_caos) setOndasCaos(r.ondas_caos)
         setConteudo({ tipo: 'painel', dados: r.painel })
         if (r.pendencia) setPendencia(r.pendencia)
         setRecado(r.recado)

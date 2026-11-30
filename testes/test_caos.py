@@ -838,6 +838,14 @@ EVENTOS_LOTE1 = (
     "camisa_alergica", "tecnico_meme", "apagao_estadio", "empresario_carro_som",
     "taca_penhorada", "var_microfone",
 )
+EVENTOS_LOTE3 = (
+    "bicho_voucher", "bicheiro_camisa", "arbitro_uber", "socio_cpf", "demissao_zap",
+    "ex_tecnico_juros", "ct_sem_agua", "colete_canetinha", "drone_pipoca", "olheiro_bar",
+    "gandula_base", "golcoin", "medico_cha", "cunhado_agente", "presidente_clipe",
+    "taxa_listra", "camisa_numerologia", "torcedor_sala_var", "traducao_contrato",
+    "cadeira_pilar", "tapume_vento", "craque_portao14", "conselho_cadeirada",
+    "selo_vereador", "var_trena",
+)
 
 
 class TestCaosSagasENovosLote1(unittest.TestCase):
@@ -854,13 +862,14 @@ class TestCaosSagasENovosLote1(unittest.TestCase):
         G = self.G
         tabela = {e[0]: e[2] for e in eng.EVENTOS_CAOS}
         self.assertEqual(len(tabela), len(eng.EVENTOS_CAOS), "id repetido na tabela")
-        for ident in SAGAS_LOTE1 + EVENTOS_LOTE1:
+        novos = SAGAS_LOTE1 + EVENTOS_LOTE1 + EVENTOS_LOTE3
+        for ident in novos:
             self.assertIn(ident, tabela, ident)
         rodou = {i for i, _ in rodar_todos(G, range(8))}
-        for ident in SAGAS_LOTE1 + EVENTOS_LOTE1:
+        for ident in novos:
             self.assertIn(ident, rodou, ident + " nao disparou no Brasil")
         for ident, ev in rodar_todos(G, range(4)):
-            if ident in SAGAS_LOTE1 + EVENTOS_LOTE1:
+            if ident in novos:
                 self.assertTrue(ev["titulo"].isascii() and ev["texto"].isascii(), ident)
                 self.assertNotRegex(ev["texto"], r"%[sd(]", ident)
                 self.assertNotIn("%%", ev["texto"], ident)
