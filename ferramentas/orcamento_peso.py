@@ -4,8 +4,10 @@
 Mede o gzip (nivel 9) de web/dist/assets/*.js e *.css: o total de cada tipo e
 o chunk de entrada (o script que o index.html carrega). Compara com os limites
 de web/orcamento.json ({"js_kb": ..., "css_kb": ..., "entrada_kb": ...}) e
-imprime atual, limite e folga. "entrada_kb" e opcional: sem ele o chunk de
-entrada so e informado. Vale o limite do entrada porque, com as telas em
+imprime atual, limite e folga. "entrada_kb" e "fontes_kb" sao opcionais: sem o
+primeiro o chunk de entrada so e informado; "fontes_kb" limita a soma dos
+.woff2 de web/dist/fontes (sem gzip, que woff2 ja vem comprimido), para trocar
+de fonte sem o total crescer. Vale o limite do entrada porque, com as telas em
 React.lazy, uma tela que volta a ser importada direto no App pesa na entrada
 sem mexer no total. KB e 1000 bytes (o `npm run build` conta igual; o gzip dele
 e de outro nivel, entao os numeros diferem um pouco).
@@ -56,6 +58,7 @@ def medir():
         "js": sum(pesos.values()),
         "css": sum(gzip_kb(c) for c in css),
         "entrada": pesos.get(entrada, 0.0),
+        "fontes": sum(os.path.getsize(c) for c in glob.glob(os.path.join(DIST, "fontes", "*.woff2"))) / 1000,
         "entrada_nome": entrada or "?",
         "chunks": len(js),
     }
@@ -65,6 +68,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--limite-js", type=float, help="limite de JS em KB (padrao: web/orcamento.json)")
     ap.add_argument("--limite-css", type=float, help="limite de CSS em KB (padrao: web/orcamento.json)")
+    ap.add_argument("--limite-fontes", type=float, help="limite das fontes .woff2 em KB (padrao: web/orcamento.json)")
     ap.add_argument("--limite-entrada", type=float, help="limite do chunk de entrada em KB (padrao: web/orcamento.json)")
     args = ap.parse_args()
 
@@ -74,12 +78,14 @@ def main():
         "js": args.limite_js if args.limite_js is not None else float(orcamento["js_kb"]),
         "css": args.limite_css if args.limite_css is not None else float(orcamento["css_kb"]),
         "entrada": args.limite_entrada if args.limite_entrada is not None else orcamento.get("entrada_kb"),
+        "fontes": args.limite_fontes if args.limite_fontes is not None else orcamento.get("fontes_kb"),
     }
 
     m = medir()
     linhas = []
     estourou = False
-    for chave, rotulo in (("js", "JS total"), ("css", "CSS total"), ("entrada", "JS entrada")):
+    for chave, rotulo in (("js", "JS total"), ("css", "CSS total"), ("entrada", "JS entrada"),
+                           ("fontes", "Fontes")):
         atual, limite = m[chave], limites[chave]
         if limite is None:
             continue
@@ -89,7 +95,7 @@ def main():
         estourou = estourou or not ok
         linhas.append((rotulo, atual, limite, folga, ok))
 
-    print("Orcamento de peso (gzip nivel 9, KB = 1000 bytes)")
+    print("Orcamento de peso (gzip nivel 9, KB = 1000 bytes; fontes sem gzip)")
     for rotulo, atual, limite, folga, ok in linhas:
         sinal = "ok     " if ok else "ESTOUROU"
         print(f"  {sinal} {rotulo:<10} atual {atual:7.2f}  limite {limite:7.2f}  folga {folga:+7.2f}")
