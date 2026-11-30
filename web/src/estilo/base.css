@@ -206,6 +206,44 @@
   /* competicao em que o meu clube nao joga: neutro */
   --comp-neutro: #8593a6;
   --comp-neutro-fundo: #1c222b;
+  /* faixa dos estaduais (padrao do Kit) e emblema de estado sem cor propria */
+  --comp-estadual-fundo: #0f1d4a;
+  --comp-estadual-fundo-2: #132458;
+
+  /* pecas da fase 2: carta FUT e avatar (estilo/pecas.css). Cada faixa da
+     carta tem tres tons de gradiente, a borda clara e o texto escuro; todos
+     os pares tom/texto passam de 4.5:1 (o pior, o bronze, tem 5.1:1). */
+  --carta-ouro-1: #f6e08f;
+  --carta-ouro-2: #e2b64a;
+  --carta-ouro-3: #b8862b;
+  --carta-ouro-borda: #fff3c4;
+  --carta-ouro-txt: #1a1305;
+  --carta-prata-1: #eef1f6;
+  --carta-prata-2: #c4ccd8;
+  --carta-prata-3: #96a2b3;
+  --carta-prata-borda: #ffffff;
+  --carta-prata-txt: #11151b;
+  --carta-bronze-1: #edc79e;
+  --carta-bronze-2: #cf9460;
+  --carta-bronze-3: #b8793f;
+  --carta-bronze-borda: #f7dcbc;
+  --carta-bronze-txt: #20110a;
+  --carta-linha: rgba(0, 0, 0, 0.28);      /* divisores dentro da carta */
+  --carta-brilho: rgba(255, 255, 255, 0.22); /* faixa diagonal estatica */
+  --av-fundo: #2b3340;
+  --av-olho: #1a1410;
+  --av-pele-1: #f2c9a5;
+  --av-pele-2: #e0a87c;
+  --av-pele-3: #c68642;
+  --av-pele-4: #a86a3c;
+  --av-pele-5: #7a4a2a;
+  --av-pele-6: #4f3020;
+  --av-cabelo-1: #1a1410;
+  --av-cabelo-2: #3b2414;
+  --av-cabelo-3: #6b4423;
+  --av-cabelo-4: #b5852e;
+  --av-cabelo-5: #d9b25c;
+  --av-cabelo-6: #8a3b1c;
 
   /* casca do redesign FIFA 17 (fase 1): abas, cabecalho e barra do pe. Medidas
      de docs/design/redesign-fifa17/Central-Jogo-SerieA.html (desktop) e

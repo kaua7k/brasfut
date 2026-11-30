@@ -1,0 +1,235 @@
+/* Pecas novas do redesign (fase 2): carta FUT, avatar e identidade das
+ * competicoes. Importado pelos componentes que usam as classes (CartaFut,
+ * Avatar, Competicao): tela que nao usa nao paga. So var(--...): nenhum hex,
+ * rgba nem font-size em px (testes/test_tokens.py). Sem animacao nesta
+ * rodada; quando houver, so transform e opacity, com prefers-reduced-motion. */
+
+/* ---------- avatar ---------- */
+
+.avatar-svg { display: block; flex: none; border-radius: 50%; overflow: hidden; }
+.avatar-svg .av-fundo { fill: var(--av-fundo); }
+.avatar-svg .av-camisa.neutra { fill: var(--neutro); }
+.avatar-svg .av-gola.neutra { fill: var(--txt-3); }
+.avatar-svg .av-olho { fill: var(--av-olho); }
+.avatar-svg .av-boca { fill: none; stroke: var(--av-olho); stroke-width: 1.2; stroke-linecap: round; }
+.avatar-svg .barba { fill-opacity: 0.88; }
+.avatar-svg .av-pele.p0 { fill: var(--av-pele-1); }
+.avatar-svg .av-pele.p1 { fill: var(--av-pele-2); }
+.avatar-svg .av-pele.p2 { fill: var(--av-pele-3); }
+.avatar-svg .av-pele.p3 { fill: var(--av-pele-4); }
+.avatar-svg .av-pele.p4 { fill: var(--av-pele-5); }
+.avatar-svg .av-pele.p5 { fill: var(--av-pele-6); }
+.avatar-svg .av-cabelo.c0 { fill: var(--av-cabelo-1); }
+.avatar-svg .av-cabelo.c1 { fill: var(--av-cabelo-2); }
+.avatar-svg .av-cabelo.c2 { fill: var(--av-cabelo-3); }
+.avatar-svg .av-cabelo.c3 { fill: var(--av-cabelo-4); }
+.avatar-svg .av-cabelo.c4 { fill: var(--av-cabelo-5); }
+.avatar-svg .av-cabelo.c5 { fill: var(--av-cabelo-6); }
+
+/* ---------- carta FUT ---------- */
+
+/* O contorno e a propria carta (gradiente da borda); o miolo e a mesma forma
+   recuada em 3 px. O texto fica escuro sobre os tres tons: 5.1:1 no pior. */
+.carta-fut {
+  --carta-forma: polygon(0 7%, 14% 0, 86% 0, 100% 7%, 100% 85%, 50% 100%, 0 85%);
+  position: relative;
+  flex: none;
+  width: 220px;
+  aspect-ratio: 11 / 15;
+  clip-path: var(--carta-forma);
+  background: linear-gradient(180deg, var(--cb), var(--c3));
+  color: var(--ct);
+  font-family: var(--corpo);
+}
+.carta-fut.media { width: 132px; }
+.carta-fut.ouro { --c1: var(--carta-ouro-1); --c2: var(--carta-ouro-2); --c3: var(--carta-ouro-3); --cb: var(--carta-ouro-borda); --ct: var(--carta-ouro-txt); }
+.carta-fut.prata { --c1: var(--carta-prata-1); --c2: var(--carta-prata-2); --c3: var(--carta-prata-3); --cb: var(--carta-prata-borda); --ct: var(--carta-prata-txt); }
+.carta-fut.bronze { --c1: var(--carta-bronze-1); --c2: var(--carta-bronze-2); --c3: var(--carta-bronze-3); --cb: var(--carta-bronze-borda); --ct: var(--carta-bronze-txt); }
+
+.carta-miolo {
+  position: absolute;
+  inset: 3px;
+  clip-path: var(--carta-forma);
+  background:
+    linear-gradient(115deg, transparent 0 42%, var(--carta-brilho) 42% 56%, transparent 56%),
+    linear-gradient(170deg, var(--c1), var(--c2) 55%, var(--c3));
+  display: flex;
+  flex-direction: column;
+  padding: 11% 8% 17%;
+}
+
+.carta-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.carta-ident { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.1; }
+.carta-ovr { font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 2); line-height: 1; }
+.carta-pos { margin-top: 2px; font-size: var(--fs-base); font-weight: 700; letter-spacing: 0.04em; }
+.carta-pais { margin-top: 6px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-mini); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.carta-retrato { flex: none; }
+
+.carta-nome {
+  margin-top: auto;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--carta-linha);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--fs-g);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.carta-attrs { display: flex; justify-content: space-around; margin: 6px 0 0; }
+.carta-attrs > div { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.carta-attrs dt { font-size: var(--fs-mini); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.carta-attrs dd { margin: 0; font-size: var(--fs-base); font-weight: 700; }
+
+/* media: bloco de destaques */
+.carta-fut.media .carta-miolo { padding: 11% 7% 16%; }
+.carta-fut.media .carta-ovr { font-size: var(--fs-gg); }
+.carta-fut.media .carta-pos { font-size: var(--fs-p); letter-spacing: 0; }
+.carta-fut.media .carta-nome { padding-bottom: 3px; font-size: var(--fs-p); }
+.carta-fut.media .carta-attrs { margin-top: 4px; }
+.carta-fut.media .carta-attrs dd { font-size: var(--fs-p); }
+
+/* ---------- identidade das competicoes ---------- */
+
+/* Cada pele escolhe --c (cor da borda e do emblema), --f e --f2 (fundos do
+   padrao) e --padrao; o emblema le --emb-f (miolo), --emb-t (contorno) e
+   --emb-g (desenho dentro). So tokens --comp-*. */
+.comp {
+  --emb-f: var(--f);
+  --emb-t: var(--c);
+  --emb-g: var(--c);
+}
+
+.comp-serie-a { --c: var(--comp-serie-a); --f: var(--comp-serie-a-fundo); --f2: var(--comp-serie-a-fundo-2); }
+.comp-serie-b { --c: var(--comp-serie-b); --f: var(--comp-serie-b-fundo); --f2: color-mix(in srgb, var(--f) 82%, var(--c)); }
+.comp-serie-c { --c: var(--comp-serie-c); --f: var(--comp-serie-c-fundo); --f2: color-mix(in srgb, var(--f) 82%, var(--c)); }
+.comp-serie-d { --c: var(--comp-serie-d); --f: var(--comp-serie-d-fundo); --f2: color-mix(in srgb, var(--f) 82%, var(--c)); }
+.comp-serie-a, .comp-serie-b, .comp-serie-c, .comp-serie-d {
+  --padrao: repeating-linear-gradient(90deg, var(--f) 0 26px, var(--f2) 26px 52px);
+}
+
+/* estaduais: RJ e o generico (estado sem cor de bandeira no :root) usam o azul do Kit */
+.comp-estadual, .comp-estadual-rj {
+  --c: var(--comp-estadual-linha);
+  --f: var(--comp-estadual-fundo);
+  --f2: var(--comp-estadual-fundo-2);
+  --emb-f: var(--comp-estadual-rj);
+  --emb-t: var(--comp-estadual-rj-2);
+  --emb-g: var(--comp-estadual-rj-2);
+}
+.comp-estadual-sp {
+  --c: var(--comp-estadual-sp-2);
+  --f: color-mix(in srgb, var(--comp-estadual-sp-2) 14%, var(--comp-estadual-sp));
+  --f2: color-mix(in srgb, var(--comp-estadual-sp-2) 24%, var(--comp-estadual-sp));
+  --emb-f: var(--comp-estadual-sp);
+  --emb-t: var(--comp-estadual-sp-2);
+  --emb-g: var(--txt);
+}
+.comp-estadual-mg {
+  --c: var(--comp-estadual-mg-2);
+  --f: var(--comp-estadual-mg);
+  --f2: color-mix(in srgb, var(--comp-estadual-mg) 78%, var(--fundo));
+  --emb-f: var(--comp-estadual-mg);
+  --emb-t: var(--comp-estadual-mg-2);
+  --emb-g: var(--comp-estadual-mg-2);
+}
+.comp-estadual-rs {
+  --c: var(--comp-estadual-rs-2);
+  --f: var(--comp-estadual-rs);
+  --f2: color-mix(in srgb, var(--comp-estadual-rs) 78%, var(--fundo));
+  --emb-f: var(--comp-estadual-rs);
+  --emb-t: var(--comp-estadual-rs-2);
+  --emb-g: var(--comp-estadual-rs-2);
+}
+.comp-estadual, .comp-estadual-rj, .comp-estadual-sp, .comp-estadual-mg, .comp-estadual-rs {
+  --padrao: repeating-linear-gradient(135deg, var(--f) 0 18px, var(--f2) 18px 36px);
+}
+
+.comp-copa-do-brasil {
+  --c: var(--comp-copa-do-brasil);
+  --f: var(--comp-copa-do-brasil-fundo);
+  --padrao: linear-gradient(100deg, var(--f) 0 84%, var(--c) 84% 86%, var(--f) 86% 100%);
+}
+.comp-libertadores {
+  --c: var(--comp-libertadores);
+  --f: var(--comp-libertadores-fundo);
+  --f2: var(--comp-libertadores-fundo-2);
+  --padrao: repeating-linear-gradient(135deg, var(--f) 0 14px, var(--f2) 14px 16px);
+}
+.comp-sul-americana {
+  --c: var(--comp-sul-americana);
+  --f: var(--comp-sul-americana-fundo);
+  --f2: var(--comp-sul-americana-fundo-2);
+  --padrao: repeating-linear-gradient(60deg, var(--f) 0 20px, var(--f2) 20px 40px);
+}
+.comp-supercopa {
+  --c: var(--comp-supercopa);
+  --f: var(--comp-supercopa-fundo);
+  --f2: var(--comp-supercopa-fundo-2);
+  --padrao: linear-gradient(180deg, var(--f2), var(--f));
+}
+.comp-copinha {
+  --c: var(--comp-copinha);
+  --f: var(--comp-copinha-fundo);
+  --f2: var(--comp-copinha-fundo-2);
+  --padrao: repeating-linear-gradient(90deg, var(--f) 0 10px, var(--f2) 10px 20px);
+}
+.comp-mundial {
+  --c: var(--comp-mundial);
+  --f: var(--comp-mundial-fundo);
+  --f2: var(--comp-mundial-fundo-2);
+  --emb-t: var(--comp-mundial-ouro);
+  --emb-g: var(--comp-mundial);
+  --padrao: radial-gradient(circle at 85% 50%, var(--f2) 0 30%, var(--f) 31%);
+}
+.comp-neutro {
+  --c: var(--comp-neutro);
+  --f: var(--comp-neutro-fundo);
+  --padrao: linear-gradient(var(--f), var(--f));
+}
+
+/* emblema */
+.comp-emb { display: block; flex: none; }
+.comp-emb .e-forma { fill: var(--emb-f); stroke: var(--emb-t); }
+.comp-emb .e-g { fill: var(--emb-g); }
+.comp-emb .e-txt { fill: var(--emb-g); font-family: var(--titulo); font-weight: 700; }
+.comp-emb .e-gl { fill: none; stroke: var(--emb-g); stroke-width: 1.8; }
+
+/* pele: a faixa do hero e do topo de tabelas e chaves */
+.comp-pele {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 14px;
+  border-bottom: 3px solid var(--c);
+  background: var(--padrao);
+  color: var(--txt);
+}
+.comp-pele-texto { min-width: 0; }
+.comp-pele-titulo { font-family: var(--titulo); font-weight: 700; font-size: var(--fs-gg); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.comp-pele-sub { margin-top: 3px; font-size: var(--fs-mini); color: var(--txt-2); }
+.comp-pele-extra { margin-left: auto; flex: none; }
+
+/* chip: calendario, resultados, noticias */
+.comp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 4px;
+  border-left: 3px solid var(--c);
+  border-radius: 3px;
+  background: var(--chip);
+  color: var(--txt);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--fs-m);
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
