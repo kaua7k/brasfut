@@ -29,6 +29,7 @@ TELAS = ["painel", "elenco", "base", "treino", "escalacao", "tabela", "copas",
          "mercado", "financas", "estadio", "infra", "noticias", "carreira"]
 RESOLUCOES = ["1280x720", "1366x768", "1440x900", "1920x1080", "2560x1440"]
 PORTA = 8791
+SEMENTE = 20261130
 EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
 
@@ -42,13 +43,21 @@ def _edge():
 
 def _copia_isolada():
     pasta = tempfile.mkdtemp(prefix="brasfut-cap-")
-    for nome in ("brasfut.py", "dados_mundo.py", "server.py", "brasfut_save.json"):
+    for nome in ("brasfut.py", "dados_mundo.py", "dados_clubes.py", "server.py", "brasfut_save.json"):
         origem = os.path.join(RAIZ, nome)
         if os.path.exists(origem):
             shutil.copy2(origem, pasta)
     shutil.copytree(os.path.join(RAIZ, "api"), os.path.join(pasta, "api"),
                     ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(os.path.join(RAIZ, "web", "dist"), os.path.join(pasta, "web", "dist"))
+    # o motor sorteia (propostas, lesoes...) com um Random proprio e sem semente:
+    # duas levas do mesmo codigo davam telas diferentes. O lancador fixa a semente.
+    with open(os.path.join(pasta, "lancador_capturas.py"), "w", encoding="utf-8") as f:
+        f.write("import runpy, sys\n"
+                "import brasfut\n"
+                "brasfut.rng.seed(%d)\n"
+                "sys.argv = ['server.py', '--sem-abrir']\n"
+                "runpy.run_path('server.py', run_name='__main__')\n" % SEMENTE)
     return pasta
 
 
@@ -74,7 +83,7 @@ def tirar(destino, telas, resolucoes, avancar=0, query=""):
     edge = _edge()
     pasta = _copia_isolada()
     env = dict(os.environ, BRASFUT_PORTA=str(PORTA))
-    servidor = subprocess.Popen([sys.executable, "server.py", "--sem-abrir"], cwd=pasta, env=env,
+    servidor = subprocess.Popen([sys.executable, "lancador_capturas.py"], cwd=pasta, env=env,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = "http://127.0.0.1:%d/" % PORTA
     try:
