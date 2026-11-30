@@ -22,7 +22,7 @@ nova; nada toca o save de verdade) e confere:
 
 Seletores da casca da fase 1 do redesign FIFA 17 (.aba-topo, header.topo,
 .topo-acoes, .fundo-modal): na casca antiga (menu lateral) as verificacoes de
-teclado falham de proposito. Fora do CI por enquanto (~3 min). Sai com 1 se
+teclado falham de proposito. Roda no job Web do CI (google-chrome do ubuntu-latest), depois da fumaca. Sai com 1 se
 alguma verificacao falhar. Portas: BRASFUT_PORTA (jogo, 8796) e
 BRASFUT_PORTA_CDP (navegador, 9333). So stdlib.
 """
@@ -432,7 +432,8 @@ def com_navegador(secao, url, *args, viewport=(1280, 720, False)):
         perfil = tempfile.mkdtemp(prefix="brasfut-cdp-")
         navegador = subprocess.Popen(
             [capturas._edge(), "--headless=new", "--disable-gpu", "--remote-debugging-port=%d" % PORTA_CDP,
-             "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"],
+             "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"]
+            + capturas.flags_do_sistema(),
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         cdp = None
         caiu = False
