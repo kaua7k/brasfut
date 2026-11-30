@@ -1,0 +1,11 @@
+Fontes do BRASFUT web
+
+Manrope (corpo) e Barlow Condensed (titulos, abas e numeros) - as duas sob a
+SIL Open Font License 1.1.
+
+Barlow Condensed 600 e 700, subconjuntos latin e latin-ext: arquivos
+woff2 do pacote npm @fontsource/barlow-condensed 5.3.0 (so a origem dos
+arquivos; o pacote nao e dependencia do projeto), reduzidos com fonttools
+(pyftsubset) aos mesmos blocos Unicode do latin e do latin-ext do Google
+Fonts, sem hinting e so com as features kern, tnum, pnum, lnum, case, ccmp,
+locl, mark e mkmk. A licenca (OFL-BarlowCondensed.txt) vem do mesmo pacote.
