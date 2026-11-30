@@ -3,7 +3,8 @@
 Existe porque o `--screenshot` do Chrome/Edge headless tem largura minima de
 janela (~500 px) e recorta a foto de um celular de 390 px; com o CDP da para
 emular o viewport de verdade (Emulation.setDeviceMetricsOverride) e tambem
-rodar JS na pagina e apertar teclas. Usado pelo capturas.py.
+rodar JS na pagina e apertar teclas. Usado pelo capturas.py e pelo
+interacao_casca.py.
 
     cdp = conectar(porta)             # depois de abrir o navegador com --remote-debugging-port
     cdp.call("Page.navigate", url=...)
@@ -114,6 +115,31 @@ class CDP:
 
     def foto(self):
         return base64.b64decode(self.call("Page.captureScreenshot", format="png")["data"])
+
+    def tecla(self, key, code=None, vk=0, mods=0, texto=None, pausa=0.4):
+        """Aperta e solta uma tecla de verdade (Input.dispatchKeyEvent).
+        mods: Alt=1, Ctrl=2, Meta=4, Shift=8."""
+        base = dict(key=key, code=code or key, windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk, modifiers=mods)
+        t = texto if texto is not None else (key if len(key) == 1 else None)
+        if t and not (mods & 6):
+            self.call("Input.dispatchKeyEvent", type="keyDown", text=t, **base)
+        else:
+            self.call("Input.dispatchKeyEvent", type="rawKeyDown", **base)
+        self.call("Input.dispatchKeyEvent", type="keyUp", **base)
+        time.sleep(pausa)
+
+    def letra(self, ch, mods=0):
+        self.tecla(ch, "Key" + ch.upper(), ord(ch.upper()), mods)
+
+    def espaco(self, mods=0):
+        self.tecla(" ", "Space", 32, mods, texto=" ")
+
+    def clique(self, x, y):
+        """Clique de mouse de verdade (o foco sai do botao, como com o dedo)."""
+        for tipo in ("mouseMoved", "mousePressed", "mouseReleased"):
+            self.call("Input.dispatchMouseEvent", type=tipo, x=x, y=y, button="left",
+                      clickCount=0 if tipo == "mouseMoved" else 1)
+        time.sleep(0.4)
 
     def viewport(self, largura, altura, movel):
         self.call("Emulation.setDeviceMetricsOverride", width=largura, height=altura,
