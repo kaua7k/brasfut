@@ -28,7 +28,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TELAS = ["painel", "elenco", "base", "treino", "escalacao", "tabela", "copas",
          "mercado", "financas", "estadio", "infra", "noticias", "carreira"]
 RESOLUCOES = ["1280x720", "1366x768", "1440x900", "1920x1080", "2560x1440"]
-PORTA = 8791
+PORTA = int(os.environ.get("BRASFUT_PORTA", "8791"))
 SEMENTE = 20261130
 EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
@@ -78,6 +78,22 @@ def _post(url, caminho, corpo):
     return json.loads(urllib.request.urlopen(pedido, timeout=300).read() or b"{}")
 
 
+def abrir_carreira(url):
+    """Deixa o servidor da copia com uma carreira aberta, com ou sem save.
+
+    Com save (a maquina do Kaua) abre o save da copia. Sem save (worktree novo,
+    CI) cria uma carreira: o sorteio e semeado pelo lancador, entao o clube de
+    maior reputacao da primeira liga e sempre o mesmo e duas levas batem."""
+    jogo = json.loads(urllib.request.urlopen(url + "api/estado", timeout=10).read())["jogo"]
+    if jogo == "pronto":
+        return
+    if jogo == "tem_save":
+        _post(url, "api/abrir", {})
+        return
+    clubes = _post(url, "api/novo", {"nome": "QA", "opcoes": {}, "slot": 1})["clubes"]
+    _post(url, "api/clube", {"id": clubes[0]["id"]})
+
+
 def tirar(destino, telas, resolucoes, avancar=0, query=""):
     os.makedirs(destino, exist_ok=True)
     edge = _edge()
@@ -89,7 +105,7 @@ def tirar(destino, telas, resolucoes, avancar=0, query=""):
     try:
         _esperar_servidor(url)
         # sem isto toda captura para no menu principal: abrir e decisao do usuario
-        _post(url, "api/abrir", {})
+        abrir_carreira(url)
         # a copia joga semanas antes da foto (cartao da partida, historico...);
         # confirmar pula aviso de virada e de time quebrado
         for _ in range(avancar):
