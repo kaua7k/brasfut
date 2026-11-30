@@ -116,6 +116,11 @@ Os números dos desenhos (pontos, prêmios, físico) são de exemplo; na tela v�
 ## 7. Guardas
 
 - Orçamento de peso no CI desde a fase 0; cada PR diz quanto o pacote mudou.
+- Política de peso (decidida com o Kauã em 2026-11-30): primeiro enxugar (remover o que a fase
+  substitui e reaproveitar classes) e só depois subir o limite de `web/orcamento.json`, com
+  antes/depois e o porquê no corpo da PR. Tetos do redesign inteiro: JS de entrada <= 115 KB,
+  JS total <= 165 KB, CSS <= 32 KB (gzip) e fontes <= o total da `main` na fase 0 (122,9 KB de
+  woff2). Passar de um teto pede aprovação do Kauã.
 - Nada de `backdrop-filter`, `filter: blur`, sombra animada nem animação fora de
   `transform`/`opacity`.
 - `prefers-reduced-motion` desliga as animações.

@@ -492,7 +492,7 @@ function Sobre({ versao }: { versao: string }) {
           </p>
         </div>
         <p className="ab-grupo-nota">
-          Motor em Python, sem dependencias externas. Interface em React e TypeScript. Fontes Space Grotesk e Manrope,
+          Motor em Python, sem dependencias externas. Interface em React e TypeScript. Fontes Barlow Condensed e Manrope,
           sob a SIL Open Font License.
         </p>
       </section>

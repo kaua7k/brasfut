@@ -1,4 +1,4 @@
-// A casca do jogo: menu, topo e a tela da vez.
+// A casca do jogo: cabecalho, abas do topo e a tela da vez.
 //
 // O estado do mundo mora no Python. Aqui so se guarda o retrato mais recente
 // dele - toda acao devolve a tela ja recalculada pelo servidor, entao a tela
@@ -20,7 +20,9 @@ import { JanelaPendencia } from './componentes/JanelaPendencia'
 import { Mesa } from './componentes/Mesa'
 import { Resumo } from './componentes/Resumo'
 import { Ajuda, BoasVindas } from './componentes/Ajuda'
-import { MenuLateral } from './componentes/MenuLateral'
+import { AbasTopo } from './componentes/AbasTopo'
+import { useAtalhos } from './atalhos'
+import { abaDaTela, abaVizinha, destinoDaAba, type Aba } from './navegacao'
 import type { AcaoBase } from './telas/Base'
 import type { AcaoElenco } from './telas/Elenco'
 import type { AcaoEscalacao } from './telas/Escalacao'
@@ -111,10 +113,6 @@ export function App() {
   const [config, setConfig] = useState<Config | null>(null)
   // modo navegador: a primeira abertura espera o Python subir no aparelho
   const [etapaMotor, setEtapaMotor] = useState('')
-  // celular: o menu lateral vira gaveta, aberta pelo botao do topo
-  const [menuAberto, setMenuAberto] = useState(false)
-  const fecharMenu = useCallback(() => setMenuAberto(false), [])
-
   useEffect(() => {
     if (!MODO_NAVEGADOR) return
     let parar = () => {}
@@ -766,6 +764,34 @@ export function App() {
       if (conteudo?.tipo === 'elenco') irPara('elenco')
     })
 
+  // ---------------------------------------------------------- abas e atalhos
+  // a ultima tela aberta em cada aba: sair para outra aba e voltar cai onde
+  // se estava; tocar na aba em que ja se esta volta a primeira tela dela
+  const ultimaDaAba = useRef<Record<string, string>>({})
+  const telaAberta = conteudo?.tipo
+  useEffect(() => {
+    const aba = telaAberta ? abaDaTela(telaAberta) : undefined
+    if (telaAberta && aba) ultimaDaAba.current[aba.id] = telaAberta
+  }, [telaAberta])
+
+  const irParaAba = (aba: Aba) => {
+    if (!conteudo) return
+    const destino = destinoDaAba(aba, conteudo.tipo, conteudo.dados.cabecalho.menu, ultimaDaAba.current)
+    if (destino && destino !== conteudo.tipo) irPara(destino)
+  }
+
+  // Q e E andam de aba em aba, Espaco avanca (atalhos.ts)
+  useAtalhos({
+    ativo: situacao === 'pronto' && conteudo !== null,
+    ocupado,
+    aoTrocarAba: (passo) => {
+      if (!conteudo) return
+      const aba = abaVizinha(conteudo.tipo, passo, conteudo.dados.cabecalho.menu)
+      if (aba) irParaAba(aba)
+    },
+    aoAvancar: () => avancar(false),
+  })
+
   // --------------------------------------------------------------------- telas
   if (situacao === null) {
     return (
@@ -803,19 +829,6 @@ export function App() {
 
   return (
     <div className="app">
-      <MenuLateral
-        clube={cabecalho.clube}
-        itens={cabecalho.menu}
-        atual={conteudo.tipo}
-        aoTrocar={(id) => irPara(id)}
-        aoSalvar={salvar}
-        aoMenu={voltarAoMenu}
-        salvando={salvando}
-        aoAjuda={abrirAjuda}
-        aberto={menuAberto}
-        aoFechar={fecharMenu}
-      />
-
       <div className="conteudo">
         <BarraTopo
           cabecalho={cabecalho}
@@ -824,14 +837,23 @@ export function App() {
           aoIrParaOJogo={irParaOJogo}
           aoSimular={() => setSimulando(true)}
           avancando={ocupado}
-          aoAbrirMenu={() => setMenuAberto(true)}
-          menuAberto={menuAberto}
+          aoSalvar={salvar}
+          aoMenu={voltarAoMenu}
+          aoAjuda={abrirAjuda}
+          salvando={salvando}
+        />
+        <AbasTopo
+          menu={cabecalho.menu}
+          atual={conteudo.tipo}
+          acaoEspaco={cabecalho.acao}
+          aoAba={irParaAba}
+          aoTela={(id) => irPara(id)}
         />
 
         {falhaAoSalvar && (
           <div role="alert" className="recado-app erro aviso-save">
             <strong>O jogo nao esta sendo salvo.</strong> Confira o espaco em disco e se a pasta do jogo aceita
-            gravacao, depois use Salvar no menu. Motivo: {falhaAoSalvar}
+            gravacao, depois use Salvar no menu de tres pontos. Motivo: {falhaAoSalvar}
           </div>
         )}
 

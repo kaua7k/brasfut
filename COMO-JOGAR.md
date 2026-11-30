@@ -38,15 +38,16 @@ nova na `main`).
 - **Tempo de cada semana**: perto de 2,5 s num celular bom e 5 s num intermediário (no PC,
   1 s). Em *Menu principal > Medir desempenho* o jogo mede o seu aparelho sem mexer no
   seu save.
-- Na tela estreita o menu lateral vira o botão de três linhas no alto, e as tabelas
-  escondem as colunas menos usadas (a ficha do jogador mostra tudo).
+- Na tela estreita as abas do topo rolam de lado (a aba aberta fica sempre à vista), o
+  **Avançar** e o **Jogar** ficam numa barra fixa no pé da tela, ao alcance do polegar, e as
+  tabelas escondem as colunas menos usadas (a ficha do jogador mostra tudo).
 
 ## Os dois modos
 
 O botão **Modo linha**, no canto superior direito, alterna a qualquer momento sem perder
 nada — os dois mexem no mesmo jogo.
 
-**Visual**: menu lateral, tabelas clicáveis, ficha do jogador com dois cliques, mercado
+**Visual**: abas no topo, tabelas clicáveis, ficha do jogador com dois cliques, mercado
 com filtros e negociação em janela.
 
 **Linha**: console preto igual ao cmd. Comandos: `semana`, `elenco`, `escalacao`,
@@ -65,7 +66,8 @@ sempre), `brasfut_save_2.json` e `brasfut_save_3.json`, na pasta do jogo. Em **J
 menu mostra os três: clube, técnico, temporada e quando foi salvo. Slot cheio tem
 **Continuar** e **Apagar** (com um segundo clique para confirmar); slot vazio começa uma
 carreira nova ali. Grava sozinho ao fim de cada semana; o botão **Salvar** força a gravação,
-e **Menu principal** (no rodapé do menu lateral) salva e volta aos slots.
+e **Menu principal** (no botão de três pontos do canto do topo, junto de Salvar e Ajuda) salva e
+volta aos slots.
 
 Dificuldade e modificadores (sem demissão, investidor) são escolhidos só ao criar a
 carreira, e a próxima carreira nova já vem marcada com a última escolha. Configurações

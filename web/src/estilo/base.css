@@ -14,6 +14,7 @@
 @import './telas-b.css';
 @import './telas-c.css';
 @import './telas-calendario.css';
+@import './telas-casca.css';
 @import './telas-abertura.css';
 @import './telas-celular.css';
 
@@ -108,7 +109,6 @@
   --sombra-disco: 0 2px 6px rgba(0, 0, 0, 0.45);
   --sombra-barra: 0 -8px 24px rgba(5, 6, 7, 0.55);
   --sombra-mesa: 0 -10px 22px rgba(5, 6, 7, 0.5);
-  --sombra-gaveta: 12px 0 32px rgba(5, 6, 7, 0.6);   /* menu-gaveta do celular */
 
   /* fonte: seis tamanhos, e so eles */
   --fs-mini: 11px;   /* rotulo em caixa alta, selo, carimbo */
@@ -207,7 +207,28 @@
   --comp-neutro: #8593a6;
   --comp-neutro-fundo: #1c222b;
 
-  --titulo: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  /* casca do redesign FIFA 17 (fase 1): abas, cabecalho e barra do pe. Medidas
+     de docs/design/redesign-fifa17/Central-Jogo-SerieA.html (desktop) e
+     Celular-Jogo-CopaDoBrasil.html (celular, os valores do @media em
+     telas-celular.css). Azul e acao: aba ativa, foco. */
+  --casca-x: 28px;          /* margem lateral do cabecalho e das abas */
+  --raio-casca: 4px;        /* chip, botao e tecla da casca: cantos retos */
+  --topo-h: 72px;           /* altura minima do cabecalho */
+  --topo-nome: 28px;        /* nome do clube */
+  --topo-valor: 19px;       /* numero dos chips do cabecalho */
+  --aba-h: 50px;            /* fileira de abas */
+  --aba-fs: 19px;           /* Barlow Condensed 600, caixa alta */
+  --aba-pad: 18px;
+  --aba-linha: 3px;         /* borda de baixo da aba ativa */
+  --subaba-h: 38px;         /* segunda fileira: as telas da aba */
+  --bt-fs: 17px;            /* botao do cabecalho e da barra do pe */
+  --bt-h: 44px;
+  --bt-pe-h: 48px;          /* botao da barra do pe do celular */
+  --tecla-lado: 26px;       /* dica de tecla: Q, E, Espaco */
+  --barra-pe-h: 70px;       /* barra de acao fixa no pe do celular (sem a area segura) */
+
+  /* titulos, abas e numeros de destaque: condensada, como no FIFA 17 */
+  --titulo: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
   --corpo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -242,7 +263,9 @@ button:disabled { cursor: not-allowed; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* ------------------------------------------------------------------ esqueleto */
-.app { display: flex; height: 100%; min-height: 100%; }
+/* relative + overflow: nada solto (os .so-leitor absolutos de dentro da tela)
+   estica a rolagem da pagina por baixo da barra do pe */
+.app { display: flex; height: 100%; min-height: 100%; position: relative; overflow: hidden; }
 
 .conteudo {
   flex: 1;
@@ -250,25 +273,6 @@ button:disabled { cursor: not-allowed; }
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-}
-
-/* ---------------------------------------------------------------- menu lateral */
-.lateral {
-  width: 224px;
-  flex: none;
-  background: var(--lateral);
-  border-right: 1px solid var(--borda-lateral);
-  display: flex;
-  flex-direction: column;
-  padding: 22px 12px;
-  overflow-y: auto;
-}
-
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 10px 22px 10px;
 }
 
 .escudo {
@@ -287,80 +291,6 @@ button:disabled { cursor: not-allowed; }
 .escudo.g { width: 44px; height: 44px; border-radius: var(--raio-m); }
 .escudo.gg { width: 52px; height: 52px; border-radius: var(--raio-m); }
 .escudo.rival { background: var(--rival-fundo); border-color: var(--rival); color: var(--critico-forte); }
-
-.marca-nome { font-family: var(--titulo); font-weight: 700; font-size: var(--fs-base); line-height: 1.1; }
-.marca-sub { font-size: var(--fs-mini); color: var(--fraco); }
-
-.navlista { display: flex; flex-direction: column; gap: 2px; }
-
-.navitem {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--txt-3);
-  font-family: var(--corpo);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  text-align: left;
-}
-
-.navitem svg { flex: none; opacity: 0.85; }
-.navitem:hover:not(:disabled) { background: var(--chip); color: var(--txt); }
-.navitem.ativo { background: var(--linha); color: var(--branco); }
-.navitem.ativo svg { opacity: 1; color: var(--acao-linha); }
-.navitem:disabled { color: var(--apagado); opacity: 0.7; }
-.navitem:disabled svg { opacity: 0.4; }
-
-.navrodape {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-top: 10px;
-  border-top: 1px solid var(--borda-lateral);
-}
-
-/* --------------------------------------------------------------- barra do topo */
-.topo {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 16px 26px;
-  border-bottom: 1px solid var(--borda-lateral);
-  flex: none;
-}
-
-.topo h1 { font-size: var(--fs-gg); font-weight: 700; }
-.topo-sub { font-size: var(--fs-p); color: var(--txt-3); font-weight: 600; margin-top: 2px; }
-.espaco { flex: 1; }
-
-.chip {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 16px;
-  background: var(--chip);
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio-m);
-  min-width: 118px;
-}
-
-.chip .rotulo {
-  font-size: var(--fs-mini);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fraco);
-  font-weight: 700;
-}
-
-.chip .valor { font-size: var(--fs-g); font-weight: 700; font-family: var(--titulo); }
-.chip .valor.critico { color: var(--critico); }
 
 .bt-acao {
   margin-left: 6px;
@@ -824,10 +754,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 }
 
 @media (max-width: 860px) {
-  .lateral { width: 68px; padding: 16px 8px; }
-  .lateral .rotulo-nav, .marca > div:last-child { display: none; }
-  .navitem { justify-content: center; padding: 10px; }
-  .topo { flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
   .corpo { padding: 14px 16px 18px; }
 }
 
@@ -1667,26 +1593,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 .clube-oferta-nome { display: flex; justify-content: space-between; width: 100%; gap: 8px; }
 .clube-oferta-info { font-size: var(--fs-mini); font-weight: 500; }
 
-/* topo: nome e subtitulo encolhem com reticencias; chips e botao nao quebram */
-.topo-titulo { flex: 1 1 auto; min-width: 0; }
-.topo-titulo h1, .topo-titulo .topo-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.topo .espaco { flex: 0 1 0; }
-.topo .chip { min-width: 0; flex: none; }
-.topo .chip .valor { white-space: nowrap; }
-.topo .bt-acao, .topo .bt-simular { white-space: nowrap; flex: none; }
-/* acoes da semana: Simular, Avancar semana e o botao do jogo (Jogar / Ir para o jogo) */
-.topo-acoes { display: flex; align-items: center; gap: 8px; flex: none; }
-.topo-acoes .bt-semana { min-height: 44px; padding: 0 14px; white-space: nowrap; }
-.bt-jogo { min-height: 44px; }
-.bt-jogo-textos { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; }
-.bt-jogo-sub { font-size: var(--fs-mini); font-weight: 600; opacity: 0.85; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* em tela estreita somem elenco e depois folha - caixa e verba nunca. Por
-   classe, nao por posicao: o nth-of-type contava tambem o escudo e o titulo, e
-   o chip que sumia em 1320px era justamente o CAIXA */
-@media (max-width: 1440px) { .topo .chip-elenco { display: none; } }
-@media (max-width: 1320px) { .topo .chip-folha { display: none; } }
-/* o subtitulo leva a semana: quebra em duas linhas antes de cortar */
-.topo-titulo .topo-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 
 /* ------------------------------------------------ contraproposta (aba Vender) */
@@ -2083,7 +1989,7 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 .escudo-com-nome > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clube-identidade { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .linha-flex .escudo-svg { margin-right: 2px; }
-.topo .escudo-svg, .marca .escudo-svg { filter: drop-shadow(var(--sombra-disco)); }
+.topo .escudo-svg { filter: drop-shadow(var(--sombra-disco)); }
 
 /* ------------------------------------------------------------- estatisticas */
 .estat-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
