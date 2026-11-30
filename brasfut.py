@@ -4977,7 +4977,8 @@ def ia_mensalidade(G: Mundo, c, momento: float) -> None:
 def socios_semana(G: Mundo) -> None:
     """Toda semana: cada clube brasileiro caminha rumo ao alvo; o meu guarda
     o historico; uma vez por mes a IA reve o preco dela."""
-    mes = semana_absoluta(G) % SEMANAS_POR_MES == 0
+    agora = semana_absoluta(G)
+    mes = agora > 0 and agora % SEMANAS_POR_MES == 0      # o comeco do jogo nao conta
     meu = G.get("clube")
     for c in G["clubes"].values():
         if not brasileiro(c):
@@ -4989,7 +4990,10 @@ def socios_semana(G: Mundo) -> None:
         _passo_socios(c, socios_alvo(G, c, momento))
         if c["id"] == meu:
             hist = c.setdefault("socios_hist", [])
-            hist.append([semana_absoluta(G), int(c["socios"])])
+            if hist and hist[-1][0] == agora:
+                hist[-1] = [agora, int(c["socios"])]      # mesma semana: substitui
+            else:
+                hist.append([agora, int(c["socios"])])
             del hist[:-SOCIOS_HIST]
         elif "socios_hist" in c:
             del c["socios_hist"]         # deixou de ser o meu clube

@@ -156,6 +156,31 @@ class TestSociosPreco(unittest.TestCase):
 
     # --- IA ----------------------------------------------------------------
 
+    def test_ia_nao_age_na_semana_zero(self):
+        G = copy.deepcopy(self.G)
+        G["semana_abs"] = 0
+        for c in G["clubes"].values():
+            if eng.brasileiro(c) and c["id"] != G["clube"]:
+                c["dinheiro"] = -1_000_000
+        eng.socios_semana(G)
+        for c in G["clubes"].values():
+            if eng.brasileiro(c):
+                self.assertEqual(c["mensalidade"], eng.mensalidade_referencia(c), c["nome"])
+        G["semana_abs"] = eng.SEMANAS_POR_MES
+        eng.socios_semana(G)
+        self.assertTrue(any(c["mensalidade"] > eng.mensalidade_referencia(c)
+                            for c in G["clubes"].values() if eng.brasileiro(c)))
+
+    def test_historico_sem_semana_repetida(self):
+        G = copy.deepcopy(self.G)
+        G["semana_abs"] = eng.semana_absoluta(G) + 1
+        eng.socios_semana(G)
+        eng.socios_semana(G)
+        hist = G["clubes"][G["clube"]]["socios_hist"]
+        semanas = [s for s, _ in hist]
+        self.assertEqual(len(semanas), len(set(semanas)))
+        self.assertEqual(hist[-1][1], G["clubes"][G["clube"]]["socios"])
+
     def test_ia_no_vermelho_sobe_ate_o_teto(self):
         c = self._ia("A")
         c["dinheiro"] = -1_000_000
