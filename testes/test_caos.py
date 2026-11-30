@@ -846,6 +846,15 @@ EVENTOS_LOTE3 = (
     "cadeira_pilar", "tapume_vento", "craque_portao14", "conselho_cadeirada",
     "selo_vereador", "var_trena",
 )
+EVENTOS_LOTE4 = (
+    "tribunal_recesso", "prefeito_estadio", "mascote_rival_roubo", "sala_imprensa_goteira",
+    "cartao_vermelho_banco", "churrasco_vegano", "patrocinador_energetico", "leilao_camisa_suada",
+    "aviao_sem_combustivel", "torcida_bandeirao_errado", "dirigente_aposta_contra",
+    "goleiro_calca_jeans", "estadio_show_sertanejo", "comissao_astrologia", "var_mouse_sem_pilha",
+    "influenciador_vestiario", "onibus_pichado_errado", "federacao_copia_regulamento",
+    "reserva_finge_lesao", "banco_imobiliario", "socio_cancelamento", "banca_jornais",
+    "chuteira_verde_neon", "clube_vira_meme_internacional", "teto_vestiario_cai",
+)
 
 
 class TestCaosSagasENovosLote1(unittest.TestCase):
@@ -862,7 +871,7 @@ class TestCaosSagasENovosLote1(unittest.TestCase):
         G = self.G
         tabela = {e[0]: e[2] for e in eng.EVENTOS_CAOS}
         self.assertEqual(len(tabela), len(eng.EVENTOS_CAOS), "id repetido na tabela")
-        novos = SAGAS_LOTE1 + EVENTOS_LOTE1 + EVENTOS_LOTE3
+        novos = SAGAS_LOTE1 + EVENTOS_LOTE1 + EVENTOS_LOTE3 + EVENTOS_LOTE4
         for ident in novos:
             self.assertIn(ident, tabela, ident)
         rodou = {i for i, _ in rodar_todos(G, range(8))}

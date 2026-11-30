@@ -543,6 +543,19 @@ rótulo Plantão. Alguns exemplos, do sério ao absurdo:
   piloto**, **jogo que não terminava**, **chuva de peixe**, **gramado leiloado**, **organizada
   que compra o clube** (a diretoria perde confiança em você), **bilhete premiado no vestiário**,
   **capivaras no estádio**, **golpe da cripto** e **aula de dança no CT**.
+- **Mais 65 plantões novos**: cartolagem em CPI, ônibus penhorado, árbitro em live, bicho em
+  voucher vencido, scout de boteco, tesoureiro comprando GolCoin, juiz pedindo carro de app,
+  camisa por numerologia, presidente gravando clipe, cadeirada no conselho, lote de energético,
+  goleiro de calça jeans e outros absurdos.
+- **Sagas em capítulos**: histórias que voltam semanas depois com desdobramentos — SAF
+  picareta, coach quântico no CT, camarote VIP sem alvará, podcast do camisa 10, patrocinador
+  duvidoso, sindicato dos mascotes, grama orgânica comestível, VAR de IA, joia influencer,
+  promessa eleitoral, documentário nos bastidores e jogador irregular no tribunal.
+- **Ondas na liga**: fenômenos que duram várias semanas na divisão ou no campeonato inteiro e
+  aparecem numa faixa própria no Plantão — surto de virose, febre de apostas, greve dos árbitros,
+  onda de calor às 11h, leilão maluco no mercado, apagão do VAR, invasão de influencers,
+  racionamento de luz, epidemia de coach, pente-fino nos cartórios, guerra fria com a imprensa
+  e dilúvio nos gramados.
 
 O mesmo tipo de plantão não se repete por 10 semanas, e cada um tem mais de um texto. A
 **frequência** também é escolhida na carreira nova: **calmo** (um plantão a cada três

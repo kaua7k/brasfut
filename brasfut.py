@@ -14793,6 +14793,437 @@ def ev_var_trena(G):
         "custo operacional e boas risadas no grupo.") % (c["nome"], din(multa)))
 
 
+# ------------------------------------------------------------------ novos plantoes (Lote 4)
+def ev_tribunal_recesso(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    taxa = _gr(G, c, 1_800_000)
+    lancar(G, c, -taxa, "imprevistos")
+    _moral_geral(G, c, 6, "vitoria juridica inesperada em pleno feriado")
+    return _evento(G, c, "Julgamento em pleno feriado", _um(
+        "Tribunal marcou sessao extraordinaria do %s numa sexta de feriado e cobrou %s "
+        "de custas. Pelo menos o clube venceu e animou o grupo.",
+        "Advogado do %s tirou o relator da praia e gastou %s em taxas de plantao, mas "
+        "garantiu decisao favoravel.",
+        "Sessao surpresa de madrugada livrou um titular do %s mediante pagamento de %s "
+        "em emolumentos.") % (c["nome"], din(taxa)))
+
+
+def ev_prefeito_estadio(G):
+    c = _alvo(G, _liga(G))
+    if not c:
+        return None
+    multa = _gr(G, c, 1_500_000)
+    lancar(G, c, -multa, "imprevistos")
+    _rep(c, -2)
+    return _evento(G, c, "Rua do estadio muda de nome", _um(
+        "O prefeito mudou o nome da avenida do estadio do %s para o da propria sogra. O "
+        "clube teve de refazer placas e mapas por %s.",
+        "Decreto surpresa trocou o endereco oficial do %s da noite para o dia: %s gastos "
+        "em nova sinalizacao e dor de cabeca.",
+        "Sem aviso previo, a prefeitura rebatizou a praca do estadio do %s e o clube "
+        "desembolsou %s para atualizar ingressos.") % (c["nome"], din(multa)))
+
+
+def ev_mascote_rival_roubo(G):
+    c = _alvo(G, _liga(G))
+    rival = _rival_de(G, c) if c else None
+    if not c or not rival or not _pros(G, c):
+        return None
+    _moral_geral(G, c, 10, "sequestraram a cabeca do mascote antes do classico")
+    _rep(c, 1)
+    return _evento(G, c, "Sequestro da fantasia do mascote", _um(
+        "Torcedores do %s invadiram a lavanderia e sumiram com a cabeca da fantasia do "
+        "mascote do %s. O vestiario entrou em modo sangue nos olhos.",
+        "Antes do duelo contra o %s, a fantasia do mascote do %s desapareceu. A provocacao "
+        "inflou a moral do elenco inteiro.",
+        "Rivalidade no limite: sumico misterioso do mascote antes de enfrentar o %s "
+        "uniu o plantel do %s como nunca.") % (rival["nome"], c["nome"]))
+
+
+def ev_sala_imprensa_goteira(G):
+    c = _alvo(G, _liga(G))
+    if not c:
+        return None
+    reparo = _gr(G, c, 2_000_000)
+    lancar(G, c, -reparo, "imprevistos")
+    _rep(c, 2)
+    return _evento(G, c, "Teto cai durante coletiva", _um(
+        "Durante apresentacao de reforco no %s, uma placa de gesso despencou na mesa dos "
+        "microfones. Obra custou %s, mas clube viralizou.",
+        "Chuva furou o teto da sala de imprensa do %s bem na hora da entrevista ao vivo. "
+        "Conserto saiu por %s e rendeu memes pelo pais.",
+        "Goteira gigante encharcou jornalistas na coletiva do %s. Reforma emergencial "
+        "custou %s e trouxe holofotes.") % (c["nome"], din(reparo)))
+
+
+def ev_cartao_vermelho_banco(G):
+    c = _alvo(G, _liga(G))
+    pros = _pros(G, c) if c else []
+    if not c or len(pros) < 12:
+        return None
+    esc = set(c.get("escalacao") or [])
+    reservas = [j for j in pros if j["id"] not in esc and j["lesao"] == 0]
+    j = rng.choice(reservas or pros)
+    j["lesao"] = max(j["lesao"], 2)
+    multa = _gr(G, c, 1_200_000)
+    lancar(G, c, -multa, "imprevistos")
+    return _evento(G, c, "Expulso sem entrar em campo", _um(
+        "%s, do %s, levou vermelho direto no banco por arremessar uma garrafa d'agua "
+        "perto do quarto arbitro. 2 semanas fora e multa de %s.",
+        "Sem nem tirar o colete, %s, do %s, foi expulso por ironizar o juiz batendo "
+        "palmas. Pegou 2 semanas de gancho e custou %s.",
+        "Recorde disciplinar: %s, do %s, conseguiu ser expulso antes do aquecimento. Clube "
+        "paga %s de multa e o perde por 2 semanas.") % (j["nome"], c["nome"], din(multa)))
+
+
+def ev_churrasco_vegano(G):
+    c = _alvo(G, _liga(G))
+    pros = _pros(G, c) if c else []
+    if not c or not pros:
+        return None
+    for j in pros:
+        j["forma"] = int(clamp(j["forma"] - 3, 0, 100))
+        mexer_moral(G, j, -8, "proibiram churrasco no refeitorio do CT")
+    return _evento(G, c, "Contrabando de picanha no CT", _um(
+        "Novo consultor proibiu carne no refeitorio do %s. Segurancas pegaram tres "
+        "jogadores escondendo espetinho no porta-malas.",
+        "Cardapio estrito de broto de alfafa no %s provocou motim silencioso e queda "
+        "de ritmo no vestiario.",
+        "Depois que cortaram o churrasco de sexta no %s, atletas passaram a pedir "
+        "entrega clandestina pelo muro dos fundos.") % c["nome"])
+
+
+def ev_patrocinador_energetico(G):
+    c = _alvo(G, _liga(G))
+    pros = _pros(G, c) if c else []
+    if not c or len(pros) < 4:
+        return None
+    bonus = _gr(G, c, 3_000_000)
+    lancar(G, c, bonus, "imprevistos")
+    for j in pros:
+        j["forma"] = int(clamp(j["forma"] + 5, 0, 100))
+    for j in rng.sample(pros, 2):
+        j["cond"] = max(20, j["cond"] - 20)
+    return _evento(G, c, "Lote de energetico suspeito", _um(
+        "Nova patrocinadora despejou cinco mil latas de energetico no vestiario do %s e "
+        "pagou %s. Time correu demais no treino, mas dois atletas nao dormiram.",
+        "Acordo relampago no %s rendeu %s e caixas de bebida estimulante: ritmo subiu, "
+        "enquanto dois titulares viraram a noite acordados.",
+        "Elenco do %s testou bebida nova de patrocinador de %s: energia sobrou no "
+        "coletivo e faltou sono para parte do grupo.") % (c["nome"], din(bonus)))
+
+
+def ev_leilao_camisa_suada(G):
+    c = _alvo(G, _liga(G))
+    if not c:
+        return None
+    lucro = _gr(G, c, 2_500_000)
+    lancar(G, c, lucro, "imprevistos")
+    _rep(c, 1)
+    return _evento(G, c, "Leilao de camisa suada", _um(
+        "Marketing do %s leiloou as camisas usadas e sem lavar logo apos o apito final "
+        "como 'reliquia autentica' e arrecadou %s.",
+        "Leilao oficial do %s arrecadou %s pelas camisas suadas e rasgadas do ultimo "
+        "jogo.",
+        "Ideia inusitada da loja do %s vendeu uniformes direto do vestiario por %s antes "
+        "mesmo da maquina de lavar.") % (c["nome"], din(lucro)))
+
+
+def ev_aviao_sem_combustivel(G):
+    c = _alvo(G, _liga(G))
+    pros = _pros(G, c) if c else []
+    if not c or not pros:
+        return None
+    for j in pros:
+        j["cond"] = max(20, j["cond"] - 18)
+        mexer_moral(G, j, -6, "oito horas presos em aeroporto de escala")
+    return _evento(G, c, "Fretamento para na metade", _um(
+        "Para economizar na passagem, diretoria do %s fechou voo com duas escalas e o "
+        "elenco passou oito horas dormindo no saguao.",
+        "Fretamento barato do %s precisou parar para abastecer em outra cidade. Grupo "
+        "chegou exausto e irritado ao hotel.",
+        "Viagem interminavel do %s em voo economico atrasou a delegacao e derrubou o "
+        "folego de todo mundo.") % c["nome"])
+
+
+def ev_torcida_bandeirao_errado(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    _rep(c, -2)
+    _moral_geral(G, c, -5, "bandeirao gigante aberto de ponta-cabeca")
+    return _evento(G, c, "Bandeirao de ponta-cabeca", _um(
+        "Na entrada em campo do %s, a organizada abriu um bandeirao de 80 metros com o "
+        "escudo do clube de ponta-cabeca e virou piada nacional.",
+        "Erro na costura da festa: bandeirao do %s saiu com erro de ortografia no lema "
+        "historico e desconcentrou o time.",
+        "Mosaico de arquibancada do %s saiu invertido na transmissao de TV, rendendo "
+        "zoeira nas redes sociais.") % c["nome"])
+
+
+def ev_dirigente_aposta_contra(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    multa = _gr(G, c, 3_000_000)
+    lancar(G, c, -multa, "imprevistos")
+    _moral_geral(G, c, -8, "conselheiro flagrado apostando contra o proprio time")
+    return _evento(G, c, "Conselheiro aposta contra o clube", _um(
+        "Print vazado mostrou um conselheiro do %s comemorando escanteio rival porque "
+        "'fechou o bilhete'. Expulso na hora, clube pagou %s de multa.",
+        "Diretor do %s foi flagrado apostando na derrota do proprio time no grupo da "
+        "familia. Punicao de %s e vestiario indignado.",
+        "Escandalo interno no %s: membro do conselho ganhou dinheiro com cartao amarelo "
+        "do clube e deixou conta de %s.") % (c["nome"], din(multa)), "grave")
+
+
+def ev_goleiro_calca_jeans(G):
+    c = _alvo(G, [x for x in _liga(G) if _melhor_da_pos(G, x, "GOL", 55)])
+    if not c:
+        return None
+    gol = _melhor_da_pos(G, c, "GOL", 55)
+    _moral_geral(G, c, 8, "goleiro treinando de calca jeans por supersticao")
+    _rep(c, 1)
+    return _evento(G, c, "Goleiro treina de calca jeans", _um(
+        "Por supersticao apos defesa milagrosa, o goleiro %s, do %s, passou a treinar "
+        "de calca jeans e bota de couro. O elenco adorou a excentricidade.",
+        "%s, goleiro do %s, garante que a calca jeans da aderencia na queda. Virou "
+        "atracao dos treinos e levantou o astral do grupo.",
+        "Moda nova na meta: %s, do %s, dispensou luva reserva e exige trabalhar de jeans "
+        "toda quinta-feira para manter a sorte.") % (gol["nome"], c["nome"]))
+
+
+def ev_estadio_show_sertanejo(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    aluguel = _gr(G, c, 6_000_000)
+    lancar(G, c, aluguel, "imprevistos")
+    if _interditar(G, c, 0.75, 2):
+        return _evento(G, c, "Show destroi pequena area", _um(
+            "O %s alugou o estadio para megashow de sabado por %s, mas o palco afundou a "
+            "pequena area e fechou 25%% dos lugares por 2 semanas.",
+            "Festa com fogos no estadio do %s rendeu %s e deixou buracos no gramado: um setor "
+            "inteiro fica isolado por 2 semanas.",
+            "Locacao de arena garantiu ao %s %s extras, porem o caminhao de som marcou o campo "
+            "e reduziu a lotacao por 2 semanas.") % (c["nome"], din(aluguel)))
+    for j in _pros(G, c):
+        j["cond"] = max(20, j["cond"] - 8)
+    return _evento(G, c, "Show deixa campo pesado", _um(
+        "Megashow no estadio do %s rendeu %s ao cofre, mas deixou o gramado cheio de "
+        "serragem e cansou o elenco.",
+        "Estadio do %s recebeu show que rendeu %s, embora o palco desmontado na vespera "
+        "tenha pesado nas pernas dos atletas.",
+        "Evento musical no %s garantiu %s extras, deixando o campo esburacado e o time "
+        "mais cansado.") % (c["nome"], din(aluguel)))
+
+
+def ev_comissao_astrologia(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    _rep(c, -2)
+    _moral_geral(G, c, -6, "diretoria vetou reforco pelo mapa astral")
+    return _evento(G, c, "Reforco vetado pelo signo", _um(
+        "O departamento de futebol do %s contratou um astrologo que vetou um zagueiro "
+        "'por incompatibilidade astral com o estadio'. Elenco incredulo.",
+        "Diretoria do %s passou a exigir hora exata de nascimento em todo contrato novo, "
+        "gerando desconfianca geral na imprensa.",
+        "Mapa astral virou criterio oficial no %s: atletas temem ficar no banco por "
+        "causa do horoscopo do dia.") % c["nome"])
+
+
+def ev_var_mouse_sem_pilha(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    multa = _gr(G, c, 1_200_000)
+    lancar(G, c, -multa, "imprevistos")
+    _moral_geral(G, c, 5, "jogo parou 14 minutos por pilha de mouse no VAR")
+    return _evento(G, c, "Pilha acaba na cabine do VAR", _um(
+        "Aos 44 do segundo tempo do %s, o mouse sem fio do VAR ficou sem pilha. O jogo "
+        "parou 14 minutos ate acharem uma no controle da TV. Taxa de %s.",
+        "Checagem de gol no estadio do %s travou porque o teclado do video desconectou. "
+        "Custo extra de %s e risadas no banco.",
+        "Arbitro do jogo do %s pediu duas pilhas palito para a torcida poder concluir o "
+        "VAR. Atraso rendeu %s de multa.") % (c["nome"], din(multa)))
+
+
+def ev_influenciador_vestiario(G):
+    c = _alvo(G, _liga(G))
+    pros = _pros(G, c) if c else []
+    if not c or not pros:
+        return None
+    publi = _gr(G, c, 2_000_000)
+    lancar(G, c, publi, "imprevistos")
+    for j in pros:
+        j["forma"] = int(clamp(j["forma"] - 4, 0, 100))
+    return _evento(G, c, "Streamer invade a prelecao", _um(
+        "Patrocinador colocou um streamer dentro da prelecao do %s gravando dancinha com "
+        "os titulares. Entraram %s, mas o foco caiu.",
+        "Antes de entrar em campo, o %s virou cenario de desafio de rede social por %s. "
+        "Time entrou desconcentrado na partida.",
+        "Live de influenciador no vestiario do %s rendeu %s ao caixa e tirou a "
+        "concentracao tatica dos jogadores.") % (c["nome"], din(publi)))
+
+
+def ev_onibus_pichado_errado(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    lavagem = _gr(G, c, 1_000_000)
+    lancar(G, c, -lavagem, "imprevistos")
+    _moral_geral(G, c, 4, "torcida pichou o onibus do time visitante por engano")
+    return _evento(G, c, "Picharam o onibus errado", _um(
+        "Torcedores furiosos do %s picharam 'FORA DIRETORIA' no onibus estacionado... "
+        "que era o do adversario. Clube pagou %s pela pintura.",
+        "Confusao no estacionamento do %s: protesto errou o veiculo e obrigou o clube "
+        "a desembolsar %s de reparacao ao visitante.",
+        "No escuro da garagem, vandalos atingiram o onibus errado no estadio do %s. "
+        "Conta de %s e alivio no elenco.") % (c["nome"], din(lavagem)))
+
+
+def ev_federacao_copia_regulamento(G):
+    c = _alvo(G, _liga(G))
+    if not c:
+        return None
+    multa = _gr(G, c, 1_000_000)
+    lancar(G, c, -multa, "imprevistos")
+    _rep(c, -2)
+    return _evento(G, c, "Regulamento copiado errado", _um(
+        "A federacao copiou o regulamento de outro pais e multou o %s em %s por nao "
+        "oferecer 'cha das cinco' na cabine da arbitragem.",
+        "Erro de copiar-e-colar na norma oficial rendeu ao %s punicao bizarra de %s "
+        "antes mesmo que o juridico contestasse.",
+        "Burocrata aplicou artigo fantasma de torneio estrangeiro contra o %s e cobrou "
+        "%s de taxa administrativa.") % (c["nome"], din(multa)))
+
+
+def ev_reserva_finge_lesao(G):
+    cands = [j for c in _liga(G) for j in _pros(G, c) if j["ovr"] >= 60 and j["lesao"] == 0]
+    if not cands:
+        return None
+    meus = [j for j in cands if j["clube"] == G.get("clube")]
+    j = rng.choice(meus) if meus and rng.random() < CHANCE_MEU_CLUBE else rng.choice(cands)
+    c = G["clubes"][j["clube"]]
+    j["lesao"] = max(j["lesao"], 3)
+    mexer_moral(G, j, -20, "flagrado dancando em casamento apos fingir lesao")
+    if c["id"] != G.get("clube") and not j["listado"]:
+        j["listado"] = preco_pedido(G, j)
+    return _evento(G, c, "Lesao falsa no casamento", _um(
+        "%s, do %s, alegou fisgada na coxa na vespera do jogo, mas apareceu em video "
+        "dancando ate o chao no casamento do primo. 3 semanas fora.",
+        "Atleta %s disse ao DM do %s que nao conseguia andar; horas depois foi visto "
+        "puxando trenzinho numa festa. Afastado 3 semanas.",
+        "Descoberta a farsa medica de %s, do %s: trocou a viagem do time por pista de "
+        "danca e pegou 3 semanas de gancho.") % (j["nome"], c["nome"]))
+
+
+def ev_banco_imobiliario(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    custas = _gr(G, c, 2_000_000)
+    lancar(G, c, -custas, "imprevistos")
+    _moral_geral(G, c, -14, "diretoria quis pagar atrasados com lote sem asfalto")
+    return _evento(G, c, "Salario pago em terreno", _um(
+        "Sem caixa para o bicho, o presidente do %s tentou pagar o elenco com escrituras "
+        "de loteamento no brejo. Sindicato cobrou %s na hora.",
+        "Jogadores do %s recusaram receber salarios em 'vouchers de terreno rural' e "
+        "levaram o caso ao tribunal, custando %s.",
+        "Proposta surreal de pagamento em imoveis inacabados revoltou o vestiario do %s "
+        "e gerou %s em acordo.") % (c["nome"], din(custas)))
+
+
+def ev_socio_cancelamento(G):
+    c = _alvo(G, _liga(G))
+    if not c:
+        return None
+    multa = _gr(G, c, 2_000_000)
+    lancar(G, c, -multa, "imprevistos")
+    _rep(c, -3)
+    if brasileiro(c) and c.get("socios"):
+        c["socios"] = max(100, int(c["socios"] * 0.92))
+        c["socios_base"] = max(100, int(c.get("socios_base", c["socios"]) * 0.94))
+    return _evento(G, c, "Botao de cancelar some do site", _um(
+        "Reportagem mostrou que o site de socios do %s escondia o botao de cancelar "
+        "atras de seis questionarios. Multa de %s e debandada.",
+        "Para segurar assinantes, o portal do %s exigia carta manuscrita em cartorio. "
+        "Orgao de defesa aplicou %s e reputacao caiu.",
+        "Escandalo digital no %s: falha proposital no cancelamento de planos rendeu %s "
+        "de punicao e queda nos socios.") % (c["nome"], din(multa)))
+
+
+def ev_banca_jornais(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    lucro = _gr(G, c, 2_200_000)
+    lancar(G, c, lucro, "imprevistos")
+    _moral_geral(G, c, 6, "boato falso virou camisa campea de vendas")
+    return _evento(G, c, "Boato falso vira camisa", _um(
+        "Um colunista inventou que o %s estava em crise por causa do cafe frio do "
+        "roupeiro. O clube lancou a camisa 'Cafe Frio FC' e faturou %s.",
+        "Fofoca plantada na imprensa sobre briga inexistente no %s virou piada interna e "
+        "rendeu %s em produtos oficiais.",
+        "Para zoar setorista apressado, o %s transformou boato inventado em campanha de "
+        "marketing de %s e uniu o grupo.") % (c["nome"], din(lucro)))
+
+
+def ev_chuteira_verde_neon(G):
+    c = _alvo(G, _liga(G))
+    pros = _pros(G, c) if c else []
+    if not c or not pros:
+        return None
+    bonus = _gr(G, c, 3_500_000)
+    lancar(G, c, bonus, "imprevistos")
+    for j in pros:
+        j["forma"] = int(clamp(j["forma"] - 3, 0, 100))
+    return _evento(G, c, "Chuteira que brilha no escuro", _um(
+        "Patrocinador pagou %s ao %s para o time inteiro jogar com chuteiras fluorescentes "
+        "que ofuscaram ate os proprios passadores no comeco.",
+        "Bonus de %s exigiu que o %s estreasse chuteira pisca-pisca; passes sairam "
+        "tortos, mas o caixa comemorou.",
+        "Acordo de %s obrigou atletas do %s a calcar modelo experimental neon que deu "
+        "estranhamento em campo.") % (din(bonus), c["nome"]))
+
+
+def ev_clube_vira_meme_internacional(G):
+    c = _alvo(G, _liga(G))
+    if not c or not _pros(G, c):
+        return None
+    lucro = _gr(G, c, 3_000_000)
+    lancar(G, c, lucro, "imprevistos")
+    _rep(c, 3)
+    ata = _melhor_da_pos(G, c, "ATA")
+    if ata:
+        mexer_moral(G, ata, -4, "lance bizarro virou meme mundial")
+    return _evento(G, c, "Gol perdido vira hit mundial", _um(
+        "Um lance do %s com tres bolas na trave em quatro segundos bateu 40 milhoes de "
+        "views fora do pais e rendeu %s na loja online.",
+        "Video dos gols inacreditaveis perdidos pelo %s rodou o planeta, subiu a "
+        "visibilidade e trouxe %s em vendas internacionais.",
+        "Fama inesperada: trapalhada na pequena area do %s virou capa de jornal "
+        "estrangeiro e gerou %s em camisas.") % (c["nome"], din(lucro)))
+
+
+def ev_teto_vestiario_cai(G):
+    c = _alvo(G, _liga(G))
+    if not c:
+        return None
+    custo = _gr(G, c, 3_500_000)
+    lancar(G, c, -custo, "imprevistos")
+    return _evento(G, c, "Cano estoura no vestiario", _um(
+        "Um cano mestre estourou no intervalo e inundou o vestiario visitante no estadio "
+        "do %s. Entre reforma e multa, sairam %s.",
+        "Vazamento de esgoto no corredor dos vestiarios obrigou o %s a trocar equipes de "
+        "lugar as pressas e pagar %s de multa e obra.",
+        "Infraestrutura precaria cobrou o preco no %s: teto do vestiario cedeu com a "
+        "chuva e custou %s ao cofre.") % (c["nome"], din(custo)))
+
+
 EVENTOS_CAOS = (
     # (id, peso, funcao)
     ("aviao", 1, ev_aviao), ("doping", 4, ev_doping), ("dinheiro_sujo", 4, ev_dinheiro_sujo),
@@ -14880,6 +15311,32 @@ EVENTOS_CAOS = (
     ("conselho_cadeirada", 3, ev_conselho_cadeirada),
     ("selo_vereador", 2, ev_selo_vereador),
     ("var_trena", 3, ev_var_trena),
+    # Lote 4: 25 plantoes novos (total: 77 entradas novas em EVENTOS_CAOS)
+    ("tribunal_recesso", 3, ev_tribunal_recesso),
+    ("prefeito_estadio", 2, ev_prefeito_estadio),
+    ("mascote_rival_roubo", 2, ev_mascote_rival_roubo),
+    ("sala_imprensa_goteira", 3, ev_sala_imprensa_goteira),
+    ("cartao_vermelho_banco", 3, ev_cartao_vermelho_banco),
+    ("churrasco_vegano", 2, ev_churrasco_vegano),
+    ("patrocinador_energetico", 3, ev_patrocinador_energetico),
+    ("leilao_camisa_suada", 3, ev_leilao_camisa_suada),
+    ("aviao_sem_combustivel", 3, ev_aviao_sem_combustivel),
+    ("torcida_bandeirao_errado", 3, ev_torcida_bandeirao_errado),
+    ("dirigente_aposta_contra", 2, ev_dirigente_aposta_contra),
+    ("goleiro_calca_jeans", 2, ev_goleiro_calca_jeans),
+    ("estadio_show_sertanejo", 3, ev_estadio_show_sertanejo),
+    ("comissao_astrologia", 3, ev_comissao_astrologia),
+    ("var_mouse_sem_pilha", 3, ev_var_mouse_sem_pilha),
+    ("influenciador_vestiario", 3, ev_influenciador_vestiario),
+    ("onibus_pichado_errado", 2, ev_onibus_pichado_errado),
+    ("federacao_copia_regulamento", 3, ev_federacao_copia_regulamento),
+    ("reserva_finge_lesao", 3, ev_reserva_finge_lesao),
+    ("banco_imobiliario", 2, ev_banco_imobiliario),
+    ("socio_cancelamento", 3, ev_socio_cancelamento),
+    ("banca_jornais", 3, ev_banca_jornais),
+    ("chuteira_verde_neon", 2, ev_chuteira_verde_neon),
+    ("clube_vira_meme_internacional", 3, ev_clube_vira_meme_internacional),
+    ("teto_vestiario_cai", 3, ev_teto_vestiario_cai),
 )
 BOMBAS_CAOS = {
     "doping_fim": ev_doping_fim, "doping_pego": ev_doping_pego,

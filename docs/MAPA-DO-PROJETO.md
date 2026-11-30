@@ -83,7 +83,7 @@ achar o nome exato, ou abra só a faixa abaixo:
 | 8021–8685 | Diretoria (**confiança semanal**, `ia_demite_tecnicos`), opções da carreira, carreira do técnico |
 | 8686–9855 | **Interface de terminal original** (`tela_elenco`, `tela_mercado`, `jogar_semana` do modo texto — não confundir com `brasfut_app.py`) |
 | 9856–10748 | Estatísticas do ano, crédito, prêmios do ano, relatório e resumo de temporada (`premios_do_ano`, `campanhas_do_ano`, `titulos_da_temporada`, `apurar_temporada`, `encerrar_temporada`) |
-| 10749–12770 | **Capitão** (`capitao_de`, `definir_capitao`) e **Modo Caos** (`MODOS`, `EVENTOS_CAOS` com 72 eventos `ev_*` na liga do clube do jogador via `_liga`/`_gr`, bombas-relógio em `BOMBAS_CAOS`, `eventos_caos` chamado no fim de `avancar_semana`, `soltar_presos` na virada) |
+| 11456–15801 | **Capitão** (`capitao_de`, `definir_capitao`) e **Modo Caos** (`MODOS`, `EVENTOS_CAOS` com 149 eventos `ev_*` — incluindo 12 sagas em capítulos — na liga do clube do jogador via `_liga`/`_gr`, bombas-relógio em `BOMBAS_CAOS`, 12 ondas em `ONDAS_CAOS` com `processar_ondas_caos`, `eventos_caos` chamado no fim de `avancar_semana`, `soltar_presos` na virada) |
 | 12771–13273 | Save/load (`salvar` com o `.resumo` do menu, `carregar`, `migrar`), trava de save, `loop()` principal, `main()` |
 
 `brasfut_app.py`: além dos helpers de UI (linhas 1–560), cada tela/diálogo
