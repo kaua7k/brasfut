@@ -18,13 +18,30 @@ export interface ChipTopo {
   estado?: Estado
 }
 
+/** A confianca da diretoria no topo: o numero, a tendencia de 4 semanas e a cor. */
+export interface ConfiancaTopo {
+  valor: number
+  /** pontos ganhos (+) ou perdidos (-) nas ultimas 4 semanas */
+  tendencia: number
+  estado: Estado
+  fala: string
+  /** a diretoria ja deu o ultimato */
+  aviso: boolean
+}
+
 export interface Cabecalho {
   clube: string
   divisao: string
+  /** liga + quando: o que a tela larga mostra */
   subtitulo: string
+  /** o nome da liga */
+  liga: string
+  /** onde o ano esta ("Temporada 2026 · semana 12 de 38"): o celular mostra so isto */
+  quando: string
   fase: string
   acao: string
   chips: ChipTopo[]
+  confianca: ConfiancaTopo
   menu: ItemMenu[]
   /** o jogo do meu clube nesta semana (liga ou estadual em andamento): o botao vira "Jogar" */
   jogo_semana?: { adversario: string | null; competicao: string; em_casa: boolean | null; jogos: number } | null

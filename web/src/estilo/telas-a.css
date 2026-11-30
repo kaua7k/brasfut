@@ -7,53 +7,6 @@
  * especificidade, mesma ordem de leitura). Regra nova nao precisa dele.
  * So var(--...): nada de hex, rgba ou font-size solto. */
 
-/* ------------------------------------------------------------ menu lateral */
-body .navitem { min-height: 40px; padding: 8px 16px; position: relative; }
-body .navitem.ativo {
-  background: color-mix(in srgb, var(--acao) 14%, var(--linha));
-}
-body .navitem.ativo::before {
-  content: '';
-  position: absolute;
-  left: -12px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--acao-linha);
-}
-.nav-grupo {
-  padding: 12px 16px 4px;
-  font-size: var(--fs-mini);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--apagado);
-}
-.nav-grupo:first-child { padding-top: 0; }
-
-/* em tela estreita o menu vira so icones: o grupo vira um filete */
-@media (max-width: 1100px) {
-  .nav-grupo { padding: 6px 12px; }
-  .nav-grupo span { display: none; }
-  .nav-grupo::before { content: ''; display: block; height: 1px; background: var(--borda-lateral); }
-}
-
-/* -------------------------------------------------------------- barra do topo */
-body .topo .chip {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  min-width: 0;
-  border-left: 3px solid var(--neutro);
-}
-body .topo .chip .rotulo { font-size: var(--fs-mini); }
-body .topo .chip .valor { font-variant-numeric: tabular-nums; }
-body .topo .chip-caixa { border-left-color: var(--ok); }
-body .topo .chip-verba { border-left-color: var(--acao-linha); }
-body .topo .chip:has(.valor.critico) { border-left-color: var(--critico); background: var(--critico-brilho); }
-
 /* ---------------------------------------------------------- cabecalho de tela */
 body .cabecalho-tela h2 { letter-spacing: -0.01em; }
 body .cabecalho-tela { position: relative; }
@@ -209,9 +162,3 @@ body .partida-estat td { font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- foco / hover */
 body .alavanca button { transition: background 0.12s ease, color 0.12s ease; }
-
-/* tela estreita: o chip volta a empilhar rotulo e valor para o botao caber */
-@media (max-width: 1100px) {
-  body .topo { gap: 10px; padding: 14px 16px; }
-  body .topo .chip { flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 10px; }
-}

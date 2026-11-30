@@ -3,9 +3,10 @@
  * font-size solto (testes/test_tokens.py).
  *
  * O que muda:
- * - o menu lateral sai da tela e vira gaveta, aberta pelo botao de tres
- *   linhas do topo (MenuLateral.tsx, BarraTopo.tsx);
- * - o topo vira tres linhas: clube, caixa e verba, Simular e Avancar;
+ * - a casca (telas-casca.css) encolhe: cabecalho com o clube e o caixa, abas
+ *   do topo que rolam de lado com a ativa sempre a vista, e a acao da semana
+ *   (Simular, Avancar, Jogar) numa barra presa no pe, ao alcance do polegar,
+ *   respeitando a area segura do aparelho;
  * - as grades escondem as colunas `secundaria` (Grade.tsx, o mesmo corte em
  *   estreita.ts) e o que ainda passar da tela rola de lado dentro da grade;
  * - a Escalacao empilha campo e listas, e o campo fica em pe (Campo.tsx).
@@ -14,8 +15,6 @@
  * um grau de especificidade e vence o base.css e os grupos a, b e c. */
 
 body {
-  .bt-gaveta, .veu-gaveta { display: none; }
-
   @media (max-width: 640px) {
     /* ----------------------------------------------- escala do celular
      * A escala de 11 a 22 px foi pensada para monitor; no iPhone o texto
@@ -28,73 +27,47 @@ body {
     --fs-base: 16px;
     --fs-g: 19px;
     --fs-gg: 24px;
+    /* casca (Celular-Jogo-CopaDoBrasil.html): abas de 44 px, fonte de 17 px,
+       margem de 16 px. Antes de qualquer regra aninhada: o Safari antigo larga
+       declaracao que vem depois dela. */
+    --casca-x: 16px;
+    --topo-h: 60px;
+    --topo-nome: 22px;
+    --topo-valor: 17px;
+    --aba-h: 44px;
+    --aba-fs: 17px;
+    --aba-pad: 14px;
+    --subaba-h: 40px;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     input, select, textarea { font-size: var(--fs-base); }
     /* a altura do Safari muda com a barra de endereco: dvh acompanha */
     .app { height: 100dvh; min-height: 100dvh; }
-    .topo { padding-top: calc(8px + env(safe-area-inset-top)); }
+    /* ---------------------------------------------------------- casca */
 
-    /* ------------------------------------------------------------ gaveta */
-    .lateral {
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 30;
-      width: min(280px, 82vw);
-      padding: 18px 12px;
-      box-shadow: var(--sombra-gaveta);
-      transform: translateX(-100%);
-      visibility: hidden;
-      transition: transform 0.2s ease, visibility 0.2s;
+    /* cabecalho: o clube, a semana e o caixa. Verba, folha, elenco e diretoria
+     * tem tela propria (Mercado, Financas, Elenco, Painel). */
+    .topo {
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: calc(var(--pad-mini) + env(safe-area-inset-top)) var(--casca-x) var(--pad-mini);
     }
-    .lateral.aberta { transform: none; visibility: visible; }
-    .lateral .rotulo-nav { display: inline; }
-    .lateral .marca > div:last-child { display: block; }
-    .lateral .navitem { justify-content: flex-start; padding: 10px 14px; }
-    .veu-gaveta {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 29;
-      border: 0;
-      padding: 0;
-      background: var(--veu);
-      cursor: default;
-    }
-    .bt-gaveta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      flex: none;
-      border-radius: var(--raio-p);
-      border: 1px solid var(--borda-forte);
-      background: var(--chip);
-      color: var(--txt);
-    }
+    .topo .topo-liga, .topo .espaco { display: none; }
+    .topo .escudo-svg { width: 32px; height: 38px; }
+    .topo .topo-sub { font-size: var(--fs-mini); -webkit-line-clamp: 1; }
+    .topo .chip:not(.chip-caixa) { display: none; }
+    .topo .chip-caixa { align-items: flex-end; padding: 0; background: none; border: 0; }
+    .topo .bt-icone { width: 40px; padding: 0; }
 
-    /* -------------------------------------------------------------- topo
-     * Em cima so quem e o clube e o dinheiro, numa linha compacta. A acao da
-     * semana (Simular e Avancar) desce para uma barra presa no pe da tela, na
-     * zona do polegar; o conteudo ganha o espaco que o topo ocupava. */
-    .topo { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; }
-    .topo h1 { font-size: var(--fs-base); }
-    .topo .topo-sub { font-size: var(--fs-mini); }
-    .topo .espaco { flex-basis: 100%; height: 0; }
-    .topo .chip {
-      flex: 1 1 40%;
-      min-width: 0;
-      padding: 4px 10px;
-      display: flex;
-      flex-direction: row;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .topo .chip .valor { font-size: var(--fs-m); }
-    /* folha e elenco tem tela propria (Financas, Elenco): no topo fica o dinheiro */
-    .topo .chip-folha, .topo .chip-elenco { display: none; }
-    .conteudo { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+    /* abas: a fileira rola de lado (scrollIntoView mantem a ativa a vista), as
+     * dicas de teclado somem */
+    .abas-topo, .subabas-topo { padding: 0 4px; }
+    .abas-topo-trilho, .subabas-topo-trilho { flex: 1 1 auto; }
+    .tecla, .abas-topo-dica { display: none; }
+
+    /* barra do pe: Simular, Avancar e Jogar na zona do polegar. O conteudo
+     * reserva o espaco dela (mais a area segura) para nada ficar atras. */
+    .conteudo { padding-bottom: calc(var(--barra-pe-h) + env(safe-area-inset-bottom)); }
     .topo-acoes {
       position: fixed;
       inset: auto 0 0 0;
@@ -108,10 +81,10 @@ body {
     }
     /* fora da temporada (Comecar o estadual, Comecar o ano) so ha dois botoes */
     .topo-acoes:not(:has(.bt-semana)) { grid-template-columns: auto minmax(0, 1fr); }
-    .topo-acoes > button { min-height: 48px; margin: 0; padding: 0 12px; }
-    .topo-acoes .bt-simular { font-size: var(--fs-p); }
-    .topo-acoes .bt-semana { font-size: var(--fs-p); white-space: normal; line-height: 1.1; max-width: 96px; }
-    .topo-acoes .bt-acao { justify-content: center; min-width: 0; }
+    .topo .topo-acoes > button { height: var(--bt-pe-h); min-height: var(--bt-pe-h); padding: 0 12px; }
+    .topo .topo-acoes .bt-simular { font-size: var(--fs-p); }
+    .topo .topo-acoes .bt-semana { font-size: var(--fs-p); white-space: normal; line-height: 1.1; max-width: 96px; }
+    .topo .topo-acoes .bt-acao { justify-content: center; min-width: 0; }
     .bt-jogo-sub { max-width: 100%; }
 
     /* ------------------------------------------------------ telas e grade */

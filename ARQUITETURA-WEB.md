@@ -77,9 +77,12 @@ dependências externas" — é o que deixa o `build-windows.bat` empacotar tudo 
 **Ouve só em `127.0.0.1`.** É um jogo de uma pessoa na própria máquina, não um
 servidor. Não há login nem sessão por usuário, e isso é de propósito.
 
-**Fontes hospedadas localmente** (`web/public/fontes/`, 122 KB). Space Grotesk
-e Manrope vêm do design. Buscá-las no Google a cada abertura quebraria o jogo
-offline.
+**Fontes hospedadas localmente** (`web/public/fontes/`, 114 KB de woff2). Manrope
+(corpo) e Barlow Condensed (títulos, abas e números; pesos 600 e 700, subconjuntos
+latin e latin-ext, com a licença OFL e o `LEIAME.txt` de origem na mesma pasta)
+vêm do design. A Barlow Condensed substituiu a Space Grotesk na fase 1 do redesign
+FIFA 17. Buscá-las no Google a cada abertura quebraria o jogo offline. O orçamento
+de peso (`web/orcamento.json`, `fontes_kb`) limita a soma dos woff2.
 
 **Uma sessão só, com cadeado.** O navegador abre várias conexões em paralelo;
 sem o `threading.RLock` de `api/sessao.py`, dois pedidos de avançar semana
@@ -684,6 +687,38 @@ infinita e segurava o Edge). `comparar <antes> <depois>` dá a porcentagem de
 pixels diferentes por captura, lendo o PNG só com `zlib`. Rode `npm run
 build` antes: a captura usa `web/dist`.
 
+## Casca: abas no topo, cabeçalho e atalhos (redesign FIFA 17, fase 1)
+
+Ata e desenhos em `docs/three-amigos/2026-11-30-redesign-fifa17.md` e
+`docs/design/redesign-fifa17/`. O menu lateral e a gaveta do celular saíram.
+
+- **Abas** (`componentes/AbasTopo.tsx`, `navegacao.ts`): seis abas (Central, Elenco,
+  Transferências, Competições, Clube, Carreira) agrupam as 16 telas, que mantêm o id e o
+  hash de sempre. Cada aba com mais de uma tela ganha uma segunda fileira de sub-abas
+  (até a fase 3 trazer os mosaicos). Tocar numa aba abre a última tela que se viu nela;
+  tocar na aba em que já está volta à primeira. `aria-current` na aba e na tela abertas;
+  Tab e Enter navegam. As telas ainda vêm de `cabecalho.menu` (`pronta` apaga o que não abre).
+- **Cabeçalho** (`componentes/BarraTopo.tsx`): clube, liga e semana, caixa, verba, folha,
+  elenco (os três últimos saem conforme a largura diminui), diretoria com a tendência
+  (`cabecalho.confianca`, os mesmos números do cartão do Painel) e os botões da semana.
+  `cabecalho.liga` e `cabecalho.quando` repartem o `subtitulo`; o celular mostra só o
+  `quando`. Salvar, Ajuda e Menu principal moram no botão de três pontos
+  (`componentes/MenuJogo.tsx`).
+- **Atalhos** (`atalhos.ts`): Q e E trocam de aba (com volta ao inicio), Espaço faz o mesmo
+  que o botão Avançar. Ignorados em campo de texto, com diálogo aberto (`.fundo-modal`,
+  `aria-modal`), enquanto o jogo responde e com Ctrl, Alt ou Meta. O Espaço também ignora
+  botão, link e qualquer elemento que o Tab alcança (`[tabindex]` diferente de -1, como a
+  linha da Grade), onde ele já aciona o controle, abas do topo incluídas; tocar numa aba com
+  o mouse ou o dedo tira o foco dela para o Espaço seguinte avançar. O menu de três pontos
+  é `role="menu"` (setas, Home e End; Esc, escolher um item ou Q/E fecham e devolvem o foco
+  ao botão).
+- **Estilo**: `estilo/telas-casca.css` (desktop) e o bloco da casca em `telas-celular.css`
+  (abas de 44 px, barra fixa no pé). Medidas e tons nos tokens `--aba-*`, `--topo-*`,
+  `--casca-x`, `--bt-*` do `:root`. Sem `transition`/`animation` na casca.
+- **Fonte**: Barlow Condensed nos títulos (`--titulo`), no lugar da Space Grotesk.
+- **`.app` corta o que sobra** (`position: relative; overflow: hidden`): elementos
+  absolutos soltos dentro das telas esticavam a rolagem da página por baixo da barra do pé.
+
 ## Versão do celular: o motor no navegador (protótipo, 2026-10-16)
 
 Decisão do dono (`docs/proxima-onda.md`, seção 1): Android e iPhone sem
@@ -788,9 +823,10 @@ o import a frio de 564 KB de `.py` (1,8 s no 4x). Ver o que falta em
 `docs/proxima-onda.md`.
 
 **Layout de 390 px** (vale para a web de sempre também): `estilo/telas-celular.css`
-(até 640 px, dentro de `body {}` e importado por último). O menu lateral vira
-gaveta (botão de três linhas no topo, véu, Esc fecha, escolher uma tela
-fecha); o topo vira três linhas; a `<Grade>` esconde as colunas marcadas
+(até 640 px, dentro de `body {}` e importado por último). As abas do topo rolam de
+lado (a ativa fica à vista por `scrollIntoView`), o cabeçalho encolhe para o clube e o
+caixa, e a ação da semana (Simular, Avançar, Jogar) vira uma barra fixa no pé, com
+`env(safe-area-inset-bottom)` e o espaço reservado no fim do conteúdo; a `<Grade>` esconde as colunas marcadas
 `secundaria` (V/E/D/GP/GC/Ap% na Classificação; idade, teto, clube, salário,
 valor na compra; salário, valor, contrato e situação no Elenco) e encolhe o
 mínimo das colunas de texto para 96 px, com o resto rolando de lado dentro da

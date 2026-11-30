@@ -71,10 +71,15 @@ def cabecalho(G):
         quando = "Temporada %d · semana %d de %d" % (G["temporada"], G["semana"],
                                                      eng.SEMANAS_LIGA)
         acao = "Avancar semana"
+    liga = eng.nome_da_liga(G, c["divisao"])
+    conf = _confianca(G)
     return {
         "clube": c["nome"],
         "divisao": c["divisao"],
-        "subtitulo": "%s · %s" % (eng.nome_da_liga(G, c["divisao"]), quando),
+        # o subtitulo e a soma das duas partes; o celular mostra so o `quando`
+        "subtitulo": "%s · %s" % (liga, quando),
+        "liga": liga,
+        "quando": quando,
         "fase": fase,
         "acao": acao,
         "chips": [
@@ -85,6 +90,10 @@ def cabecalho(G):
             {"label": "Folha/mes", "valor": eng.din(eng.folha_semanal(G, c) * 4)},
             {"label": "Elenco", "valor": "%d jogadores" % len(c["elenco"])},
         ],
+        # a confianca da diretoria no topo: numero, tendencia das ultimas 4
+        # semanas e o estado (cor) -- os mesmos valores do cartao do Painel
+        "confianca": {"valor": conf["valor"], "tendencia": conf["tendencia"],
+                      "estado": conf["estado"], "fala": conf["fala"], "aviso": conf["aviso"]},
         "menu": [{"id": k, "nome": n, "pronta": p} for k, n, p in MENU],
         "jogo_semana": jogo_da_semana(G) if fase in ("liga", "estadual") else None,
     }

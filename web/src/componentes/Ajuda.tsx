@@ -19,6 +19,16 @@ function Lista({ itens }: { itens: ItemAjuda[] }) {
   )
 }
 
+/** Os atalhos de teclado da casca (atalhos.ts). Texto daqui: nao depende do motor. */
+const ATALHOS: ItemAjuda[] = [
+  { nome: 'Q', texto: 'Vai para a aba anterior (Central, Elenco, Transferências, Competições, Clube, Carreira). Na primeira, volta para a última.' },
+  { nome: 'E', texto: 'Vai para a próxima aba. Na última, volta para a primeira. Cada aba abre na tela em que você estava; tocar na aba em que já está volta à primeira tela dela.' },
+  { nome: 'Espaço', texto: 'Faz o mesmo que o botão de avançar do topo: joga a semana (ou a rodada) sem assistir. Com o foco num botão, aba ou linha de lista (chegando por Tab), o Espaço aciona esse item em vez de avançar.' },
+  { nome: 'Tab e Enter', texto: 'Percorrem as abas e as telas de cada aba; a aba aberta fica marcada.' },
+  { nome: 'Esc', texto: 'Fecha a janela aberta.' },
+  { nome: 'Quando não valem', texto: 'Com o cursor num campo de texto ou lista, com uma janela aberta, enquanto o jogo responde ao último pedido e junto de Ctrl, Alt ou Cmd.' },
+]
+
 /** O foco vai para a janela ao abrir, e Esc fecha - igual ao Resumo. */
 function useFoco() {
   const caixa = useRef<HTMLDivElement>(null)
@@ -34,7 +44,7 @@ interface PropsAjuda {
 }
 
 export function Ajuda({ ajuda, aoFechar }: PropsAjuda) {
-  const [aba, setAba] = useState<'telas' | 'termos'>('telas')
+  const [aba, setAba] = useState<'telas' | 'termos' | 'atalhos'>('telas')
   const caixa = useFoco()
   return (
     <div
@@ -49,7 +59,7 @@ export function Ajuda({ ajuda, aoFechar }: PropsAjuda) {
           <div className="dlg-textos">
             <div className="dlg-kicker">Manual do tecnico</div>
             <h2>Ajuda</h2>
-            <div className="dlg-sub">O que cada tela faz e o que os termos querem dizer.</div>
+            <div className="dlg-sub">O que cada tela faz, o que os termos querem dizer e os atalhos do teclado.</div>
           </div>
         </header>
         <div className="dlg-corpo">
@@ -58,6 +68,7 @@ export function Ajuda({ ajuda, aoFechar }: PropsAjuda) {
             [
               ['telas', 'As telas'],
               ['termos', 'Termos do jogo'],
+              ['atalhos', 'Atalhos'],
             ] as const
           ).map(([k, rotulo]) => (
             <button
@@ -72,7 +83,7 @@ export function Ajuda({ ajuda, aoFechar }: PropsAjuda) {
             </button>
           ))}
         </div>
-        <Lista itens={aba === 'telas' ? ajuda.telas : ajuda.termos} />
+        <Lista itens={aba === 'telas' ? ajuda.telas : aba === 'termos' ? ajuda.termos : ATALHOS} />
         </div>
         <div className="modal-acoes">
           <button type="button" className="bt-acao bt-media" onClick={aoFechar}>

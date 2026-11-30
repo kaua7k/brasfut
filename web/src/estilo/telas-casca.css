@@ -1,0 +1,290 @@
+/* A casca do redesign FIFA 17 (fase 1): o cabecalho, as abas do topo com a
+ * segunda fileira de telas, o menu de tres pontos e a dica de teclas.
+ * O celular (barra fixa no pe, abas que rolam) fica em telas-celular.css.
+ *
+ * Medidas de docs/design/redesign-fifa17/Central-Jogo-SerieA.html. So
+ * var(--...): nada de hex, rgba ou font-size solto (testes/test_tokens.py).
+ * Sem transition nem animation: a casca e a primeira coisa que pinta e nao
+ * anima nada (guarda da ata: so transform e opacity). Importado antes do
+ * base.css, entao leva o prefixo "body ". */
+
+/* --------------------------------------------------------------- cabecalho */
+body .topo {
+  display: flex;
+  align-items: center;
+  gap: var(--pad-meio);
+  min-height: var(--topo-h);
+  padding: var(--pad-mini) var(--casca-x);
+  background: var(--lateral);
+  border-bottom: 1px solid var(--borda-lateral);
+  flex: none;
+}
+/* nome e subtitulo encolhem com reticencias antes dos chips e dos botoes: o
+   botao da acao nunca pode sair da tela */
+body .topo-titulo { flex: 1 1 auto; min-width: 0; }
+body .topo h1 {
+  font-size: var(--topo-nome);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* o subtitulo leva a semana: quebra em duas linhas antes de cortar */
+body .topo-sub {
+  margin-top: 3px;
+  font-size: var(--fs-p);
+  font-weight: 600;
+  color: var(--txt-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body .topo .espaco { flex: 0 1 0; }
+
+body .topo .chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: none;
+  min-width: 0;
+  padding: var(--pad-mini) var(--pad-meio);
+  background: var(--chip);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-casca);
+}
+body .topo .chip .rotulo {
+  font-size: var(--fs-mini);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--fraco);
+}
+body .topo .chip .valor {
+  font-family: var(--titulo);
+  font-size: var(--topo-valor);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body .topo .chip .valor.critico { color: var(--critico); }
+body .topo .chip:has(.valor.critico) { border-color: var(--critico-borda); background: var(--critico-brilho); }
+/* a diretoria: o numero na cor do estado, a seta e quanto andou em 4 semanas */
+body .topo .valor.estado-ok { color: var(--ok); }
+body .topo .valor.estado-atencao { color: var(--atencao); }
+body .topo .valor.estado-critico { color: var(--critico); }
+.tendencia {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: var(--pad-mini);
+  font-family: var(--corpo);
+  font-size: var(--fs-p);
+}
+.tendencia-seta { width: 8px; height: 7px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tendencia.sobe { color: var(--ok); }
+.tendencia.cai { color: var(--critico); }
+.tendencia.cai .tendencia-seta { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.tendencia.estavel { color: var(--fraco); }
+.tendencia.estavel .tendencia-seta { clip-path: polygon(0 35%, 100% 35%, 100% 65%, 0 65%); }
+
+/* elenco, depois verba, depois folha saem conforme a largura diminui; caixa e
+   diretoria ficam. Por classe, nunca por posicao */
+@media (max-width: 1600px) { body .topo .chip-elenco { display: none; } }
+@media (max-width: 1480px) { body .topo .chip-verba { display: none; } }
+@media (max-width: 1180px) { body .topo .chip-folha { display: none; } }
+
+/* botoes da acao da semana: Simular, Avancar semana e o do jogo */
+body .topo-acoes { display: flex; align-items: center; gap: var(--pad-mini); flex: none; }
+body .topo .bt-fantasma,
+body .topo .bt-acao,
+body .topo .bt-icone {
+  height: var(--bt-h);
+  min-height: var(--bt-h);
+  margin: 0;
+  padding: 0 var(--pad);
+  border-radius: var(--raio-casca);
+  font-family: var(--titulo);
+  font-size: var(--bt-fs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex: none;
+}
+body .topo .bt-fantasma { background: var(--chip); border: 1px solid var(--borda-controle); color: var(--txt); }
+body .topo .bt-fantasma:hover:not(:disabled) { border-color: var(--acao-linha); color: var(--branco); }
+body .topo .bt-fantasma:disabled { color: var(--apagado); }
+body .bt-jogo-textos { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0; }
+body .bt-jogo-sub {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--corpo);
+  font-size: var(--fs-mini);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.85;
+}
+
+/* ---------------------------------------------------- menu de tres pontos */
+.menu-jogo { position: relative; flex: none; }
+body .topo .bt-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bt-h);
+  padding: 0;
+  background: var(--chip);
+  border: 1px solid var(--borda-controle);
+  color: var(--txt);
+}
+body .topo .bt-icone:hover,
+body .topo .bt-icone[aria-expanded="true"] { border-color: var(--acao-linha); color: var(--branco); }
+.menu-jogo-lista {
+  position: absolute;
+  top: calc(100% + var(--pad-mini));
+  right: 0;
+  z-index: 8;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad-mini);
+  background: var(--painel);
+  border: 1px solid var(--borda-media);
+  border-radius: var(--raio-casca);
+}
+.menu-jogo-lista button {
+  display: flex;
+  align-items: center;
+  gap: var(--pad-meio);
+  min-height: var(--bt-h);
+  padding: 0 var(--pad-meio);
+  background: transparent;
+  border: 0;
+  border-radius: var(--raio-casca);
+  color: var(--txt-2);
+  font-family: var(--corpo);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  text-align: left;
+}
+.menu-jogo-lista button:hover:not(:disabled) { background: var(--linha); color: var(--branco); }
+.menu-jogo-lista button:disabled { color: var(--apagado); }
+
+/* ------------------------------------------------------------ abas do topo */
+.navtopo { flex: none; background: var(--lateral); border-bottom: 1px solid var(--borda-lateral); }
+.abas-topo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--aba-h);
+  padding: 0 var(--casca-x);
+}
+/* a fileira rola de lado quando nao cabe, sem barra de rolagem */
+.abas-topo-trilho,
+.subabas-topo-trilho {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.abas-topo-trilho::-webkit-scrollbar,
+.subabas-topo-trilho::-webkit-scrollbar { display: none; }
+.abas-topo-trilho { gap: 4px; }
+.aba-topo {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--aba-h);
+  padding: 0 var(--aba-pad);
+  background: transparent;
+  border: 0;
+  border-bottom: var(--aba-linha) solid transparent;
+  border-radius: 0;
+  color: var(--fraco);
+  font-family: var(--titulo);
+  font-size: var(--aba-fs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.aba-topo:hover:not(:disabled) { color: var(--txt); }
+.aba-topo.ativa { color: var(--branco); border-bottom-color: var(--acao-linha); }
+.aba-topo:disabled { color: var(--apagado); }
+/* o foco fica por dentro: a fileira corta o que passa da borda */
+.aba-topo:focus-visible,
+.subaba-topo:focus-visible { outline-offset: -3px; }
+
+.tecla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--tecla-lado);
+  height: var(--tecla-lado);
+  border: 1px solid var(--borda-media);
+  border-radius: var(--raio-casca);
+  background: var(--fundo);
+  color: var(--txt-3);
+  font-family: var(--corpo);
+  font-size: var(--fs-p);
+  font-weight: 700;
+}
+.tecla-larga { padding: 0 var(--pad-mini); }
+.abas-topo-dica {
+  display: flex;
+  align-items: center;
+  gap: var(--pad-mini);
+  margin-left: auto;
+  padding-left: var(--pad-meio);
+  font-size: var(--fs-p);
+  color: var(--fraco);
+  white-space: nowrap;
+}
+
+/* a segunda fileira: as telas da aba aberta, menor e discreta */
+.subabas-topo {
+  padding: 0 var(--casca-x);
+  background: var(--fundo);
+  border-top: 1px solid var(--borda-lateral);
+}
+.subabas-topo-trilho { gap: var(--pad-mini); }
+.subaba-topo {
+  flex: none;
+  height: var(--subaba-h);
+  padding: 0 var(--pad-meio);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--fraco);
+  font-family: var(--corpo);
+  font-size: var(--fs-m);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.subaba-topo:hover { color: var(--txt); }
+.subaba-topo.ativa { color: var(--branco); border-bottom-color: var(--acao-linha); }
+
+/* tablet e janela estreita: abas mais justas e o cabecalho em duas linhas (o
+   clube, os chips e o menu em cima; os botoes da semana embaixo), senao os
+   botoes engolem o nome do clube */
+@media (max-width: 1024px) {
+  body { --casca-x: 20px; --aba-pad: 14px; }
+  body .topo { flex-wrap: wrap; }
+  body .topo-titulo { flex: 1 1 160px; }
+  body .menu-jogo { order: 5; }
+  body .topo-acoes { order: 10; flex: 1 1 100%; justify-content: flex-end; }
+}
+@media (max-width: 900px) {
+  .abas-topo-dica { display: none; }
+}
