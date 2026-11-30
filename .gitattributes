@@ -1,0 +1,8 @@
+# web/dist e versionado e o CI confere se o build bate com ele. O build em
+# Windows lia web/index.html com CRLF (core.autocrlf) e gerava um dist/index.html
+# com CRLF e "\r\r\n", que o git trata como nao-texto e nao normaliza: o build do
+# Linux (LF) nunca batia. Sempre LF aqui; os fontes woff2 sao binarios.
+web/index.html text eol=lf
+web/dist/index.html text eol=lf
+web/dist/assets/** text eol=lf
+web/dist/fontes/** binary
