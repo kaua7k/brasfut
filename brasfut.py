@@ -13689,9 +13689,11 @@ def migrar(G):
             if isinstance(j.get(chave), float):
                 j[chave] = int(round(j[chave]))
     for c in G["clubes"].values():
-        garantir_socios(c)      # socios reagem ao preco (2026-11-27)
-        if brasileiro(c):
-            prender_base_socios(c)
+        # socios reagem ao preco (2026-11-27). So cria o que falta (e ai prende
+        # na faixa): reprender a cada carga mudava o mundo ao reabrir o save
+        # quando a reputacao caiu no meio da temporada (o teto cai junto, mas
+        # no jogo a base so e presa na virada)
+        garantir_socios(c)
         c.setdefault("base_elenco", [])
         c.setdefault("treino", REGIME_PADRAO)
         c.setdefault("treino_foco", [])
