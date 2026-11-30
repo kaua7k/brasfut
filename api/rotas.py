@@ -1268,7 +1268,7 @@ def ver_estadio(_corpo):
 def _inteiro(corpo, campo, nome):
     try:
         return int(corpo.get(campo))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # None, "abc", NaN, Infinity, 1e999
         raise ErroDeUso("%s precisa ser um numero inteiro" % nome)
 
 
@@ -1282,6 +1282,20 @@ def mudar_preco(corpo):
         eng.salvar_auto(G, forcar=True)
         return {"recado": "Ingresso a R$ %d. Caro afasta publico, barato enche o estadio."
                           % c["preco"], "tela": dto.estadio()}
+
+
+@rota("POST", "/api/financas/mensalidade")
+def mudar_mensalidade(corpo):
+    """O valor e preso na faixa da divisao pelo motor; o recado diz o que valeu."""
+    valor = _inteiro(corpo, "valor", "a mensalidade")
+    with SESSAO.cadeado:
+        G = SESSAO.exigir()
+        c = G["clubes"][G["clube"]]
+        if not eng.brasileiro(c):
+            raise ErroDeUso("Clube de fora do Brasil nao tem socio-torcedor.")
+        _, recado = eng.definir_mensalidade(G, c, valor)
+        eng.salvar_auto(G, forcar=True)
+        return {"recado": recado, "tela": dto.financas()}
 
 
 @rota("POST", "/api/estadio/obra")

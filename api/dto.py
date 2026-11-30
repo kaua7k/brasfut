@@ -1115,7 +1115,7 @@ DICA_EXTRATO = {
     "patrocinio": "contratos master e de uniforme, por semana (veja Patrocinio)",
     "patrocinio_bonus": "pago na virada a quem bateu a meta do contrato",
     "bilheteria": "jogos em casa: publico vezes ingresso (veja Estadio)",
-    "socios": "mensalidade do socio-torcedor, por semana: numero de socios vezes o valor da serie",
+    "socios": "mensalidade do socio-torcedor, por semana: numero de socios vezes a mensalidade (voce escolhe o preco na tela de Financas)",
     "premio_liga": "paga na virada do ano, pela posicao final",
     "premio_estadual": "so o campeao recebe",
     "premio_copa": "passar de fase, vice e campeao das copas",
@@ -1279,6 +1279,7 @@ def financas():
                    "folha_mes": eng.din(folha * 4), "jogadores": len(jogs),
                    "emprestados": len(jogs) - len(proprios)},
         "maiores": maiores,
+        "socios": eng.socios_painel(G, c),
     }
 
 
@@ -1831,7 +1832,9 @@ def clube(cid=None):
     info += [
         {"nome": "Estadio", "valor": "%s, %s lugares" % (c["estadio"], "{:,}".format(c["capacidade"]).replace(",", "."))},
         {"nome": "Socios", "valor": "{:,}".format(int(c.get("socios", 0))).replace(",", ".") +
-         (", %s por mes" % eng.din(eng.socios_mensal(c)) if eng.socios_mensal(c) else "")},
+         (", %s por mes (mensalidade de %s)"
+          % (eng.din(eng.socios_mensal(c)), eng.din(eng.mensalidade_de(c)))
+          if eng.socios_mensal(c) else "")},
         {"nome": "Reputacao", "valor": "%d de 99" % c["reputacao"]},
     ]
     brasileiros = sorted((x for x in G["clubes"].values() if x["divisao"] in eng.DIVISOES_BR),

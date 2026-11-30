@@ -186,7 +186,11 @@ body {
       min-width: 0;
     }
     .campo-rotulo { min-width: 0; max-width: 100%; }
-    .estadio-acoes .linha-form > * { flex: 1 1 100%; }
+    .estadio-acoes .linha-form > *, .socios-form .linha-form > * { flex: 1 1 100%; }
+    .socios-resumo { align-items: flex-start; text-align: left; }
+    .socios-previa { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .socios-previa > div { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .socios-coluna span { font-size: var(--fs-mini); }
     /* alvo de toque: 44 px de altura nos botoes de acao (guia da Apple e do Material) */
     .bt-acao, .bt-fantasma:not(.bt-mini), .aba { min-height: 44px; }
     .abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

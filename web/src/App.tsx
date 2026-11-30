@@ -906,6 +906,18 @@ export function App() {
                 }
               })
             }
+            aoMudarMensalidade={(valor) =>
+              comErro(async () => {
+                setOcupado(true)
+                try {
+                  const r = await api.definirMensalidade(valor)
+                  setConteudo({ tipo: 'financas', dados: r.tela })
+                  setRecado(r.recado)
+                } finally {
+                  setOcupado(false)
+                }
+              })
+            }
             aoMudarBicho={(nivel) =>
               comErro(async () => {
                 setOcupado(true)

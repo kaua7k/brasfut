@@ -179,6 +179,8 @@ export const api = {
   quitarCredito: () => pedir<{ recado: string; tela: TelaFinancas }>('/api/credito', { acao: 'quitar' }),
   assinarPatrocinio: (espaco: string, indice: number) =>
     pedir<{ recado: string; tela: TelaFinancas }>('/api/patrocinio/assinar', { espaco, indice }),
+  definirMensalidade: (valor: number) =>
+    pedir<{ recado: string; tela: TelaFinancas }>('/api/financas/mensalidade', { valor }),
   definirBicho: (nivel: string) => pedir<{ recado: string; tela: TelaFinancas }>('/api/bicho', { nivel }),
   assinarEquilibradas: () =>
     pedir<{ recado: string; tela: TelaFinancas }>('/api/patrocinio/assinar-equilibradas', {}),

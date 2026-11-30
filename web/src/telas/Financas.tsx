@@ -6,6 +6,7 @@
 // guardada - gastando so ela, o clube nunca fica sem pagar salario.
 
 import { useState } from 'react'
+import { CartaoSocios } from '../componentes/CartaoSocios'
 import { CampoDinheiro } from '../componentes/CampoDinheiro'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { chaveDeOrdem, Grade, type Coluna } from '../componentes/Grade'
@@ -282,11 +283,12 @@ interface Props {
   aoAssinarPatrocinio: (espaco: string, indice: number) => void
   aoAssinarEquilibradas: () => void
   aoMudarBicho: (nivel: string) => void
+  aoMudarMensalidade: (valor: number) => void
   aoTomarCredito: (valor: number, meses: number) => void
   aoQuitarCredito: () => void
 }
 
-export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibradas, aoMudarBicho, aoTomarCredito, aoQuitarCredito }: Props) {
+export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibradas, aoMudarBicho, aoMudarMensalidade, aoTomarCredito, aoQuitarCredito }: Props) {
   const ex = tela.extrato
   const pat = tela.patrocinio
   const blocoPatrocinio = (
@@ -359,6 +361,8 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
       {pat.vagos.length > 0 && blocoPatrocinio}
 
       <BlocoCredito cr={tela.credito} ocupado={ocupado} aoTomar={aoTomarCredito} aoQuitar={aoQuitarCredito} />
+
+      {tela.socios && <CartaoSocios socios={tela.socios} ocupado={ocupado} aoAplicar={aoMudarMensalidade} />}
 
       <BlocoBicho b={tela.bicho} ocupado={ocupado} aoMudar={aoMudarBicho} />
 
