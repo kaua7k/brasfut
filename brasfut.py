@@ -11514,6 +11514,8 @@ MODOS = {
 }
 CHANCE_CAOS = 0.55           # chance de ao menos um plantao por semana de liga (nivel normal)
 CHANCE_CAOS_DUPLO = 0.18     # e de um segundo na mesma semana
+CHANCE_ONDA = 0.09           # chance semanal de iniciar uma onda na liga (nivel normal)
+JANELA_ONDA = 16             # semanas sem repetir o mesmo tipo de onda
 # frequencia escolhida ao criar a carreira (pedido de 2026-09-29): multiplica as
 # duas chances acima. Calmo ~30% das semanas, normal 55%, caotico ~90% e dois
 # plantoes numa semana a cada tres
@@ -11546,8 +11548,11 @@ def chances_caos(G: Mundo) -> Tuple[float, float]:
 
 
 def estado_caos(G: Mundo) -> Dict[str, Any]:
-    return G.setdefault("caos", {"pendentes": [], "plantao": [], "historia": [], "usados": {},
-                                 "presos": []})
+    est = G.setdefault("caos", {"pendentes": [], "plantao": [], "historia": [], "usados": {},
+                                "presos": [], "ondas": [], "ultima_onda": -100})
+    est.setdefault("ondas", [])
+    est.setdefault("ultima_onda", -100)
+    return est
 
 
 def _divs_caos(G: Mundo) -> Tuple[str, ...]:
@@ -13717,7 +13722,7 @@ def ev_saga_bet_escanteio(G, p):
         "escanteios' no jogo do %s. A federacao abriu inquerito.",
         "O time do %s bateu oito escanteios seguidos de proposito num lance bizarro. A "
         "patrocinadora BetDoTio apagou o site na mesma noite.",
-        "Relatorio de integridade apontou aposta milhonaria num lateral do %s. O vestiario "
+        "Relatorio de integridade apontou aposta milionaria num lateral do %s. O vestiario "
         "esta tenso com a investigacao.") % c["nome"], "grave")
 
 
@@ -14416,6 +14421,404 @@ BOMBAS_CAOS = {
 }
 
 
+# ------------------------------------------------------------------ ondas (fenomenos de liga por varias semanas)
+def _clubes_onda(G: Mundo, o: Dict[str, Any]) -> List[Clube]:
+    permitidas = set(_divs_caos(G))
+    divs = [d for d in o.get("divisoes", []) if d in permitidas]
+    return [c for c in G["clubes"].values() if c["divisao"] in divs]
+
+
+def _em_escopo(G: Mundo, divs: List[str]) -> str:
+    if len(divs) > 1:
+        return "no futebol nacional"
+    d = divs[0]
+    if d in DIVISOES_BR:
+        return "na %s" % nome_da_liga(G, d)
+    return "na liga (%s)" % nome_da_liga(G, d)
+
+
+def _evento_onda(G: Mundo, o: Dict[str, Any], titulo: str, texto: str,
+                 gravidade: str = "leve") -> Dict[str, Any]:
+    meu = G["clubes"].get(G.get("clube"))
+    divs = set(o.get("divisoes", []))
+    ev = _evento(G, None, titulo, texto, gravidade)
+    ev["meu"] = bool(meu and meu["divisao"] in divs)
+    ev["onda"] = True
+    return ev
+
+
+def _onda_virose_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    clubes = _clubes_onda(G, o)
+    for c in rng.sample(clubes, min(len(clubes), max(2, len(clubes) // 3))):
+        pros = _pros(G, c)
+        for j in rng.sample(pros, min(len(pros), rng.randint(2, 4))):
+            j["lesao"] = max(j["lesao"], 1)
+            j["cond"] = max(20, j["cond"] - 15)
+
+
+def _onda_febre_bets_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    clubes = _clubes_onda(G, o)
+    if not clubes:
+        return
+    for c in rng.sample(clubes, min(len(clubes), 2)):
+        lancar(G, c, _gr(G, c, 1_500_000), "imprevistos")
+    alvo = _alvo(G, clubes)
+    if alvo:
+        pros = _pros(G, alvo)
+        if pros:
+            j = rng.choice(pros)
+            j["lesao"] = max(j["lesao"], 1)
+        _moral_geral(G, alvo, -6, "suspeita de esquema de apostas na rodada")
+
+
+def _onda_greve_arbitros_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    clubes = _clubes_onda(G, o)
+    if not clubes:
+        return
+    for c in rng.sample(clubes, min(len(clubes), 3)):
+        lancar(G, c, -_gr(G, c, 1_000_000), "imprevistos")
+        _moral_geral(G, c, rng.choice([-7, 7]), "arbitragem improvisada por aplicativo")
+    alvo = _alvo(G, clubes)
+    if alvo and _pros(G, alvo):
+        j = rng.choice(_pros(G, alvo))
+        j["lesao"] = max(j["lesao"], 1)
+
+
+def _onda_calor_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    for c in _clubes_onda(G, o):
+        for j in _pros(G, c):
+            j["cond"] = max(25, j["cond"] - 10)
+
+
+def _onda_mercado_maluco_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    meu_id = G.get("clube")
+    for c in _clubes_onda(G, o):
+        pros = _pros(G, c)
+        if not pros:
+            continue
+        if c["id"] != meu_id:
+            livres = [j for j in pros if not j["listado"]]
+            if livres and rng.random() < 0.45:
+                j = rng.choice(livres)
+                j["listado"] = preco_pedido(G, j)
+        for j in rng.sample(pros, min(len(pros), 3)):
+            mexer_moral(G, j, rng.choice([-6, 5]), "boatos de mercado maluco")
+
+
+def _onda_apagao_var_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    clubes = _clubes_onda(G, o)
+    if not clubes:
+        return
+    for c in rng.sample(clubes, min(len(clubes), max(2, len(clubes) // 3))):
+        _moral_geral(G, c, rng.choice([-6, 6]), "polemica de arbitragem sem VAR")
+    multado = _alvo(G, clubes)
+    if multado:
+        lancar(G, multado, -_gr(G, multado, 1_500_000), "imprevistos")
+
+
+def _onda_influencers_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    for c in _clubes_onda(G, o):
+        lancar(G, c, _gr(G, c, 2_000_000), "imprevistos")
+        _rep(c, 1)
+        _moral_geral(G, c, -4, "cameras de influencers no vestiario")
+
+
+def _onda_racionamento_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    for c in _clubes_onda(G, o):
+        lancar(G, c, -_gr(G, c, 800_000), "imprevistos")
+        for j in _pros(G, c):
+            j["forma"] = int(clamp(j["forma"] - 3, 0, 100))
+
+
+def _onda_coach_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    for c in _clubes_onda(G, o):
+        if rng.random() < 0.5:
+            _moral_geral(G, c, 6, "palestra de coach quantico")
+        else:
+            _moral_geral(G, c, -6, "sessao de grito primal")
+            for j in _pros(G, c):
+                j["forma"] = int(clamp(j["forma"] - 3, 0, 100))
+
+
+def _onda_cartorios_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    clubes = _clubes_onda(G, o)
+    if not clubes:
+        return
+    for c in rng.sample(clubes, min(len(clubes), 2)):
+        lancar(G, c, -_gr(G, c, 1_500_000), "imprevistos")
+    suspeitos = [j for c in clubes for j in _pros(G, c) if j["idade"] <= 21 and j["pot"] - j["ovr"] >= 10]
+    if suspeitos:
+        j = rng.choice(suspeitos)
+        j["idade"] += 2
+        j["pot"] = max(j["ovr"], j["pot"] - 4)
+        j["valor"] = valor_jogador(j)
+
+
+def _onda_silencio_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    for c in _clubes_onda(G, o):
+        _rep(c, -1)
+        _moral_geral(G, c, 4, "pacto de silencio contra a imprensa")
+
+
+def _onda_diluvio_sem(G: Mundo, o: Dict[str, Any]) -> None:
+    for c in _clubes_onda(G, o):
+        pros = _pros(G, c)
+        for j in pros:
+            j["cond"] = max(25, j["cond"] - 10)
+        if pros and rng.random() < 0.35:
+            j = rng.choice(pros)
+            j["lesao"] = max(j["lesao"], 1)
+
+
+ONDAS_CAOS = (
+    {
+        "id": "virose_vestiario", "peso": 3, "escopo": "uma", "duracao": (3, 5),
+        "titulo": "Surto de virose nos vestiarios",
+        "resumo": "Jogadores desfalcam clubes por uma semana e perdem folego.",
+        "semana": _onda_virose_sem,
+        "inicio": (
+            "Um surto de virose tomou conta dos vestiarios %s. Por %s, atletas caem de cama toda rodada.",
+            "Enfermaria lotada %s: uma virose misteriosa derruba jogadores e tira condicionamento por %s.",
+            "Boletim medico em alerta %s: virose coletiva promete desfalques semanais nas proximas %s.",
+        ),
+        "fim": (
+            "A vigilancia sanitaria liberou os vestiarios %s e o surto de virose chegou ao fim.",
+            "Acabou a onda de virose %s: os elencos voltam a treinar sem fila no banheiro.",
+            "Fim do alerta medico %s: o surto nos vestiarios finalmente recuou.",
+        ),
+    },
+    {
+        "id": "febre_bets", "peso": 3, "escopo": "todas", "duracao": (4, 6),
+        "titulo": "Febre de bets e odds suspeitas",
+        "resumo": "Dinheiro de apostas entra nos clubes, mas suspensoes e crises estouram toda semana.",
+        "semana": _onda_febre_bets_sem,
+        "inicio": (
+            "Casas de apostas invadiram os patrocinios %s. Por %s, chove dinheiro facil e cartao suspeito.",
+            "Febre das bets toma conta %s por %s: clubes lucram com anuncios enquanto investigacoes pipocam.",
+            "Corrida do ouro das apostas %s: contratos relampago e vestiarios desconfiados pelas proximas %s.",
+        ),
+        "fim": (
+            "Uma regulamentacao de emergencia freou a febre das bets %s e encerrou a onda.",
+            "Fim da farra das apostas %s: patrocinadores duvidosos sumiram do campeonato.",
+            "A federacao fechou o cerco contra apostas suspeitas %s e o mercado voltou ao normal.",
+        ),
+    },
+    {
+        "id": "greve_arbitros", "peso": 3, "escopo": "todas", "duracao": (3, 5),
+        "titulo": "Greve dos arbitros",
+        "resumo": "Juizes voluntarios de aplicativo apitam jogos: multas, cartoes e confusao toda rodada.",
+        "semana": _onda_greve_arbitros_sem,
+        "inicio": (
+            "Sindicato dos arbitros parou %s. Por %s, quem apita e juiz voluntario chamado por aplicativo.",
+            "Greve geral na arbitragem %s: nas proximas %s, qualquer um com apito entra em campo.",
+            "Sem acordo de reajuste, arbitros cruzaram os bracos %s por %s. Jogos viram roleta.",
+        ),
+        "fim": (
+            "Acabou a greve dos arbitros %s: os juizes oficiais voltam ja na proxima rodada.",
+            "Acordo assinado %s encerra a era dos arbitros de aplicativo.",
+            "Fim da paralisacao da arbitragem %s: o sindicato aceitou a proposta da liga.",
+        ),
+    },
+    {
+        "id": "onda_calor", "peso": 3, "escopo": "todas", "duracao": (3, 5),
+        "titulo": "Onda de calor as 11h",
+        "resumo": "Jogos sob sol escaldante derrubam o fisico dos elencos toda semana.",
+        "semana": _onda_calor_sem,
+        "inicio": (
+            "Grade de TV manteve jogos as 11h sob calor extremo %s. Elencos vao derreter pelas proximas %s.",
+            "Termometros batem 40 graus nos gramados %s: por %s, cada rodada cobra caro do fisico.",
+            "Sem pausa hidratacao que salve: onda de calor assola %s durante %s.",
+        ),
+        "fim": (
+            "Frente fria finalmente chegou %s e encerrou a onda de calor nos estadios.",
+            "TV recuou dos jogos as 11h %s e a onda de calor extremo ficou para tras.",
+            "Acabou o sufoco termico %s: os elencos voltam a respirar em campo.",
+        ),
+    },
+    {
+        "id": "mercado_maluco", "peso": 2, "escopo": "todas", "duracao": (3, 5),
+        "titulo": "Temporada de leilao maluco",
+        "resumo": "Clubes colocam atletas na vitrine sem parar e boatos mexem na moral.",
+        "semana": _onda_mercado_maluco_sem,
+        "inicio": (
+            "Panico no mercado %s: clubes entraram em modo leilao e todo mundo esta a venda por %s.",
+            "Empresarios tomaram conta dos bastidores %s. Por %s, vai chover jogador na vitrine e boato no vestiario.",
+            "Onda de desespero financeiro %s abre temporada de saldao no mercado por %s.",
+        ),
+        "fim": (
+            "A poeira baixou no mercado %s e os dirigentes guardaram os telefones.",
+            "Fim da temporada de leilao desesperado %s: os vestiarios voltam a se acalmar.",
+            "Encerrada a onda de boatos de venda %s.",
+        ),
+    },
+    {
+        "id": "apagao_var", "peso": 3, "escopo": "uma", "duracao": (3, 5),
+        "titulo": "Apagao do VAR",
+        "resumo": "Sem video na serie, erros absurdos geram notas oficiais, multas e oscilacao de moral.",
+        "semana": _onda_apagao_var_sem,
+        "inicio": (
+            "Fornecedora de video desligou as cabines %s por falta de pagamento. Serao %s no grito.",
+            "Apagao tecnico tirou o VAR do ar %s por %s. Tudo volta a decisao do olho nu.",
+            "Cabines do VAR fechadas %s durante %s: preparem as notas oficiais e o advogado.",
+        ),
+        "fim": (
+            "O VAR voltou a funcionar %s depois de acordo emergencial da federacao.",
+            "Acabou o apagao de video %s: cabines religadas para a proxima rodada.",
+            "Cabos religados %s encerram as semanas sem arbitragem de video.",
+        ),
+    },
+    {
+        "id": "invasao_influencers", "peso": 2, "escopo": "uma", "duracao": (4, 6),
+        "titulo": "Onda de influencers comprando clubes",
+        "resumo": "Dinheiro e reputacao sobem com lives no vestiario, mas o elenco se irrita toda semana.",
+        "semana": _onda_influencers_sem,
+        "inicio": (
+            "Youtubers e streamers resolveram virar dirigentes %s por %s: dinheiro facil e camera na cara.",
+            "Febre de criadores de conteudo comprando cotas de clubes %s vai durar %s.",
+            "Os vestiarios %s viraram cenario de gravacao diaria pelas proximas %s.",
+        ),
+        "fim": (
+            "Os influencers perderam o interesse e venderam suas cotas %s: fim da gravacao diaria.",
+            "Acabou a moda de streamer presidente %s e os jogadores recuperaram a privacidade.",
+            "Fim da onda de influenciadores %s: os celulares finalmente sairam da prelecao.",
+        ),
+    },
+    {
+        "id": "racionamento_luz", "peso": 2, "escopo": "uma", "duracao": (3, 5),
+        "titulo": "Crise energetica nos estadios",
+        "resumo": "Geradores caros pesam no caixa e jogos na penumbra derrubam a forma dos atletas.",
+        "semana": _onda_racionamento_sem,
+        "inicio": (
+            "Racionamento eletrico obriga clubes %s a bancar geradores caros por %s.",
+            "Apagoes recorrentes %s trazem custo extra semanal e treinos no escuro durante %s.",
+            "Crise na rede eletrica atinge estadios %s pelas proximas %s.",
+        ),
+        "fim": (
+            "Rede eletrica estabilizada %s encerra a era dos geradores alugados.",
+            "Fim do racionamento nos estadios %s: refletores voltam ao maximo.",
+            "Crise energetica superada %s; clubes param de pagar conta dobrada.",
+        ),
+    },
+    {
+        "id": "epidemia_coach", "peso": 3, "escopo": "todas", "duracao": (3, 5),
+        "titulo": "Febre de coach quantico",
+        "resumo": "Clubes contratam gurus: metade empolga na moral, metade afunda em crises bizarras.",
+        "semana": _onda_coach_sem,
+        "inicio": (
+            "Modinha de coach quantico invadiu os CTs %s por %s. Ou funciona muito ou da desastre.",
+            "Todo presidente %s contratou um guru motivacional para as proximas %s.",
+            "Palestras em cima de brasa e grito primal tomam conta %s por %s.",
+        ),
+        "fim": (
+            "Acabou a febre de coach quantico %s e os quadros taticos voltaram para o vestiario.",
+            "A moda dos gurus motivacionais passou %s depois de resultados duvidosos.",
+            "Fim da onda de coaching %s: preparadores fisicos respiram aliviados.",
+        ),
+    },
+    {
+        "id": "pente_fino_cartorio", "peso": 2, "escopo": "todas", "duracao": (3, 5),
+        "titulo": "Pente-fino nos cartorios",
+        "resumo": "Multas por papelada atrasada e jovens suspeitos perdendo anos de falsidade.",
+        "semana": _onda_cartorios_sem,
+        "inicio": (
+            "Federacao abriu auditoria em todas as certidoes %s pelas proximas %s.",
+            "Operacao cartorio limpo comeca %s: por %s, documento errado custa multa e idade real.",
+            "Fiscais vasculham arquivos de atletas %s durante %s.",
+        ),
+        "fim": (
+            "Encerrado o pente-fino documental %s depois de semanas de papelada.",
+            "Auditoria nos cartorios terminou %s sem deixar pedra sobre pedra.",
+            "Fim da devassa nas inscricoes %s.",
+        ),
+    },
+    {
+        "id": "lei_do_silencio", "peso": 2, "escopo": "uma", "duracao": (3, 5),
+        "titulo": "Guerra fria com a imprensa",
+        "resumo": "Boicote a entrevistas protege o grupo (+moral), mas derruba reputacao toda semana.",
+        "semana": _onda_silencio_sem,
+        "inicio": (
+            "Clubes e tecnicos %s declararam lei do silencio contra jornalistas por %s.",
+            "Boicote coletivo as coletivas %s vai durar %s: so respostas de uma palavra.",
+            "Guerra aberta com a midia %s fecha salas de imprensa pelas proximas %s.",
+        ),
+        "fim": (
+            "Acabou a lei do silencio %s e as coletivas voltaram a ter cafezinho.",
+            "Treinadores e jornalistas selaram tregua %s, encerrando o boicote.",
+            "Fim da guerra fria com a imprensa %s.",
+        ),
+    },
+    {
+        "id": "diluvio_temporada", "peso": 3, "escopo": "uma", "duracao": (3, 5),
+        "titulo": "Diluvio nos gramados",
+        "resumo": "Chuva sem parar encharca campos, desgasta atletas e gera pequenas lesoes.",
+        "semana": _onda_diluvio_sem,
+        "inicio": (
+            "Temporal sem fim transforma estadios %s em piscinas pelas proximas %s.",
+            "Frente chuvosa estacionou %s: por %s, bola nao rola e perna pesa o dobro.",
+            "Gramados encharcados %s prometem desgaste e lesoes nas proximas %s.",
+        ),
+        "fim": (
+            "O sol finalmente apareceu %s e secou os campos alagados.",
+            "Fim da temporada de diluvio %s: drenagem dos estadios agradece.",
+            "As chuvas deram tregua %s e o campeonato volta a ter gramado firme.",
+        ),
+    },
+)
+
+
+def _limpar_acento_onda(txt: str) -> str:
+    return txt.replace("ã", "a").replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
+
+
+def processar_ondas_caos(G: Mundo, est: Dict[str, Any], agora: int) -> None:
+    """Atualiza ondas ativas (aplica efeito semanal ou encerra) e sorteia nova onda."""
+    ativas = []
+    encerrou_agora = False
+    for o in est.setdefault("ondas", []):
+        spec = next((x for x in ONDAS_CAOS if x["id"] == o["id"]), None)
+        if not spec:
+            continue
+        if agora >= int(o["fim"]):
+            texto = _limpar_acento_onda(_um(*spec["fim"]) % _em_escopo(G, o["divisoes"]))
+            _registrar(G, _evento_onda(G, o, "Fim da onda: %s" % spec["titulo"], texto))
+            est["ultima_onda"] = agora
+            encerrou_agora = True
+        else:
+            spec["semana"](G, o)
+            ativas.append(o)
+    est["ondas"] = ativas
+    if ativas or encerrou_agora or int(est.get("ultima_onda", -100)) >= agora:
+        return
+    chance = min(1.0, CHANCE_ONDA * NIVEIS_CAOS[nivel_caos(G)]["chance"])
+    if rng.random() >= chance:
+        return
+    rec_ondas = est.setdefault("recentes_ondas", {})
+    cand_ondas = [x for x in ONDAS_CAOS if agora - int(rec_ondas.get(x["id"], -10 ** 6)) >= JANELA_ONDA]
+    if not cand_ondas:
+        cand_ondas = list(ONDAS_CAOS)
+    spec = rng.choices(cand_ondas, weights=[x["peso"] for x in cand_ondas])[0]
+    divs_disp = list(_divs_caos(G))
+    divs = [rng.choice(divs_disp)] if spec["escopo"] == "uma" else divs_disp
+    duracao = rng.randint(spec["duracao"][0], spec["duracao"][1])
+    nova = {
+        "id": spec["id"],
+        "titulo": spec["titulo"],
+        "resumo": spec["resumo"],
+        "divisoes": divs,
+        "inicio": agora,
+        "fim": agora + duracao,
+        "dados": {},
+    }
+    est["ondas"].append(nova)
+    est["ultima_onda"] = agora
+    rec_ondas[spec["id"]] = agora
+    spec["semana"](G, nova)
+    texto = _limpar_acento_onda(
+        _um(*spec["inicio"]) % (_em_escopo(G, divs), plural(duracao, "semana"))
+    )
+    _registrar(G, _evento_onda(G, nova, "Nova onda: %s" % spec["titulo"], texto, "grave"))
+
+
 def _registrar(G: Mundo, ev: Dict[str, Any]) -> None:
     est = estado_caos(G)
     est["plantao"].append(ev)
@@ -14426,12 +14829,13 @@ def _registrar(G: Mundo, ev: Dict[str, Any]) -> None:
 
 
 def eventos_caos(G: Mundo) -> List[Dict[str, Any]]:
-    """A semana do modo caos: bombas-relogio vencidas e os plantoes sorteados."""
+    """A semana do modo caos: bombas-relogio vencidas, ondas ativas e os plantoes sorteados."""
     est = estado_caos(G)
     est["plantao"] = []
     if not modo_caos(G):
         return []
     agora = semana_absoluta(G)
+    processar_ondas_caos(G, est, agora)
     ficam = []
     for p in est["pendentes"]:
         if int(p["quando"]) <= agora and p["tipo"] in BOMBAS_CAOS:
@@ -14719,6 +15123,9 @@ def migrar(G):
                                idade=rng.randint(IDADE_BASE_MIN, IDADE_BASE_MAX - 1))
     if G.get("clube") is not None:
         garantir_estilos(G)
+    if isinstance(G.get("caos"), dict):
+        G["caos"].setdefault("ondas", [])
+        G["caos"].setdefault("ultima_onda", -100)
     return G
 
 

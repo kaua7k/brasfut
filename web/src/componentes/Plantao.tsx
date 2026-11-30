@@ -4,11 +4,12 @@
 // jogador vem primeiro e marcado; tragedia e escandalo tem cor propria.
 
 import { useEffect, useRef } from 'react'
-import type { EventoCaos } from '../tipos'
+import type { EventoCaos, OndaCaos } from '../tipos'
 import { Escudo } from './Escudo'
 
 interface Props {
   eventos: EventoCaos[]
+  ondas?: OndaCaos[]
   aoFechar: () => void
 }
 
@@ -18,7 +19,7 @@ const ROTULO: Record<EventoCaos['gravidade'], string> = {
   leve: 'Plantao',
 }
 
-export function Plantao({ eventos, aoFechar }: Props) {
+export function Plantao({ eventos, ondas = [], aoFechar }: Props) {
   const caixa = useRef<HTMLDivElement>(null)
   useEffect(() => {
     caixa.current?.focus({ preventScroll: true })
@@ -40,6 +41,20 @@ export function Plantao({ eventos, aoFechar }: Props) {
             {eventos.length === 1 ? '1 noticia urgente' : `${eventos.length} noticias urgentes`}
           </span>
         </div>
+        {ondas.length > 0 && (
+          <div className="plantao-ondas" role="status" aria-label="Ondas ativas no modo caos">
+            {ondas.map((o) => (
+              <div key={o.id} className="plantao-onda">
+                <span className="plantao-onda-selo">Onda ativa</span>
+                <strong>{o.titulo}</strong>
+                <span className="tag-fraco">
+                  {o.escopo} · {o.restam === 1 ? '1 semana restante' : `${o.restam} semanas restantes`}
+                </span>
+                <p>{o.resumo}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <ul className="plantao-lista">
           {ordem.map((ev, i) => (
             <li key={i} className={`plantao-item ${ev.gravidade}${ev.meu ? ' meu' : ''}`}>

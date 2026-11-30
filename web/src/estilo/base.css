@@ -2019,6 +2019,10 @@ ol.ajuda-lista { padding-left: 20px; max-height: none; }
 .plantao-meu { font-size: var(--fs-mini); padding: 1px 6px; border-radius: 999px; background: var(--acao); color: var(--acao-txt); font-weight: 700; }
 .plantao-quando { margin-left: auto; font-size: var(--fs-mini); }
 .plantao-titulo { font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); margin-top: 4px; }
+.plantao-ondas { padding: 10px 20px; background: var(--painel-alto); border-bottom: 1px solid var(--borda); display: grid; gap: 6px; }
+.plantao-onda { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: var(--fs-p); }
+.plantao-onda p { margin: 0; flex-basis: 100%; font-size: var(--fs-p); color: var(--txt-2); }
+.plantao-onda-selo { font-size: var(--fs-mini); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--atencao); }
 .modal.plantao .modal-acoes { padding: 0 20px 16px; }
 
 /* ------------------------------------------------------------------ escudos */

@@ -14,14 +14,15 @@ import { api, ErroDaApi } from '../api'
 import { useFocoInicial } from '../foco'
 import { plural } from '../formato'
 import { iconeDeEstado } from '../icones'
-import type { EventoCaos, OpcaoAvanco, Paradas, Partida, Pendencia, RelatoSemana } from '../tipos'
+import type { EventoCaos, OndaCaos, OpcaoAvanco, Paradas, Partida, Pendencia, RelatoSemana } from '../tipos'
 import { ResumoPartida } from './Partida'
 
 interface Props {
   /** houve = pelo menos uma semana andou; a tela de tras precisa se refazer. */
   /** eventos = plantoes do modo caos acumulados no pulo */
   /** recado: o que o Painel deve dizer ao voltar (ex.: a janela abriu) */
-  aoFechar: (houve: boolean, pendencia: Pendencia | null, eventos: EventoCaos[], recado?: string) => void
+  aoFechar: (houve: boolean, pendencia: Pendencia | null, eventos: EventoCaos[], recado?: string,
+             ondas?: OndaCaos[]) => void
   aoAbrirEscalacao: () => void
 }
 
@@ -66,6 +67,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao }: Props) {
   const houve = useRef(false)
   const pendencia = useRef<Pendencia | null>(null)
   const plantao = useRef<EventoCaos[]>([])
+  const ondas = useRef<OndaCaos[]>([])
   const fimDoLog = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -133,6 +135,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao }: Props) {
         if (r.pendencia) pendencia.current = r.pendencia
         // o Simular nao para por plantao: junta tudo e o boletim abre no fim
         if (r.plantao?.length) plantao.current = [...plantao.current, ...r.plantao]
+        if (r.ondas_caos) ondas.current = r.ondas_caos
         // a janela abriu: a simulacao acaba aqui e o dialogo fecha - seguir
         // dali atravessava a janela inteira sem o tecnico ver
         if (r.janela_abriu) {
@@ -154,12 +157,12 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao }: Props) {
     } finally {
       setRodando(false)
       setMotivo(fim || null)
-      if (pendencia.current) aoFechar(true, pendencia.current, plantao.current)
-      else if (janelaAbriu) aoFechar(true, null, plantao.current, janelaAbriu)
+      if (pendencia.current) aoFechar(true, pendencia.current, plantao.current, undefined, ondas.current)
+      else if (janelaAbriu) aoFechar(true, null, plantao.current, janelaAbriu, ondas.current)
     }
   }
 
-  const fechar = () => !rodando && aoFechar(houve.current, pendencia.current, plantao.current)
+  const fechar = () => !rodando && aoFechar(houve.current, pendencia.current, plantao.current, undefined, ondas.current)
 
   return (
     <div

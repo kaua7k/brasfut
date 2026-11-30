@@ -428,6 +428,8 @@ export interface RespostaAvanco {
   resumo?: ResumoTemporada
   /** modo caos: os plantoes da semana */
   plantao?: EventoCaos[]
+  /** modo caos: ondas ativas na liga */
+  ondas_caos?: OndaCaos[]
   /** um jogo meu parou no intervalo: a tela decide antes do segundo tempo */
   intervalo?: Intervalo
   /** semana com outro jogo meu: o placar final do que acabou de terminar (o
@@ -463,6 +465,14 @@ export interface EventoCaos {
   meu: boolean
   temporada: number
   semana: number
+}
+
+export interface OndaCaos {
+  id: string
+  titulo: string
+  resumo: string
+  escopo: string
+  restam: number
 }
 
 export interface ClubeOpcao {

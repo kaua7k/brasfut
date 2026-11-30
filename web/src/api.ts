@@ -18,6 +18,7 @@ import type {
   AbaMercado,
   Cabecalho,
   EventoCaos,
+  OndaCaos,
   OpcaoAvanco,
   Paradas,
   Contagem,
@@ -148,7 +149,8 @@ export const api = {
   avancar: (confirmar = false, intervalo = false) => pedir<RespostaAvanco>('/api/avancar', { confirmar, intervalo }),
   ateOJogo: () =>
     pedir<{ semanas: number; parou: string; recado: string; encerrada: boolean; painel: DadosPainel;
-            cabecalho: Cabecalho; pendencia: Pendencia | null; plantao: EventoCaos[] }>('/api/avancar/ate-o-jogo', {}),
+            cabecalho: Cabecalho; pendencia: Pendencia | null; plantao: EventoCaos[];
+            ondas_caos?: OndaCaos[] }>('/api/avancar/ate-o-jogo', {}),
   segundoTempo: (tatica: string, trocas: [number, number][]) =>
     pedir<RespostaAvanco>('/api/partida/segundo-tempo', { tatica, trocas }),
   preferenciaIntervalo: (ligado: boolean) =>

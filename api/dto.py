@@ -2657,3 +2657,26 @@ def boas_vindas(G):
         "sem_pressa": "Nada acontece enquanto voce nao avancar. Pode abrir todas as telas e "
                       "mexer no elenco antes de rolar a bola.",
     }
+
+
+def ondas_caos(G):
+    """Ondas ativas no modo caos, para a faixa do boletim Plantao."""
+    if not eng.modo_caos(G):
+        return []
+    agora = eng.semana_absoluta(G)
+    divs_todas = set(eng._divs_caos(G))
+    saida = []
+    for o in (G.get("caos") or {}).get("ondas") or []:
+        divs = o.get("divisoes") or []
+        if len(divs_todas) > 1 and set(divs) >= divs_todas:
+            escopo = "Futebol nacional"
+        else:
+            escopo = ", ".join(eng.nome_da_liga(G, d) for d in divs)
+        saida.append({
+            "id": o["id"],
+            "titulo": o["titulo"],
+            "resumo": o["resumo"],
+            "escopo": escopo,
+            "restam": max(1, int(o["fim"]) - agora),
+        })
+    return saida

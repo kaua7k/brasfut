@@ -6,6 +6,7 @@ import os
 import unittest
 
 import apoio
+from api import dto
 
 eng = apoio.eng
 SESSAO = apoio.SESSAO
@@ -906,6 +907,125 @@ class TestCaosSagasENovosLote1(unittest.TestCase):
         cap2 = eng.BOMBAS_CAOS[bomba["tipo"]](G, bomba)
         self.assertIsNotNone(cap2)
         self.assertNotIn("saga_podcast", G["clubes"][bomba["clube"]])
+
+
+class TestCaosOndas(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hash_antes = apoio.hash_do_save_real()
+        cls.G = mundo(730, "caos")
+
+    @classmethod
+    def tearDownClass(cls):
+        assert apoio.hash_do_save_real() == cls.hash_antes, "teste mexeu no save real"
+
+    def test_todas_as_ondas_iniciam_aplicam_e_terminam(self):
+        G = self.G
+        self.assertGreaterEqual(len(eng.ONDAS_CAOS), 10)
+        eng.CHANCE_CAOS, chance = 0.0, eng.CHANCE_CAOS
+        eng.CHANCE_ONDA, chance_o = 1.0, eng.CHANCE_ONDA
+        try:
+            for spec in eng.ONDAS_CAOS:
+                est = eng.estado_caos(G)
+                est["ondas"] = []
+                est["ultima_onda"] = -100
+                est["recentes_ondas"] = {}
+                est["pendentes"] = []
+                # forca escolher esta onda especificamente
+                orig_choices = eng.rng.choices
+                eng.rng.choices = lambda seq, weights=None, k=1: [spec]
+                try:
+                    G["semana_abs"] = eng.semana_absoluta(G) + 1
+                    ev_ini = eng.eventos_caos(G)
+                finally:
+                    eng.rng.choices = orig_choices
+                self.assertEqual(len(est["ondas"]), 1, spec["id"])
+                self.assertEqual(est["ondas"][0]["id"], spec["id"])
+                self.assertTrue(any(e.get("onda") for e in ev_ini), spec["id"])
+                # avanca ate o fim da onda e confere que termina e nao inicia outra na mesma semana
+                fim = int(est["ondas"][0]["fim"])
+                while eng.semana_absoluta(G) < fim:
+                    G["semana_abs"] = eng.semana_absoluta(G) + 1
+                    eng.eventos_caos(G)
+                self.assertEqual(est["ondas"], [], spec["id"] + " nao encerrou no fim")
+                self.assertTrue(any("Fim da onda:" in e["titulo"] for e in est["plantao"]), spec["id"])
+                for ev in ev_ini + est["plantao"]:
+                    self.assertTrue(ev["titulo"].isascii() and ev["texto"].isascii(), spec["id"])
+                    self.assertNotRegex(ev["texto"], r"%[sd(]", spec["id"])
+                    self.assertNotRegex(ev["texto"], r"\b(de|em|por) (o|a|os|as) ", spec["id"])
+        finally:
+            eng.CHANCE_CAOS = chance
+            eng.CHANCE_ONDA = chance_o
+
+    def test_maximo_uma_onda_e_nao_inicia_na_mesma_semana_do_fim(self):
+        G = self.G
+        est = eng.estado_caos(G)
+        est["ondas"] = [{
+            "id": "virose_vestiario", "titulo": "Surto", "resumo": "x",
+            "divisoes": ["A"], "inicio": eng.semana_absoluta(G) - 2,
+            "fim": eng.semana_absoluta(G) + 1, "dados": {},
+        }]
+        est["ultima_onda"] = -100
+        eng.CHANCE_CAOS, chance = 0.0, eng.CHANCE_CAOS
+        eng.CHANCE_ONDA, chance_o = 1.0, eng.CHANCE_ONDA
+        try:
+            G["semana_abs"] = eng.semana_absoluta(G) + 1
+            eng.eventos_caos(G)
+            # encerrou nesta semana, nao pode ter iniciado outra na mesma semana
+            self.assertEqual(est["ondas"], [])
+            # na semana seguinte pode iniciar no maximo 1
+            G["semana_abs"] = eng.semana_absoluta(G) + 1
+            eng.eventos_caos(G)
+            self.assertLessEqual(len(est["ondas"]), 1)
+        finally:
+            eng.CHANCE_CAOS = chance
+            eng.CHANCE_ONDA = chance_o
+
+    def test_save_antigo_sem_ondas_e_ida_e_volta_com_onda_ativa(self):
+        G = self.G
+        est = eng.estado_caos(G)
+        est["ondas"] = [{
+            "id": "onda_calor", "titulo": "Onda de calor as 11h",
+            "resumo": "Calor extremo.", "divisoes": ["A", "B"],
+            "inicio": eng.semana_absoluta(G), "fim": eng.semana_absoluta(G) + 3, "dados": {},
+        }]
+        # dto da API expoe a onda
+        dto_ondas = dto.ondas_caos(G)
+        self.assertEqual(len(dto_ondas), 1)
+        self.assertEqual(dto_ondas[0]["restam"], 3)
+        # save e load preserva a onda
+        eng.salvar(G, apoio.SAVE_TESTE)
+        carregado = eng.carregar(apoio.SAVE_TESTE)
+        self.assertEqual(len(carregado["caos"]["ondas"]), 1)
+        self.assertEqual(carregado["caos"]["ondas"][0]["id"], "onda_calor")
+        # save antigo sem campo ondas migra sem quebrar
+        carregado["caos"].pop("ondas", None)
+        carregado["caos"].pop("ultima_onda", None)
+        migrado = eng.migrar(carregado)
+        self.assertEqual(migrado["caos"]["ondas"], [])
+        self.assertEqual(eng.estado_caos(migrado)["ondas"], [])
+        # api avancar devolve ondas_caos
+        r = apoio.avancar({"leve": True})
+        self.assertIn("ondas_caos", r)
+
+    def test_ondas_em_liga_de_fora_so_tocam_a_liga_do_jogador(self):
+        G_ext = mundo(731, "caos", "Boca Juniors")
+        br_antes = {c["id"]: c["dinheiro"] for c in G_ext["clubes"].values() if c["divisao"] in eng.DIVISOES_BR}
+        est = eng.estado_caos(G_ext)
+        est["ondas"] = []
+        est["ultima_onda"] = -100
+        eng.CHANCE_CAOS, chance = 0.0, eng.CHANCE_CAOS
+        eng.CHANCE_ONDA, chance_o = 1.0, eng.CHANCE_ONDA
+        try:
+            G_ext["semana_abs"] = eng.semana_absoluta(G_ext) + 1
+            eng.eventos_caos(G_ext)
+            self.assertEqual(len(est["ondas"]), 1)
+            self.assertEqual(est["ondas"][0]["divisoes"], ["ARG"])
+            for cid, din_antes in br_antes.items():
+                self.assertEqual(G_ext["clubes"][cid]["dinheiro"], din_antes)
+        finally:
+            eng.CHANCE_CAOS = chance
+            eng.CHANCE_ONDA = chance_o
 
 
 if __name__ == "__main__":
