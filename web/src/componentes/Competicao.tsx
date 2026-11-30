@@ -22,12 +22,15 @@ export type ChaveCompeticao =
   | 'sul-americana'
   | 'supercopa'
   | 'recopa'
+  | 'copa-do-nordeste'
+  | 'copa-verde'
+  | 'regional'
   | 'copinha'
   | 'intercontinental'
   | 'mundial'
   | 'outra'
 
-type Forma = 'hex' | 'losango' | 'taca' | 'estrela' | 'hex-triangulo' | 'taca-dupla' | 'escudo-20' | 'globo'
+type Forma = 'hex' | 'losango' | 'taca' | 'estrela' | 'hex-triangulo' | 'taca-dupla' | 'escudo-20' | 'globo' | 'taca-inicial'
 
 interface Info {
   /** sufixo da classe de pele (.comp-<slug> em pecas.css) */
@@ -64,6 +67,9 @@ const FIXAS: Record<string, Info> = {
   'sul-americana': { slug: 'sul-americana', nome: 'Sul-Americana', sub: 'Grupos, playoff e mata-mata', forma: 'hex-triangulo' },
   supercopa: { slug: 'supercopa', nome: 'Supercopa', sub: 'Campeão contra campeão', forma: 'taca-dupla' },
   recopa: { slug: 'supercopa', nome: 'Recopa', sub: 'Campeão contra campeão', forma: 'taca-dupla' },
+  'copa-do-nordeste': { slug: 'copa-do-nordeste', nome: 'Copa do Nordeste', sub: 'Estados do Nordeste', forma: 'taca-inicial', texto: 'N' },
+  'copa-verde': { slug: 'copa-verde', nome: 'Copa Verde', sub: 'Norte e Centro-Oeste', forma: 'taca-inicial', texto: 'V' },
+  regional: { slug: 'regional', nome: 'Copa Regional', sub: 'Clubes sem estadual próprio', forma: 'taca-inicial', texto: 'R' },
   copinha: { slug: 'copinha', nome: 'Copinha', sub: 'Sub-20 · mata-mata da base', forma: 'escudo-20' },
   intercontinental: { slug: 'mundial', nome: 'Intercontinental', sub: 'Campo neutro', forma: 'globo' },
   mundial: { slug: 'mundial', nome: 'Mundial', sub: 'Campo neutro', forma: 'globo' },
@@ -103,6 +109,17 @@ function Glifo({ forma, texto }: { forma: Forma; texto?: string }) {
           <rect x="22" y="26" width="4" height="6" />
           <rect x="18" y="32" width="12" height="3" />
         </g>
+      )
+    case 'taca-inicial':
+      return (
+        <>
+          <g className="e-g">
+            <path d="M14 10h20v8a10 10 0 0 1-20 0z" />
+            <rect x="22" y="28" width="4" height="6" />
+            <rect x="17" y="34" width="14" height="3" />
+          </g>
+          <text className="e-ini" x="24" y="21" textAnchor="middle" fontSize="11">{texto}</text>
+        </>
       )
     case 'estrela':
       return <path className="e-g" d="M24 10l3.6 9.6H37l-7.6 5.8 2.9 9.6-8.3-5.9-8.3 5.9 2.9-9.6L11 19.6h9.4z" />

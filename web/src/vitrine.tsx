@@ -35,7 +35,7 @@ const COMPETICOES: ChaveCompeticao[] = [
   'serie-a', 'serie-b', 'serie-c', 'serie-d',
   'estadual:RJ', 'estadual:SP', 'estadual:MG', 'estadual:RS',
   ...UFS.map((uf) => `estadual:${uf}` as ChaveCompeticao),
-  'copa-do-brasil', 'libertadores', 'sul-americana', 'supercopa', 'recopa',
+  'copa-do-brasil', 'copa-do-nordeste', 'copa-verde', 'regional', 'libertadores', 'sul-americana', 'supercopa', 'recopa',
   'copinha', 'intercontinental', 'mundial', 'outra',
 ]
 

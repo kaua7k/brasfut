@@ -203,6 +203,16 @@
   --comp-estadual-rs: #14532d;
   --comp-estadual-rs-2: #facc15;
   --comp-estadual-linha: #3b6fd8;  /* borda da faixa "Estaduais" no Kit */
+  /* copas regionais (chaves copa-do-nordeste, copa-verde e regional) */
+  --comp-copa-do-nordeste: #f97316;
+  --comp-copa-do-nordeste-fundo: #0c1f45;
+  --comp-copa-do-nordeste-fundo-2: #102a5c;
+  --comp-copa-verde: #d1fae5;
+  --comp-copa-verde-fundo: #0f3d22;
+  --comp-copa-verde-fundo-2: #14502c;
+  --comp-regional: #9fb3c8;
+  --comp-regional-fundo: #172131;
+  --comp-regional-fundo-2: #1d2a3d;
   /* competicao em que o meu clube nao joga: neutro */
   --comp-neutro: #8593a6;
   --comp-neutro-fundo: #1c222b;

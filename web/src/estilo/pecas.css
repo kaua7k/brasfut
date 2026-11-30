@@ -184,6 +184,24 @@
   --f2: var(--comp-supercopa-fundo-2);
   --padrao: linear-gradient(180deg, var(--f2), var(--f));
 }
+.comp-copa-do-nordeste {
+  --c: var(--comp-copa-do-nordeste);
+  --f: var(--comp-copa-do-nordeste-fundo);
+  --f2: var(--comp-copa-do-nordeste-fundo-2);
+  --padrao: repeating-linear-gradient(120deg, var(--f) 0 12px, var(--f2) 12px 24px);
+}
+.comp-copa-verde {
+  --c: var(--comp-copa-verde);
+  --f: var(--comp-copa-verde-fundo);
+  --f2: var(--comp-copa-verde-fundo-2);
+  --padrao: repeating-linear-gradient(45deg, var(--f) 0 16px, var(--f2) 16px 32px);
+}
+.comp-regional {
+  --c: var(--comp-regional);
+  --f: var(--comp-regional-fundo);
+  --f2: var(--comp-regional-fundo-2);
+  --padrao: linear-gradient(180deg, var(--f2), var(--f));
+}
 .comp-copinha {
   --c: var(--comp-copinha);
   --f: var(--comp-copinha-fundo);
@@ -209,6 +227,7 @@
 .comp-emb .e-forma { fill: var(--emb-f); stroke: var(--emb-t); }
 .comp-emb .e-g { fill: var(--emb-g); }
 .comp-emb .e-txt { fill: var(--emb-g); font-family: var(--titulo); font-weight: 700; }
+.comp-emb .e-ini { fill: var(--emb-f); font-family: var(--titulo); font-weight: 700; }
 .comp-emb .e-gl { fill: none; stroke: var(--emb-g); stroke-width: 1.8; }
 
 /* pele: a faixa do hero e do topo de tabelas e chaves */
