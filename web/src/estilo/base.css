@@ -215,6 +215,7 @@
   /* pele das pecas compartilhadas (fase 2): o chanfro do canto do bloco, os
      rotulos e os numeros na condensada. Escala propria, fora dos 6 degraus --fs-* */
   --chanfro: 14px;          /* canto superior direito cortado do bloco */
+  --tela-max: 1520px;       /* largura maxima do conteudo das telas: a tabela nao estica em 1920 */
   --rot-fs: 15px;           /* rotulo do bloco e titulo de coluna (Barlow, caixa alta) */
   --num-fs: 24px;           /* numero de destaque das metricas */
   --tela-fs: 30px;          /* titulo da tela */
@@ -252,7 +253,7 @@
     --bt-fs: 21px; --bt-m-fs: 18px; --bt-m-h: 46px; --bt-mini-fs: 17px; --bt-mini-h: 38px; --bt-h: 50px;
     --topo-h: 76px; --topo-nome: 36px; --topo-valor: 24px;
     --aba-h: 56px; --aba-fs: 23px; --subaba-h: 42px; --tecla-lado: 32px;
-    --casca-x: 40px; --chanfro: 18px;
+    --casca-x: 40px; --chanfro: 18px; --tela-max: 1900px;
   }
 }
 
@@ -824,6 +825,9 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
    um flex em coluna encolhe ate caber na janela e corta a lista - o Elenco
    perdia os ultimos jogadores e a barra de acoes inteira, sem scroll nenhum */
 .tela > * { flex-shrink: 0; }
+/* telas de lista e formulario: o conteudo para de crescer em tela larga (os cartoes
+   simples ja tem o proprio max-width) */
+.tela > :not(.cartao) { max-width: var(--tela-max); }
 .tela::after { content: ""; flex: none; height: 24px; }
 
 .cabecalho-tela { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
