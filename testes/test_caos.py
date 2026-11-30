@@ -826,5 +826,87 @@ class TestPlantoesDosAmigos(unittest.TestCase):
         self.assertGreaterEqual(len(textos), 5)
 
 
+SAGAS_LOTE1 = (
+    "saga_saf_picareta", "saga_coach_quantico", "saga_estadio_embargo", "saga_craque_podcast",
+    "saga_bet_tio", "saga_sindicato_mascotes", "saga_grama_organica", "saga_var_ia",
+    "saga_joia_influencer", "saga_eleicao_promessa", "saga_doc_bastidores", "saga_estagiario_bid",
+)
+EVENTOS_LOTE1 = (
+    "cpi_cartola", "presidente_cabine", "onibus_penhorado", "arbitro_tiktok", "taxa_organizada",
+    "powerpoint_diretor", "imprensa_barrada", "emenda_politico", "cartao_corporativo",
+    "camisa_alergica", "tecnico_meme", "apagao_estadio", "empresario_carro_som",
+    "taca_penhorada", "var_microfone",
+)
+
+
+class TestCaosSagasENovosLote1(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hash_antes = apoio.hash_do_save_real()
+        cls.G = mundo(720, "caos")
+
+    @classmethod
+    def tearDownClass(cls):
+        assert apoio.hash_do_save_real() == cls.hash_antes, "teste mexeu no save real"
+
+    def test_lote1_roda_em_br_e_fora_sem_acentos_nem_sobra(self):
+        G = self.G
+        tabela = {e[0]: e[2] for e in eng.EVENTOS_CAOS}
+        self.assertEqual(len(tabela), len(eng.EVENTOS_CAOS), "id repetido na tabela")
+        for ident in SAGAS_LOTE1 + EVENTOS_LOTE1:
+            self.assertIn(ident, tabela, ident)
+        rodou = {i for i, _ in rodar_todos(G, range(8))}
+        for ident in SAGAS_LOTE1 + EVENTOS_LOTE1:
+            self.assertIn(ident, rodou, ident + " nao disparou no Brasil")
+        for ident, ev in rodar_todos(G, range(4)):
+            if ident in SAGAS_LOTE1 + EVENTOS_LOTE1:
+                self.assertTrue(ev["titulo"].isascii() and ev["texto"].isascii(), ident)
+                self.assertNotRegex(ev["texto"], r"%[sd(]", ident)
+                self.assertNotIn("%%", ev["texto"], ident)
+                self.assertNotRegex(ev["texto"], r"\b(de|em|por) (o|a|os|as) ", ident)
+
+    def test_sagas_disparam_capitulos_na_semana_certa(self):
+        G = self.G
+        tabela = {e[0]: e[2] for e in eng.EVENTOS_CAOS}
+        eng.CHANCE_CAOS, chance = 0.0, eng.CHANCE_CAOS
+        try:
+            for ident in SAGAS_LOTE1:
+                eng.estado_caos(G)["pendentes"] = []
+                for c in G["clubes"].values():
+                    for k in list(c):
+                        if k.startswith("saga_"):
+                            c.pop(k, None)
+                ev = tabela[ident](G)
+                self.assertIsNotNone(ev, ident)
+                pendentes = eng.estado_caos(G)["pendentes"]
+                self.assertTrue(pendentes, ident + " nao agendou continuacao")
+                # avanca ate o ultimo capitulo da saga disparar
+                caps = []
+                for _ in range(15):
+                    if not eng.estado_caos(G)["pendentes"]:
+                        break
+                    G["semana_abs"] = eng.semana_absoluta(G) + 1
+                    caps.extend(eng.eventos_caos(G))
+                self.assertTrue(caps, ident + " nenhum capitulo seguinte disparou")
+                self.assertEqual(eng.estado_caos(G)["pendentes"], [], ident + " deixou pendente")
+                for cap in caps:
+                    self.assertTrue(cap["titulo"].isascii() and cap["texto"].isascii(), ident)
+                    self.assertNotRegex(cap["texto"], r"%[sd(]", ident)
+                    self.assertNotRegex(cap["texto"], r"\b(de|em|por) (o|a|os|as) ", ident)
+        finally:
+            eng.CHANCE_CAOS = chance
+
+    def test_sagas_com_jogador_lidam_se_ele_saiu(self):
+        G = self.G
+        eng.estado_caos(G)["pendentes"] = []
+        ev = eng.ev_saga_craque_podcast(G)
+        self.assertIsNotNone(ev)
+        bomba = eng.estado_caos(G)["pendentes"][-1]
+        eng._remover_do_mundo(G, bomba["jogador"])
+        cap2 = eng.BOMBAS_CAOS[bomba["tipo"]](G, bomba)
+        self.assertIsNotNone(cap2)
+        self.assertNotIn("saga_podcast", G["clubes"][bomba["clube"]])
+
+
 if __name__ == "__main__":
     unittest.main()
