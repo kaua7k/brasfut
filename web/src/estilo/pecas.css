@@ -145,8 +145,20 @@
   --emb-t: var(--comp-estadual-rs-2);
   --emb-g: var(--comp-estadual-rs-2);
 }
-.comp-estadual, .comp-estadual-rj, .comp-estadual-sp, .comp-estadual-mg, .comp-estadual-rs {
+.comp-estadual, .comp-estadual-rj, .comp-estadual-sp, .comp-estadual-mg, .comp-estadual-rs, .comp-uf {
   --padrao: repeating-linear-gradient(135deg, var(--f) 0 18px, var(--f2) 18px 36px);
+}
+/* os outros 23 estados: o TSX passa --b (fundo do emblema) e --a (acento) no
+   style da peca; sem isso vale o azul do Kit */
+.comp-uf {
+  --b: var(--comp-estadual-rj);
+  --a: var(--comp-estadual-linha);
+  --c: var(--a);
+  --f: color-mix(in srgb, var(--b) 62%, var(--fundo));
+  --f2: color-mix(in srgb, var(--b) 78%, var(--fundo));
+  --emb-f: var(--b);
+  --emb-t: var(--a);
+  --emb-g: var(--txt);
 }
 
 .comp-copa-do-brasil {
@@ -211,6 +223,7 @@
   color: var(--txt);
 }
 .comp-pele-texto { min-width: 0; }
+.comp-pele-titulo, .comp-pele-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .comp-pele-titulo { font-family: var(--titulo); font-weight: 700; font-size: var(--fs-gg); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
 .comp-pele-sub { margin-top: 3px; font-size: var(--fs-mini); color: var(--txt-2); }
 .comp-pele-extra { margin-left: auto; flex: none; }
@@ -220,6 +233,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   padding: 2px 8px 2px 4px;
   border-left: 3px solid var(--c);
   border-radius: 3px;
@@ -233,3 +248,5 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+.comp-chip .comp-emb { flex: none; }
+.comp-chip-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

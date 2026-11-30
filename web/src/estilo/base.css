@@ -209,6 +209,55 @@
   /* faixa dos estaduais (padrao do Kit) e emblema de estado sem cor propria */
   --comp-estadual-fundo: #0f1d4a;
   --comp-estadual-fundo-2: #132458;
+  /* estaduais sem cor de bandeira no Kit (os 23 que faltavam): -<uf> e o
+     fundo escuro do emblema (texto branco >= 4.5:1) e -<uf>-2 o acento da borda
+     (>= 3:1 sobre o fundo). Leitura das bandeiras: ajuste so aqui. */
+  --comp-estadual-ac: #166534;
+  --comp-estadual-ac-2: #facc15;
+  --comp-estadual-al: #991b1b;
+  --comp-estadual-al-2: #f8fafc;
+  --comp-estadual-am: #991b1b;
+  --comp-estadual-am-2: #60a5fa;
+  --comp-estadual-ap: #1e40af;
+  --comp-estadual-ap-2: #facc15;
+  --comp-estadual-ba: #1e40af;
+  --comp-estadual-ba-2: #ef4444;
+  --comp-estadual-ce: #166534;
+  --comp-estadual-ce-2: #f8fafc;
+  --comp-estadual-df: #1e40af;
+  --comp-estadual-df-2: #22c55e;
+  --comp-estadual-es: #0369a1;
+  --comp-estadual-es-2: #f472b6;
+  --comp-estadual-go: #166534;
+  --comp-estadual-go-2: #facc15;
+  --comp-estadual-ma: #991b1b;
+  --comp-estadual-ma-2: #facc15;
+  --comp-estadual-ms: #166534;
+  --comp-estadual-ms-2: #38bdf8;
+  --comp-estadual-mt: #172554;
+  --comp-estadual-mt-2: #facc15;
+  --comp-estadual-pa: #991b1b;
+  --comp-estadual-pa-2: #60a5fa;
+  --comp-estadual-pb: #171717;
+  --comp-estadual-pb-2: #ef4444;
+  --comp-estadual-pe: #1e40af;
+  --comp-estadual-pe-2: #f8fafc;
+  --comp-estadual-pi: #0369a1;
+  --comp-estadual-pi-2: #facc15;
+  --comp-estadual-pr: #166534;
+  --comp-estadual-pr-2: #60a5fa;
+  --comp-estadual-rn: #991b1b;
+  --comp-estadual-rn-2: #22c55e;
+  --comp-estadual-ro: #1e40af;
+  --comp-estadual-ro-2: #facc15;
+  --comp-estadual-rr: #0369a1;
+  --comp-estadual-rr-2: #facc15;
+  --comp-estadual-sc: #991b1b;
+  --comp-estadual-sc-2: #f8fafc;
+  --comp-estadual-se: #166534;
+  --comp-estadual-se-2: #38bdf8;
+  --comp-estadual-to: #1e40af;
+  --comp-estadual-to-2: #22c55e;
 
   /* pecas da fase 2: carta FUT e avatar (estilo/pecas.css). Cada faixa da
      carta tem tres tons de gradiente, a borda clara e o texto escuro; todos

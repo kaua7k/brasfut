@@ -8,7 +8,7 @@
 // desenhados por nos, sem marca oficial. Cor de competicao nunca vira botao
 // nem estado: azul continua acao, dourado conquista, ambar atencao.
 
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import '../estilo/pecas.css'
 
 export type ChaveCompeticao =
@@ -37,18 +37,22 @@ interface Info {
   forma: Forma
   /** letra ou sigla dentro do emblema, quando ha */
   texto?: string
+  /** cores do estado, passadas como propriedades locais (--b e --a) */
+  estilo?: CSSProperties
 }
 
 const ESTADUAIS: Record<string, string> = {
   AC: 'Acreano', AL: 'Alagoano', AM: 'Amazonense', AP: 'Amapaense', BA: 'Baiano', CE: 'Cearense',
-  DF: 'Candango', ES: 'Capixaba', GO: 'Goiano', MA: 'Maranhense', MG: 'Mineiro', MS: 'Sul-Mato-Grossense',
+  DF: 'Brasiliense', ES: 'Capixaba', GO: 'Goiano', MA: 'Maranhense', MG: 'Mineiro', MS: 'Sul-Mato-Grossense',
   MT: 'Mato-Grossense', PA: 'Paraense', PB: 'Paraibano', PE: 'Pernambucano', PI: 'Piauiense',
   PR: 'Paranaense', RJ: 'Carioca', RN: 'Potiguar', RO: 'Rondoniense', RR: 'Roraimense', RS: 'Gaúcho',
   SC: 'Catarinense', SE: 'Sergipano', SP: 'Paulista', TO: 'Tocantinense',
 }
 
-// estados com cor de bandeira no :root; os outros usam o azul generico "Estaduais"
-const ESTADOS_COM_COR = new Set(['RJ', 'SP', 'MG', 'RS'])
+// RJ, SP, MG e RS tem regra propria (pecas.css); os outros 23 tem o par de
+// tokens --comp-estadual-<uf> e -<uf>-2 e usam a regra .comp-uf
+const ESTADOS_DO_KIT = new Set(['RJ', 'SP', 'MG', 'RS'])
+const ESTADOS_COM_TOKEN = new Set(Object.keys(ESTADUAIS).filter((uf) => !ESTADOS_DO_KIT.has(uf)))
 
 const FIXAS: Record<string, Info> = {
   'serie-a': { slug: 'serie-a', nome: 'Série A', sub: 'Brasileirão', forma: 'hex', texto: 'A' },
@@ -70,12 +74,17 @@ const FIXAS: Record<string, Info> = {
 export function infoDaCompeticao(chave: ChaveCompeticao | string): Info {
   if (chave.startsWith('estadual:')) {
     const uf = chave.slice(9).toUpperCase()
+    const minuscula = uf.toLowerCase()
+    const comToken = ESTADOS_COM_TOKEN.has(uf)
     return {
-      slug: ESTADOS_COM_COR.has(uf) ? `estadual-${uf.toLowerCase()}` : 'estadual',
+      slug: ESTADOS_DO_KIT.has(uf) ? `estadual-${minuscula}` : comToken ? 'uf' : 'estadual',
       nome: ESTADUAIS[uf] ?? `Estadual ${uf}`,
       sub: 'Campeonato estadual',
       forma: 'losango',
       texto: uf,
+      estilo: comToken
+        ? ({ '--b': `var(--comp-estadual-${minuscula})`, '--a': `var(--comp-estadual-${minuscula}-2)` } as CSSProperties)
+        : undefined,
     }
   }
   return FIXAS[chave] ?? FIXAS.outra
@@ -148,6 +157,7 @@ export function Emblema({ chave, tamanho = 40 }: PropsEmblema) {
   return (
     <svg
       className={`comp-emb comp comp-${info.slug}`}
+      style={info.estilo}
       width={tamanho}
       height={tamanho}
       viewBox="0 0 48 48"
@@ -173,7 +183,7 @@ interface PropsPele {
 export function Pele({ chave, titulo, subtitulo, children }: PropsPele) {
   const info = infoDaCompeticao(chave)
   return (
-    <div className={`comp-pele comp comp-${info.slug}`}>
+    <div className={`comp-pele comp comp-${info.slug}`} style={info.estilo}>
       <Emblema chave={chave} tamanho={40} />
       <div className="comp-pele-texto">
         <div className="comp-pele-titulo">{titulo ?? info.nome}</div>
@@ -194,9 +204,9 @@ interface PropsChip {
 export function Chip({ chave, rotulo }: PropsChip) {
   const info = infoDaCompeticao(chave)
   return (
-    <span className={`comp-chip comp comp-${info.slug}`}>
+    <span className={`comp-chip comp comp-${info.slug}`} style={info.estilo}>
       <Emblema chave={chave} tamanho={16} />
-      {rotulo ?? info.nome}
+      <span className="comp-chip-txt">{rotulo ?? info.nome}</span>
     </span>
   )
 }

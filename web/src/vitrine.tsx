@@ -28,9 +28,13 @@ const NOMES = [
   'Everton Ribeiro', 'João Victor', 'Wellington Dias', 'Felipe Anderson', 'Vinícius Júnior', 'Diego Costa',
 ]
 
+// os 23 estados com par de tokens proprio
+const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RN', 'RO', 'RR', 'SC', 'SE', 'TO']
+
 const COMPETICOES: ChaveCompeticao[] = [
   'serie-a', 'serie-b', 'serie-c', 'serie-d',
-  'estadual:RJ', 'estadual:SP', 'estadual:MG', 'estadual:RS', 'estadual:BA',
+  'estadual:RJ', 'estadual:SP', 'estadual:MG', 'estadual:RS',
+  ...UFS.map((uf) => `estadual:${uf}` as ChaveCompeticao),
   'copa-do-brasil', 'libertadores', 'sul-americana', 'supercopa', 'recopa',
   'copinha', 'intercontinental', 'mundial', 'outra',
 ]
@@ -80,10 +84,14 @@ function Vitrine() {
             <article key={k} className="vit-comp">
               <Pele chave={k} />
               <div className="vit-comp-corpo">
-                <Chip chave={k} />
-                <Chip chave={k} rotulo="Rodada 12" />
-                <Emblema chave={k} tamanho={32} />
-                <Emblema chave={k} tamanho={64} />
+                <div className="vit-comp-fila">
+                  <Chip chave={k} />
+                  <Chip chave={k} rotulo="Rodada 12" />
+                </div>
+                <div className="vit-comp-fila">
+                  <Emblema chave={k} tamanho={32} />
+                  <Emblema chave={k} tamanho={64} />
+                </div>
                 <code>{k}</code>
               </div>
             </article>
