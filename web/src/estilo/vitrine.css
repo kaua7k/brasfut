@@ -14,3 +14,4 @@ html, body { height: auto; }
 .vit-comp-fila { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .vit-comp-corpo code { font-size: var(--fs-mini); color: var(--txt-3); }
 .vit.estreita { max-width: 390px; margin: 0; }
+.vit label.vit-linha { gap: 8px; font-size: var(--fs-p); color: var(--txt-2); }

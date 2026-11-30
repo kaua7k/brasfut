@@ -5,6 +5,7 @@
 // web/dist-pages. Mostra cartas das tres faixas, avatares e todas as
 // competicoes nos tres jeitos. Os escudos aqui sao de exemplo (sem servidor).
 
+import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './estilo/base.css'
 import './estilo/vitrine.css'
@@ -14,6 +15,7 @@ import { Chip, Emblema, Pele } from './componentes/Competicao'
 import { Escudo, guardarEscudos } from './componentes/Escudo'
 import { Ficha } from './componentes/Ficha'
 import { Calendario } from './telas/Calendario'
+import { MomentoContratacao, MomentoGol, MomentoTitulo, type NomeMomento, type TocarSom } from './componentes/Momentos'
 import escudos from './vitrine-escudos.json'
 import type { ChaveCompeticao, DadosEscudo, FichaJogador, TelaCalendario } from './tipos'
 
@@ -40,6 +42,14 @@ const COMPETICOES: ChaveCompeticao[] = [
   'copa-do-brasil', 'copa-do-nordeste', 'copa-verde', 'regional', 'libertadores', 'sul-americana', 'supercopa', 'recopa',
   'copinha', 'intercontinental', 'mundial', 'outra',
 ]
+
+// Momentos-chave (fase 4): o botao dispara, o momento se fecha sozinho, com Esc ou clique
+type Disparo =
+  | { tipo: 'contratacao'; carta: number }
+  | { tipo: 'gol'; contra: boolean }
+  | { tipo: 'titulo'; chave: ChaveCompeticao }
+
+const TITULOS: ChaveCompeticao[] = ['copa-do-brasil', 'libertadores', 'serie-a', 'estadual:RJ', 'estadual:RS', 'sul-americana', 'mundial']
 
 // ?w=390 trava a coluna em 390 px (o Edge headless nao encolhe a janela abaixo de ~500)
 const estreita = new URLSearchParams(location.search).get('w') === '390'
@@ -74,11 +84,80 @@ const CALENDARIO = {
     ],
   }],
 } as unknown as TelaCalendario
+// ?momento=contratacao|gol|gol-contra|titulo abre o momento ao carregar (para os prints)
+function disparoDaUrl(): (Disparo & { n: number }) | null {
+  const pedido = new URLSearchParams(location.search).get('momento')
+  if (pedido === 'contratacao') return { tipo: 'contratacao', carta: 0, n: 1 }
+  if (pedido === 'gol' || pedido === 'gol-contra') return { tipo: 'gol', contra: pedido === 'gol-contra', n: 1 }
+  if (pedido === 'titulo') return { tipo: 'titulo', chave: 'copa-do-brasil', n: 1 }
+  return null
+}
+
+function Momentos() {
+  const [disparo, setDisparo] = useState<(Disparo & { n: number }) | null>(disparoDaUrl)
+  const [comSom, setComSom] = useState(false)
+  const [registro, setRegistro] = useState<string[]>([])
+  const abrir = (d: Disparo) => setDisparo((atual) => ({ ...d, n: (atual?.n ?? 0) + 1 }))
+  const fechar = () => setDisparo(null)
+  // o ponto de extensao do som: aqui so registra; no jogo carregaria o audio (import dinamico) quando o jogador ligasse
+  const som: TocarSom | undefined = comSom
+    ? (m: NomeMomento) => setRegistro((r) => [`som: ${m}`, ...r].slice(0, 3))
+    : undefined
+  const meu = CLUBES[0].nome
+  const rival = CLUBES[3].nome
+  return (
+    <section>
+      <h2>Momentos-chave</h2>
+      <div className="vit-linha">
+        {CARTAS.map((c, i) => (
+          <button key={c.nome} type="button" onClick={() => abrir({ tipo: 'contratacao', carta: i })}>
+            Contratação · {c.overall >= 70 ? 'ouro' : c.overall >= 55 ? 'prata' : 'bronze'}
+          </button>
+        ))}
+      </div>
+      <div className="vit-linha">
+        <button type="button" onClick={() => abrir({ tipo: 'gol', contra: false })}>Gol do meu time</button>
+        <button type="button" onClick={() => abrir({ tipo: 'gol', contra: true })}>Gol sofrido</button>
+      </div>
+      <div className="vit-linha">
+        {TITULOS.map((k) => (
+          <button key={k} type="button" onClick={() => abrir({ tipo: 'titulo', chave: k })}>Título · {k}</button>
+        ))}
+      </div>
+      <label className="vit-linha">
+        <input type="checkbox" checked={comSom} onChange={(e) => setComSom(e.target.checked)} />
+        Som ligado (desligado por padrão; aqui só registra a chamada)
+        <code>{registro.join(' | ')}</code>
+      </label>
+      {disparo?.tipo === 'contratacao' && (
+        <MomentoContratacao key={disparo.n} jogador={CARTAS[disparo.carta]} clube={meu} aoFechar={fechar} som={som} />
+      )}
+      {disparo?.tipo === 'gol' && (
+        <MomentoGol
+          key={disparo.n}
+          casa={{ nome: meu, gols: disparo.contra ? 1 : 2 }}
+          fora={{ nome: rival, gols: disparo.contra ? 2 : 1 }}
+          marcou={disparo.contra ? 'fora' : 'casa'}
+          contra={disparo.contra}
+          autor={disparo.contra ? 'Everton Ribeiro' : 'Rodrigo Alves'}
+          minuto={67}
+          aoFechar={fechar}
+          som={som}
+        />
+      )}
+      {disparo?.tipo === 'titulo' && (
+        <MomentoTitulo key={disparo.n} chave={disparo.chave} clube={meu} subtitulo="Temporada 2027" aoFechar={fechar} som={som} />
+      )}
+    </section>
+  )
+}
 
 function Vitrine() {
   return (
     <main className={`vit${estreita ? ' estreita' : ''}`}>
       <h1>Peças novas · vitrine de desenvolvimento</h1>
+
+      <Momentos />
 
       <section>
         <h2>Cartas</h2>
