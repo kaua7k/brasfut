@@ -820,6 +820,86 @@ Conferido com Playwright a 390x844 (perfil Pixel 7, toque) nas 15 telas, na
 mesa, na ficha, no intervalo e no lance a lance; nenhuma com rolagem lateral.
 A tela larga não muda (tudo dentro do `@media (max-width: 640px)`).
 
+## Contrato do redesign FIFA 17 (competição, `jogos_semana`, `cansados`)
+
+Contrato da seção 6 da ata `docs/three-amigos/2026-11-30-redesign-fifa17.md`.
+Só leitura do `G` e de funções que já existiam no motor; nada vai para o
+save (`testes/test_api_redesign.py` confere). Tipos espelhados em
+`web/src/tipos.ts` (`DeCompeticao`, `JogoDaSemana`, `EmJogo`, `Cansado`...).
+
+**Chave e formato de competição.** Uma função só, `dto.competicao(G, comp,
+div=None, est=None, formato=None)`, devolve `{"competicao_chave",
+"competicao_formato"}` para espalhar no item. Também há
+`dto.competicao_do_alvo(G, alvo)` para os ids das telas (`liga:A`,
+`est:uf-RJ`, `copa:lib`, `copinha`).
+
+| `competicao_chave` | O que é no motor |
+|---|---|
+| `serie-a` … `serie-d` | `liga` de `G["ligas"]["A".."D"]` |
+| `estadual:<UF>` | estadual `uf-<UF>` (`estadual:RJ`, `estadual:SP`...) |
+| `copa-do-nordeste`, `copa-verde`, `regional` | os três torneios regionais (`reg-Nordeste`, `reg-Verde`, `reg-Regional` de `_grupos_estaduais`) |
+| `copa-do-brasil` | `copa` |
+| `libertadores` | `lib` |
+| `sul-americana` | `sul` |
+| `supercopa`, `recopa` | idem |
+| `copinha` | `G["copinha"]` |
+| `intercontinental`, `mundial` | idem |
+| `outra` | o resto: ligas de fora (`ARG`, `ENG`...), Champions, Europa League, copas nacionais `cn_*`, Supercopa da UEFA |
+
+`competicao_formato` é `pontos`, `mata-mata` ou `grupos`. Liga é sempre
+`pontos`; estadual é `pontos` (ou `grupos`, se o torneio tem grupos) na primeira
+fase e `mata-mata` depois; copa é `grupos` enquanto está na fase de grupos e
+`mata-mata` depois; Copinha é `mata-mata`. Quando o item é um jogo do Calendário,
+o formato é o **do jogo**; nos demais é o da fase em que a competição está agora.
+
+Onde a chave aparece: jogos do Calendário (`JogoCalendario`), `placares` e
+`partidas` do Painel (`resultados`), `tabela` do Painel, `GET /api/tabela`
+(topo e `torneios[]`), `GET /api/competicoes` (`lista[]` e `detalhe`),
+`GET /api/copas`, `jogos_semana`. **Notícias** (`noticias` do Painel,
+`GET /api/noticias`, `mundo`) levam só `competicao_chave` (`null` se nenhuma):
+o gol, a lesão e o vermelho da semana vêm do jogo; o feed e as notas do clube
+só guardam texto, então a chave sai do nome da competição citado nele (pedido
+ao motor: gravar a competição na manchete, ver `docs/agentes/QUADRO.md`).
+
+**Painel `jogos_semana`** (`dto.jogos_semana(G)`): os jogos do meu clube nesta
+semana, na ordem em que a semana joga (a mesma fila do intervalo interativo,
+`meus_jogos_ao_vivo`; liga antes das copas, ida antes da volta). Lista vazia na
+pré-temporada, em semana livre e com a temporada encerrada. Pode ter mais de um
+(copa com ida e volta + liga). A Copinha entra como jogo da semana do estadual
+(`perna: "unica"`, campo neutro) e a Intercontinental entra sem adversário
+(`adversario: null`) porque o confronto só existe na hora do jogo. Campos de
+cada item:
+
+- `competicao` (nome do motor), `competicao_chave`, `competicao_formato`
+- `fase` ("Rodada 12 de 38", "Oitavas de final", "Grupo A, rodada 3 de 6"),
+  `fase_n` e `fase_total` (mata-mata: "3ª fase de 6")
+- `mando`: `casa`, `fora` ou `neutro` (campo neutro); `adversario_id`, `adversario`
+- `perna`: `ida`, `volta`, `unica` (mata-mata, estadual inclusive) ou `null`
+- `agregado`: `[meus gols, gols dele]` nas pernas já jogadas, `[0, 0]` antes da
+  ida, `null` no jogo único. Soma também o que o intervalo interativo já jogou e
+  ainda não gravou (`PARTIDA_PRONTA`, só memória, só leitura)
+- `espera`: nomes dos clubes que já esperam a próxima fase (`cp["espera"]`). O
+  motor refaz o sorteio a cada fase, então não há "quem passa pega X ou Y"
+- `premio_fase`: o que passar de fase vale (`premio_fase_copa`); na decisão
+  (`final: true`) é o prêmio do título; `null` sem prêmio (estadual, Copinha)
+- `proxima_fase`: `{nome, semana}` ou `null` na decisão
+- `em_jogo` (liga e primeira fase do estadual): `{vitoria, empate, derrota,
+  atual, pontos: {atual, vitoria, empate, derrota}, vagas, vagas_rotulo}`.
+  `vitoria`/`empate`/`derrota` são a **posição** do meu clube depois de cada
+  resultado (menor = melhor, então `vitoria <= empate <= derrota`), calculada
+  sobre uma cópia das duas linhas com o menor placar de cada tipo (1x0, 0x0,
+  0x1) e a mesma `registrar`/`classificacao` do motor; a tabela do `G` não se
+  mexe. Estadual com grupos: a posição é dentro do meu grupo
+- `grupo` (fase de grupos de copa, estadual com grupos): `{nome, vagas,
+  linhas: [{pos, clube, p, j, sg, eu, zona}]}`, a tabela do meu grupo
+
+**Painel `cansados`**: titulares do XI com físico (`cond`) abaixo de 70
+(`dto.LIMITE_CANSADO`), o mais cansado primeiro: `{id, nome, curto, iniciais,
+pos, vaga, cond}`.
+
+Desempenho: a montagem do Painel ficou dentro do ruído (média de ~4 ms em 30
+semanas de uma carreira de teste, antes e depois).
+
 ## Receita para migrar a próxima tela
 
 Exemplo com `tela_elenco` (brasfut_app.py:1744):
