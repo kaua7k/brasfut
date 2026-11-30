@@ -125,7 +125,7 @@ amarelo).
   `ferramentas/capturas.py` não acusa diferença visual na fase 0.
 
 - ~~**Partida lance a lance na web**~~ — feito: "Ver lance a lance" no cartão da partida abre `componentes/AoVivo.tsx` (relógio, placar, lances no minuto, intervalo, 1x/2x/4x, estatísticas no apito).
-- **Testes do React** — hoje só a API tem teste; o CI já roda `npm run build`, falta ao menos um teste de fumaça das telas.
+- ~~**Testes do React**~~ — feito (fumaça): `ferramentas/fumaca_telas.py` no job Web do CI abre as 17 telas no Chrome headless e reprova tela que não desenha ou chunk do `React.lazy` que não carrega. Falta teste de interação (clicar, formulário), que não está no escopo da fumaça.
 - **Onda 3 sem spike** (`docs/three-amigos/2026-09-24-rodada-de-melhorias.md`, item 18): ~~mercado disputado e pré-contrato~~ (feito: pré-contrato a partir da semana 19 nos dois sentidos, rival que cobre o lance), ~~olheiros e lista de observação~~ (feito: aba Observados no Mercado, leitura que aperta por mês, avisos do olheiro), ~~Copinha e convocações~~ (feito: Copinha de 32 academias nas rodadas 1 a 5 do estadual, com prêmio, taça do clube e vitrine aos destaques; três datas FIFA nas semanas 8, 24 e 33, 23 por seleção sul-americana, desfalque na semana e histórico na ficha). História do clube já saiu (tela Clube); falta conferir os números de `dados_clubes.py`. Economia com escolhas já andou (crédito, sete espaços de patrocínio, sócios e bicho por vitória: nenhum, normal, alto ou dobrado nas Finanças).
 - ~~**Atalho de patrocínio**~~ — feito: "Assinar as equilibradas de todos" nas Finanças (`assinar_equilibradas`).
 

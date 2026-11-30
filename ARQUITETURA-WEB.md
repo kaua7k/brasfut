@@ -914,9 +914,11 @@ velha para apagar na mão. `--sim` não trava, porque não grava no save.
   seis degraus, sem `--acento`, sem inline fixo no TSX.
 
 Nenhum teste grava no save real: `apoio.py` intercepta `eng.salvar` e falha na hora se alguém tentar (a comparação por hash dava alarme falso com o jogo aberto).
-A interface (React) ainda é conferida à mão, com `ferramentas/capturas.py`
-(ver *Onda 2*): `tirar` antes e depois da mudança, `comparar` para achar as
-telas que mexeram, e olhar essas.
+A interface (React) tem um teste de fumaça, `ferramentas/fumaca_telas.py`
+(job Web do CI, depois do build): abre as 17 telas no Chrome headless e
+confere que cada uma desenhou. O visual segue conferido à mão, com
+`ferramentas/capturas.py` (ver *Onda 2*): `tirar` antes e depois da mudança,
+`comparar` para achar as telas que mexeram, e olhar essas.
 
 ## Pontas soltas conhecidas
 
