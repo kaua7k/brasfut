@@ -14,7 +14,7 @@
 // estaduais no ano, e botao para cada um afogaria os quatro que importam.
 
 import { porque, AGUARDE } from '../motivo'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { agrupar } from '../formato'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { Chip, Pele, nomeParaPele } from '../componentes/Competicao'
@@ -390,6 +390,9 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
   // o primeiro bloco e a unica parada de Tab; os outros recebem o foco pelas setas
   let n = 0
   const parada = () => (n++ === 0 ? 0 : -1)
+  // o ultimo bloco estica ate o fim da fileira, para nao sobrar vao (a grade tem 4 colunas)
+  const celulas = ordenados.reduce((soma, c) => soma + (c.tipo === 'pontos' ? 2 : 1), TELAS_VIZINHAS.length)
+  const vao = (4 - (celulas % 4)) % 4
   return (
     <div className="mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarPelasSetas}>
       {ordenados.map((c) => (
@@ -411,15 +414,18 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
           </span>
         </button>
       ))}
-      {TELAS_VIZINHAS.map(([id, nome, texto]) => (
-        <button key={id} type="button" data-tile="" data-id={id} tabIndex={parada()} className="painel tile hub-bloco" onClick={() => aoIrPara(id)}>
+      {TELAS_VIZINHAS.map(([id, nome, texto], i) => {
+        const fecha = vao > 0 && i === TELAS_VIZINHAS.length - 1
+        return (
+        <button key={id} type="button" data-tile="" data-id={id} tabIndex={parada()} className={`painel tile hub-bloco${fecha ? ' fecha' : ''}`} style={fecha ? ({ '--vao': vao + 1 } as CSSProperties) : undefined} onClick={() => aoIrPara(id)}>
           <span className="hub-corpo">
             <span className="hub-titulo">{nome}</span>
             <span className="tag-fraco">{texto}</span>
             <span className="hub-ir">abrir →</span>
           </span>
         </button>
-      ))}
+        )
+      })}
       {outros.length > 0 && (
         <section className="painel hub-mundo" aria-label="Sem o seu clube">
           <div className="painel-titulo">Sem o seu clube</div>
