@@ -28,10 +28,12 @@ class TestNavegador(unittest.TestCase):
 
     def setUp(self):
         self.save_antes, self.base_antes, self.pasta_antes = eng.SAVE, SESSAO._save_base, nav.PASTA
+        self.flag_antes = eng.COMPRIMIR_SAVE
         self.pasta = tempfile.mkdtemp(prefix="brasfut-nav-")
 
     def tearDown(self):
         eng.SAVE, SESSAO._save_base, nav.PASTA = self.save_antes, self.base_antes, self.pasta_antes
+        eng.COMPRIMIR_SAVE = self.flag_antes
         shutil.rmtree(self.pasta, ignore_errors=True)
 
     def pedir(self, metodo, caminho, corpo=None):

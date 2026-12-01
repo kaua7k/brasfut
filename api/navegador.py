@@ -11,7 +11,8 @@ O save fica numa pasta do sistema de arquivos virtual do Pyodide montada sobre
 o IndexedDB do navegador (IDBFS). `pedido` conta se algum arquivo dessa pasta
 mudou; quando mudou, o worker sincroniza com o IndexedDB.
 
-Gravar menos (D1): serializar o save de 8 MB custa ~0,17 s no navegador (~0,7 s num celular
+Save comprimido (D1b): `iniciar` liga `eng.COMPRIMIR_SAVE` (zlib nivel 1, ~1,1 MB no IndexedDB em vez de 7,8);
+LER aceita os dois formatos. Gravar menos (D1): serializar o save de 8 MB custa ~0,17 s no navegador (~0,7 s num celular
 medio), e antes cada clique que mudava algo regravava tudo. Aqui as rotas LEVES (trocar titular,
 esquema, treino, preco, mensalidade...) so marcam o save como "sujo" e a gravacao vem depois: o
 worker chama `gravar()` 4 s depois da primeira mexida, ao esconder a aba e quando outra rota
@@ -110,6 +111,7 @@ def iniciar(pasta):
     eng.SAVE = os.path.join(pasta, "brasfut_save.json")
     # a sessao guarda a base dos slots na primeira leitura: comeca do zero
     SESSAO._save_base = None
+    eng.COMPRIMIR_SAVE = True          # o save do navegador vai ao IndexedDB comprimido (D1b)
     global _salvar_original
     if not _estado["instalado"]:
         _salvar_original = eng.salvar
@@ -271,6 +273,8 @@ def medir(semanas=10, divisao="A"):
         json.dumps = dumps_antes
         with open(eng.SAVE, "rb") as f:
             bruto = f.read()
+        fora["tamanho_json"] = len(eng.descomprimir_save(bruto))
+        bruto = eng.descomprimir_save(bruto)         # o save do navegador esta comprimido: abaixo e o JSON puro
         t0 = time.perf_counter()
         json.loads(bruto)
         fora["abrir_json"] = time.perf_counter() - t0

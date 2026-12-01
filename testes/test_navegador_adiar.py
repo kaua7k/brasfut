@@ -22,6 +22,7 @@ class TestAdiarGravacao(unittest.TestCase):
     def setUpClass(cls):
         cls.hash_antes = apoio.hash_do_save_real()
         cls.save_antes, cls.base_antes, cls.pasta_antes = eng.SAVE, SESSAO._save_base, nav.PASTA
+        cls.flag_antes = eng.COMPRIMIR_SAVE
         cls.pasta = tempfile.mkdtemp(prefix="brasfut-adiar-", dir=apoio.TMP)
         nav.iniciar(cls.pasta)
         eng.rng.seed(3131)
@@ -31,6 +32,7 @@ class TestAdiarGravacao(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         eng.SAVE, SESSAO._save_base, nav.PASTA = cls.save_antes, cls.base_antes, cls.pasta_antes
+        eng.COMPRIMIR_SAVE = cls.flag_antes
         shutil.rmtree(cls.pasta, ignore_errors=True)
         assert apoio.hash_do_save_real() == cls.hash_antes, "teste mexeu no save real"
 
