@@ -418,6 +418,10 @@ def mosaico_de_competicoes(cdp, url):
     BLOCOS = ".mosaico [data-tile]"
     centro = "(()=>{const r=document.activeElement.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]})()"
     reg("Competicoes abre no mosaico de blocos", bool(abrir_tela(cdp, url, "copas")) and bool(esperar_lista(cdp, BLOCOS, 3)))
+    # B3: o bloco do meu torneio de pontos corridos traz a tabela ao meu redor (minha linha destacada)
+    mini = cdp.ev("({linhas: document.querySelectorAll('.mosaico .hub-bloco .trow').length, minha: document.querySelectorAll('.mosaico .hub-bloco .trow.eu').length})")
+    reg("mosaico: o bloco do torneio traz a mini-tabela (ate 5 linhas) com a minha linha destacada",
+        bool(mini) and mini["minha"] >= 1 and mini["linhas"] >= 3, str(mini))
     # nada ganha foco sozinho: o primeiro bloco e so a parada de Tab
     info = cdp.ev("""({ativo: !!document.activeElement.closest('.mosaico'),
         tabs: [...document.querySelectorAll('%s')].map(b=>b.tabIndex)})""" % BLOCOS)
@@ -444,18 +448,17 @@ def mosaico_de_competicoes(cdp, url):
         str(cdp.ev("(()=>{const a=document.activeElement; return a ? a.tagName+'.'+a.className+' | '+(a.textContent||'').slice(0,40) : null})()")))
     # setas em 2D, pela posicao
     x0, y0 = cdp.ev(centro)
+    cdp.ev("window.__bloco0 = document.activeElement; 0")   # a tela rola ao focar: a volta se confere pelo bloco, nao pela coordenada
     cdp.tecla("ArrowRight", "ArrowRight", 39)
     x1, y1 = cdp.ev(centro)
     reg("mosaico: seta para a direita vai para um bloco mais a direita", x1 > x0 + 4, "%s -> %s" % (x0, x1))
     cdp.tecla("ArrowLeft", "ArrowLeft", 37)
-    x2, y2 = cdp.ev(centro)
-    reg("mosaico: seta para a esquerda volta ao bloco de antes", abs(x2 - x0) < 4 and abs(y2 - y0) < 4)
+    reg("mosaico: seta para a esquerda volta ao bloco de antes", bool(cdp.ev("document.activeElement === window.__bloco0")))
     cdp.tecla("ArrowDown", "ArrowDown", 40)
-    x3, y3 = cdp.ev(centro)
-    reg("mosaico: seta para baixo vai para o bloco de baixo (nao o proximo da ordem)", y3 > y0 + 4, "%s -> %s" % (y0, y3))
+    abaixo = cdp.ev("document.activeElement.getBoundingClientRect().top > window.__bloco0.getBoundingClientRect().top + 4")
+    reg("mosaico: seta para baixo vai para o bloco de baixo (nao o proximo da ordem)", bool(abaixo))
     cdp.tecla("ArrowUp", "ArrowUp", 38)
-    x4, y4 = cdp.ev(centro)
-    reg("mosaico: seta para cima volta", abs(y4 - y0) < 4 and abs(x4 - x0) < 4)
+    reg("mosaico: seta para cima volta", bool(cdp.ev("document.activeElement === window.__bloco0")))
     # Espaco num bloco focado abre o torneio, sem avancar a semana
     s1 = quando(url)
     cdp.espaco()

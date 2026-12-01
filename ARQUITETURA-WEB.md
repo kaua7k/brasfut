@@ -960,6 +960,29 @@ cada item:
 tela ainda não os usa; `testes/test_api_redesign.py` cobre. Custo: +0,15 ms em
 `dto.painel()`, 1,2 → 1,3 ms mediana no pior caso de 3 jogos.)
 
+**Hub de Competições: `resumo` por torneio** (`GET /api/competicoes`, `lista[].resumo`).
+Só os torneios do meu clube (`meu: true`) trazem o campo, calculado por
+`competicoes._resumo(G, id)` (só leitura do `G`; não sorteia nem grava). É o que o
+bloco do hub mostra sem abrir o torneio, `null` quando não há o que mostrar
+(eliminado, campeão, ainda sem sorteio):
+
+- `{tipo: "tabela", linhas: [{pos, clube, p, j, sg, eu, zona}]}`: pontos corridos
+  (séries, ligas de fora, 1ª fase do estadual, no meu grupo se houver) e grupos de
+  copa: a minha linha com 2 acima e 2 abaixo (até 5; a janela encosta na ponta da
+  tabela). `clube` é o nome inteiro (o escudo é achado por ele).
+- `{tipo: "confronto", fase, adversario, jogo_unico, em_casa, ida, volta, agregado,
+  espera}`: mata-mata (copas, mata-mata do estadual, Copinha), o meu confronto da fase em
+  curso. `adversario` é `null` quando eu espero a fase (só `espera`); `em_casa` é
+  `null` em campo neutro; `ida`, `volta` e `agregado` são `[meus gols, gols dele]` ou
+  `null`; `espera` lista os clubes que já esperam a fase. O par vem do `cp["sorteio"]`
+  guardado (`sorteio_da_copa` pode sortear em save antigo, então não é chamada aqui).
+
+Custo (mesma carreira de teste): `competicoes._lista` de 0,44-0,74 ms para 1,02-1,21 ms;
+resposta de `/api/competicoes` +0,7 a +1,1 KB. `web/src/tipos.ts`: `ResumoTorneio`,
+`LinhaResumo`, `ItemCompeticao.resumo`. `testes/test_api_hub_resumo.py` cobre a janela
+(meio, topo, base, tabela curta), os dois tipos, o sorteio guardado, a Libertadores em grupos
+e que abrir o hub não mexe no `G`.
+
 **Painel `cansados`**: titulares do XI com físico (`cond`) abaixo de 70
 (`dto.LIMITE_CANSADO`), o mais cansado primeiro: `{id, nome, curto, iniciais,
 pos, vaga, cond}`.
