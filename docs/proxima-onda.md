@@ -168,9 +168,16 @@ amarelo).
 - **Mundo mais rico depois do patrocínio novo** (PR #13): em 12 temporadas ninguém quebra, mas os caixas sobem e depois descem devagar pela folha. Ver se a IA não passa a comprar demais.
 - **Tempo da semana**: ~0,48 s de média na semana de liga (limite 0,6 s); o pior caso já passou de 0,6 s uma vez. Qualquer competição nova precisa medir.
 - **Sócios e mensalidade (2026-11-30)** — três pontos:
-  - *Cauda acima de 10% da receita na C e na D*: as medianas ficam em 4–6%, mas poucos clubes
-    de estádio enorme passam de 10% (p90 da C ~12%, máximo ~21% antes do teto novo). Teto da
-    C em 2,5 e da D em 3,0 deve encolher; conferir com `testes/economia.py`.
+  - *Cauda acima de 10% da receita na C e na D* — **feito (E2)**: o teto novo (C 2,5 e D 3,0)
+    já valia, mas o número inicial de sócios nascia de `capacidade x sorteio`, solto da faixa
+    (estádio enorme, torcida pequena): o mundo novo abria com C p90 13,0% e máximo 22,3%, D p90 9,1%
+    e máximo 18,6% (8 seeds). Agora `novo_clube` prende os sócios iniciais no teto da base e o
+    teto da C vai a 2,3: mundo novo com C p90 9,5% e máximo 10,9%, D p90 6,6% e máximo 8,2%; em 9
+    temporadas (seeds 77 e 1127) o p90 fica abaixo de 10% em todas as séries. `testes/economia.py`
+    passou a imprimir a tabela (p50/p90/máximo por série e temporada). Save antigo não muda ao
+    reabrir (a migração só cria o que falta), mas o teto novo da C vale para o alvo semanal e para
+    a base na virada: nos saves antigos a base da C encolhe aos poucos (3% por semana) e na próxima
+    virada.
   - *Tempo da semana em máquina descarregada*: lado a lado com a `main` não há regressão
     (1,09–1,25 s contra 1,10–1,13 s numa máquina ~2× mais lenta que a da linha de base de
     0,56 s). O valor absoluto contra o limite de 0,6 s só vale medido sem carga.

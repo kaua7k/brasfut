@@ -971,6 +971,11 @@ def novo_clube(G, dados, divisao, usados):
         "socios": int(cap * rng.uniform(0.15, 0.55)),
     }
     garantir_socios(c)          # mensalidade na referencia e socios_base (so no Brasil)
+    if brasileiro(c):
+        # o numero nasce da capacidade e podia passar do teto da base (estadio enorme, torcida
+        # pequena, comum na C e na D): a serie abria com socios valendo 15-22% da receita e
+        # levava uma temporada para voltar a faixa. So clube novo: save antigo nao passa por aqui
+        c["socios"] = min(c["socios"], limites_base_socios(c)[1])
     nivel = 26 + rep * 0.58
     for pos, qtd in ELENCO_PADRAO.items():
         for _ in range(qtd):
@@ -4818,7 +4823,7 @@ SOCIOS_SAIDA_IMEDIATA = 0.5          # subiu o preco: sai na hora esta fracao do
 # base e alvo, em multiplos de demanda_torcida(c). A base fica em [piso, teto];
 # o alvo (com preco e momento) em [ALVO_PISO x piso, ALVO_TETO x teto]
 SOCIOS_PISO = {"A": 0.25, "B": 0.25, "C": 0.35, "D": 0.50}
-SOCIOS_TETO = {"A": 1.1, "B": 1.5, "C": 2.5, "D": 3.0}
+SOCIOS_TETO = {"A": 1.1, "B": 1.5, "C": 2.3, "D": 3.0}
 SOCIOS_ALVO_PISO, SOCIOS_ALVO_TETO = 0.8, 1.2
 # a base anda na virada: as fracoes do ano SOMAM, com teto de +20% no ano
 SOCIOS_EVENTO = {"estadual": 0.04,   # estadual, regional e supercopa
