@@ -1,0 +1,14 @@
+[
+  {"nome": "Verdao Paulista", "sigla": "VPA", "cor1": "#0a7d3a", "cor2": "#ffffff", "padrao": "horizontal", "forma": 0},
+  {"nome": "Mengo Carioca", "sigla": "MCA", "cor1": "#c8102e", "cor2": "#111111", "padrao": "horizontal", "forma": 2},
+  {"nome": "Timao Paulista", "sigla": "TPA", "cor1": "#f4f4f4", "cor2": "#111111", "padrao": "liso", "forma": 1},
+  {"nome": "Tricolor Gaucho", "sigla": "TGA", "cor1": "#1d6fc0", "cor2": "#111111", "padrao": "vertical", "forma": 0},
+  {"nome": "Galo Mineiro", "sigla": "GMI", "cor1": "#111111", "cor2": "#ffffff", "padrao": "vertical", "forma": 2},
+  {"nome": "Raposa Mineira", "sigla": "RMI", "cor1": "#1e4fa3", "cor2": "#ffffff", "padrao": "diagonal", "forma": 1},
+  {"nome": "Leao Pernambucano", "sigla": "LPE", "cor1": "#b3121f", "cor2": "#f4f4f4", "padrao": "metade", "forma": 0},
+  {"nome": "Peixe Santista", "sigla": "PSA", "cor1": "#f4f4f4", "cor2": "#111111", "padrao": "liso", "forma": 2},
+  {"nome": "Furacao Paranaense", "sigla": "FPR", "cor1": "#b3121f", "cor2": "#111111", "padrao": "horizontal", "forma": 1},
+  {"nome": "Bahia Azul", "sigla": "BAZ", "cor1": "#1d6fc0", "cor2": "#b3121f", "padrao": "metade", "forma": 0},
+  {"nome": "Fortaleza Cearense", "sigla": "FCE", "cor1": "#1d6fc0", "cor2": "#b3121f", "padrao": "vertical", "forma": 2},
+  {"nome": "Goias Esmeralda", "sigla": "GES", "cor1": "#0a7d3a", "cor2": "#f4f4f4", "padrao": "diagonal", "forma": 1}
+]

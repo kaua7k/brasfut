@@ -12,12 +12,15 @@ import { plural } from '../formato'
 import { LegendaZonas, MarcaZona } from '../componentes/Zona'
 import { EscudoRival, iconeDeEstado } from '../icones'
 import { Escudo } from '../componentes/Escudo'
+import { CartaFut } from '../componentes/CartaFut'
+import { Chip, Pele } from '../componentes/Competicao'
 import type {
   AvisoContratos,
   Confianca,
   DadosPainel,
   Destaque,
   Escalacao,
+  JogoDaSemana,
   Manchete,
   Noticia,
   Objetivo,
@@ -101,7 +104,7 @@ export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoR
         ) : (
           <FaixaResultados resultados={dados.resultados} />
         )}
-        <CardProximo proximo={dados.proximo} meuClube={dados.cabecalho.clube} />
+        <CardProximo proximo={dados.proximo} meuClube={dados.cabecalho.clube} jogo={dados.jogos_semana[0] ?? null} />
         <CardEscalacao
           escalacao={dados.escalacao}
           aoDefinirAuto={aoDefinirAuto}
@@ -112,7 +115,7 @@ export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoR
       <div className="coluna">
         <CardObjetivo objetivo={dados.objetivo} />
         <CardTabela tabela={dados.tabela} />
-        <CardDestaques destaques={dados.destaques} />
+        <CardDestaques destaques={dados.destaques} meuClube={dados.cabecalho.clube} />
         <CardNoticias noticias={dados.noticias} />
         <CardMundo mundo={dados.mundo} aoIr={aoIr} />
       </div>
@@ -246,6 +249,7 @@ function FaixaResultados({ resultados }: { resultados: Resultados }) {
                 {p.eu} x {p.ele}
               </span>
               <span>
+                <span className="placar-comp"><Chip chave={p.competicao_chave} /></span>
                 <span className="placar-adv">{p.adversario}</span>
                 <br />
                 <span className="placar-onde">{p.em_casa ? 'em casa' : 'fora'}</span>
@@ -289,15 +293,29 @@ function FaixaResultados({ resultados }: { resultados: Resultados }) {
 }
 
 // --------------------------------------------------------------- proximo jogo
-function CardProximo({ proximo, meuClube }: { proximo: Proximo; meuClube: string }) {
+const PERNA: Record<string, string> = { ida: 'Ida', volta: 'Volta', unica: 'Jogo único' }
+
+function CardProximo({ proximo, meuClube, jogo }: { proximo: Proximo; meuClube: string; jogo: JogoDaSemana | null }) {
   const temAdversario = proximo.tipo === 'jogo'
   return (
-    <section className="painel folgado">
+    <section className={jogo ? 'painel corte' : 'painel folgado'}>
+      {jogo && (
+        <Pele
+          chave={jogo.competicao_chave}
+          titulo={jogo.competicao_chave === 'outra' ? jogo.competicao : undefined}
+          subtitulo={jogo.fase ?? undefined}
+        >
+          {jogo.perna && <span className="pele-nota">{PERNA[jogo.perna]}</span>}
+        </Pele>
+      )}
+      <div className={jogo ? 'proximo-corpo' : undefined}>
       <div className="painel-cab mb-3">
         <span className="painel-titulo">Proximo jogo</span>
-        <span className="txt-mini negrito txt-acao">
-          {proximo.legenda}
-        </span>
+        {!jogo && (
+          <span className="txt-mini negrito txt-acao">
+            {proximo.legenda}
+          </span>
+        )}
       </div>
 
       <div className="confronto">
@@ -354,6 +372,7 @@ function CardProximo({ proximo, meuClube }: { proximo: Proximo; meuClube: string
           meu={proximo.defesa.meu}
           dele={proximo.defesa.dele}
         />
+      </div>
       </div>
     </section>
   )
@@ -576,17 +595,25 @@ function CardTabela({ tabela }: { tabela: Tabela }) {
 }
 
 // ------------------------------------------------------------------ destaques
-function CardDestaques({ destaques }: { destaques: Destaque[] }) {
+function CardDestaques({ destaques, meuClube }: { destaques: Destaque[]; meuClube: string }) {
   return (
     <section className="painel enxuto">
       <div className="painel-titulo mb-3">Destaques do elenco</div>
-      <div className="destaques">
+      <div className="destaques-cartas">
         {destaques.map((d) => (
-          <div className="destaque" key={d.id}>
-            <div className="avatar">{d.iniciais}</div>
-            <div className="nome" title={d.nome}>{d.nome}</div>
-            <div className="linha2">{d.pos} · overall {d.ovr}</div>
-            <div className="linha2">{plural(d.g, 'gol')} · {d.a} assist.</div>
+          <div className="destaque-carta" key={d.id}>
+            <CartaFut
+              tamanho="media"
+              nome={d.nome}
+              overall={d.ovr}
+              posicao={d.pos}
+              idade={d.idade}
+              pais={d.pais}
+              potencial={d.teto}
+              fisico={d.cond}
+              clube={meuClube}
+            />
+            <div className="destaque-linha">{plural(d.g, 'gol')} · {d.a} assist.</div>
           </div>
         ))}
       </div>
@@ -612,7 +639,10 @@ function CardNoticias({ noticias }: { noticias: Noticia[] }) {
               <i className="bolinha" />
               <div>
                 <div className="texto">{n.texto}</div>
-                <div className="quando">{n.quando}</div>
+                <div className="quando">
+                  {n.competicao_chave && <Chip chave={n.competicao_chave} />}
+                  {n.quando}
+                </div>
               </div>
             </div>
           ))
@@ -645,7 +675,10 @@ export function FeedMundo({ mundo, vazio }: { mundo: Manchete[]; vazio: string }
       {mundo.map((m, i) => (
         <li key={i} className={`manchete ${m.tipo}`}>
           <span className="manchete-rotulo">{m.rotulo}</span>
-          <span className="manchete-texto">{m.texto}</span>
+          <span className="manchete-texto">
+            {m.texto}
+            {m.competicao_chave && <Chip chave={m.competicao_chave} />}
+          </span>
           <span className="quando">{m.quando}</span>
         </li>
       ))}

@@ -22,6 +22,12 @@ function inscrever(f: () => void) {
   return () => ouvintes.delete(f)
 }
 
+/** Os dados de um clube pelo nome, ja assinando o mapa (o Avatar pega a cor da camisa daqui). */
+export function useEscudo(nome?: string): DadosEscudo | undefined {
+  const atual = useSyncExternalStore(inscrever, () => mapa)
+  return nome ? atual.get(nome) : undefined
+}
+
 const FORMAS = [
   'M20 1.5 L38 6.5 V22 C38 35 30 43 20 46.5 C10 43 2 35 2 22 V6.5 Z',
   'M20 4 A19 19 0 1 1 19.99 4 Z',

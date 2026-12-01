@@ -6,6 +6,7 @@
 import { Escudo } from '../componentes/Escudo'
 import { agrupar } from '../formato'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
+import { Pele, infoDaCompeticao, nomeParaPele } from '../componentes/Competicao'
 import { Grade, type Coluna } from '../componentes/Grade'
 import { LegendaZonas, MarcaZona } from '../componentes/Zona'
 import type { LinhaClassificacao, TelaTabela } from '../tipos'
@@ -56,6 +57,8 @@ const COLUNAS: Coluna<LinhaClassificacao>[] = [
 ]
 
 export function Classificacao({ tela, aoTrocarTorneio, ocupado }: Props) {
+  const torneio = tela.torneios.find((t) => t.id === tela.alvo)?.nome
+  const nomeTorneio = nomeParaPele(tela.competicao_chave, torneio) ?? infoDaCompeticao(tela.competicao_chave).nome
   return (
     <div className="tela">
       <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo}>
@@ -87,7 +90,7 @@ export function Classificacao({ tela, aoTrocarTorneio, ocupado }: Props) {
         <div className="competicao-tabelas">
           {tela.grupos.map((g) => (
             <section className="painel corte" key={g.nome}>
-              <div className="painel-titulo cab-tabela">{g.nome}</div>
+              <Pele chave={tela.competicao_chave} titulo={g.nome} subtitulo={nomeTorneio} />
               <Grade
                 colunas={COLUNAS}
                 itens={g.linhas}
@@ -100,6 +103,7 @@ export function Classificacao({ tela, aoTrocarTorneio, ocupado }: Props) {
         </div>
       ) : (
         <section className="painel corte">
+          <Pele chave={tela.competicao_chave} titulo={nomeParaPele(tela.competicao_chave, torneio)} />
           <Grade
             colunas={COLUNAS}
             itens={tela.linhas}

@@ -238,6 +238,13 @@ export interface Destaque {
   ovr: number
   g: number
   a: number
+  /** o que a carta FUT mostra */
+  idade: number
+  /** selecao, codigo de tres letras ("BRA") */
+  pais: string
+  /** leitura do olheiro ("74-80") */
+  teto: string
+  cond: number
 }
 
 export interface Placar extends DeCompeticao {
@@ -998,6 +1005,12 @@ export interface FichaJogador {
   pos: string
   posicao_nome: string
   idade: number
+  /** selecao, codigo de tres letras ("BRA") */
+  pais: string
+  /** leitura do olheiro ("74-80"), a mesma das listas */
+  teto: string
+  /** condicao fisica de 0 a 100 */
+  cond: number
   clube: string
   ovr: number
   papel: string

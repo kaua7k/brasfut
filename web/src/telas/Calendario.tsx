@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, type Ref } from 'react'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
+import { Chip } from '../componentes/Competicao'
 import type { JogoCalendario, SemanaCalendario, TelaCalendario } from '../tipos'
 
 const SEMANAS_POR_MES = 4
@@ -32,12 +33,11 @@ function emMeses(semanas: SemanaCalendario[]): SemanaCalendario[][] {
 }
 
 function Jogo({ jogo }: { jogo: JogoCalendario }) {
-  const comp = jogo.detalhe ? `${jogo.competicao} . ${jogo.detalhe}` : jogo.competicao
+  const comp = jogo.detalhe ? `${jogo.competicao} · ${jogo.detalhe}` : jogo.competicao
   return (
     <li className="cal-jogo">
       <div className="cal-comp" title={comp}>
-        {jogo.competicao}
-        {jogo.detalhe && <span className="cal-detalhe"> · {jogo.detalhe}</span>}
+        <Chip chave={jogo.competicao_chave} rotulo={comp} />
       </div>
       <div className="cal-linha-adv">
         <span className="cal-adv" title={jogo.adversario ?? undefined}>

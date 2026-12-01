@@ -562,7 +562,10 @@ def _destaques(G, quantos=3):
         melhores = sorted([G["jogadores"][p] for p in c["elenco"]],
                           key=lambda x: -x["ovr"])[:quantos]
     return [{"id": j["id"], "nome": _corta(j["nome"], 18), "iniciais": _iniciais(j["nome"]),
-             "pos": j["pos"], "ovr": j["ovr"], "g": j["g"], "a": j["a"]}
+             "pos": j["pos"], "ovr": j["ovr"], "g": j["g"], "a": j["a"],
+             # o que a carta FUT mostra: idade, selecao, leitura do olheiro, fisico
+             "idade": j["idade"], "pais": eng.nacionalidade_de(G, j),
+             "teto": eng.scout(G, j), "cond": int(j["cond"])}
             for j in melhores]
 
 
@@ -2419,6 +2422,8 @@ def ficha(pid):
         "clube": clube["nome"] if clube else "sem clube",
         "ovr": j["ovr"], "papel": papel,
         "olheiro": _limpo(eng.rotulo_scout(G, j)),
+        # a carta FUT: selecao (codigo de tres letras), leitura do olheiro e fisico
+        "pais": eng.nacionalidade_de(G, j), "teto": eng.scout(G, j), "cond": int(j["cond"]),
         "notas": notas,
         "situacao": _limpo(eng.situacao(G, j)),
         "barras": [

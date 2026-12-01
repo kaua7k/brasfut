@@ -203,9 +203,106 @@
   --comp-estadual-rs: #14532d;
   --comp-estadual-rs-2: #facc15;
   --comp-estadual-linha: #3b6fd8;  /* borda da faixa "Estaduais" no Kit */
+  /* copas regionais (chaves copa-do-nordeste, copa-verde e regional) */
+  --comp-copa-do-nordeste: #f97316;
+  --comp-copa-do-nordeste-fundo: #0c1f45;
+  --comp-copa-do-nordeste-fundo-2: #102a5c;
+  --comp-copa-verde: #d1fae5;
+  --comp-copa-verde-fundo: #0f3d22;
+  --comp-copa-verde-fundo-2: #14502c;
+  --comp-regional: #9fb3c8;
+  --comp-regional-fundo: #172131;
+  --comp-regional-fundo-2: #1d2a3d;
   /* competicao em que o meu clube nao joga: neutro */
   --comp-neutro: #8593a6;
   --comp-neutro-fundo: #1c222b;
+  /* faixa dos estaduais (padrao do Kit) e emblema de estado sem cor propria */
+  --comp-estadual-fundo: #0f1d4a;
+  --comp-estadual-fundo-2: #132458;
+  /* estaduais sem cor de bandeira no Kit (os 23 que faltavam): -<uf> e o
+     fundo escuro do emblema (texto branco >= 4.5:1) e -<uf>-2 o acento da borda
+     (>= 3:1 sobre o fundo). Leitura das bandeiras: ajuste so aqui. */
+  --comp-estadual-ac: #166534;
+  --comp-estadual-ac-2: #facc15;
+  --comp-estadual-al: #991b1b;
+  --comp-estadual-al-2: #f8fafc;
+  --comp-estadual-am: #991b1b;
+  --comp-estadual-am-2: #60a5fa;
+  --comp-estadual-ap: #1e40af;
+  --comp-estadual-ap-2: #facc15;
+  --comp-estadual-ba: #1e40af;
+  --comp-estadual-ba-2: #ef4444;
+  --comp-estadual-ce: #166534;
+  --comp-estadual-ce-2: #f8fafc;
+  --comp-estadual-df: #1e40af;
+  --comp-estadual-df-2: #22c55e;
+  --comp-estadual-es: #0369a1;
+  --comp-estadual-es-2: #f472b6;
+  --comp-estadual-go: #166534;
+  --comp-estadual-go-2: #facc15;
+  --comp-estadual-ma: #991b1b;
+  --comp-estadual-ma-2: #facc15;
+  --comp-estadual-ms: #166534;
+  --comp-estadual-ms-2: #38bdf8;
+  --comp-estadual-mt: #172554;
+  --comp-estadual-mt-2: #facc15;
+  --comp-estadual-pa: #991b1b;
+  --comp-estadual-pa-2: #60a5fa;
+  --comp-estadual-pb: #171717;
+  --comp-estadual-pb-2: #ef4444;
+  --comp-estadual-pe: #1e40af;
+  --comp-estadual-pe-2: #f8fafc;
+  --comp-estadual-pi: #0369a1;
+  --comp-estadual-pi-2: #facc15;
+  --comp-estadual-pr: #166534;
+  --comp-estadual-pr-2: #60a5fa;
+  --comp-estadual-rn: #991b1b;
+  --comp-estadual-rn-2: #22c55e;
+  --comp-estadual-ro: #1e40af;
+  --comp-estadual-ro-2: #facc15;
+  --comp-estadual-rr: #0369a1;
+  --comp-estadual-rr-2: #facc15;
+  --comp-estadual-sc: #991b1b;
+  --comp-estadual-sc-2: #f8fafc;
+  --comp-estadual-se: #166534;
+  --comp-estadual-se-2: #38bdf8;
+  --comp-estadual-to: #1e40af;
+  --comp-estadual-to-2: #22c55e;
+
+  /* pecas da fase 2: carta FUT e avatar (estilo/pecas.css). Cada faixa da
+     carta tem tres tons de gradiente, a borda clara e o texto escuro; todos
+     os pares tom/texto passam de 4.5:1 (o pior, o bronze, tem 5.1:1). */
+  --carta-ouro-1: #f6e08f;
+  --carta-ouro-2: #e2b64a;
+  --carta-ouro-3: #b8862b;
+  --carta-ouro-borda: #fff3c4;
+  --carta-ouro-txt: #1a1305;
+  --carta-prata-1: #eef1f6;
+  --carta-prata-2: #c4ccd8;
+  --carta-prata-3: #96a2b3;
+  --carta-prata-borda: #ffffff;
+  --carta-prata-txt: #11151b;
+  --carta-bronze-1: #edc79e;
+  --carta-bronze-2: #cf9460;
+  --carta-bronze-3: #b8793f;
+  --carta-bronze-borda: #f7dcbc;
+  --carta-bronze-txt: #20110a;
+  --carta-linha: rgba(0, 0, 0, 0.28);      /* divisores dentro da carta */
+  --carta-brilho: rgba(255, 255, 255, 0.22); /* faixa diagonal estatica */
+  --av-fundo: #2b3340;
+  --av-olho: #1a1410;
+  --av-pele-1: #f2c9a5;
+  --av-pele-2: #e0a87c;
+  --av-pele-3: #c68642;
+  --av-pele-4: #a86a3c;
+  --av-pele-5: #7a4a2a;
+  --av-pele-6: #4f3020;
+  --av-cabelo-1: #1a1410;
+  --av-cabelo-2: #3b2414;
+  --av-cabelo-3: #6b4423;
+  --av-cabelo-4: #b5852e;
+  --av-cabelo-5: #d9b25c;
+  --av-cabelo-6: #8a3b1c;
 
   /* casca do redesign FIFA 17 (fase 1): abas, cabecalho e barra do pe. Medidas
      de docs/design/redesign-fifa17/Central-Jogo-SerieA.html (desktop) e
@@ -678,36 +775,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 .tablerow.baixa .marcador { background: var(--critico); }
 .tablerow.eu .marcador { background: var(--acao); }
 
-/* ----------------------------------------------------------------- destaques */
-.destaques { display: flex; gap: 12px; }
-
-.destaque {
-  flex: 1;
-  background: var(--painel-alto);
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio-m);
-  padding: 12px;
-  text-align: center;
-  min-width: 0;
-}
-
-.destaque .avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--poco);
-  margin: 0 auto 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--titulo);
-  font-weight: 700;
-  color: var(--conquista);
-}
-
-.destaque .nome { font-size: var(--fs-p); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.destaque .linha2 { font-size: var(--fs-mini); color: var(--fraco); margin-top: 2px; }
-
 /* ------------------------------------------------------------------ noticias */
 .noticias { min-height: 90px; }
 .noticia { display: flex; gap: 12px; padding: 11px 18px; border-bottom: 1px solid var(--divisor); }
@@ -1019,22 +1086,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 
 /* ------------------------------------------------------------------- ficha */
 .ficha-topo { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
-
-.ficha-ovr {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--raio-m);
-  background: var(--poco);
-  border: 2px solid var(--conquista);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--titulo);
-  font-size: var(--fs-gg);
-  font-weight: 700;
-  color: var(--conquista);
-  flex: none;
-}
 
 .ficha-notas { list-style: none; padding: 0; margin: 0 0 14px; }
 .ficha-notas li {

@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
+import { Chip } from '../componentes/Competicao'
 import type { TelaNoticias } from '../tipos'
 import { FeedMundo } from './Painel'
 
@@ -47,7 +48,10 @@ export function Noticias({ tela }: { tela: TelaNoticias }) {
             return (
               <div className={`noticia-simples not-${l.tipo}`} key={i}>
                 <span className="not-rotulo">{l.rotulo}</span>
-                <span className="not-texto">{l.corpo}</span>
+                <span className="not-texto">
+                  {l.corpo}
+                  {n.competicao_chave && <Chip chave={n.competicao_chave} />}
+                </span>
                 {l.temp && <span className="not-temp">{l.temp}</span>}
               </div>
             )
