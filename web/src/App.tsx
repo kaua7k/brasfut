@@ -7,7 +7,6 @@
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { api, ErroDaApi, ouvirFalhaAoSalvar } from './api'
-import { baixarSave, lerSave } from './arquivoSave'
 import { MODO_NAVEGADOR } from './modo'
 import { BarraTopo } from './componentes/BarraTopo'
 import { Confirmacao } from './componentes/Confirmacao'
@@ -754,7 +753,8 @@ export function App() {
   const exportarSave = (slot?: number) =>
     comErro(async () => {
       const r = await api.exportarSave(slot)
-      baixarSave(r)
+      // o helper de arquivo sai do pacote de entrada: so carrega quando alguem exporta ou importa
+      ;(await import('./arquivoSave')).baixarSave(r)
       setRecado(`Save exportado: ${r.arquivo}`)
     })
 
@@ -772,7 +772,7 @@ export function App() {
   // pelo menu do jogo: o arquivo troca a carreira aberta, depois de a tela perguntar
   const importarSave = (arquivo: File) =>
     comErro(async () => {
-      const dados = await lerSave(arquivo)
+      const dados = await (await import('./arquivoSave')).lerSave(arquivo)
       const r = await api.importarSave(dados)
       if (!r.confirmar) return
       setPergunta({

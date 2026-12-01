@@ -967,6 +967,28 @@ pos, vaga, cond}`.
 Desempenho: a montagem do Painel ficou dentro do ruído (média de ~4 ms em 30
 semanas de uma carreira de teste, antes e depois).
 
+## Save em arquivo: levar a carreira entre aparelhos (D6)
+
+Duas rotas, iguais no servidor e no navegador (Pyodide): só mexem em arquivos da
+pasta do save, e o worker sincroniza o IndexedDB quando algum muda (`gravou`).
+
+- `POST /api/save/exportar` `{slot?}` → `{arquivo, dados, bytes, resumo}`. `dados` é o
+  JSON do save em **gzip, em base64**; `arquivo` é `brasfut-<clube>-t<ano>-s<semana>.json.gz`.
+  O slot aberto é gravado antes. A tela baixa o arquivo (`web/src/arquivoSave.ts`).
+- `POST /api/save/importar` `{dados, slot?, confirmar?}`. `dados` é o arquivo exportado **ou o
+  JSON puro do save** (o `brasfut_save.json` de um PC serve) em base64. Sem `confirmar` só
+  confere e devolve `{confirmar: {titulo, texto, perigo}, novo, atual}`; com `confirmar` grava
+  no slot (padrão: o atual) e, se é a carreira aberta, a recarrega (resposta no formato de
+  `/api/abrir`). Qualquer coisa que não seja save do BRASFUT é recusada (400) antes de gravar:
+  `eng.save_de_bytes` confere as chaves do save, converte as chaves e roda `migrar` (a mesma
+  migração de save antigo do `carregar`); limite de 64 MB decodificado.
+
+Telas: na Abertura, `Exportar` em cada slot cheio e a seção "Levar o save para outro
+aparelho" (escolhe o slot e o arquivo); no jogo, `Exportar save` e `Importar save…` no menu de
+três pontos (a tela pergunta antes de substituir a carreira aberta). Zero CSS novo.
+`testes/test_api_save_arquivo.py` cobre ida e volta, JSON puro, migração e arquivos inválidos;
+o roteiro `interacao_casca` (`save_em_arquivo`) cobre o menu e a Abertura.
+
 ## Receita para migrar a próxima tela
 
 Exemplo com `tela_elenco` (brasfut_app.py:1744):

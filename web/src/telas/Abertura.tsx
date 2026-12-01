@@ -362,7 +362,7 @@ function ImportarSave({ slots, aoImportar }: { slots: SlotSave[]; aoImportar: Pr
             </option>
           ))}
         </select>
-        <button type="button" className="ab-bt ab-bt-primario pequeno" disabled={lendo} onClick={() => arquivo.current?.click()}>
+        <button type="button" className="ab-link" disabled={lendo} onClick={() => arquivo.current?.click()}>
           {lendo ? 'Lendo…' : 'Importar de um arquivo'}
         </button>
         <input
