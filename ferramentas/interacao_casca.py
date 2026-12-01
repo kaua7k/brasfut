@@ -481,6 +481,79 @@ def fechar_dialogos(cdp):
         time.sleep(0.5)
 
 
+def save_em_arquivo(cdp, url):
+    """D6: 'Exportar save' e 'Importar save' no menu do jogo. O seletor de arquivo do navegador nao se
+    dirige pelo teclado: o arquivo e posto no <input type=file> escondido (DataTransfer), como o
+    usuario poria. Valido: abre a pergunta de substituir (e Cancelar nao muda nada); invalido: a tela
+    recusa com o erro do servidor, sem pergunta e sem gravar."""
+    abrir_tela(cdp, url, "painel")
+    botao = "header.topo .menu-jogo > button"
+    cdp.ev("document.querySelector('%s').focus()" % botao)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("!!document.querySelector('[role=menu]')", 8)
+    itens = cdp.ev("[...document.querySelectorAll('[role=menu] [role^=menuitem]')].map(i=>i.textContent.trim())")
+    reg("menu: tem 'Exportar save' e 'Importar save' (itens do menu do jogo)",
+        any(i.startswith("Exportar save") for i in itens) and any(i.startswith("Importar save") for i in itens), str(itens))
+    cdp.tecla("Escape", "Escape", 27)
+    s0 = quando(url)
+    # o arquivo exportado pelo servidor, como o botao Exportar o baixaria
+    colocar = """(async (conteudo, onde) => {
+        const r = await fetch('/api/save/exportar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+        const j = await r.json();
+        const bin = atob(j.dados); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+        const f = conteudo === 'valido' ? new File([b], j.arquivo) : new File(['isto nao e um save'], 'lixo.json');
+        const dt = new DataTransfer(); dt.items.add(f);
+        const el = document.querySelector(onde === 'ab' ? '.ab-grupo input[type=file]' : '.menu-jogo input[type=file]'); el.files = dt.files;
+        el.dispatchEvent(new Event('change', {bubbles: true})); return j.arquivo})"""
+    cdp.ev("%s('valido').then(a => { window.__arq = a })" % colocar)
+    abriu = cdp.esperar("!!document.querySelector('.fundo-modal .modal')", 20)
+    texto = cdp.ev("document.querySelector('.fundo-modal .modal')?.textContent || ''")
+    reg("menu: importar um arquivo valido pergunta antes de substituir a carreira (e diz o que traz e o que perde)",
+        bool(abriu) and "Substituir a carreira do slot" in texto and "sera substituido" in texto, texto[:200])
+    clicar(cdp, ".fundo-modal .modal-acoes .bt-fantasma")
+    cdp.esperar("!document.querySelector('.fundo-modal')", 8)
+    reg("menu: Cancelar fecha a pergunta e a semana nao muda", quando(url) == s0, quando(url))
+    # arquivo que nao e save do BRASFUT: recusado, sem pergunta
+    cdp.ev("%s('lixo')" % colocar)
+    recusou = cdp.esperar("!!document.querySelector('.recado-app.erro') && document.querySelector('.recado-app.erro').textContent.includes('nao e um save')", 15)
+    reg("menu: arquivo que nao e save do BRASFUT e recusado com a mensagem do servidor, sem pergunta",
+        bool(recusou) and not cdp.ev("!!document.querySelector('.fundo-modal')"),
+        cdp.ev("document.querySelector('.recado-app')?.textContent || ''"))
+
+    # na Abertura: Exportar no slot cheio e Importar para um slot livre; depois volta a carreira
+    cdp.ev("""(()=>{const b=document.querySelector('header.topo .menu-jogo > button'); b.focus(); b.click()})()""")
+    cdp.esperar("!!document.querySelector('[role=menu]')", 8)
+    cdp.ev("""[...document.querySelectorAll('[role=menu] [role^=menuitem]')].find(i=>i.textContent.trim().startsWith('Menu principal')).click()""")
+    cdp.esperar("!!document.querySelector('.ab-janela')", 15)
+    cdp.ev("document.querySelector('.ab-janela .ab-bt-primario').click()")
+    cdp.esperar("!!document.querySelector('.ab-slots')", 10)
+    exportar = cdp.ev("[...document.querySelectorAll('.ab-slot:not(.vazio) .ab-link')].filter(b=>b.textContent.trim()==='Exportar').length")
+    reg("Abertura: o slot cheio tem 'Exportar' e ha a secao de importar", exportar == 1 and bool(cdp.ev("!!document.querySelector('.ab-grupo input[type=file]')")), "exportar=%s" % exportar)
+    time.sleep(1.0)
+    foto(cdp, "abertura-slots-1280")
+    # no celular a secao de importar e os botoes cabem na largura
+    cdp.viewport(390, 844, True)
+    time.sleep(0.6)
+    foto(cdp, "abertura-slots-390")
+    estouro = cdp.ev("Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth")
+    reg("Abertura em 390 px: Exportar e Importar sem rolagem horizontal", estouro <= 0, str(estouro))
+    cdp.viewport(1280, 720, False)
+    time.sleep(0.4)
+    cdp.ev("%s('valido', 'ab')" % colocar)
+    pergunta = cdp.esperar("!!document.querySelector('.ab-grupo [role=alert]')", 20)
+    txt = cdp.ev("document.querySelector('.ab-grupo [role=alert]')?.textContent || ''")
+    reg("Abertura: importar para o slot livre pergunta, sem apagar nada (Importar para o slot 2?)",
+        bool(pergunta) and "Importar para o slot 2?" in txt, txt[:160])
+    cdp.ev("""[...document.querySelectorAll('.ab-grupo [role=alert] button')].find(b=>b.textContent.trim()==='Importar').click()""")
+    cheios = cdp.esperar("document.querySelectorAll('.ab-slot:not(.vazio)').length === 2", 20)
+    reg("Abertura: confirmado, o save aparece no slot 2 (dois slots cheios)", bool(cheios),
+        str(cdp.ev("document.querySelectorAll('.ab-slot:not(.vazio)').length")))
+    # limpa o slot 2 e reabre a carreira do slot 1 para as proximas secoes
+    cdp.ev("fetch('/api/slot/apagar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{\"slot\": 2}'})")
+    cdp.ev("""[...document.querySelectorAll('.ab-slot:not(.vazio) .ab-bt-primario')][0].click()""")
+    cdp.esperar("!!document.querySelector('header.topo')", 20)
+
+
 def menu_de_tres_pontos(cdp, url):
     abrir_tela(cdp, url, "painel")
     botao = "header.topo .menu-jogo > button"
@@ -495,8 +568,8 @@ def menu_de_tres_pontos(cdp, url):
         return {haspopup:b.getAttribute('aria-haspopup'), expandido:b.getAttribute('aria-expanded'),
                 itens:[...document.querySelectorAll('[role=menu] [role^=menuitem]')].map(i=>i.textContent.trim()),
                 foco:a.getAttribute('role'), focoTexto:a.textContent.trim()}})()""" % botao)
-    reg("menu: aria-haspopup=menu, aria-expanded=true, 4 itens e o foco entra no primeiro",
-        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 4
+    reg("menu: aria-haspopup=menu, aria-expanded=true, 6 itens e o foco entra no primeiro",
+        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 6
         and info["foco"] == "menuitem" and info["focoTexto"] == info["itens"][0],
         json.dumps(info, ensure_ascii=True))
     texto = "document.activeElement.textContent.trim()"
@@ -1063,7 +1136,7 @@ def main(args):
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas
-            for parte in (teclado_abas, teclado_campos, menu_de_tres_pontos, pular_para_o_conteudo, teclado_espaco, teclado_clique):
+            for parte in (teclado_abas, teclado_campos, menu_de_tres_pontos, save_em_arquivo, pular_para_o_conteudo, teclado_espaco, teclado_clique):
                 com_navegador(parte, url)
     finally:
         servidor.terminate()

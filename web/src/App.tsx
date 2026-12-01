@@ -74,6 +74,7 @@ import type {
   TelaTabela,
   TelaTreino,
   TipoMesa,
+  RespostaImportar,
 } from './tipos'
 
 /** O conteudo da area principal. Cada tela traz o seu proprio cabecalho. */
@@ -748,6 +749,51 @@ export function App() {
       }
     })
 
+  // levar a carreira entre aparelhos: o save vira arquivo (gzip) e o arquivo vira save (D6)
+  const exportarSave = (slot?: number) =>
+    comErro(async () => {
+      const r = await api.exportarSave(slot)
+      // o helper de arquivo sai do pacote de entrada: so carrega quando alguem exporta ou importa
+      ;(await import('./arquivoSave')).baixarSave(r)
+      setRecado(`Save exportado: ${r.arquivo}`)
+    })
+
+  /** Confere (ou, com `confirmar`, grava) o arquivo num slot; null se o servidor recusou (o erro ja esta na tela). */
+  const importarArquivo = async (dados: string, slot: number | undefined, confirmar: boolean) => {
+    const achado: { r: RespostaImportar | null } = { r: null }
+    await comErro(async () => {
+      const r = await api.importarSave(dados, { slot, confirmar })
+      if (r.slots) setSlots(r.slots)
+      achado.r = r
+    })
+    return achado.r
+  }
+
+  // pelo menu do jogo: o arquivo troca a carreira aberta, depois de a tela perguntar
+  const importarSave = (arquivo: File) =>
+    comErro(async () => {
+      const dados = await (await import('./arquivoSave')).lerSave(arquivo)
+      const r = await api.importarSave(dados)
+      if (!r.confirmar) return
+      setPergunta({
+        confirmar: r.confirmar,
+        aoConfirmar: () =>
+          comErro(async () => {
+            setPergunta(null)
+            setOcupado(true)
+            try {
+              const feito = await api.importarSave(dados, { confirmar: true })
+              if (feito.slots) setSlots(feito.slots)
+              setPendencia(feito.pendencia ?? null)
+              setRecado('Save importado: esta carreira agora e a do arquivo.')
+            } finally {
+              setOcupado(false)
+            }
+            await irPara('painel')
+          }),
+      })
+    })
+
   const abrirFicha = (id: number) =>
     comErro(async () => {
       setFicha((await api.ficha(id)).ficha)
@@ -825,6 +871,8 @@ export function App() {
           aoAbrir={abrir}
           aoCriar={criar}
           aoApagar={apagarSlot}
+          aoExportar={exportarSave}
+          aoImportar={importarArquivo}
           aoEscolher={escolherClube}
           aoConfig={gravarConfig}
         />
@@ -861,6 +909,8 @@ export function App() {
           salvando={salvando}
           momentos={config?.momentos ?? true}
           aoMomentos={(ligado) => gravarConfig({ momentos: ligado })}
+          aoExportar={() => exportarSave()}
+          aoImportar={importarSave}
         />
         <AbasTopo
           menu={cabecalho.menu}

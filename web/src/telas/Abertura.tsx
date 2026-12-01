@@ -14,8 +14,9 @@
 
 import { Escudo } from '../componentes/Escudo'
 import { porque, AGUARDE } from '../motivo'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api } from '../api'
+import { lerSave } from '../arquivoSave'
 import { MarcaBrasfut } from '../icones'
 import { MODO_NAVEGADOR } from '../modo'
 import type { Medicao } from '../motor/protocolo'
@@ -26,6 +27,7 @@ import type {
   NivelCaos,
   OpcaoDificuldade,
   OpcoesCarreira,
+  RespostaImportar,
   SituacaoJogo,
   SlotSave,
 } from '../tipos'
@@ -41,6 +43,10 @@ interface Props {
   aoAbrir: (slot: number) => void
   aoCriar: (nome: string, opcoes: OpcoesCarreira, slot: number) => void
   aoApagar: (slot: number) => void
+  /** baixa o save do slot como arquivo */
+  aoExportar: (slot: number) => void
+  /** confere (ou grava, com `confirmar`) um arquivo de save no slot; null se foi recusado */
+  aoImportar: (dados: string, slot: number, confirmar: boolean) => Promise<RespostaImportar | null>
   aoEscolher: (id: number) => void
   aoConfig: (mudanca: Partial<Config>) => void
 }
@@ -237,9 +243,10 @@ function LinhaChave({
 }
 
 // --------------------------------------------------------------------- slots
-function Slots({ slots, ocupado, aoAbrir, aoApagar, aoNova }: Props & { aoNova: (slot: number) => void }) {
+function Slots({ slots, ocupado, aoAbrir, aoApagar, aoExportar, aoImportar, aoNova }: Props & { aoNova: (slot: number) => void }) {
   const [apagando, setApagando] = useState<number | null>(null)
   return (
+    <>
     <div className="ab-slots">
       {slots.map((s) =>
         s.vazio ? (
@@ -297,6 +304,9 @@ function Slots({ slots, ocupado, aoAbrir, aoApagar, aoNova }: Props & { aoNova: 
                   >
                     {ocupado ? 'Abrindo…' : 'Continuar'}
                   </button>
+                  <button type="button" className="ab-link" title="Baixa esta carreira como arquivo, para abrir em outro aparelho" onClick={() => aoExportar(s.slot)}>
+                    Exportar
+                  </button>
                   <button type="button" className="ab-link perigo" onClick={() => setApagando(s.slot)}>
                     Apagar
                   </button>
@@ -307,6 +317,90 @@ function Slots({ slots, ocupado, aoAbrir, aoApagar, aoNova }: Props & { aoNova: 
         ),
       )}
     </div>
+    <ImportarSave slots={slots} aoImportar={aoImportar} />
+    </>
+  )
+}
+
+/** Importar o arquivo de um save (exportado em outro aparelho): escolhe o slot, o servidor confere e pergunta. */
+function ImportarSave({ slots, aoImportar }: { slots: SlotSave[]; aoImportar: Props['aoImportar'] }) {
+  const arquivo = useRef<HTMLInputElement>(null)
+  const [slot, setSlot] = useState<number>(() => slots.find((s) => s.vazio)?.slot ?? 1)
+  const [pergunta, setPergunta] = useState<{ dados: string; r: RespostaImportar } | null>(null)
+  const [lendo, setLendo] = useState(false)
+  const [falha, setFalha] = useState<string | null>(null)
+  // depois de importar num slot livre o seletor passa ao proximo livre (o ocupado pediria 'Substituir')
+  useEffect(() => {
+    setSlot(slots.find((s) => s.vazio)?.slot ?? 1)
+  }, [slots])
+  const escolhido = async (f: File) => {
+    setLendo(true)
+    setFalha(null)
+    try {
+      const dados = await lerSave(f)
+      const r = await aoImportar(dados, slot, false)
+      setPergunta(r?.confirmar ? { dados, r } : null)
+    } catch (e) {
+      setPergunta(null)
+      setFalha(e instanceof Error ? e.message : 'Nao deu para ler esse arquivo.')
+    } finally {
+      setLendo(false)
+    }
+  }
+  const confirmar = async () => {
+    if (!pergunta) return
+    setLendo(true)
+    const feito = await aoImportar(pergunta.dados, pergunta.r.slot, true)
+    setLendo(false)
+    if (feito) setPergunta(null)
+  }
+  const c = pergunta?.r.confirmar
+  return (
+    <section className="ab-grupo" aria-label="Importar save">
+      <h3 className="ab-grupo-titulo">Levar o save para outro aparelho</h3>
+      <p className="ab-grupo-nota">
+        Use Exportar no slot e importe o arquivo aqui, no outro aparelho. Aceita o arquivo exportado ou o brasfut_save.json.
+      </p>
+      <div className="ab-slot-acoes">
+        <select className="seletor" aria-label="Slot do save importado" value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
+          {slots.map((s) => (
+            <option key={s.slot} value={s.slot}>
+              Slot {s.slot} · {s.vazio ? 'livre' : s.clube || 'sem clube'}
+            </option>
+          ))}
+        </select>
+        <button type="button" className="ab-link" disabled={lendo} onClick={() => arquivo.current?.click()}>
+          {lendo ? 'Lendo…' : 'Importar de um arquivo'}
+        </button>
+        <input
+          ref={arquivo}
+          type="file"
+          accept=".gz,.json,application/gzip,application/json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void escolhido(f)
+          }}
+        />
+      </div>
+      {falha && <p className="ab-erro">{falha}</p>}
+      {c && (
+        <div role="alert">
+          <p className="ab-grupo-nota">
+            <strong>{c.titulo}</strong> {c.texto}
+          </p>
+          <div className="ab-slot-acoes">
+            <button type="button" className={`ab-bt ${c.perigo ? 'ab-bt-perigo' : 'ab-bt-primario'} pequeno`} disabled={lendo} onClick={confirmar}>
+              {c.perigo ? 'Substituir' : 'Importar'}
+            </button>
+            <button type="button" className="ab-link" onClick={() => setPergunta(null)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }
 

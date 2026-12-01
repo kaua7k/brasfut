@@ -177,3 +177,9 @@ acima, valem estas.
 - Fases 0 a 4 estão na `main` (fase 3: #74, #76, #77 e #80; fase 4: #78; lista completa em
   `docs/proxima-onda.md`). O `Campo.tsx` antigo saiu com a Central. Falta a **fase 5 (partida 2D)**, que a ata já previa como fase
   própria, carregada só quando a partida abre.
+
+**Tetos novos (decisão do Kauã em 2026-12-01).** Com o redesign encostado nos tetos
+(CSS 31,92 de 32 KB, JS total 164,2 de 165 KB) e as ondas B, C e D ainda por vir, os tetos
+sobem para **CSS <= 34 KB** e **JS total <= 170 KB** (gzip). Entrada (<= 115 KB) e fontes
+não mudam. Continua valendo: enxugar antes de crescer, antes/depois e o porquê no corpo da
+PR, e passar destes tetos pede aprovação do Kauã.
