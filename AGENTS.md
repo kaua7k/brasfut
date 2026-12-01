@@ -114,8 +114,10 @@ Limite de uso (janela de 5 h, semanal, cota do modelo) e contexto cheio param o 
 no meio do caminho: foi assim que uma rodada perdeu horas com rebase pela metade e ordem
 que nunca chegou. Por isso, **ao ver qualquer um destes sinais**:
 
-- aviso de uso a partir de **90%** do limite (ex.: "You've used 94% of your 5-hour
-  limit", "weekly limit", "quota"), ou o aviso de contexto quase cheio/compactação;
+- aviso de uso a partir de **90%** da janela de 5 h (ex.: "You've used 94% of your
+  5-hour limit"), ou o aviso de contexto quase cheio/compactação;
+- aviso de uso **semanal a partir de 50%** ("weekly limit"; pedido do Kauã em
+  2026-12-01, para sobrar semana) ou de cota do modelo;
 - ordem do Maestro com **PAUSA**;
 
 faça um **checkpoint** antes de o limite chegar, para continuar de onde parou quando os
