@@ -20,6 +20,15 @@ nova; nada toca o save de verdade) e confere:
             de Tab): Espaco ao entrar avanca a semana, as setas andam em 2D pela
             posicao, Espaco/Enter num bloco focado abrem o torneio, '<- Mosaico'
             devolve o foco ao bloco aberto e o bloco Classificacao leva a tela dela
+  central   (1280x720) dia de jogo: o hero e os dois botoes de jogar aparecem inteiros, sem rolar nem
+            ficar atras de outro elemento; com mais de um jogo e cansados o atalho do aviso leva a
+            Escalacao; 'Jogar sem assistir' avanca a semana. Mosaico (semana sem jogo): o primeiro
+            bloco so e a parada do Tab (nada recebe foco ao abrir: o Espaco avanca a semana; um cursor
+            so, sem classe fixa), as setas andam
+            por geometria, Enter e Espaco abrem a tela do bloco, a alavanca Auto/Manual do XI fica fora
+            do botao que abre a tela e funciona. Os casos que o save
+            de teste nao tem (mais de um jogo + cansados, semana sem jogo) vem de uma resposta de
+            /api/painel ajustada no navegador (fetch); o resto e o servidor de verdade
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -49,7 +58,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "mosaico", "teclado"]  # o teclado avanca semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "mosaico", "central", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -587,6 +596,209 @@ def barra_do_pe(cdp, url):
             bool(botoes) and all(b[1] == "visivel" for b in botoes), json.dumps(botoes))
 
 
+# ------------------------------------------------------------------- central
+# Troca a resposta de /api/painel no proprio navegador (antes da pagina carregar):
+# o save de teste nao tem semana com mais de um jogo + cansados nem semana sem jogo.
+def ajustar_painel(cdp, corpo_js):
+    """`corpo_js` e o corpo de uma funcao (p) que altera o painel; vale para as cargas da tela."""
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source="""(()=>{
+      const ajustar = (p) => { %s };
+      const f = window.fetch;
+      window.fetch = async function (u) {
+        const r = await f.apply(this, arguments);
+        try {
+          if (String(u).includes('/api/painel')) {
+            const j = await r.clone().json();
+            ajustar(j.painel);
+            return new Response(JSON.stringify(j), {status: r.status, headers: {'Content-Type': 'application/json'}});
+          }
+        } catch (e) {}
+        return r;
+      };
+    })()""" % corpo_js)
+
+
+HERO = """(()=>{const h=document.querySelector('.hero'); if(!h) return null;
+  const dentro=r=>r.top>=0 && r.bottom<=innerHeight;
+  const bs=[...h.querySelectorAll('.hero-botoes button')].map(b=>{
+    const r=b.getBoundingClientRect(); const el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
+    return [b.textContent.trim(), dentro(r) && (el===b||b.contains(el)) && !b.disabled]});
+  return {hero:dentro(h.getBoundingClientRect()), botoes:bs,
+          horizontal:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()"""
+
+
+def clicar(cdp, seletor):
+    return cdp.ev("""(()=>{const b=document.querySelector(%s); if(!b) return false;
+        b.scrollIntoView({block:'center'}); b.click(); return true})()""" % json.dumps(seletor))
+
+
+def central_dia_de_jogo(cdp, url):
+    reg("central: o painel abre", bool(abrir_tela(cdp, url, "painel")))
+    cdp.esperar("!!document.querySelector('.hero, .mosaico')", 15)
+    m = cdp.ev(HERO)
+    foto(cdp, "central-dia-de-jogo-1280")
+    reg("central 1280x720: o hero do dia de jogo aparece (semana com jogo)", bool(m), "" if m else "sem .hero")
+    if m:
+        rotulos = [b[0] for b in m["botoes"]]
+        reg("central 1280x720: hero e os dois botoes de jogar aparecem inteiros, sem rolar e sem nada por cima",
+            m["hero"] and len(m["botoes"]) == 2 and all(b[1] for b in m["botoes"])
+            and rotulos[0] == "Jogar sem assistir" and rotulos[1].startswith("Jogar"), json.dumps(m))
+        reg("central 1280x720: sem rolagem horizontal", m["horizontal"] <= 0, str(m["horizontal"]))
+        reg("central: o hero mostra ataque x defesa dos dois times e nenhum bloco tem o cursor azul fixo",
+            cdp.ev("document.querySelectorAll('.hero-forca').length") == 2
+            and cdp.ev("document.querySelectorAll('.blocos .foco, .tile.foco').length") == 0)
+
+    # mais de um jogo e titulares cansados: o aviso leva a Escalacao
+    ajustar_painel(cdp, "const j=p.jogos_semana[0]; if(j){p.jogos_semana=[j, Object.assign({}, j)]}; "
+                        "p.cansados=[{id:1,nome:'Teste',curto:'Teste',iniciais:'T',pos:'MEI',vaga:'MEI',cond:58}]")
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("!!document.querySelector('.blocos')", 15)
+    foto(cdp, "central-cansados-1280")
+    tem = cdp.ev("!!document.querySelector('.blocos .atencao-bloco')")
+    reg("central: com 2 jogos e cansados o primeiro bloco e o aviso de cansados (no lugar do XI)", bool(tem))
+    reg("central: o aviso de cansados traz a alavanca Auto/Manual do XI",
+        bool(cdp.ev("!!document.querySelector('.blocos .atencao-bloco .alavanca')")))
+    if tem:
+        clicar(cdp, ".blocos .atencao-bloco .bloco-bt")
+        cdp.esperar("location.hash=='#escalacao'", 10)
+        reg("central: 'Ver escalacao' do aviso de cansados leva a Escalacao", hash_atual(cdp) == "escalacao", hash_atual(cdp))
+
+    # 'Jogar sem assistir' avanca a semana
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("!!document.querySelector('.hero-botoes')", 15)
+    s0 = quando(url)
+    ok = clicar(cdp, ".hero-botoes .bt-fantasma")
+    avancou = False
+    for _ in range(40):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("central: 'Jogar sem assistir' avanca a semana", bool(ok) and avancou, "antes=%s depois=%s" % (s0, quando(url)))
+    fechar_dialogos(cdp)
+
+
+def central_mosaico(cdp, url):
+    ajustar_painel(cdp, "p.jogos_semana=[]; p.cansados=[]; p.proximo.tipo='folga'; p.proximo.em_casa=null")
+    reg("central (mosaico): o painel abre", bool(abrir_tela(cdp, url, "painel")))
+    cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
+    time.sleep(0.5)
+    foto(cdp, "central-mosaico-1280")
+    nome = "(e=>e.closest('.tile').className.split(' ').find(c=>c.startsWith('mosaico-')))"
+    blocos = cdp.ev("[...document.querySelectorAll('[data-tile]')].map(e=>[%s(e), e.tabIndex])" % nome)
+    reg("mosaico: semana sem jogo desenha 6 blocos", len(blocos or []) == 6, json.dumps(blocos))
+    if not blocos:
+        return
+    reg("mosaico: so o primeiro bloco esta na ordem do Tab",
+        [b[1] for b in blocos] == [0, -1, -1, -1, -1, -1] and blocos[0][0] == "mosaico-proximo", json.dumps(blocos))
+    ativo = "(()=>{const a=document.activeElement; return a&&a.matches('[data-tile]')?%s(a):null})()" % nome
+    reg("mosaico: ao abrir nenhum bloco tem o foco e nao ha classe de foco fixa (um cursor so)",
+        cdp.ev(ativo) is None and cdp.ev("document.querySelectorAll('.foco').length") == 0,
+        "%s / .foco=%s" % (cdp.ev(ativo), cdp.ev("document.querySelectorAll('.foco').length")))
+
+    # semana sem jogo: o bloco Proximo jogo traz um resumo util (janela de transferencias e os proximos jogos)
+    util = cdp.esperar("(()=>{const t=document.querySelector('.mosaico-proximo'); "
+                       "return !!t && /Janela de transfer/.test(t.innerText) && t.querySelectorAll('.semana li').length>0})()", 15)
+    reg("mosaico: o bloco Proximo jogo mostra a janela de transferencias e os proximos jogos", bool(util),
+        str(cdp.ev("document.querySelector('.mosaico-proximo').innerText.slice(0,160)")))
+
+    # a alavanca do XI fica fora do botao que abre a tela
+    reg("mosaico: a alavanca Auto/Manual esta no bloco do XI, fora do botao que abre a tela",
+        bool(cdp.ev("(()=>{const b=document.querySelector('.mosaico-xi .alavanca button'); "
+                    "return !!b && !b.closest('[data-tile]') && !!document.querySelector('.mosaico-xi [data-tile]')})()")))
+
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    chegou = None
+    for _ in range(40):
+        cdp.tecla("Tab", "Tab", 9, pausa=0.1)
+        chegou = cdp.ev(ativo)
+        if chegou:
+            break
+    reg("mosaico: Tab chega ao primeiro bloco (Proximo jogo)", chegou == "mosaico-proximo", str(chegou))
+    time.sleep(0.6)  # a seta logo depois do Tab as vezes nem chega a pagina (o navegador ainda assenta o foco)
+
+    cdp.tecla("ArrowRight", "ArrowRight", 39)
+    a1 = cdp.ev(ativo)
+    roving = cdp.ev("[...document.querySelectorAll('[data-tile]')].map(e=>e.tabIndex)")
+    cdp.tecla("ArrowLeft", "ArrowLeft", 37)
+    a2 = cdp.ev(ativo)
+    cdp.tecla("ArrowDown", "ArrowDown", 40)
+    a3 = cdp.ev(ativo)
+    cdp.tecla("ArrowUp", "ArrowUp", 38)
+    a4 = cdp.ev(ativo)
+    reg("mosaico: as setas andam pela posicao (direita = Em alta, esquerda volta, baixo = Seu XI, cima volta)",
+        [a1, a2, a3, a4] == ["mosaico-destaque", "mosaico-proximo", "mosaico-xi", "mosaico-proximo"],
+        json.dumps([a1, a2, a3, a4]))
+    reg("mosaico: a ordem do Tab acompanha o foco (so o bloco focado tem tabindex 0)",
+        roving == [-1, 0, -1, -1, -1, -1], json.dumps(roving))
+
+    # Espaco abre o bloco, como o Enter, e nao avanca a semana: baixo = Seu XI
+    s0 = quando(url)
+    cdp.tecla("ArrowDown", "ArrowDown", 40)
+    cdp.espaco()
+    cdp.esperar("location.hash=='#escalacao'", 10)
+    reg("mosaico: Espaco no bloco Seu XI abre a Escalacao e NAO avanca a semana",
+        hash_atual(cdp) == "escalacao" and quando(url) == s0, "%s; antes=%s depois=%s" % (hash_atual(cdp), s0, quando(url)))
+
+    # Enter abre o primeiro bloco (a parada do Tab): Calendario
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    for _ in range(40):
+        cdp.tecla("Tab", "Tab", 9, pausa=0.1)
+        if cdp.ev(ativo):
+            break
+    time.sleep(0.4)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("location.hash=='#calendario'", 10)
+    reg("mosaico: Enter no primeiro bloco abre o Calendario", hash_atual(cdp) == "calendario", hash_atual(cdp))
+
+    # a alavanca funciona: Manual liga, Auto desliga (a resposta traz a semana com jogo, entao o bloco do XI muda de lugar)
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("!!document.querySelector('.mosaico-xi .alavanca')", 15)
+    clicar(cdp, ".mosaico-xi .alavanca button:nth-child(2)")
+    manual = cdp.esperar("(()=>{const b=document.querySelector('.alavanca button.ativo'); return !!b && b.textContent.trim()=='Manual'})()", 15)
+    reg("mosaico: 'Manual' na alavanca do bloco do XI liga o manual", bool(manual))
+    clicar(cdp, ".alavanca button:nth-child(1)")
+    cdp.esperar("(()=>{const b=document.querySelector('.alavanca button.ativo'); return !!b && b.textContent.trim()=='Auto'})()", 15)
+
+    # o clique tambem abre
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
+    centro = cdp.ev("""(()=>{const r=document.querySelector('.mosaico-noticias').getBoundingClientRect();
+        return [r.left+r.width/2, r.top+r.height/2]})()""")
+    cdp.clique(*centro)
+    cdp.esperar("location.hash=='#noticias'", 10)
+    reg("mosaico: clique de mouse no meio do bloco Noticias abre as Noticias", hash_atual(cdp) == "noticias", hash_atual(cdp))
+
+    # o clique vale tambem sobre um filho posicionado (o mini campo do XI)
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
+    centro = cdp.ev("""(()=>{const e=document.querySelector('.mosaico-xi .mini-campo'); e.scrollIntoView({block:'center'});
+        const r=e.getBoundingClientRect();
+        return [r.left+r.width/2, r.top+r.height/2]})()""")
+    cdp.clique(*centro)
+    cdp.esperar("location.hash=='#escalacao'", 10)
+    reg("mosaico: clique de mouse sobre o campinho do XI abre a Escalacao", hash_atual(cdp) == "escalacao", hash_atual(cdp))
+
+    # entrar na Central (semana sem jogo) e apertar Espaco avanca a semana: nada rouba o foco
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    time.sleep(0.5)
+    s0 = quando(url)
+    cdp.espaco()
+    avancou = False
+    for _ in range(40):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("mosaico: Espaco logo ao entrar na Central (semana sem jogo) avanca a semana", avancou,
+        "antes=%s depois=%s" % (s0, quando(url)))
+    fechar_dialogos(cdp)
+
+
 # ------------------------------------------------------------------- motor
 def _esperar_porta_livre(limite=20.0):
     """O navegador da secao anterior ainda pode estar fechando e segurando a porta
@@ -673,6 +885,9 @@ def main(args):
             com_navegador(listas_no_celular, url, viewport=(390, 844, True))
         if "mosaico" in secoes:
             com_navegador(mosaico_de_competicoes, url)
+        if "central" in secoes:
+            com_navegador(central_mosaico, url)
+            com_navegador(central_dia_de_jogo, url)
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas

@@ -16,6 +16,7 @@ import { Escudo, guardarEscudos } from './componentes/Escudo'
 import { Ficha } from './componentes/Ficha'
 import { Calendario } from './telas/Calendario'
 import { MomentoContratacao, MomentoGol, MomentoTitulo, type NomeMomento, type TocarSom } from './componentes/Momentos'
+import { CentralDeExemplo } from './vitrine-central'
 import escudos from './vitrine-escudos.json'
 import type { ChaveCompeticao, DadosEscudo, FichaJogador, TelaCalendario } from './tipos'
 
@@ -224,6 +225,7 @@ if (import.meta.env.DEV) {
   createRoot(document.getElementById('vitrine')!).render(
     ver === 'ficha' ? <Ficha ficha={FICHA} aoFechar={() => {}} />
       : ver === 'calendario' ? <Calendario tela={CALENDARIO} />
+      : ver === 'central' ? <CentralDeExemplo caso={new URLSearchParams(location.search).get('caso') ?? 'serie'} />
       : <Vitrine />,
   )
 }

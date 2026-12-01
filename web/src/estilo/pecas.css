@@ -282,9 +282,6 @@
 .placar-comp .comp-chip { font-size: var(--fs-p); }
 .partida-topo .comp-chip { font-size: var(--fs-base); }
 
-/* Proximo jogo: a pele no topo do cartao e o corpo com o respiro de antes */
-.proximo-corpo { padding: var(--pad) 22px; }
-
 /* topo da aba Competicoes */
 .comp-topo {
   border-radius: var(--raio-m);
@@ -293,11 +290,6 @@
   /* o mesmo canto cortado dos blocos */
   clip-path: polygon(0 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%);
 }
-
-/* Destaques do elenco: tres cartas medias lado a lado */
-.destaques-cartas { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: var(--pad-meio); }
-.destaque-carta { display: flex; flex-direction: column; align-items: center; gap: var(--pad-mini); }
-.destaque-linha { font-size: var(--fs-mini); color: var(--txt-3); }
 
 /* carta grande no topo da ficha do jogador */
 .ficha-topo .carta-fut { margin-right: var(--pad-meio); }

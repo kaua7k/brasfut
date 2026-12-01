@@ -888,6 +888,9 @@ export function App() {
                 : irPara(...(destino.split(':') as [string, string?]))
             }
             aoRenovar={(ids) => agirElenco('renovar', ids)}
+            aoAvancar={() => avancar(false)}
+            aoJogar={() => jogar(false)}
+            ocupado={ocupado}
           />
         )}
         {conteudo.tipo === 'elenco' && (

@@ -88,7 +88,6 @@ body {
     .bt-jogo-sub { max-width: 100%; }
 
     /* ------------------------------------------------------ telas e grade */
-    .corpo { padding: 12px 12px 16px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
     .tela { padding: 12px 12px 0; gap: 12px; }
     .cabecalho-tela h2 { font-size: var(--num-fs); }
     .grade-linha { gap: 6px; padding: 8px 10px; }
@@ -114,20 +113,12 @@ body {
         repeating-linear-gradient(0deg, transparent 0 8.333%, color-mix(in srgb, var(--preto) 10%, transparent) 8.333% 16.666%),
         radial-gradient(ellipse at center, var(--gramado), var(--gramado-escuro));
     }
-    .campo-area.vertical .campo-meio { top: 50%; bottom: auto; left: 14px; right: 14px; width: auto; height: 2px; }
-    .campo-area.vertical .campo-area-gol { top: auto; left: 50%; width: 150px; height: 52px; transform: translateX(-50%); }
-    .campo-area.vertical .campo-area-gol.esq { bottom: 14px; border: 2px solid var(--cal-fraca); border-bottom: none; border-radius: 4px 4px 0 0; }
-    .campo-area.vertical .campo-area-gol.dir { top: 14px; right: auto; border: 2px solid var(--cal-fraca); border-top: none; border-radius: 0 0 4px 4px; }
-    .campo-area.vertical .campo-pequena { top: auto; left: 50%; width: 70px; height: 22px; transform: translateX(-50%); }
-    .campo-area.vertical .campo-pequena.esq { bottom: 14px; border: 2px solid var(--cal-fraca); border-bottom: none; }
-    .campo-area.vertical .campo-pequena.dir { top: 14px; right: auto; border: 2px solid var(--cal-fraca); border-top: none; }
-    .campo-area.vertical .jogador .nome { max-width: 76px; }
 
     /* ------------------------------------------- duas colunas viram uma
      * Na tela larga varios blocos ficam lado a lado; a 390 px isso espremia o
      * texto numa coluna de uma palavra por linha (Estadio, Financas). */
     .estadio-grade, .financas-resumo, .financas-colunas, .partida-lances,
-    .partida-detalhe, .forcas, .clube-info, .clube-topo, .competicao-corpo,
+    .partida-detalhe, .clube-info, .clube-topo, .competicao-corpo,
     .resumo-secoes, .estat-grade, .grade-grupos, .patrocinio-grade, .clube-sala {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -173,10 +164,6 @@ body {
     .partida-numeros .empurra { margin-left: 0; flex: 1 1 100%; }
     .partida-numeros .empurra button { flex: 1 1 0; }
 
-    /* ------------------------------------------------------------ campo
-     * nome e selo do jogador da ponta nao saem pela lateral */
-    .campo-area.vertical { margin: 0 6px; }
-    .campo-area.vertical .jogador .nome { max-width: 64px; }
 
     /* ------------------------------------------------------------ modais
      * janela vira folha de tela cheia: nada de fundo espremido atras, o
