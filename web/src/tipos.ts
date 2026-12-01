@@ -129,6 +129,14 @@ export interface JogoDaSemana extends DeCompeticao {
   em_jogo: EmJogo | null
   /** fase de grupos (copa) e estadual com grupos: a tabela do meu grupo */
   grupo: GrupoDaSemana | null
+  /** os ultimos 5 resultados do rival em qualquer competicao (mais antigo primeiro); [] sem jogo na temporada */
+  forma_adversario: { letra: 'V' | 'E' | 'D'; descricao: string }[]
+  /** derbi do motor (eng.eh_classico) */
+  classico: boolean
+  /** estadio do mandante; campo neutro: nome e capacidade null */
+  estadio: { nome: string | null; capacidade: number | null; neutro: boolean }
+  /** a semana tem pontos corridos E copa: vale poupar o time no campeonato */
+  poupar: boolean
 }
 
 /** Titular do XI com fisico abaixo de 70 (Painel `cansados`), o mais cansado primeiro. */
