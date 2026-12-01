@@ -1,6 +1,6 @@
 ---
 name: checkpoint
-description: Checkpoint perto do limite de tokens no BRASFUT. Use quando aparecer aviso de uso a partir de 90% (limite de 5 h, semanal, cota), aviso de contexto quase cheio, ordem PAUSA do Maestro, ou quando o usuario pedir /checkpoint. Para o trabalho num ponto seguro e deixa a linha de retomada para continuar quando os tokens voltarem.
+description: Checkpoint perto do limite de tokens no BRASFUT. Use quando aparecer aviso de uso a partir de 90% da janela de 5 h, de uso SEMANAL a partir de 50%, de cota do modelo, aviso de contexto quase cheio, ordem PAUSA do Maestro, ou quando o usuario pedir /checkpoint. Para o trabalho num ponto seguro e deixa a linha de retomada para continuar quando os tokens voltarem.
 ---
 
 # Checkpoint (perto do limite de tokens)
