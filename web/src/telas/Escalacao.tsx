@@ -630,7 +630,7 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) 
                 aria-pressed={marcado}
                 aria-label={`${j.nome}, reserva, ${j.pos}, overall ${j.ovr}, fisico ${j.cond}${j.situacao ? `, ${j.situacao}` : ''}`}
                 title="Clique marca para trocar; duplo clique abre a ficha"
-                onClick={() => aoMarcar(j.id)}
+                onClick={(e) => e.detail < 2 && aoMarcar(j.id)}
                 onDoubleClick={() => aoAbrir(j.id)}
               >
                 <Avatar nome={j.nome} clube={clube} tamanho={28} />

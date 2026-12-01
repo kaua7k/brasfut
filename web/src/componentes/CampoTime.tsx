@@ -16,13 +16,14 @@ import { seloOvr } from './Celulas'
 /** Abaixo disto o titular esta cansado: o Painel usa o mesmo corte (dto.LIMITE_CANSADO). */
 export const LIMITE_CANSADO = 70
 
-function descrever(j: JogadorEmCampo) {
+function descrever(j: JogadorEmCampo, novaVaga = false) {
   const partes = [
     `${j.nome}${j.capitao ? ' (capitao)' : ''}, ${j.pos}${j.improvisado ? ` jogando de ${j.vaga}` : ''}`,
     `overall ${j.ovr}`,
     `fisico ${j.cond}`,
   ]
   if (j.obs) partes.push(j.obs)
+  if (novaVaga) partes.push('nova vaga')
   return partes.join(', ')
 }
 
@@ -91,18 +92,20 @@ export function CampoTime({ jogadores, vagasAbertas, clube, marcados, novaVaga, 
       <Gramado vertical={vertical} />
       {jogadores.map((j) => {
         const cansado = j.cond < LIMITE_CANSADO
+        const nova = novaVaga.has(j.id)
         const marcado = marcados.has(j.id)
-        const classe = ['esc-ficha', j.estado, cansado ? 'cansado' : '', marcado ? 'escolhido' : '', novaVaga.has(j.id) ? 'nova-vaga' : '']
+        const classe = ['esc-ficha', j.estado, cansado ? 'cansado' : '', marcado ? 'escolhido' : '', nova ? 'nova-vaga' : '']
         return (
           <button
             key={j.id}
             type="button"
             className={classe.filter(Boolean).join(' ')}
             style={ponto(j.x, j.y)}
-            title={`${descrever(j)}. Clique marca para trocar; duplo clique abre a ficha.`}
-            aria-label={descrever(j)}
+            title={`${descrever(j, nova)}. Clique marca para trocar; duplo clique abre a ficha.`}
+            aria-label={descrever(j, nova)}
             aria-pressed={marcado}
-            onClick={() => aoMarcar(j.id)}
+            // o duplo clique abre a ficha: o segundo clique (detail 2) nao desmarca
+            onClick={(e) => e.detail < 2 && aoMarcar(j.id)}
             onDoubleClick={() => aoAbrir(j.id)}
           >
             <span className="esc-retrato">
@@ -121,6 +124,7 @@ export function CampoTime({ jogadores, vagasAbertas, clube, marcados, novaVaga, 
               <span className="esc-barra" aria-hidden="true">
                 <i style={{ width: `${Math.max(0, Math.min(100, j.cond))}%` }} />
               </span>
+              {nova && <span className="selo-nova-vaga">nova vaga</span>}
             </span>
           </button>
         )
