@@ -62,8 +62,8 @@
 .mom-gol-placar { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; min-width: 0; }
 .mom-gol-num { display: inline-block; min-width: 1ch; font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.4); line-height: 1; font-variant-numeric: tabular-nums; }
 .mom-gol-num.marcou { color: var(--conquista); }
-.mom-gol-x { color: var(--fraco); font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); }
-.mom-gol-detalhe { width: fit-content; max-width: 100%; margin: 6px auto 0; padding: 2px 12px; border-radius: var(--raio-p); background: var(--painel-alto); text-align: center; font-size: var(--fs-m); font-weight: 600; color: var(--txt); }
+.mom-gol-x { color: var(--fraco); }
+.mom-gol-detalhe { margin-top: 6px; text-align: center; font-size: var(--fs-m); font-weight: 600; color: var(--txt); }
 /* gol sofrido: vermelho no lugar do dourado */
 .mom-gol.contra .mom-gol-faixa { border-bottom-color: var(--critico); }
 .mom-gol.contra .mom-gol-palavra { background: var(--critico-fundo); color: var(--critico-claro); }
