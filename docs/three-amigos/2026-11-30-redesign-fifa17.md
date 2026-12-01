@@ -169,12 +169,11 @@ acima, valem estas.
 - **`cssCodeSplit` mantido.** Cogitou-se juntar todo o CSS num arquivo só; não foi feito
   porque engordaria o 1º carregamento (o CSS de cada tela só baixa com a tela, por `lazy`).
 - **Limites de peso finais** (gzip, `web/orcamento.json`, conferidos pelo CI): JS total
-  **157,2 KB**, CSS **30,3 KB**, JS de entrada **105 KB**, fontes **122,92 KB**. Ficam
+  **162,1 KB**, CSS **31,9 KB**, JS de entrada **105 KB**, fontes **122,92 KB**. Ficam
   abaixo dos tetos do redesign da seção 7 (JS total 165, CSS 32, entrada 115). Cada subida
   de limite veio com antes/depois no corpo da PR e só depois de enxugar.
 
 **Fases**
-- Fases 0 a 2 e a fase 3 de Escalação, Elenco/Mercado e hub de Competições estão na `main`;
-  Momentos (fase 4) e a Central (último item da fase 3) entram em PRs próprias (números em
-  `docs/proxima-onda.md`). Falta a **fase 5 (partida 2D)**, que a ata já previa como fase
+- Fases 0 a 4 estão na `main` (fase 3: #74, #76, #77 e #80; fase 4: #78; lista completa em
+  `docs/proxima-onda.md`). O `Campo.tsx` antigo saiu com a Central. Falta a **fase 5 (partida 2D)**, que a ata já previa como fase
   própria, carregada só quando a partida abre.
