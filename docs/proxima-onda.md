@@ -1,6 +1,6 @@
 # Próxima onda — backlog pronto para começar
 
-Estado em 2026-10-16 (decisões da seção 1); antes disso, 2026-09-28 com a `main` em `600918c` (PR #13). Tudo o que foi pedido até
+Redesign da web: estado de 2026-12-01 na seção 3 (fases 0 a 2 e a fase 3 sem a Central na `main`, `dded1a9`). Resto: estado em 2026-10-16 (decisões da seção 1); antes disso, 2026-09-28 com a `main` em `600918c` (PR #13). Tudo o que foi pedido até
 aqui está mergeado; esta página junta o que sobrou, separado pelo que falta para
 começar. Decisões já tomadas continuam em `docs/three-amigos/`; o mapa do código é
 `docs/MAPA-DO-PROJETO.md`.
@@ -117,12 +117,44 @@ amarelo).
 ## 3. Pronto para codar (sem decisão pendente)
 
 - **Redesign FIFA 17 da web** (decidido em 2026-11-30, `docs/three-amigos/2026-11-30-redesign-fifa17.md`,
-  desenhos em `docs/design/redesign-fifa17/`). Começa pela **fase 0, sem mudança visível**:
-  tokens de CSS completos no `:root` (com as cores de competição `--comp-*`), telas com
-  `React.lazy` e orçamento de peso no CI (hoje 133 KB de JS e 24 KB de CSS gzip). Depois:
-  casca com abas no topo, peças compartilhadas, telas principais, momentos-chave e partida 2D.
-  Como verificar: `npm run build` mostra o peso, o CI falha acima do orçamento e
-  `ferramentas/capturas.py` não acusa diferença visual na fase 0.
+  desenhos em `docs/design/redesign-fifa17/`). Foco no **PC (1280 a 2560)**; o celular só não
+  pode quebrar (decisão do Kauã de 2026-11-30, seção 9 da ata). Fases 0 a 4 (a ata, seção 5):
+  - ~~**Fase 0** — tokens de CSS no `:root` (com `--comp-*`), telas com `React.lazy` e orçamento
+    de peso no CI~~ feita (#59, com as ferramentas de QA #61 a #63; a #60 foi só a prova do CI vermelho, não mergeada).
+  - ~~**Contrato da API** — competição, o que está em jogo, mata-mata e jogos da semana~~ feito
+    (#64 e #65, no motor só a competição na manchete do feed).
+  - ~~**Fase 1** — casca: abas no topo, cabeçalho, atalhos Q/E/Espaço e barra do pé~~ feita
+    (#67, com #66 e #68).
+  - ~~**Fase 2** — pele e peças (carta FUT, avatar, identidade das competições)~~ feita (#70 e
+    #72, com #69 e #71).
+  - **Fase 3** — telas com layout próprio: ~~Escalação (#74)~~, ~~Elenco e Mercado (#76)~~ e
+    ~~hub de Competições (#77)~~ feitos (QA em #73 e #75); **Central**: PR #___ (completar).
+  - **Fase 4** — momentos-chave (contratação, gol, título; som opcional): PR #___ (completar).
+  - **Fase 5** — partida 2D: por fazer (ver *Redesign — pendente PC/ideias*).
+  Como verificar: `npm run build` mostra o peso, o CI falha acima do orçamento
+  (`web/orcamento.json`: JS 157,2 KB, CSS 30,3 KB, entrada 105 KB, fontes 122,92 KB, gzip) e
+  `ferramentas/capturas.py`, `fumaca_telas.py` e `interacao_casca.py` conferem o visual e o
+  teclado.
+
+- **Redesign — pendente celular** (390x844; nada quebra, falta polir):
+  - **Escalação em 390**: a barra da troca, presa acima da barra do pé, cobre ~90 px da tela
+    quando há jogador marcado.
+  - **Ficha em 390** rola ~10 px na horizontal dentro do modal (já existia antes do redesign).
+  - **Polimento geral de 390 nas telas novas**: Escalação, Elenco, Mercado, hub de Competições
+    (mosaico em 1 coluna até 640 px), Central e momentos.
+
+- **Redesign — pendente PC/ideias**:
+  - Opção de **desligar os momentos no menu do jogo** (hoje só nas Configurações).
+  - **Mini-tabela nos blocos do hub** de Competições: pede um endpoint por bloco (hoje o bloco
+    só mostra fase e se segue vivo, sem buscar o detalhe de cada torneio).
+  - **Vão na 2ª fileira do mosaico** em 1920 e 2560 quando o número de torneios não fecha
+    4 colunas.
+  - **"Clássico"**, **"Poupar na Série A"** e o **estádio do jogo** na Central: o contrato da
+    API não tem campo para eles.
+  - **Forma do rival** na Central.
+  - **Fase 5 — partida 2D**: por fazer; carregada só quando a partida abre, só CSS e React (ata, seção 2).
+  - Quando a Central entrar: **remover `Campo.tsx`** e as regras `.jogador/.anel/.disco/.pip-*/
+    .campo-*` (só o Painel ainda usa; a Escalação já usa o `CampoTime`).
 
 - ~~**Partida lance a lance na web**~~ — feito: "Ver lance a lance" no cartão da partida abre `componentes/AoVivo.tsx` (relógio, placar, lances no minuto, intervalo, 1x/2x/4x, estatísticas no apito).
 - ~~**Testes do React**~~ — feito (fumaça): `ferramentas/fumaca_telas.py` no job Web do CI abre as 17 telas no Chrome headless e reprova tela que não desenha ou chunk do `React.lazy` que não carrega. Falta teste de interação (clicar, formulário), que não está no escopo da fumaça.
