@@ -58,6 +58,11 @@ const FIXAS: Record<string, Info> = {
   outra: { slug: 'neutro', nome: 'Competição', sub: 'Sem o meu clube', forma: 'globo' },
 }
 
+/** Nome para a Pele: o da chave conhecida (com acento, igual em todas as telas); so a "outra" usa o da API. */
+export function nomeParaPele(chave: ChaveCompeticao | string, nomeApi?: string): string | undefined {
+  return chave === 'outra' ? nomeApi : undefined
+}
+
 /** Nome, subtitulo, forma do emblema e classe de pele de uma chave; chave desconhecida vira "outra". */
 export function infoDaCompeticao(chave: ChaveCompeticao | string): Info {
   if (chave.startsWith('estadual:')) {

@@ -12,7 +12,7 @@ import { porque, AGUARDE } from '../motivo'
 import { useEffect, useState } from 'react'
 import { agrupar } from '../formato'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
-import { Pele } from '../componentes/Competicao'
+import { Pele, nomeParaPele } from '../componentes/Competicao'
 import { Grade, type Coluna } from '../componentes/Grade'
 import { LegendaZonas, MarcaZona } from '../componentes/Zona'
 import { iconeDeEstado } from '../icones'
@@ -392,7 +392,7 @@ export function Competicoes({ tela, ocupado, aoTrocar }: Props) {
       </div>
 
       <div className="comp-topo">
-        <Pele chave={tela.detalhe.competicao_chave} titulo={atual?.nome}>
+        <Pele chave={tela.detalhe.competicao_chave} titulo={nomeParaPele(tela.detalhe.competicao_chave, atual?.nome)}>
           {atual && <span className="pele-nota">{atual.estado}</span>}
         </Pele>
       </div>

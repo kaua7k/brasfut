@@ -311,9 +311,11 @@ function CardProximo({ proximo, meuClube, jogo }: { proximo: Proximo; meuClube: 
       <div className={jogo ? 'proximo-corpo' : undefined}>
       <div className="painel-cab mb-3">
         <span className="painel-titulo">Proximo jogo</span>
-        <span className="txt-mini negrito txt-acao">
-          {proximo.legenda}
-        </span>
+        {!jogo && (
+          <span className="txt-mini negrito txt-acao">
+            {proximo.legenda}
+          </span>
+        )}
       </div>
 
       <div className="confronto">
