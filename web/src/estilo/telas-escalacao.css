@@ -134,5 +134,9 @@
   .esc-meta { gap: 2px; }
   .esc-placa .selo-nova-vaga { left: 50%; top: 100%; margin: 2px 0 0; transform: translateX(-50%); }
   .esc-corpo .barra-fixa:not(.com-marca) { position: static; box-shadow: none; }
-  .esc-corpo .barra-fixa.com-marca { position: sticky; bottom: calc(var(--barra-pe-h) + env(safe-area-inset-bottom)); }
+  /* o .conteudo ja reserva o espaco da barra do pe: a barra cola no fim da tela (bottom 0), numa linha so */
+  .esc-corpo .barra-fixa.com-marca { position: sticky; bottom: 0; flex-wrap: nowrap; padding: 6px 12px; }
+  .barra-fixa.com-marca .resumo { flex: 1 1 0; min-width: 0; }
+  .barra-fixa.com-marca > .bt-limpar { display: none; }
+  .barra-fixa.com-marca > button { flex: none; }
 }
