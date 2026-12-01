@@ -20,7 +20,7 @@
 // segundos - o botao aparece no recado, la em cima.
 
 import { porque, AGUARDE } from '../motivo'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Avatar } from '../componentes/Avatar'
 import { barraFisico, seloCapitao, seloOvr, seloPos } from '../componentes/Celulas'
 import { CampoTime, LIMITE_CANSADO } from '../componentes/CampoTime'
@@ -105,7 +105,35 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
   // quem saiu do elenco ou do time depois da ultima resposta nao conta mais
   const validos = marcados.filter((id) => porTitular.has(id) || porReserva.has(id))
   const conjunto = new Set(validos)
-  const alternar = (id: number) => setMarcados((atual) => marcar(atual, id, ehTitular))
+  // o duplo clique abre a ficha e desfaz a marca que o 1o clique acabou de fazer
+  const antesDoClique = useRef<number[]>([])
+  const alternar = (id: number) =>
+    setMarcados((atual) => {
+      antesDoClique.current = atual
+      return marcar(atual, id, ehTitular)
+    })
+  const abrirDeDuploClique = (id: number) => {
+    setMarcados(antesDoClique.current)
+    aoAbrirFicha(id)
+  }
+
+  // o campo ocupa a altura que sobra na tela: mede o que ficou acima dele (faixa de
+  // time quebrado, recado de troca) e entrega em --esc-alt; sem isso o XI desce
+  // da dobra justo depois de mexer no time
+  const corpoRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const corpo = corpoRef.current
+    const rolagem = corpo?.closest<HTMLElement>('.tela')
+    if (!corpo || !rolagem) return
+    const medir = () => {
+      const topo = corpo.getBoundingClientRect().top - rolagem.getBoundingClientRect().top + rolagem.scrollTop
+      corpo.style.setProperty('--esc-alt', `${Math.max(300, rolagem.clientHeight - topo - 56)}px`)
+    }
+    medir()
+    const olho = new ResizeObserver(medir)
+    olho.observe(rolagem)
+    return () => olho.disconnect()
+  })
 
   const sairDoEditor = () => {
     setEditando(false)
@@ -145,7 +173,8 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       const [r] = res
       if (!r.disponivel) return { resumo: `${r.nome} nao tem condicao de jogar`, acao: null }
       return {
-        resumo: `sai ${t.nome} (${t.vaga}), entra ${r.nome} (${r.pos})`,
+        // improviso: a posicao do reserva nao e a da vaga (GOL no lugar de VOL)
+        resumo: `sai ${t.nome} (${t.vaga}), entra ${r.nome} (${r.pos})${r.pos.split('/').includes(t.vaga) ? '' : ' (improviso)'}`,
         acao: { tipo: 'trocar', titular: t.id, reserva: r.id },
       }
     }
@@ -442,7 +471,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       )}
 
       {/* ------------------------------------------------------- quem joga */}
-      <div className="esc-corpo" hidden={editando}>
+      <div className="esc-corpo" ref={corpoRef} hidden={editando}>
         <div className="esc-forca">
           <div className="metricas" role="group" aria-label="Forca do time">
             {tela.metricas.map((m) => (
@@ -473,7 +502,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             marcados={conjunto}
             novaVaga={novaVaga}
             aoMarcar={alternar}
-            aoAbrir={aoAbrirFicha}
+            aoAbrir={abrirDeDuploClique}
           />
           {atencao.length > 0 && (
             <ul className="esc-atencao" aria-label="Titulares que pedem atencao">
@@ -510,6 +539,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             marcados={conjunto}
             aoMarcar={alternar}
             aoAbrir={aoAbrirFicha}
+            aoDuploClique={abrirDeDuploClique}
           />
           {tela.capitao.opcoes.length > 0 && (
             <div className="esc-capitao">
@@ -592,10 +622,12 @@ interface PropsReservas {
   marcados: Set<number>
   aoMarcar: (id: number) => void
   aoAbrir: (id: number) => void
+  /** duplo clique na linha: abre a ficha sem deixar a linha marcada */
+  aoDuploClique: (id: number) => void
 }
 
 /** Banco e reservas em linhas compactas: clicar marca para a troca, "Ficha" abre. */
-function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) {
+function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir, aoDuploClique }: PropsReservas) {
   const [ordem, setOrdem] = useState<Ordem>('motor')
   const lista = ordenar(banco, ordem)
   return (
@@ -632,7 +664,7 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) 
                 aria-label={`${j.nome}, reserva, ${j.pos}, overall ${j.ovr}, fisico ${j.cond}${j.situacao ? `, ${j.situacao}` : ''}`}
                 title="Clique marca para trocar; duplo clique abre a ficha"
                 onClick={(e) => e.detail < 2 && aoMarcar(j.id)}
-                onDoubleClick={() => aoAbrir(j.id)}
+                onDoubleClick={() => aoDuploClique(j.id)}
               >
                 <Avatar nome={j.nome} clube={clube} tamanho={28} />
                 {seloPos(j.pos)}
