@@ -19,6 +19,8 @@ import type {
   Cabecalho,
   EventoCaos,
   OndaCaos,
+  Reforco,
+  TituloNovo,
   OpcaoAvanco,
   Paradas,
   Contagem,
@@ -150,7 +152,7 @@ export const api = {
   ateOJogo: () =>
     pedir<{ semanas: number; parou: string; recado: string; encerrada: boolean; painel: DadosPainel;
             cabecalho: Cabecalho; pendencia: Pendencia | null; plantao: EventoCaos[];
-            ondas_caos?: OndaCaos[] }>('/api/avancar/ate-o-jogo', {}),
+            ondas_caos?: OndaCaos[]; titulos?: TituloNovo[] }>('/api/avancar/ate-o-jogo', {}),
   segundoTempo: (tatica: string, trocas: [number, number][]) =>
     pedir<RespostaAvanco>('/api/partida/segundo-tempo', { tatica, trocas }),
   preferenciaIntervalo: (ligado: boolean) =>
@@ -266,7 +268,7 @@ export const api = {
   lerMesa: (tipo: TipoMesa, id: number, proposta?: PropostaMesa) =>
     pedir<{ mesa: Mesa }>('/api/mercado/mesa', { tipo, id, proposta }),
   propor: (tipo: TipoMesa, id: number, proposta: PropostaMesa) =>
-    pedir<{ fechou: boolean; recado: string | null; mesa: Mesa }>('/api/mercado/propor', {
+    pedir<{ fechou: boolean; recado: string | null; mesa: Mesa; reforco?: Reforco }>('/api/mercado/propor', {
       tipo,
       id,
       proposta,

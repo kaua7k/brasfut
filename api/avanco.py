@@ -81,6 +81,7 @@ def foto(G):
         "propostas": len(eng.propostas_recebidas(G)),
         "empregos": {o["id"] for o in eng.propostas_emprego(G)},
         "fase": G["fase"], "temporada": G["temporada"],
+        "clube": G["clube"], "titulos": len(c.get("titulos_hist") or []),
     }
 
 

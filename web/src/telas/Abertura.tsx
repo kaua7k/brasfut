@@ -458,6 +458,12 @@ function Configuracoes({ config, aoConfig }: Props) {
             ligado={config.reduzir_animacoes}
             aoMudar={(v) => aoConfig({ reduzir_animacoes: v })}
           />
+          <LinhaChave
+            titulo="Momentos de destaque"
+            desc="A carta do reforço, a faixa de gol e a taça do título aparecem por cima do jogo."
+            ligado={config.momentos}
+            aoMudar={(v) => aoConfig({ momentos: v })}
+          />
         </div>
         <p className="ab-grupo-nota">
           Salvo na hora, vale para todos os slots. Dificuldade e modificadores sao escolhidos ao criar cada carreira.

@@ -17,6 +17,8 @@ import { DialogoRenovar } from './componentes/DialogoRenovar'
 // a ficha traz a carta FUT e o avatar: carrega so quando a primeira abre
 const Ficha = lazy(() => import('./componentes/Ficha').then((m) => ({ default: m.Ficha })))
 import { JogoAoVivo, type ModoJogo } from './componentes/JogoAoVivo'
+import { CamadaMomentos } from './componentes/CamadaMomentos'
+import { anunciarTitulos, momentos } from './momentos'
 import { JanelaPendencia } from './componentes/JanelaPendencia'
 import { Mesa } from './componentes/Mesa'
 import { Resumo } from './componentes/Resumo'
@@ -129,6 +131,7 @@ export function App() {
     if (!config) return
     document.documentElement.style.setProperty('zoom', `${config.escala}%`)
     document.documentElement.classList.toggle('sem-animacao', config.reduzir_animacoes)
+    momentos.ligar(config.momentos)
   }, [config])
   const [conteudo, setConteudo] = useState<Conteudo | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -395,6 +398,7 @@ export function App() {
     setPergunta(null)
     if (r.plantao?.length) setPlantao(r.plantao)
     if (r.ondas_caos) setOndasCaos(r.ondas_caos)
+    anunciarTitulos(r)
     if (r.painel) setConteudo({ tipo: 'painel', dados: r.painel })
     if (r.resumo) setResumo(r.resumo)
     if (r.pendencia) setPendencia(r.pendencia)
@@ -481,6 +485,7 @@ export function App() {
       setRecado(null)
       try {
         const r = await api.ateOJogo()
+        anunciarTitulos(r)
         if (r.plantao?.length) setPlantao(r.plantao)
         if (r.ondas_caos) setOndasCaos(r.ondas_caos)
         setConteudo({ tipo: 'painel', dados: r.painel })
@@ -1163,6 +1168,8 @@ export function App() {
           aoFechar={() => setResumo(null)}
         />
       )}
+
+      <CamadaMomentos />
 
       {plantao.length > 0 && !resumo && (
         <Plantao eventos={plantao} ondas={ondasCaos} aoFechar={() => setPlantao([])} />

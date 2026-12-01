@@ -326,7 +326,7 @@ def ate_o_jogo(corpo):
             raise ErroDeUso("Resolva a pendencia antes de seguir: %s." % SESSAO.pendencia["titulo"].lower())
         if G["fase"] not in ("liga", "estadual") or eng.temporada_encerrada(G):
             raise ErroDeUso("Fora da temporada nao ha jogo para ir: use o botao do ano.")
-        semanas, motivo, plantao = 0, "", []
+        semanas, motivo, plantao, titulos = 0, "", [], []
         encerrada = False
         while semanas < ATE_O_JOGO_MAX:
             if eng.jogos_da_semana(G, G["clube"]):
@@ -336,6 +336,7 @@ def ate_o_jogo(corpo):
                 G["caos"]["plantao"] = []
             fora = SESSAO.avancar()
             semanas += 1
+            titulos += dto.titulos_novos(G, antes)
             if eng.modo_caos(G):
                 plantao += list((G.get("caos") or {}).get("plantao") or [])
             encerrada = fora["encerrada"]
@@ -357,7 +358,7 @@ def ate_o_jogo(corpo):
             recado = "Andou %s sem achar jogo do seu time." % eng.plural(semanas, "semana")
         return {"semanas": semanas, "parou": motivo, "recado": recado, "encerrada": encerrada,
                 "painel": dto.painel(), "cabecalho": dto.cabecalho(G),
-                "pendencia": SESSAO.pendencia, "plantao": plantao,
+                "pendencia": SESSAO.pendencia, "plantao": plantao, "titulos": titulos,
                 "ondas_caos": dto.ondas_caos(G)}
 
 
@@ -448,6 +449,8 @@ def _avancar_agora(G, corpo):
         fora["pendencia"] = SESSAO.pendencia
         # modo caos: os plantoes desta semana e ondas ativas, para a tela abrir o boletim
         fora["plantao"] = list((G.get("caos") or {}).get("plantao") or []) if eng.modo_caos(G) else []
+        # titulos do meu clube conquistados nesta semana: o front abre a taca
+        fora["titulos"] = dto.titulos_novos(G, antes)
         fora["ondas_caos"] = dto.ondas_caos(G)
         return fora
 
@@ -1392,7 +1395,28 @@ def propor(corpo):
             SESSAO.invalidar()
             SESSAO.anotar(texto)
         eng.salvar_auto(G, forcar=True)
-        return {"fechou": fechou, "recado": texto, "mesa": leitura}
+        fora = {"fechou": fechou, "recado": texto, "mesa": leitura}
+        # compra, emprestimo ou livre fechados: o front abre a carta do reforco
+        # (renovacao fecha tambem, mas ninguem chegou)
+        if fechou and tipo in ("compra", "emprestimo"):
+            fora["reforco"] = _reforco(G, tipo, int(pid), corpo.get("proposta"))
+        return fora
+
+
+def _reforco(G, tipo, pid, proposta):
+    """Quem chegou, para o momento de contratacao: a carta e como ele chegou.
+    `chegada` e um codigo (o front escreve o rotulo, com acento): "novo" (ja esta
+    no elenco), "agendado" (acertado, chega na abertura da janela), "emprestimo",
+    "emprestimo-agendado" e "precontrato" (chega na virada)."""
+    j = G["jogadores"][pid]
+    agendado = pid in mercado.acertados(G)
+    if (proposta or {}).get("precontrato") and tipo == "compra":
+        chegada = "precontrato"
+    elif tipo == "emprestimo":
+        chegada = "emprestimo-agendado" if agendado else "emprestimo"
+    else:
+        chegada = "agendado" if agendado else "novo"
+    return {"carta": dto.carta_do_jogador(G, j, G["clubes"][G["clube"]]["nome"]), "chegada": chegada}
 
 
 @rota("POST", "/api/patrocinio/assinar")

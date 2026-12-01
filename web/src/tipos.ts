@@ -541,11 +541,35 @@ export interface RespostaAvanco {
   plantao?: EventoCaos[]
   /** modo caos: ondas ativas na liga */
   ondas_caos?: OndaCaos[]
+  /** titulos que o meu clube conquistou nesta semana: o momento da taca abre por aqui */
+  titulos?: TituloNovo[]
   /** um jogo meu parou no intervalo: a tela decide antes do segundo tempo */
   intervalo?: Intervalo
   /** semana com outro jogo meu: o placar final do que acabou de terminar (o
    *  intervalo do proximo vem junto, e a semana ainda nao andou) */
   partida?: Partida
+}
+
+/** Um titulo do meu clube; `chave` escolhe a pele da competicao (ChaveCompeticao). */
+export interface TituloNovo {
+  chave: string
+  nome: string
+  temporada: number
+}
+
+/** Quem chegou numa compra, emprestimo ou livre fechados: os dados da carta FUT e como chegou. */
+export interface Reforco {
+  carta: {
+    nome: string
+    overall: number
+    posicao: string
+    idade: number
+    pais: string
+    potencial: string
+    fisico: number
+    clube: string
+  }
+  chegada: 'novo' | 'agendado' | 'emprestimo' | 'emprestimo-agendado' | 'precontrato'
 }
 
 export interface Intervalo {
@@ -642,6 +666,8 @@ export type Dificuldade = 'facil' | 'normal' | 'dificil'
 export interface Config {
   escala: 90 | 100 | 110 | 125
   reduzir_animacoes: boolean
+  /** contratacao, gol e titulo com animacao de destaque (padrao ligado) */
+  momentos: boolean
   /** padroes que a tela de carreira nova ja traz marcados */
   dificuldade: Dificuldade
   sem_demissao: boolean

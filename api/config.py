@@ -15,6 +15,7 @@ import brasfut as eng
 PADRAO = {
     "escala": 100,              # zoom da interface, em %
     "reduzir_animacoes": False,
+    "momentos": True,           # contratacao, gol e titulo com animacao de destaque
     "dificuldade": "normal",    # padroes da tela de carreira nova
     "sem_demissao": False,
     "investidor": False,
@@ -59,7 +60,7 @@ def _limpo(d):
         fora["modo"] = d["modo"]
     if d.get("caos_nivel") in eng.NIVEIS_CAOS:
         fora["caos_nivel"] = d["caos_nivel"]
-    for k in ("reduzir_animacoes", "sem_demissao", "investidor"):
+    for k in ("reduzir_animacoes", "momentos", "sem_demissao", "investidor"):
         if k in d:
             fora[k] = bool(d[k])
     return fora

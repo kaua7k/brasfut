@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFocoInicial } from '../foco'
 import { Escudo } from './Escudo'
 import { DetalhePartida } from './Partida'
+import { useGolDoJogo } from '../momentos'
 import type { Lado, Partida } from '../tipos'
 
 type TipoLance = 'gol' | 'amarelo' | 'vermelho' | 'segundo_amarelo' | 'substituicao' | 'lesao' | 'instrucao'
@@ -111,6 +112,8 @@ export function AoVivo({ p, aoFechar }: { p: Partida; aoFechar: () => void }) {
   for (const l of lances) if (l.tipo === 'gol' && l.minuto <= 45) meioTempo[l.lado] += 1
   const ultimoGol = [...vistos].reverse().find((l) => l.tipo === 'gol')
   const golAgora = !!ultimoGol && minuto - ultimoGol.minuto < 3 && !acabou
+  // a faixa de GOL do momento-chave: so um efeito e uma chamada ao store, nao mexe no relogio
+  useGolDoJogo({ lances, minuto, eu: p.eu, times: p.times, velocidade: vel })
 
   const pular = () => {
     intervaloFeito.current = true

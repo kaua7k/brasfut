@@ -284,6 +284,33 @@ def _com_competicao(G, itens):
     return itens
 
 
+def carta_do_jogador(G, j, clube=None):
+    """Os dados da carta FUT (componentes/CartaFut.tsx) de um jogador: so o que o
+    motor ja tem. `clube` e o nome do clube da camisa; sem ele vale o clube dele."""
+    nac = eng.nacionalidade_de(G, j)
+    return {
+        "nome": j["nome"], "overall": j["ovr"], "posicao": j["pos"], "idade": j["idade"],
+        "pais": eng.SELECOES.get(nac, nac), "potencial": eng.scout(G, j),
+        "fisico": int(j["cond"]),
+        "clube": clube if clube is not None else eng.nome_clube(G, j["clube"]),
+    }
+
+
+def titulos_novos(G, antes):
+    """Os titulos do meu clube conquistados desde a `avanco.foto` `antes`, ja com
+    a chave da pele da competicao ("outra" se o nome nao bate com nenhuma). Os
+    momentos-chave do front abrem a taca por aqui."""
+    c = G["clubes"].get(G["clube"])
+    if c is None or antes.get("clube") != G["clube"]:
+        return []
+    novos = (c.get("titulos_hist") or [])[antes.get("titulos", 0):]
+    if not novos:
+        return []
+    chaves = dict(_chaves_por_nome(G))
+    return [{"chave": chaves.get(t["nome"], "outra"), "nome": t["nome"], "temporada": int(t["temporada"])}
+            for t in novos]
+
+
 # -------------------------------------------------------------------- painel
 def _prontidao(G, d):
     if eng.temporada_encerrada(G):
