@@ -1,4 +1,5 @@
-// O campo com o XI desenhado.
+// O campo com o XI desenhado (so leitura: Painel e previa do editor de formacao;
+// a Escalacao tem o seu, CampoTime.tsx).
 //
 // As coordenadas vem prontas do Python (api/campo.py): quem sabe que um
 // lateral joga na ponta e o jogo, nao a tela. Aqui so se pinta.
@@ -24,11 +25,6 @@ function condicao(cond: number) {
 interface Props {
   jogadores: JogadorEmCampo[]
   vagasAbertas: number
-  aoClicar?: (jogador: JogadorEmCampo) => void
-  /** Titulares marcados para a troca: a Escalacao usa, o Painel nao. */
-  marcados?: Set<number>
-  /** Quem mudou de vaga na ultima troca de formacao: pisca uma vez. */
-  novaVaga?: Set<number>
 }
 
 function descrever(j: JogadorEmCampo) {
@@ -38,8 +34,7 @@ function descrever(j: JogadorEmCampo) {
   return partes.join(', ')
 }
 
-export function Campo({ jogadores, vagasAbertas, aoClicar, marcados, novaVaga }: Props) {
-  const clicavel = Boolean(aoClicar)
+export function Campo({ jogadores, vagasAbertas }: Props) {
   // no celular o campo fica em pe: o gol do time embaixo e o ataque em cima.
   // x (de gol a gol) vira a altura e y (de lado a lado) vira a largura.
   const vertical = useTelaEstreita()
@@ -56,50 +51,18 @@ export function Campo({ jogadores, vagasAbertas, aoClicar, marcados, novaVaga }:
       <div className="campo-pequena dir" />
 
       {jogadores.map((j) => {
-        const marcado = marcados?.has(j.id) ?? false
         const linha = LINHA[j.vaga] ?? ''
         const acima = vertical ? false : j.y < 50
-        const classe = `jogador ${j.estado} linha-${linha}${acima ? ' acima' : ''}${marcado ? ' escolhido' : ''}${
-          novaVaga?.has(j.id) ? ' nova-vaga' : ''
-        }`
-        const conteudo = (
-          <>
+        const classe = `jogador ${j.estado} linha-${linha}${acima ? ' acima' : ''}`
+        return (
+          <div key={j.id} className={classe} style={ponto(j.x, j.y)} title={descrever(j)} role="img" aria-label={descrever(j)}>
             <span className={`anel ${condicao(j.cond)}`} style={{ '--cond': `${Math.max(0, Math.min(100, j.cond))}%` } as CSSProperties}>
               <span className="disco">{j.ovr}</span>
               <span className="pip-pos">{j.vaga}</span>
               {j.capitao && <span className="pip-capitao" aria-hidden="true">C</span>}
             </span>
             <span className="nome">{j.curto}</span>
-          </>
-        )
-        // sem acao (Painel, previa do editor) o disco nao finge ser botao
-        if (!clicavel) {
-          return (
-            <div
-              key={j.id}
-              className={classe}
-              style={ponto(j.x, j.y)}
-              title={descrever(j)}
-              role="img"
-              aria-label={descrever(j)}
-            >
-              {conteudo}
-            </div>
-          )
-        }
-        return (
-          <button
-            key={j.id}
-            type="button"
-            className={classe}
-            style={ponto(j.x, j.y)}
-            title={descrever(j)}
-            aria-label={descrever(j)}
-            aria-pressed={marcado}
-            onClick={() => aoClicar?.(j)}
-          >
-            {conteudo}
-          </button>
+          </div>
         )
       })}
 

@@ -102,14 +102,8 @@ body {
     .painel-lista .barra-presa button { flex: 1 1 auto; }
 
     /* --------------------------------------------------------- escalacao */
-    .escalacao-corpo { grid-template-columns: minmax(0, 1fr); }
-    .escalacao-campo { padding: 10px; }
     .comando-divisor { display: none; }
     .seletor-formacao { flex: 1 1 100%; max-width: 100%; min-width: 0; }
-    .campo-cab { flex-wrap: wrap; gap: 4px 14px; }
-    .campo-cab .espaco { flex-basis: 100%; height: 0; }
-    .escalacao-listas .linha-flex.larga { flex-wrap: wrap; }
-    .escalacao-listas .linha-flex.larga .tag-fraco { flex-basis: 100%; }
     .editor-linhas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     /* campo em pe: gol embaixo, ataque em cima (as coordenadas trocam em Campo.tsx) */
@@ -120,7 +114,6 @@ body {
         repeating-linear-gradient(0deg, transparent 0 8.333%, color-mix(in srgb, var(--preto) 10%, transparent) 8.333% 16.666%),
         radial-gradient(ellipse at center, var(--gramado), var(--gramado-escuro));
     }
-    .escalacao-campo .campo-area.vertical { min-height: 0; }
     .campo-area.vertical .campo-meio { top: 50%; bottom: auto; left: 14px; right: 14px; width: auto; height: 2px; }
     .campo-area.vertical .campo-area-gol { top: auto; left: 50%; width: 150px; height: 52px; transform: translateX(-50%); }
     .campo-area.vertical .campo-area-gol.esq { bottom: 14px; border: 2px solid var(--cal-fraca); border-bottom: none; border-radius: 4px 4px 0 0; }

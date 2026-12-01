@@ -45,9 +45,10 @@ export function estrelasDoTeto(teto: string) {
   )
 }
 
-/** Condicao fisica: barrinha e o numero. Abaixo de 45 critico, de 65 atencao. */
-export function barraFisico(cond: number) {
-  const estado = cond < 45 ? 'critico' : cond < 65 ? 'atencao' : 'ok'
+/** Condicao fisica: barrinha e o numero. Abaixo de 45 critico, do corte (65, ou 70 na
+ *  Escalacao, como o Painel) atencao. */
+export function barraFisico(cond: number, corte = 65) {
+  const estado = cond < 45 ? 'critico' : cond < corte ? 'atencao' : 'ok'
   return (
     <span className={`fisico ${estado}`}>
       <span className="fisico-barra" aria-hidden="true">
