@@ -174,9 +174,10 @@ amarelo).
   - *Tempo da semana em máquina descarregada*: lado a lado com a `main` não há regressão
     (1,09–1,25 s contra 1,10–1,13 s numa máquina ~2× mais lenta que a da linha de base de
     0,56 s). O valor absoluto contra o limite de 0,6 s só vale medido sem carga.
-  - *Número com casa decimal vira inteiro em silêncio nas rotas de preço*: `_inteiro` faz
-    `int()`, então 50,9 vira 50 (preço do ingresso e mensalidade). Decidir se rejeita ou
-    arredonda e avisar.
+  - *Número com casa decimal vira inteiro em silêncio nas rotas de preço* — **feito (E1)**:
+    decisão do Kauã, arredonda (meio para cima, 50,5 vira 51) e avisa no `recado`
+    (`api/numeros.py`; preço, mensalidade, obra, crédito, contraproposta e a mesa do mercado).
+    Texto, NaN e Infinity seguem recusados.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
 ## 5. Como verificar uma mudança (antes de abrir a PR)

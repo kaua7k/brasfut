@@ -12,7 +12,7 @@ na sessao e vale pela semana - "nao adianta insistir" passa a ser verdade.
 """
 
 from .sessao import SESSAO
-from . import dto
+from . import dto, numeros
 import re
 import brasfut as eng
 
@@ -341,10 +341,35 @@ def _leitura(oferta, pedido):
 
 
 def _inteiro(v, padrao=0):
+    """Numero da proposta: arredonda meio para cima (50,5 vira 51), nunca corta. A rota
+    avisa o arredondamento (aviso_de_arredondamento); texto, NaN e Infinity caem no padrao."""
     try:
-        return max(0, int(v))
-    except (TypeError, ValueError):
+        return max(0, numeros.arredondar(v)[0])
+    except (TypeError, ValueError, OverflowError):
         return padrao
+
+
+# campo da proposta, como o aviso o chama, e se e dinheiro
+_CAMPOS_DA_PROPOSTA = (("valor", "o valor", True), ("salario", "o salario", True),
+                       ("opcao", "a opcao de compra", True), ("pct", "o percentual", False),
+                       ("anos", "os anos", False))
+
+
+def aviso_de_arredondamento(p):
+    """'Arredondado: o salario para R$ 51 mil.' quando a proposta trouxe casa decimal; senao ''."""
+    if not isinstance(p, dict):
+        return ""
+    partes = []
+    for campo, nome, dinheiro in _CAMPOS_DA_PROPOSTA:
+        if campo not in p:
+            continue
+        try:
+            valor, arredondou = numeros.arredondar(p[campo])
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if arredondou and valor >= 0:
+            partes.append("%s para %s" % (nome, eng.din(valor) if dinheiro else valor))
+    return "Arredondado: %s." % ", ".join(partes) if partes else ""
 
 
 def mesa(tipo, pid, proposta=None):
@@ -528,6 +553,10 @@ def propor(tipo, pid, p):
     if m["encerrada"]:
         raise ValueError("Essa mesa ja fechou nesta semana. Tente de novo na proxima.")
     anos = int(eng.clamp(_inteiro(p.get("anos"), 3) or 3, 1, 5))
+    aviso = aviso_de_arredondamento(p)
+    if aviso:
+        # a mesa mostra as falas mesmo quando o negocio nao fecha
+        m["falas"].append(aviso)
 
     if tipo == "compra" and p.get("precontrato"):
         pode, porque_nao = eng.pode_precontrato(G, j, c)

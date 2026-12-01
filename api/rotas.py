@@ -10,7 +10,7 @@ import json
 import os
 import traceback
 
-from . import avanco, competicoes, config, dto, mercado, sessao
+from . import avanco, competicoes, config, dto, mercado, numeros, sessao
 from .sessao import SESSAO, SemJogo
 import brasfut as eng
 
@@ -578,10 +578,15 @@ def mexer_credito(corpo):
         acao = corpo.get("acao")
         if acao == "tomar":
             try:
-                valor, meses = int(corpo.get("valor")), int(corpo.get("meses"))
-            except (TypeError, ValueError):
+                (valor, valor_arredondado), (meses, meses_arredondado) = (
+                    numeros.arredondar(corpo.get("valor")), numeros.arredondar(corpo.get("meses")))
+            except (TypeError, ValueError, OverflowError):
                 raise ErroDeUso("valor e meses do credito sao numeros")
             ok, recado = eng.tomar_credito(G, valor, meses)
+            if ok:
+                arredondados = ([("R$ %s" % dto.milhar(valor))] if valor_arredondado else []) + (
+                    ["%d meses" % meses] if meses_arredondado else [])
+                recado = _com_aviso(bool(arredondados), "Arredondado para " + " e ".join(arredondados), recado)
         elif acao == "quitar":
             ok, recado = eng.quitar_credito(G)
         else:
@@ -1271,28 +1276,35 @@ def ver_estadio(_corpo):
 
 
 def _inteiro(corpo, campo, nome):
+    """(valor, arredondou): 50,9 vira 51 (meio para cima) e a rota avisa na resposta."""
     try:
-        return int(corpo.get(campo))
+        return numeros.arredondar(corpo.get(campo))
     except (TypeError, ValueError, OverflowError):   # None, "abc", NaN, Infinity, 1e999
-        raise ErroDeUso("%s precisa ser um numero inteiro" % nome)
+        raise ErroDeUso("%s precisa ser um numero" % nome)
+
+
+def _com_aviso(arredondou, aviso, recado):
+    """O aviso de arredondamento vai na frente do recado (a tela ja mostra o recado)."""
+    return "%s. %s" % (aviso, recado) if arredondou else recado
 
 
 @rota("POST", "/api/estadio/preco")
 def mudar_preco(corpo):
-    preco = _inteiro(corpo, "preco", "o preco")
+    preco, arredondou = _inteiro(corpo, "preco", "o preco")
     with SESSAO.cadeado:
         G = SESSAO.exigir()
         c = G["clubes"][G["clube"]]
         c["preco"] = int(eng.clamp(preco, dto.PRECO_MIN, dto.PRECO_MAX))
         eng.salvar_auto(G, forcar=True)
-        return {"recado": "Ingresso a R$ %d. Caro afasta publico, barato enche o estadio."
-                          % c["preco"], "tela": dto.estadio()}
+        recado = "Ingresso a R$ %d. Caro afasta publico, barato enche o estadio." % c["preco"]
+        return {"recado": _com_aviso(arredondou, "Arredondado para R$ %d" % preco, recado),
+                "tela": dto.estadio()}
 
 
 @rota("POST", "/api/financas/mensalidade")
 def mudar_mensalidade(corpo):
     """O valor e preso na faixa da divisao pelo motor; o recado diz o que valeu."""
-    valor = _inteiro(corpo, "valor", "a mensalidade")
+    valor, arredondou = _inteiro(corpo, "valor", "a mensalidade")
     with SESSAO.cadeado:
         G = SESSAO.exigir()
         c = G["clubes"][G["clube"]]
@@ -1300,13 +1312,15 @@ def mudar_mensalidade(corpo):
             raise ErroDeUso("Clube de fora do Brasil nao tem socio-torcedor.")
         _, recado = eng.definir_mensalidade(G, c, valor)
         eng.salvar_auto(G, forcar=True)
-        return {"recado": recado, "tela": dto.financas()}
+        return {"recado": _com_aviso(arredondou, "Arredondado para R$ %d" % valor, recado),
+                "tela": dto.financas()}
 
 
 @rota("POST", "/api/estadio/obra")
 def contratar_obra(corpo):
     """O custo e o prazo sao calculados aqui, nunca aceitos do cliente."""
-    lugares = _inteiro(corpo, "lugares", "a quantidade de lugares")
+    lugares, arredondou = _inteiro(corpo, "lugares", "a quantidade de lugares")
+    aviso = "Arredondado para %s lugares" % dto.milhar(lugares)
     with SESSAO.cadeado:
         G = SESSAO.exigir()
         c = G["clubes"][G["clube"]]
@@ -1321,9 +1335,10 @@ def contratar_obra(corpo):
         if not corpo.get("confirmar"):
             return {"confirmar": {
                 "titulo": "Ampliar o estadio",
-                "texto": ("Ampliar em %s lugares custa %s e fica pronto em %d semanas.\n\n"
-                          "Caixa depois: %s." % (dto.milhar(lugares), eng.din(custo), semanas,
-                                                  eng.din(c["dinheiro"] - custo)))}}
+                "texto": _com_aviso(arredondou, aviso,
+                                    "Ampliar em %s lugares custa %s e fica pronto em %d semanas.\n\n"
+                                    "Caixa depois: %s." % (dto.milhar(lugares), eng.din(custo), semanas,
+                                                            eng.din(c["dinheiro"] - custo)))}}
         eng.lancar(G, c, -custo, "obras")
         c["obra_lugares"] = lugares
         c["obra_semanas"] = semanas
@@ -1331,7 +1346,7 @@ def contratar_obra(corpo):
                  % (dto.milhar(lugares), eng.din(custo), semanas))
         SESSAO.anotar(texto)
         eng.salvar_auto(G, forcar=True)
-        return {"recado": texto, "tela": dto.estadio()}
+        return {"recado": _com_aviso(arredondou, aviso, texto), "tela": dto.estadio()}
 
 
 # --------------------------------------------------------------------- mercado
@@ -1395,7 +1410,8 @@ def propor(corpo):
             SESSAO.invalidar()
             SESSAO.anotar(texto)
         eng.salvar_auto(G, forcar=True)
-        fora = {"fechou": fechou, "recado": texto, "mesa": leitura}
+        aviso = mercado.aviso_de_arredondamento(corpo.get("proposta"))
+        fora = {"fechou": fechou, "recado": "%s %s" % (aviso, texto) if aviso else texto, "mesa": leitura}
         # compra, emprestimo ou livre fechados: o front abre a carta do reforco
         # (renovacao fecha tambem, mas ninguem chegou)
         if fechou and tipo in ("compra", "emprestimo"):
@@ -1632,8 +1648,8 @@ def contraproposta(corpo):
         G = SESSAO.exigir()
         try:
             pid, cid = int(corpo["id"]), int(corpo["clube_id"])
-            valor = int(corpo["valor"])
-        except (KeyError, TypeError, ValueError):
+            valor, arredondou = numeros.arredondar(corpo["valor"])
+        except (KeyError, TypeError, ValueError, OverflowError):
             raise ErroDeUso("contraproposta invalida")
         if valor <= 0:
             raise ErroDeUso("diga quanto voce quer pelo jogador")
@@ -1641,7 +1657,8 @@ def contraproposta(corpo):
         if desfecho == "vendido":
             SESSAO.invalidar()
         eng.salvar_auto(G, forcar=True)
-        return {"recado": recado, "desfecho": desfecho, "tela": mercado.tela("vitrine")}
+        return {"recado": _com_aviso(arredondou, "Arredondado para %s" % eng.din(valor), recado),
+                "desfecho": desfecho, "tela": mercado.tela("vitrine")}
 
 
 @rota("POST", "/api/mercado/agendadas/cancelar")
