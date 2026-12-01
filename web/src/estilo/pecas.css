@@ -306,7 +306,7 @@
 
 @media (max-width: 640px) {
   /* celular: a carta grande vai em cima do nome, e o resto da ficha desce */
-  .modal-ficha .ficha-topo { flex-direction: column; align-items: center; text-align: center; }
+  .modal.modal-ficha .ficha-topo { flex-direction: column; align-items: center; text-align: center; margin-inline: -14px; padding-inline: 14px; }
   .modal-ficha .ficha-topo .carta-fut { margin-right: 0; }
   .modal-ficha .ficha-chips { justify-content: center; }
 }
