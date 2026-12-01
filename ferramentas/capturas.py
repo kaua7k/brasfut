@@ -189,7 +189,10 @@ def _grade(caminho, colunas=24, linhas=14):
 
 def _defeito(arquivo):
     """Por que a captura nao serve ('' se serve): saiu em branco."""
-    grade = _grade(arquivo)
+    try:
+        grade = _grade(arquivo)
+    except (ValueError, OSError, zlib.error):
+        return "arquivo de imagem invalido"
     if len(set(tuple(int(v) // 12 for v in c) for c in grade)) <= 3:
         return "em branco"
     return ""
