@@ -581,62 +581,10 @@ button:disabled { cursor: not-allowed; }
 .barra > div.critico { background: var(--critico); }
 
 /* ---------------------------------------------------------------------- campo */
-.campo-area { position: relative; flex: 1; min-height: 230px; border-radius: var(--raio-m); background: radial-gradient(ellipse at center, var(--gramado), var(--gramado-escuro)); overflow: hidden; }
-.campo-linhas { position: absolute; inset: 14px; border: 2px solid var(--cal); border-radius: 6px; }
-.campo-meio { position: absolute; top: 14px; bottom: 14px; left: 50%; width: 2px; background: var(--cal); }
-.campo-circulo { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; border: 2px solid var(--cal); border-radius: 50%; transform: translate(-50%, -50%); }
-.campo-area-gol { position: absolute; top: 50%; width: 52px; height: 150px; border: 2px solid var(--cal-fraca); transform: translateY(-50%); }
-.campo-area-gol.esq { left: 14px; border-left: none; border-radius: 0 4px 4px 0; }
-.campo-area-gol.dir { right: 14px; border-right: none; border-radius: 4px 0 0 4px; }
 
-.jogador {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  transform: translate(-50%, -50%);
-  background: none;
-  border: none;
-  padding: 0;
-}
 
-.jogador .disco {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--poco);
-  border: 2px solid var(--txt);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--fs-base);
-  font-weight: 800;
-  font-family: var(--titulo);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  color: var(--txt);
-  box-shadow: var(--sombra-disco);
-  transition: transform 0.12s ease;
-}
 
-.jogador .nome {
-  max-width: 9em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--fs-mini);
-  font-weight: 700;
-  color: var(--txt);
-  background: var(--disco-fundo);
-  padding: 1px 6px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
 
-.jogador.atencao .disco { border-color: var(--atencao); color: var(--atencao); }
-.jogador.critico .disco { border-color: var(--critico); color: var(--critico); }
-.jogador.acima { flex-direction: column-reverse; }
-.jogador.vazia .disco { border-style: dashed; border-color: var(--critico); color: var(--critico); background: var(--disco-vazio); }
 
 .legenda-campo { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: var(--fs-mini); color: var(--fraco); }
 .legenda-campo span { display: flex; align-items: center; gap: 5px; }
