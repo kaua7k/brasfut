@@ -1,0 +1,13 @@
+/* Mosaico de Competicoes (fase 3): blocos de tamanhos diferentes, o bloco em foco
+ * em azul (o cursor do controle). So var(--...); reaproveita .painel e a pele. */
+.hub-mosaico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--pad); }
+.hub-bloco { display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; }
+.hub-bloco.largo { grid-column: span 2; }
+.hub-bloco:hover:not(:disabled), .hub-bloco:focus-visible { border-color: var(--acao-linha); background: var(--painel-alto); box-shadow: inset 0 0 0 1px var(--acao-linha); outline: none; }
+.hub-corpo { display: flex; flex: 1; flex-direction: column; gap: var(--pad-mini); padding: var(--pad-meio) var(--pad); }
+.hub-estado, .hub-titulo { font-family: var(--titulo); font-size: var(--num-fs); font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.hub-ir { margin-top: auto; color: var(--acao-linha); font-size: var(--fs-p); font-weight: 600; }
+.hub-mundo { grid-column: span 2; gap: var(--pad-mini); padding: var(--pad-meio) var(--pad); cursor: default; }
+.hub-linha { flex-direction: row; justify-content: space-between; gap: var(--pad-meio); padding: var(--pad-mini) 0; background: none; border: 0; border-bottom: 1px solid var(--divisor); }
+.hub-linha:hover:not(:disabled), .hub-linha:focus-visible, .hub-mundo .bt-link:focus-visible { box-shadow: none; background: var(--acao-leve); }
+@media (max-width: 1100px) { .hub-mosaico { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

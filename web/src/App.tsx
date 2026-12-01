@@ -911,7 +911,7 @@ export function App() {
           />
         )}
         {conteudo.tipo === 'copas' && (
-          <Competicoes tela={conteudo.dados} ocupado={ocupado} aoTrocar={(alvo) => irPara('copas', alvo)} />
+          <Competicoes tela={conteudo.dados} ocupado={ocupado} aoTrocar={(alvo) => irPara('copas', alvo)} aoIrPara={(id) => irPara(id)} />
         )}
         {conteudo.tipo === 'financas' && (
           <Financas
