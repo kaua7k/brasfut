@@ -1167,6 +1167,8 @@ def _linha_elenco(G, j):
     return {
         "id": j["id"], "pos": j["pos"], "nome": j["nome"], "idade": j["idade"],
         "ovr": j["ovr"], "cond": j["cond"],
+        # a leitura do olheiro (a mesma da ficha): o potencial nao e mostrado cru
+        "teto": eng.scout(G, j),
         "salario": eng.din(j["salario"]), "salario_num": int(j["salario"]),
         "valor": eng.din(j["valor"]), "valor_num": int(j["valor"]),
         "contrato": j["contrato"], "ultimo_ano": ultimo_ano,
