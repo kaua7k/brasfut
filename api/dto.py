@@ -963,6 +963,97 @@ def _jogo_da_copinha(G):
     return item
 
 
+FORMA_DO_RIVAL = 5
+
+
+def _resultados_do_clube(G, cid):
+    """Os jogos do clube `cid` na temporada, em qualquer competicao, do mais antigo ao mais novo:
+    [(ordem, casa, fora, gols_casa, gols_fora)]. So leitura do G, nas estruturas que o motor ja
+    guarda: ligas (inclusive as de fora), estaduais (rodadas e mata-mata), grupos e fases das copas
+    (Libertadores, Sul-Americana, copas nacionais...). A Copinha fica de fora (e sub-20). `ordem` e a
+    semana do jogo; o estadual vem antes da liga (ordem negativa) e ida e volta caem juntas."""
+    achados = []
+    for liga in G["ligas"].values():
+        if cid in liga["times"]:
+            for i, rodada in enumerate(liga.get("resultados") or []):
+                achados += [(i + 1, c, f, gc, gf) for c, f, gc, gf in rodada if cid in (c, f)]
+    for est in eng.estaduais(G).values():
+        if cid not in est["times"]:
+            continue
+        for i, rodada in enumerate(est.get("resultados") or []):
+            achados += [(i - 200, c, f, gc, gf) for c, f, gc, gf in rodada if cid in (c, f)]
+        for k, fase in enumerate(est.get("mata") or []):
+            for j in fase["jogos"]:
+                if cid in (j["a"], j["b"]) and j.get("ida"):
+                    achados.append((k - 100, j["a"], j["b"], j["ida"][0], j["ida"][1]))
+                    if j.get("volta"):
+                        achados.append((k - 100, j["b"], j["a"], j["volta"][1], j["volta"][0]))
+    for cp in G["copas"].values():
+        semanas = cp.get("semanas_grupos") or []
+        for g in cp.get("grupos") or []:
+            if cid not in g["times"]:
+                continue
+            for i, rodada in enumerate(g.get("resultados") or []):
+                achados += [(semanas[i] if i < len(semanas) else i, c, f, gc, gf)
+                            for c, f, gc, gf in rodada if cid in (c, f)]
+        for reg in cp.get("historico") or []:
+            for j in reg["jogos"]:
+                if cid not in (j["a"], j["b"]):
+                    continue
+                achados.append((reg["semana"], j["a"], j["b"], j["ida"][0], j["ida"][1]))
+                if j.get("volta"):
+                    # a volta e guardada do ponto de vista de `a`: gols dele primeiro
+                    achados.append((reg["semana"], j["b"], j["a"], j["volta"][1], j["volta"][0]))
+    return sorted(achados, key=lambda x: x[0])
+
+
+def forma_do_clube(G, cid, quantos=FORMA_DO_RIVAL):
+    """Os ultimos `quantos` resultados de um clube qualquer, mais antigo primeiro, no formato de
+    `resultados.forma` do Painel: [{"letra": V|E|D, "descricao": "fora 2 x 1 Santos (fora)"}].
+    Vazio quando o clube ainda nao jogou na temporada (o save recem-virado, o clube de fora que
+    ainda nao entrou em campo)."""
+    out = []
+    for _ordem, casa, fora, gc, gf in _resultados_do_clube(G, cid)[-quantos:]:
+        em_casa = casa == cid
+        gm, gs = (gc, gf) if em_casa else (gf, gc)
+        adv = fora if em_casa else casa
+        out.append({"letra": "V" if gm > gs else ("E" if gm == gs else "D"),
+                    "descricao": "%s %d x %d %s (%s)" % ("casa" if em_casa else "fora", gm, gs,
+                                                         eng.nome_clube(G, adv),
+                                                         "em casa" if em_casa else "fora")})
+    return out
+
+
+def _estadio_do_jogo(G, item):
+    """O estadio do mandante do jogo: nome e capacidade; em campo neutro, so `neutro: true`."""
+    meu = G["clube"]
+    mandante = {"casa": meu, "fora": item.get("adversario_id")}.get(item["mando"])
+    c = G["clubes"].get(mandante) if mandante is not None else None
+    if not c:
+        return {"nome": None, "capacidade": None, "neutro": True}
+    return {"nome": c["estadio"], "capacidade": int(c["capacidade"]), "neutro": False}
+
+
+def _com_dados_do_jogo(G, jogos):
+    """Acrescenta a cada jogo da semana o que o hero da Central quer saber do confronto:
+    `forma_adversario` (ultimos 5 do rival em qualquer competicao), `classico` (derbi no
+    motor: eng.eh_classico), `estadio` (do mandante) e `poupar` (a semana tem liga/estadual em
+    pontos corridos E copa/mata-mata: a dica de poupar o time no campeonato)."""
+    meu = G["clube"]
+    poupar = (any(j["competicao_formato"] == "pontos" for j in jogos)
+              and any(j["competicao_formato"] != "pontos" for j in jogos))
+    formas = {}
+    for j in jogos:
+        adv = j["adversario_id"]
+        if adv not in formas:
+            formas[adv] = forma_do_clube(G, adv) if adv is not None else []
+        j["forma_adversario"] = formas[adv]
+        j["classico"] = adv is not None and eng.eh_classico(G, meu, adv)
+        j["estadio"] = _estadio_do_jogo(G, j)
+        j["poupar"] = poupar
+    return jogos
+
+
 def jogos_semana(G):
     """Os jogos do meu clube nesta semana, na ordem em que a semana joga (pode
     ser mais de um: ida e volta da copa mais a liga). Vazio na pre-temporada,
@@ -971,7 +1062,8 @@ def jogos_semana(G):
     Cada item traz a competicao (nome, chave, formato), o mando, o adversario e,
     conforme o caso: `em_jogo` (liga e primeira fase do estadual), `perna`,
     `agregado`, `espera`, `premio_fase` e `proxima_fase` (mata-mata) ou `grupo`
-    (a tabela do meu grupo). A fonte e a mesma da fila do intervalo
+    (a tabela do meu grupo), e todos levam `forma_adversario`, `classico`, `estadio` e
+    `poupar` (_com_dados_do_jogo). A fonte e a mesma da fila do intervalo
     (meus_jogos_ao_vivo), entao mando e campo batem com o que a semana joga."""
     if G.get("fase") not in ("liga", "estadual") or eng.temporada_encerrada(G):
         return []
@@ -994,7 +1086,7 @@ def jogos_semana(G):
     copinha = _jogo_da_copinha(G)
     if copinha:
         jogos.append(copinha)
-    return jogos
+    return _com_dados_do_jogo(G, jogos)
 
 
 def _cansados(xi):

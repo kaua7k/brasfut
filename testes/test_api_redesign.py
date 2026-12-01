@@ -21,7 +21,7 @@ CHAVE_VALIDA = re.compile(r"^(serie-[a-d]|estadual:[A-Za-z]+|copa-do-nordeste|co
 FORMATOS = ("pontos", "mata-mata", "grupos")
 # ("agregado" fica de fora: o motor ja guarda um com esse nome no registro das copas)
 CAMPOS_DO_CONTRATO = ("jogos_semana", "cansados", "competicao_chave", "competicao_formato",
-                      "em_jogo", "premio_fase", "proxima_fase")
+                      "em_jogo", "premio_fase", "proxima_fase", "forma_adversario", "poupar")
 
 
 def _chaves(obj, achadas):
@@ -384,6 +384,112 @@ class TestContratoDoRedesign(unittest.TestCase):
         finally:
             for pid, cond in guardado.items():
                 G["jogadores"][pid]["cond"] = cond
+
+    # ------------------------------------------- forma, classico, estadio e poupar (B1)
+    def test_todo_jogo_da_semana_traz_forma_classico_estadio_e_poupar(self):
+        jogos = self.jogos(lambda j: True)
+        self.assertTrue(jogos)
+        for _s, j in jogos:
+            self.assertIsInstance(j["forma_adversario"], list)
+            self.assertLessEqual(len(j["forma_adversario"]), 5)
+            for f in j["forma_adversario"]:
+                self.assertIn(f["letra"], ("V", "E", "D"))
+                self.assertRegex(f["descricao"], r"^(casa|fora) \d+ x \d+ .+ \((em casa|fora)\)$")
+            self.assertIsInstance(j["classico"], bool)
+            self.assertIsInstance(j["poupar"], bool)
+            e = j["estadio"]
+            self.assertEqual(set(e), {"nome", "capacidade", "neutro"})
+            if e["neutro"]:
+                self.assertIsNone(e["nome"])
+                self.assertIsNone(e["capacidade"])
+            else:
+                self.assertTrue(e["nome"])
+                self.assertGreater(e["capacidade"], 0)
+
+    def test_forma_do_meu_clube_bate_com_o_historico_do_motor(self):
+        # o meu clube tem o historico completo (eng.forma_recente): a leitura das estruturas das
+        # competicoes tem que chegar nas mesmas letras, em qualquer ponto da temporada
+        G = self.G
+        meu = G["clube"]
+        mesmas = [f["letra"] for f in dto.forma_do_clube(G, meu)]
+        self.assertEqual(mesmas, [l for l, _ in eng.forma_recente(G, 5)])
+        self.assertEqual(len(mesmas), 5)
+
+    def test_forma_do_rival_e_do_rival_e_vem_em_ordem(self):
+        G = self.G
+        rival = next(c for c in G["ligas"]["A"]["times"] if c != self.meu)
+        forma = dto.forma_do_clube(G, rival)
+        self.assertEqual(len(forma), 5)
+        nome = eng.nome_clube(G, rival)
+        gols = [(f["letra"], f["descricao"]) for f in forma]
+        # os 5 mais novos da liga (o rival tambem joga copa: ao menos o que e da liga cabe na lista)
+        liga = [(c, f, gc, gf) for rodada in G["ligas"]["A"]["resultados"] for c, f, gc, gf in rodada
+                if rival in (c, f)]
+        ult = liga[-1]
+        em_casa = ult[0] == rival
+        gm, gs = (ult[2], ult[3]) if em_casa else (ult[3], ult[2])
+        self.assertTrue(any("%s %d x %d" % ("casa" if em_casa else "fora", gm, gs) in d for _l, d in gols),
+                        "o ultimo jogo da liga do rival nao esta na forma dele")
+        self.assertNotEqual(nome, "sem clube")
+
+    def test_forma_de_clube_estrangeiro_e_clube_sem_jogo(self):
+        G = self.G
+        fora = next(c for c in G["ligas"]["ENG"]["times"])
+        self.assertTrue(dto.forma_do_clube(G, fora), "o clube de fora jogou a liga dele e nao tem forma")
+        self.assertEqual(dto.forma_do_clube(G, -1), [])
+
+    def test_classico_so_com_derbi_do_motor(self):
+        G = self.G
+        par = next(iter(eng.CLASSICOS))
+        ids = {G["clubes"][i]["nome"]: i for i in G["clubes"]}
+        a, b = (ids[n] for n in par if n in ids)
+        meu, jogo = G["clube"], {"competicao_formato": "pontos", "mando": "casa", "adversario_id": b}
+        G["clube"] = a
+        try:
+            self.assertTrue(dto._com_dados_do_jogo(G, [dict(jogo)])[0]["classico"])
+            outro = next(i for i in G["ligas"]["A"]["times"]
+                         if i not in (a, b) and not eng.eh_classico(G, a, i))
+            self.assertFalse(dto._com_dados_do_jogo(G, [dict(jogo, adversario_id=outro)])[0]["classico"])
+        finally:
+            G["clube"] = meu
+
+    def test_estadio_e_o_do_mandante_e_neutro_sem_nome(self):
+        G = self.G
+        meu = G["clubes"][self.meu]
+        adv = next(i for i in G["ligas"]["A"]["times"] if i != self.meu)
+        base = {"competicao_formato": "pontos", "adversario_id": adv}
+        casa, fora, neutro = (dto._com_dados_do_jogo(G, [dict(base, mando=m)])[0]["estadio"]
+                              for m in ("casa", "fora", "neutro"))
+        self.assertEqual(casa, {"nome": meu["estadio"], "capacidade": meu["capacidade"], "neutro": False})
+        self.assertEqual(fora["nome"], G["clubes"][adv]["estadio"])
+        self.assertEqual(fora["capacidade"], G["clubes"][adv]["capacidade"])
+        self.assertEqual(neutro, {"nome": None, "capacidade": None, "neutro": True})
+
+    def test_poupar_so_na_semana_com_liga_e_copa(self):
+        mistas = 0
+        for s in self.semanas:
+            formatos = {j["competicao_formato"] for j in s["jogos"]}
+            esperado = "pontos" in formatos and bool(formatos - {"pontos"})
+            mistas += esperado
+            for j in s["jogos"]:
+                self.assertEqual(j["poupar"], esperado, "semana %s" % s["semana"])
+        self.assertGreater(mistas, 0, "nenhuma semana mista na carreira de teste")
+
+    def test_painel_continua_rapido_com_os_dados_do_jogo(self):
+        import time
+        G = self.G
+        t = time.perf_counter()
+        for _ in range(20):
+            dto.jogos_semana(G)
+        # a fase e a semana do fim da carreira de teste podem nao ter jogo; o custo do pior caso
+        # (3 jogos, forma do rival lendo todas as competicoes) e medido direto:
+        adv = next(i for i in G["ligas"]["A"]["times"] if i != self.meu)
+        t2 = time.perf_counter()
+        for _ in range(20):
+            dto._com_dados_do_jogo(G, [{"competicao_formato": "pontos", "mando": "casa", "adversario_id": adv}] * 3)
+        por_chamada = (time.perf_counter() - t2) / 20
+        self.assertLess(por_chamada, 0.05, "forma do rival: %.1f ms" % (por_chamada * 1000))
+        self.assertLess((t2 - t) / 20, 0.05)
 
     # ------------------------------------------------------------------- o save
     def test_nada_do_contrato_vai_para_o_save(self):

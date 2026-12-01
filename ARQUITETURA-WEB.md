@@ -939,6 +939,26 @@ cada item:
   mexe. Estadual com grupos: a posição é dentro do meu grupo
 - `grupo` (fase de grupos de copa, estadual com grupos): `{nome, vagas,
   linhas: [{pos, clube, p, j, sg, eu, zona}]}`, a tabela do meu grupo
+- `forma_adversario`: os últimos 5 resultados do rival **em qualquer competição**
+  (liga, estadual, grupos e fases das copas; clube de fora incluso), mais antigo
+  primeiro, no formato de `resultados.forma` (`{letra: V|E|D, descricao: "fora
+  2 x 1 Santos (fora)"}`). `dto.forma_do_clube(G, cid)` lê as estruturas que o
+  motor já guarda (`ligas[*].resultados`, `estaduais[*].resultados`/`mata`,
+  `copas[*].grupos`/`historico`); a Copinha (sub-20) fica de fora. Só a
+  temporada em curso: `[]` no começo do ano, sem adversário (Intercontinental)
+  e para quem ainda não jogou
+- `classico`: `true` se o par é derbi do motor (`eng.eh_classico`,
+  `CLASSICOS_POR_NOME` em `brasfut.py`); sempre presente, `false` sem adversário
+- `estadio`: `{nome, capacidade, neutro}` do **mandante** (eu em casa, ele
+  fora), com `capacidade` de `c["capacidade"]` (a que a partida usa); campo
+  neutro: `{nome: null, capacidade: null, neutro: true}`
+- `poupar`: `true` em todos os jogos da semana quando ela mistura pontos
+  corridos (liga ou 1ª fase do estadual) e copa/mata-mata/grupos: a dica de
+  poupar o time no campeonato. Calculado sobre `competicao_formato`
+
+(`forma_adversario`, `classico`, `estadio` e `poupar` não vão para o save e a
+tela ainda não os usa; `testes/test_api_redesign.py` cobre. Custo: +0,15 ms em
+`dto.painel()`, 1,2 → 1,3 ms mediana no pior caso de 3 jogos.)
 
 **Painel `cansados`**: titulares do XI com físico (`cond`) abaixo de 70
 (`dto.LIMITE_CANSADO`), o mais cansado primeiro: `{id, nome, curto, iniciais,

@@ -15,6 +15,7 @@ const jogo = (over: Partial<JogoDaSemana>): JogoDaSemana => ({
   competicao_chave: 'serie-a', competicao_formato: 'pontos', competicao: 'Brasileirao Serie A', fase: 'Rodada 12 de 38',
   fase_n: null, fase_total: null, mando: 'casa', adversario_id: 2, adversario: 'Flamengo', perna: null, agregado: null,
   espera: null, premio_fase: null, proxima_fase: null, final: false, grupo: null,
+  forma_adversario: [], classico: false, estadio: { nome: 'Maracana', capacidade: 78838, neutro: false }, poupar: false,
   em_jogo: { vitoria: 2, empate: 3, derrota: 5, atual: 3, pontos: { atual: 24, vitoria: 27, empate: 25, derrota: 24 }, vagas: 4, vagas_rotulo: 'G4' },
   ...over,
 })
