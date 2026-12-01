@@ -11,6 +11,14 @@ O save fica numa pasta do sistema de arquivos virtual do Pyodide montada sobre
 o IndexedDB do navegador (IDBFS). `pedido` conta se algum arquivo dessa pasta
 mudou; quando mudou, o worker sincroniza com o IndexedDB.
 
+Gravar menos (D1): serializar o save de 8 MB custa ~0,17 s no navegador (~0,7 s num celular
+medio), e antes cada clique que mudava algo regravava tudo. Aqui as rotas LEVES (trocar titular,
+esquema, treino, preco, mensalidade...) so marcam o save como "sujo" e a gravacao vem depois: o
+worker chama `gravar()` 4 s depois da primeira mexida, ao esconder a aba e quando outra rota
+precisa do save em dia. As rotas IMPORTANTES (semana, compra, venda, troca de slot...) gravam
+antes de responder, como sempre; na duvida a rota e importante. So o navegador adia: o server.py
+nao passa por aqui. Perda maxima se a aba morrer: as mexidas leves dos ultimos 4 s.
+
 `medir` e o protocolo do prototipo: uma carreira de teste numa pasta
 temporaria, sem tocar no save nem na carreira aberta, e o tempo de cada semana.
 Roda igual fora do navegador (o teste da suite usa o Python de sempre).
@@ -31,6 +39,61 @@ from .sessao import SESSAO
 
 PASTA = None
 
+# rotas que so mexem em escolhas pequenas (escalacao, treino, preco, mensalidade, o que observar):
+# perder as ultimas segundos delas nao custa nada. Na duvida a rota NAO entra aqui.
+ROTAS_LEVES = frozenset((
+    "/api/escalacao/auto", "/api/escalacao/esquema", "/api/escalacao/desfazer", "/api/escalacao/trocar",
+    "/api/escalacao/inverter", "/api/escalacao/plano", "/api/escalacao/condicional",
+    "/api/treino/regime", "/api/treino/foco", "/api/treino/limpar",
+    "/api/estadio/preco", "/api/financas/mensalidade", "/api/observar", "/api/intervalo/preferencia",
+))
+# rotas que trocam a carreira na memoria sem gravar a que estava aberta: o sujo sai antes
+GRAVAR_ANTES = frozenset(("/api/abrir", "/api/novo", "/api/clube", "/api/slot/apagar", "/api/save/importar"))
+
+_estado = {"adiar": False, "sujo": False, "instalado": False}
+_salvar_original = None
+
+
+def _salvar_adiavel(G, caminho=None):
+    """eng.salvar com o adiamento: numa rota leve (e so no save do slot aberto) apenas marca o
+    sujo; qualquer outra gravacao escreve de verdade e zera o sujo (o G inteiro foi para o disco)."""
+    if caminho is None and _estado["adiar"]:
+        _estado["sujo"] = True
+        return eng.SAVE
+    resultado = _salvar_original(G, caminho)
+    if caminho is None:
+        _estado["sujo"] = False
+    return resultado
+
+
+def sujo():
+    """Ha mexida leve ainda nao gravada?"""
+    return bool(_estado["sujo"] and SESSAO.G is not None)
+
+
+def _gravar_sujo():
+    """Grava o G aberto se ha mexida leve esperando. True se escreveu."""
+    if not sujo():
+        _estado["sujo"] = False
+        return False
+    try:
+        _salvar_original(SESSAO.G)
+    except Exception as e:                      # disco cheio, cota do navegador: a tela avisa
+        eng.FALHA_AO_SALVAR = "%s: %s" % (type(e).__name__, e)
+        return False
+    eng.FALHA_AO_SALVAR = None
+    _estado["sujo"] = False
+    return True
+
+
+def gravar():
+    """O worker chama no ocioso de 4 s, ao esconder a aba e no Salvar. Devolve JSON {gravou}:
+    `gravou` diz se algum arquivo da pasta do save mudou (e o IndexedDB precisa sincronizar)."""
+    antes = _retrato()
+    with SESSAO.cadeado:
+        _gravar_sujo()
+    return json.dumps({"gravou": _retrato() != antes, "sujo": sujo()})
+
 
 def iniciar(pasta):
     """Aponta o save (e o brasfut_config.json, que mora ao lado) para a pasta
@@ -41,6 +104,12 @@ def iniciar(pasta):
     eng.SAVE = os.path.join(pasta, "brasfut_save.json")
     # a sessao guarda a base dos slots na primeira leitura: comeca do zero
     SESSAO._save_base = None
+    global _salvar_original
+    if not _estado["instalado"]:
+        _salvar_original = eng.salvar
+        eng.salvar = _salvar_adiavel
+        _estado["instalado"] = True
+    _estado["adiar"] = _estado["sujo"] = False
     return eng.SAVE
 
 
@@ -60,17 +129,33 @@ def _retrato():
 
 
 def pedido(metodo, caminho, corpo_json=None):
-    """Um pedido da tela. Devolve JSON: {status, corpo, gravou}."""
+    """Um pedido da tela. Devolve JSON: {status, corpo, gravou, sujo}. `sujo`: ha mexida leve esperando
+    gravacao (o worker agenda `gravar` para 4 s depois)."""
     antes = _retrato()
     corpo = None
     if corpo_json:
         try:
             corpo = json.loads(corpo_json)
         except ValueError:
-            return json.dumps({"status": 400, "corpo": {"erro": "json invalido"}, "gravou": False})
-    status, obj = rotas.despachar(metodo, (caminho or "").split("?")[0], corpo)
+            return json.dumps({"status": 400, "corpo": {"erro": "json invalido"}, "gravou": False,
+                               "sujo": sujo()})
+    caminho = (caminho or "").split("?")[0]
+    escreve = metodo == "POST"
+    leve = escreve and caminho in ROTAS_LEVES
+    if escreve and caminho in GRAVAR_ANTES:
+        with SESSAO.cadeado:
+            _gravar_sujo()
+    _estado["adiar"] = leve
+    try:
+        status, obj = rotas.despachar(metodo, caminho, corpo)
+    finally:
+        _estado["adiar"] = False
+    if escreve and not leve:
+        # rota importante: antes de responder o save esta em dia (se ela nao gravou, grava o sujo agora)
+        with SESSAO.cadeado:
+            _gravar_sujo()
     gravou = _retrato() != antes
-    return json.dumps({"status": status, "corpo": obj, "gravou": gravou}, ensure_ascii=False)
+    return json.dumps({"status": status, "corpo": obj, "gravou": gravou, "sujo": sujo()}, ensure_ascii=False)
 
 
 # ---------------------------------------------------------------- medicao
