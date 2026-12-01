@@ -6,9 +6,13 @@ responder: a interface web pode ser fechada no meio de qualquer acao, e um
 jogo perdido por causa disso seria culpa da arquitetura, nao do usuario.
 """
 
+import base64
+import gzip
 import json
 import os
+import re
 import traceback
+import unicodedata
 
 from . import avanco, competicoes, config, dto, mercado, sessao
 from .sessao import SESSAO, SemJogo
@@ -96,6 +100,78 @@ def abrir(corpo):
         SESSAO.carregar()
         return {"jogo": "pronto", "cabecalho": dto.cabecalho(SESSAO.exigir()),
                 "pendencia": SESSAO.pendencia}
+
+
+# ----------------------------------------------------- save em arquivo (levar entre aparelhos)
+LIMITE_SAVE_IMPORTADO = 64 * 1024 * 1024     # bytes, ja decodificado: um save de verdade tem ~10 MB
+
+
+def _nome_do_arquivo(meta):
+    base = unicodedata.normalize("NFKD", (meta or {}).get("clube") or "save").encode("ascii", "ignore").decode()
+    base = re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-") or "save"
+    return "brasfut-%s-t%s-s%s.json.gz" % (base, (meta or {}).get("temporada", ""), (meta or {}).get("semana", ""))
+
+
+@rota("POST", "/api/save/exportar")
+def exportar_save(corpo):
+    """O save de um slot (padrao: o atual) como arquivo: o JSON do save em gzip, em base64
+    (`dados`). O slot aberto e gravado antes, para o arquivo ter o que a tela mostra."""
+    with SESSAO.cadeado:
+        n = _slot(corpo)
+        if SESSAO.G is not None and n == SESSAO.slot and not getattr(SESSAO, "_pendente_novo", None):
+            SESSAO.salvar()
+        caminho = SESSAO.caminho_slot(n)
+        if not os.path.exists(caminho):
+            raise ErroDeUso("Esse slot esta vazio: nao ha save para exportar.")
+        with open(caminho, "rb") as f:
+            bruto = f.read()
+        meta = eng.ler_resumo_save(caminho)
+        comprimido = gzip.compress(bruto, 6)
+        return {"arquivo": _nome_do_arquivo(meta), "dados": base64.b64encode(comprimido).decode("ascii"),
+                "bytes": len(comprimido), "resumo": meta}
+
+
+def _quem(meta):
+    return "%s (%s), temporada %s, semana %s" % (
+        meta.get("clube") or "sem clube", "Serie %s" % meta["divisao"] if meta.get("divisao") else "sem divisao",
+        meta.get("temporada"), meta.get("semana"))
+
+
+@rota("POST", "/api/save/importar")
+def importar_save(corpo):
+    """Um save de arquivo (o `dados` do exportar, ou o JSON do save puro, em base64) no slot
+    pedido (padrao: o atual). Sem `confirmar` so confere e devolve a pergunta; com `confirmar`
+    grava no slot (a migracao de save antigo roda ao abrir) e, se e a carreira aberta, a recarrega.
+    Arquivo que nao e save do BRASFUT e recusado antes de qualquer gravacao."""
+    with SESSAO.cadeado:
+        n = _slot(corpo)
+        try:
+            bruto = base64.b64decode(str((corpo or {}).get("dados") or ""), validate=True)
+        except ValueError:
+            raise ErroDeUso("Esse arquivo nao e um save do BRASFUT.")
+        if not bruto or len(bruto) > LIMITE_SAVE_IMPORTADO:
+            raise ErroDeUso("Esse arquivo nao e um save do BRASFUT.")
+        try:
+            G = eng.save_de_bytes(bruto)
+        except eng.SaveInvalido as e:
+            raise ErroDeUso(str(e))
+        novo = eng.resumo_save(G)
+        caminho = SESSAO.caminho_slot(n)
+        atual = eng.ler_resumo_save(caminho) if os.path.exists(caminho) else None
+        if not (corpo or {}).get("confirmar"):
+            texto = "O arquivo traz %s, tecnico %s." % (_quem(novo), novo["tecnico"])
+            if atual:
+                texto += " O slot %d tem %s e sera substituido: nao da para desfazer." % (n, _quem(atual))
+            return {"slot": n, "novo": novo, "atual": atual,
+                    "confirmar": {"titulo": ("Substituir a carreira do slot %d?" if atual else "Importar para o slot %d?") % n,
+                                  "texto": texto, "perigo": bool(atual)}}
+        aberta = SESSAO.G is not None and n == SESSAO.slot
+        eng.salvar(G, caminho)
+        resposta = {"slots": _slots(), "slot": n, "importado": novo}
+        if aberta:
+            SESSAO.carregar()
+            resposta.update(jogo="pronto", cabecalho=dto.cabecalho(SESSAO.exigir()), pendencia=SESSAO.pendencia)
+        return resposta
 
 
 @rota("POST", "/api/novo")

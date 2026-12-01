@@ -16187,6 +16187,42 @@ def carregar(caminho=None):
     return migrar(d)
 
 
+class SaveInvalido(ValueError):
+    """O arquivo nao e um save do BRASFUT (ou veio quebrado)."""
+
+
+# o que todo save tem; o resto (ligas, copas, estaduais...) o migrar completa nos saves antigos
+CHAVES_DO_SAVE = ("clubes", "jogadores", "temporada", "semana", "clube")
+
+
+def save_de_bytes(dados):
+    """O mundo de um arquivo de save entregue pelo usuario: o JSON do save ou o gzip dele.
+    Confere que e do BRASFUT, converte as chaves e roda a migracao de save antigo (a mesma de
+    `carregar`). Qualquer coisa fora disso vira SaveInvalido, sem mexer em nada."""
+    import gzip
+    import zlib
+    erro = SaveInvalido("Esse arquivo nao e um save do BRASFUT.")
+    try:
+        if dados[:2] == b"\x1f\x8b":
+            dados = gzip.decompress(dados)
+        d = json.loads(dados.decode("utf-8"))
+    except (OSError, EOFError, ValueError, zlib.error):
+        raise erro
+    if not isinstance(d, dict) or any(k not in d for k in CHAVES_DO_SAVE):
+        raise erro
+    if not (isinstance(d["clubes"], dict) and d["clubes"] and isinstance(d["jogadores"], dict)):
+        raise erro
+    try:
+        d["clubes"] = {int(k): v for k, v in d["clubes"].items()}
+        d["jogadores"] = {int(k): v for k, v in d["jogadores"].items()}
+        G = migrar(d)
+    except Exception:
+        raise SaveInvalido("Esse save esta quebrado e nao deu para abrir.")
+    if G.get("clube") not in G["clubes"]:
+        raise erro
+    return G
+
+
 # Janela, navegador e terminal gravam no mesmo save; abertos juntos, um
 # sobrescreve o outro. A trava e um lock do sistema operacional num arquivo ao
 # lado do save, segurado enquanto o processo vive: morreu, o SO solta sozinho,
