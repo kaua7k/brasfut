@@ -15,6 +15,11 @@ que está pronto para codar, como verificar) está em `docs/proxima-onda.md`.
 Vários agentes ao mesmo tempo (subagentes em `.claude/agents/`, worktrees,
 workspace no Maestri): `AGENTS.md` e `docs/MAESTRI-WORKSPACE.md`.
 
+**Perto do limite de tokens** (aviso de 90% do uso, de contexto cheio ou ordem
+de PAUSA do Maestro): faça um checkpoint (`/checkpoint`): ponto seguro, nada pela
+metade no git e uma linha de retomada, como manda a seção "Checkpoint perto do
+limite de tokens" do `AGENTS.md`.
+
 Para o que envolve a migração web, `ARQUITETURA-WEB.md` é a referência
 completa (o mapa só aponta pra lá, não duplica). Para regra de jogo,
 `COMO-JOGAR.md`. Para decisões de roadmap já tomadas, `docs/three-amigos/`.

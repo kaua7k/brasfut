@@ -102,3 +102,34 @@ Quando há mais de um agente ao mesmo tempo:
 - Servidor: só um agente sobe o `npm run dev` (o proxy do Vite aponta fixo
   para o 8770). Os outros usam `BRASFUT_PORTA=8771 python server.py --sem-abrir`
   com `web/dist` se precisarem da API.
+
+## Checkpoint perto do limite de tokens (vale para todo agente, terminal e modelo, inclusive o Maestro)
+
+Limite de uso (janela de 5 h, semanal, cota do modelo) e contexto cheio param o agente
+no meio do caminho: foi assim que uma rodada perdeu horas com rebase pela metade e ordem
+que nunca chegou. Por isso, **ao ver qualquer um destes sinais**:
+
+- aviso de uso a partir de **90%** do limite (ex.: "You've used 94% of your 5-hour
+  limit", "weekly limit", "quota"), ou o aviso de contexto quase cheio/compactação;
+- ordem do Maestro com **PAUSA**;
+
+faça um **checkpoint** antes de o limite chegar, para continuar de onde parou quando os
+tokens voltarem (no Claude Code: `/checkpoint`, skill em `.claude/skills/checkpoint/`):
+
+1. **Termine só o comando que está rodando.** Não comece build, captura, suíte, rebase
+   nem merge novo.
+2. **Nada pela metade no git.** Rebase/merge em andamento: conclua se falta um passo,
+   senão `git rebase --abort`/`git merge --abort`. Código seu sem commit: commit
+   `wip(escopo): ...` **no seu branch** (nunca na `main`), sem push. Não abra nem mergeie PR.
+3. **Escreva o checkpoint**, numa linha só: onde parou, hash, o que falta, em ordem.
+   - Com Maestro: `maestri ask "Maestro" "checkpoint: <onde parou / hash / o que falta>"`.
+   - Sem Maestro: o mesmo texto no corpo do commit `wip` (ou na PR aberta, se houver).
+4. **Fique parado** até o limite renovar e alguém mandar retomar. Ao voltar, leia o seu
+   checkpoint antes de qualquer outra coisa.
+
+O **Maestro**, ao ver o sinal nele ou nos terminais: manda PAUSA para todos, espera os
+checkpoints, atualiza a nota "Painel da rodada" com o checkpoint de cada
+frente e grava o mesmo na memória do projeto. Vigias em segundo plano podem morrer junto:
+ao retomar, confira o estado real (`git log`, `gh pr list`, `maestri check`) antes de
+seguir. Limite renovado: retome cada terminal (Enter na mensagem "Usage limit has reset")
+e confira que ele voltou a trabalhar.

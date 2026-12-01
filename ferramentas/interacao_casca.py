@@ -383,6 +383,19 @@ def listas_no_celular(cdp, url):
         and troca["visivel"] >= troca["campoH"] - 4 and troca["resumo"].startswith("sai ") and troca["trocar"]
         and troca["doc"] <= troca["v"], str(troca))
     foto(cdp, "escalacao-390-marcado")
+    # a ficha do jogador (modal de tela cheia): o topo nao pode passar da caixa e fazer o modal rolar de lado
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, "[role=row]", 3)
+    cdp.ev("document.querySelector('.grade-linha.abrivel').focus()")
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("!!document.querySelector('.modal-ficha')", 15)
+    time.sleep(0.8)
+    ficha = cdp.ev("""(()=>{const m=document.querySelector('.modal-ficha'); const t=m.querySelector('.ficha-topo').getBoundingClientRect();
+        return {sw:m.scrollWidth, cw:m.clientWidth, topoL:Math.round(t.left), topoW:Math.round(t.width), doc:document.documentElement.scrollWidth, v:innerWidth}})()""")
+    reg("Ficha do jogador no celular: o modal nao rola na horizontal e o topo cabe na caixa",
+        bool(ficha) and ficha["sw"] <= ficha["cw"] and ficha["topoL"] >= 0 and ficha["doc"] <= ficha["v"], str(ficha))
+    foto(cdp, "ficha-390")
+    cdp.tecla("Escape", "Escape", 27)
 def mosaico_de_competicoes(cdp, url):
     BLOCOS = ".mosaico [data-tile]"
     centro = "(()=>{const r=document.activeElement.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]})()"

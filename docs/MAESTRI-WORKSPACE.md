@@ -82,6 +82,10 @@ cada um fez enquanto você estava fora.
 Cole como primeira mensagem. Troque `<OBJETIVO>` pelo item do
 `docs/proxima-onda.md` que a rodada vai atacar.
 
+Todo terminal (e o Maestro) segue o **checkpoint perto do limite de tokens** do
+`AGENTS.md`: no aviso de 90% de uso ou na ordem PAUSA, para num ponto seguro e manda
+`maestri ask "Maestro" "checkpoint: ..."`.
+
 **T1 — Maestro** (`C:\dev\brasfut`, na `main`, não edita código):
 
 ```
