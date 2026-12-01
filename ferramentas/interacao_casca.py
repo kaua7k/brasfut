@@ -74,10 +74,18 @@ def quando(url):
     return json.loads(urllib.request.urlopen(url + "api/painel", timeout=30).read())["painel"]["cabecalho"]["quando"]
 
 
-def abrir_tela(cdp, url, tela):
-    cdp.call("Page.navigate", url="about:blank")
-    cdp.call("Page.navigate", url=url + "#" + tela)
-    return cdp.esperar(DESENHOU, 30)
+def abrir_tela(cdp, url, tela, tentativas=2):
+    """Abre a tela e espera ela desenhar (ate 30 s). Se nao desenhou, recarrega do zero e
+    espera de novo: numa maquina com pouca memoria o Edge as vezes deixa a pagina meio
+    carregada, e isso reprovava o roteiro por 'a tela abriu' sem a tela ter defeito."""
+    for tentativa in range(1, tentativas + 1):
+        cdp.call("Page.navigate", url="about:blank")
+        cdp.call("Page.navigate", url=url + "#" + tela)
+        if cdp.esperar(DESENHOU, 30):
+            return True
+        if tentativa < tentativas:
+            print("  (a tela %s nao desenhou em 30 s: recarregando)" % tela, flush=True)
+    return False
 
 
 def hash_atual(cdp):
