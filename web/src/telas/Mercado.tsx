@@ -632,7 +632,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               }
             />
             <LegendaCores />
-            <div className="barra-acoes barra-presa">
+            <div className="barra-acoes barra-presa" data-vazia={!alvo || undefined}>
               <span className="resumo">
                 {/* com alguem marcado, a barra diz quem e: ela fica presa no rodape
                     e a linha marcada pode estar la em cima, fora da vista */}

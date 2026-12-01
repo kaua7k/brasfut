@@ -240,7 +240,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
         />
         <LegendaCores critico="machucado ou suspenso" />
 
-        <div className="barra-acoes barra-presa">
+        <div className="barra-acoes barra-presa" data-vazia={nenhum || undefined}>
           <span className="resumo">{resumo}</span>
 
           <button
