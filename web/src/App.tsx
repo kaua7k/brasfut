@@ -80,7 +80,8 @@ type Conteudo =
   | { tipo: 'elenco'; dados: TelaElenco }
   | { tipo: 'base'; dados: TelaBase }
   | { tipo: 'tabela'; dados: TelaTabela }
-  | { tipo: 'copas'; dados: TelaCompeticoes }
+  /** comAlvo: veio de um link para um torneio (o detalhe abre direto); sem ele, o mosaico */
+  | { tipo: 'copas'; dados: TelaCompeticoes; comAlvo: boolean }
   | { tipo: 'financas'; dados: TelaFinancas }
   | { tipo: 'infra'; dados: TelaInfra }
   | { tipo: 'noticias'; dados: TelaNoticias }
@@ -206,7 +207,7 @@ export function App() {
             case 'copas':
               // o item do menu continua 'copas' (hash antigo segue valendo), mas
               // a tela agora e Competicoes: estaduais, series e copas juntos
-              await mostrar({ tipo: 'copas', dados: (await api.competicoes(alvo)).tela })
+              await mostrar({ tipo: 'copas', dados: (await api.competicoes(alvo)).tela, comAlvo: Boolean(alvo) })
               break
             case 'financas':
               await mostrar({ tipo: 'financas', dados: (await api.financas()).tela })
@@ -911,7 +912,7 @@ export function App() {
           />
         )}
         {conteudo.tipo === 'copas' && (
-          <Competicoes tela={conteudo.dados} ocupado={ocupado} aoTrocar={(alvo) => irPara('copas', alvo)} />
+          <Competicoes tela={conteudo.dados} comAlvo={conteudo.comAlvo} ocupado={ocupado} aoTrocar={(alvo) => irPara('copas', alvo)} aoIrPara={(id) => irPara(id)} />
         )}
         {conteudo.tipo === 'financas' && (
           <Financas

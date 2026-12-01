@@ -16,6 +16,10 @@ nova; nada toca o save de verdade) e confere:
   lista     Elenco e Mercado em 1440 px: setas cima/baixo andam de linha em linha, a
             carta do painel acompanha a linha em foco, Espaco na linha escolhe sem
             avancar a semana e Enter abre a ficha
+  mosaico   Competicoes abre no mosaico sem foco automatico (o 1o bloco e so a parada
+            de Tab): Espaco ao entrar avanca a semana, as setas andam em 2D pela
+            posicao, Espaco/Enter num bloco focado abrem o torneio, '<- Mosaico'
+            devolve o foco ao bloco aberto e o bloco Classificacao leva a tela dela
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -45,7 +49,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "teclado"]  # o teclado avanca semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "mosaico", "teclado"]  # o teclado avanca semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -335,6 +339,73 @@ def listas_no_celular(cdp, url):
         info = cdp.ev("({w:document.documentElement.scrollWidth, v:window.innerWidth, painel:!!document.querySelector('.painel-jogador')})")
         reg("%s no celular: sem rolagem horizontal na pagina e sem painel do jogador" % rotulo,
             info["w"] <= info["v"] and not info["painel"], str(info))
+def mosaico_de_competicoes(cdp, url):
+    BLOCOS = ".mosaico [data-tile]"
+    centro = "(()=>{const r=document.activeElement.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]})()"
+    reg("Competicoes abre no mosaico de blocos", bool(abrir_tela(cdp, url, "copas")) and bool(esperar_lista(cdp, BLOCOS, 3)))
+    # nada ganha foco sozinho: o primeiro bloco e so a parada de Tab
+    info = cdp.ev("""({ativo: !!document.activeElement.closest('.mosaico'),
+        tabs: [...document.querySelectorAll('%s')].map(b=>b.tabIndex)})""" % BLOCOS)
+    reg("mosaico: nenhum bloco nasce focado; so o primeiro e parada de Tab (tabIndex 0, os outros -1)",
+        not info["ativo"] and info["tabs"][0] == 0 and all(t == -1 for t in info["tabs"][1:]), str(info["tabs"]))
+    # entrar na aba e apertar Espaco avanca a semana (nada abre por baixo)
+    s0 = quando(url)
+    cdp.espaco()
+    avancou = False
+    for _ in range(30):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("mosaico: Espaco logo ao entrar na aba avanca a semana", avancou, "antes=%s depois=%s" % (s0, quando(url)))
+    fechar_dialogos(cdp)
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, BLOCOS, 3)
+    # o ultimo controle antes da tela e a ultima sub-aba: o proximo Tab tem que cair no 1o bloco
+    cdp.ev("[...document.querySelectorAll('.subaba-topo')].pop().focus()")
+    cdp.tecla("Tab", "Tab", 9)
+    chegou = cdp.ev("document.activeElement === document.querySelectorAll('%s')[0]" % BLOCOS)
+    reg("mosaico: Tab chega ao primeiro bloco", bool(chegou),
+        str(cdp.ev("(()=>{const a=document.activeElement; return a ? a.tagName+'.'+a.className+' | '+(a.textContent||'').slice(0,40) : null})()")))
+    # setas em 2D, pela posicao
+    x0, y0 = cdp.ev(centro)
+    cdp.tecla("ArrowRight", "ArrowRight", 39)
+    x1, y1 = cdp.ev(centro)
+    reg("mosaico: seta para a direita vai para um bloco mais a direita", x1 > x0 + 4, "%s -> %s" % (x0, x1))
+    cdp.tecla("ArrowLeft", "ArrowLeft", 37)
+    x2, y2 = cdp.ev(centro)
+    reg("mosaico: seta para a esquerda volta ao bloco de antes", abs(x2 - x0) < 4 and abs(y2 - y0) < 4)
+    cdp.tecla("ArrowDown", "ArrowDown", 40)
+    x3, y3 = cdp.ev(centro)
+    reg("mosaico: seta para baixo vai para o bloco de baixo (nao o proximo da ordem)", y3 > y0 + 4, "%s -> %s" % (y0, y3))
+    cdp.tecla("ArrowUp", "ArrowUp", 38)
+    x4, y4 = cdp.ev(centro)
+    reg("mosaico: seta para cima volta", abs(y4 - y0) < 4 and abs(x4 - x0) < 4)
+    # Espaco num bloco focado abre o torneio, sem avancar a semana
+    s1 = quando(url)
+    cdp.espaco()
+    abriu = cdp.esperar("!document.querySelector('.mosaico')", 15)
+    reg("mosaico: Espaco num bloco focado abre o torneio e NAO avanca a semana", bool(abriu) and quando(url) == s1, quando(url))
+    # voltar pelo botao Mosaico devolve o foco ao bloco que estava aberto
+    cdp.ev("[...document.querySelectorAll('button')].find(b=>/Mosaico/.test(b.textContent)).click()")
+    cdp.esperar("!!document.querySelector('.mosaico')", 15)
+    volta = cdp.esperar("document.activeElement && document.activeElement.matches('.mosaico [data-tile]') && document.activeElement.tabIndex === 0", 10)
+    reg("mosaico: '<- Mosaico' devolve o foco ao bloco que estava aberto", bool(volta),
+        str(cdp.ev("document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id")))
+    # Enter abre o detalhe de um torneio meu
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, BLOCOS, 3)
+    cdp.ev("document.querySelectorAll('%s')[0].focus()" % BLOCOS)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    saiu = cdp.esperar("!document.querySelector('.mosaico') && !!document.querySelector('.comp-pele')", 20)
+    reg("mosaico: Enter num bloco abre o detalhe do torneio", bool(saiu))
+    # a tela de Classificacao pelo bloco vizinho
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, BLOCOS, 3)
+    cdp.ev("""[...document.querySelectorAll('%s')].find(b=>/Classifica/.test(b.textContent)).focus()""" % BLOCOS)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("location.hash=='#tabela'", 20)
+    reg("mosaico: o bloco Classificacao leva a tela de Classificacao", hash_atual(cdp) == "tabela", hash_atual(cdp))
 
 
 def fechar_dialogos(cdp):
@@ -590,6 +661,8 @@ def main(args):
             com_navegador(listas_com_painel, url, viewport=(1440, 900, False))
         if "lista390" in secoes:
             com_navegador(listas_no_celular, url, viewport=(390, 844, True))
+        if "mosaico" in secoes:
+            com_navegador(mosaico_de_competicoes, url)
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas
