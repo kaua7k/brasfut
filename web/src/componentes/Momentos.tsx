@@ -38,9 +38,7 @@ export function MomentoContratacao({ jogador, clube, rotulo = 'Novo reforço', .
       <div
         ref={alvo}
         className="mom-palco"
-        role="status"
         tabIndex={-1}
-        aria-label={`${jogador.nome} é o novo reforço do ${clube}`}
         onClick={opcoes.aoFechar}
       >
         <div className="mom-rotulo">{rotulo}</div>
@@ -86,8 +84,6 @@ export function MomentoGol({ casa, fora, marcou, contra = false, autor, minuto, 
       <div
         ref={alvo}
         className={`mom-gol${contra ? ' contra' : ''}${curto ? ' curto' : ''}`}
-        role="status"
-        aria-label={`Gol do ${quem.nome}. ${casa.nome} ${casa.gols} x ${fora.gols} ${fora.nome}`}
         onClick={opcoes.aoFechar}
       >
         <div className="mom-gol-faixa">
@@ -120,6 +116,8 @@ interface PropsTitulo extends OpcoesMomento {
   clube: string
   /** linha pequena da pele ("Temporada 2027"); sem ela, "Campeão" */
   subtitulo?: string
+  /** outros titulos que vieram juntos: uma linha cada, sob o clube */
+  extras?: { chave: string; subtitulo: string }[]
 }
 
 /** Cada pedaco de confete: posicao, atraso e sentido do giro saem so do indice (sem sorteio, sem re-render). */
@@ -156,7 +154,7 @@ function Taca() {
 }
 
 /** Taca subindo, chuva de confete e a pele da competicao. ~7 s. */
-export function MomentoTitulo({ chave, clube, subtitulo, ...opcoes }: PropsTitulo) {
+export function MomentoTitulo({ chave, clube, subtitulo, extras, ...opcoes }: PropsTitulo) {
   const alvo = useMomento<HTMLDivElement>('titulo', opcoes, 7000, true)
   const info = infoDaCompeticao(chave)
   return (
@@ -165,9 +163,7 @@ export function MomentoTitulo({ chave, clube, subtitulo, ...opcoes }: PropsTitul
       <div
         ref={alvo}
         className="mom-palco"
-        role="status"
         tabIndex={-1}
-        aria-label={`${clube} é campeão: ${info.nome}`}
         onClick={opcoes.aoFechar}
       >
         <Pele chave={chave} subtitulo={subtitulo ?? 'Campeão'} />
@@ -178,6 +174,9 @@ export function MomentoTitulo({ chave, clube, subtitulo, ...opcoes }: PropsTitul
             <Escudo nome={clube} tamanho={28} />
             <span>{clube}</span>
           </div>
+          {extras && extras.length > 0 && (
+            <div className="mom-extras">Também: {extras.map((e) => `${infoDaCompeticao(e.chave).nome}, ${e.subtitulo}`).join(' · ')}</div>
+          )}
         </div>
       </div>
     </div>

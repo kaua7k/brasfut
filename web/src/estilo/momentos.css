@@ -62,7 +62,7 @@
 .mom-gol-placar { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; min-width: 0; }
 .mom-gol-num { display: inline-block; min-width: 1ch; font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.4); line-height: 1; font-variant-numeric: tabular-nums; }
 .mom-gol-num.marcou { color: var(--conquista); }
-.mom-gol-x { color: var(--apagado); font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); }
+.mom-gol-x { color: var(--fraco); font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); }
 .mom-gol-detalhe { width: fit-content; max-width: 100%; margin: 6px auto 0; padding: 2px 12px; border-radius: var(--raio-p); background: var(--painel-alto); text-align: center; font-size: var(--fs-m); font-weight: 600; color: var(--txt); }
 /* gol sofrido: vermelho no lugar do dourado */
 .mom-gol.contra .mom-gol-faixa { border-bottom-color: var(--critico); }
@@ -73,6 +73,7 @@
 
 .mom-titulo .mom-palco { width: min(100%, 420px); padding: 0; }
 .mom-titulo .comp-pele { text-align: left; }
+.mom-extras { padding: 0 var(--pad); font-size: var(--fs-m); color: var(--txt-2); }
 .mom-titulo-corpo { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px var(--pad) var(--pad); }
 .mom-taca { display: block; width: 96px; height: 112px; color: var(--conquista); fill: currentColor; }
 .mom-titulo-campeao { font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.6); line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; color: var(--conquista); }

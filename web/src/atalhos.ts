@@ -23,7 +23,7 @@ export interface Atalhos {
 
 const CAMPO = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
 const CONTROLE =
-  'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [tabindex]:not([tabindex="-1"])'
+  'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), .mom-palco'
 const DIALOGO = '.fundo-modal, [aria-modal="true"], [role="dialog"]'
 
 function emCampo(alvo: EventTarget | null): boolean {

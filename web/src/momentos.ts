@@ -27,6 +27,13 @@ export interface DadosCartaMomento {
   clube?: string
 }
 
+/** titulo que veio junto de outro (Simular uma temporada pode trazer varios): vira uma linha no mesmo momento */
+export interface ExtraTitulo {
+  chave: string
+  nome: string
+  subtitulo: string
+}
+
 export type Momento =
   | { tipo: 'contratacao'; jogador: DadosCartaMomento; clube: string; rotulo: string }
   | {
@@ -40,9 +47,17 @@ export type Momento =
       /** 4x: a faixa fica mais curta para nao empilhar */
       curto: boolean
     }
-  | { tipo: 'titulo'; chave: string; clube: string; subtitulo: string }
+  | { tipo: 'titulo'; chave: string; clube: string; subtitulo: string; extras?: ExtraTitulo[]; nome: string }
 
 export type MomentoAberto = Momento & { n: number }
+
+/** o texto que o leitor de tela recebe (regiao aria-live da CamadaMomentos) */
+export function textoDoMomento(m: Momento): string {
+  if (m.tipo === 'contratacao') return `${m.jogador.nome} é o novo reforço do ${m.clube}`
+  if (m.tipo === 'gol') return `Gol do ${m[m.marcou].nome}. ${m.casa.nome} ${m.casa.gols} x ${m.fora.gols} ${m.fora.nome}`
+  const mais = m.extras?.length ? `. Também: ${m.extras.map((e) => `${e.nome}, ${e.subtitulo}`).join('; ')}` : ''
+  return `${m.clube} é campeão: ${m.nome}${mais}`
+}
 
 let ligado = true
 let contador = 0
@@ -77,8 +92,17 @@ export const momentos = {
       if (!atual || atual.tipo === 'gol') abrir(m)
       return
     }
-    if (!atual || atual.tipo === 'gol') abrir(m)
-    else fila.push(m)
+    if (!atual || atual.tipo === 'gol') {
+      abrir(m)
+      return
+    }
+    // titulos esperando a vez viram um so: no maximo um aberto e um na fila (sem fila de 7 s por taca)
+    const espera = m.tipo === 'titulo' ? fila.find((x) => x.tipo === 'titulo') : undefined
+    if (espera?.tipo === 'titulo' && m.tipo === 'titulo') {
+      espera.extras = [...(espera.extras ?? []), { chave: m.chave, nome: m.nome, subtitulo: m.subtitulo }, ...(m.extras ?? [])]
+      return
+    }
+    fila.push(m)
   },
   /** chamado pelo componente ao fechar: abre o proximo da fila, se houver */
   fechar(n: number) {
@@ -123,14 +147,21 @@ export function anunciarReforco(r?: Reforco | null) {
 
 // ----------------------------------------------------------------------- titulo
 
-/** Os titulos que o avanco trouxe (um momento por titulo, na ordem). O clube vem do cabecalho da resposta. */
+/** Os titulos que o avanco trouxe (um momento so, com os demais em linhas). O clube vem do cabecalho da resposta. */
 export function anunciarTitulos(r: Pick<RespostaAvanco, 'titulos' | 'cabecalho' | 'painel'>) {
   const lista: TituloNovo[] = r.titulos ?? []
   if (!lista.length) return
   const clube = r.cabecalho?.clube ?? r.painel?.cabecalho.clube ?? ''
-  for (const t of lista) {
-    momentos.mostrar({ tipo: 'titulo', chave: t.chave, clube, subtitulo: `Temporada ${t.temporada}` })
-  }
+  // os da mesma resposta entram num momento so: o primeiro manda, os outros viram linhas
+  const [primeiro, ...resto] = lista
+  momentos.mostrar({
+    tipo: 'titulo',
+    chave: primeiro.chave,
+    nome: primeiro.nome,
+    clube,
+    subtitulo: `Temporada ${primeiro.temporada}`,
+    extras: resto.map((t) => ({ chave: t.chave, nome: t.nome, subtitulo: `Temporada ${t.temporada}` })),
+  })
 }
 
 // -------------------------------------------------------------------------- gol

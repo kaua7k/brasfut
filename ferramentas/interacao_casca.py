@@ -226,6 +226,16 @@ def teclado_espaco(cdp, url):
     reg("Espaco com o foco numa linha da grade NAO avanca a semana", quando(url) == s0,
         "antes=%s depois=%s" % (s0, quando(url)))
 
+    # momento-chave aberto (palco de .mom-palco, tabindex=-1 e com o foco): o Espaco nao avanca por baixo dele
+    cdp.ev("""(()=>{const d=document.createElement('div'); d.id='teste-palco'; d.className='mom-palco';
+       d.tabIndex=-1; document.body.appendChild(d); d.focus()})()""")
+    s0 = quando(url)
+    cdp.espaco()
+    time.sleep(1.5)
+    reg("Espaco com o foco no palco de um momento-chave NAO avanca a semana", quando(url) == s0,
+        "antes=%s depois=%s" % (s0, quando(url)))
+    cdp.ev("document.getElementById('teste-palco')?.remove()")
+
 
 def teclado_clique(cdp, url):
     # clicar numa aba com o mouse e apertar Espaco em seguida avanca a semana
