@@ -755,7 +755,7 @@ def central_dados_do_jogo(cdp, url):
 
     # campo neutro, sem derbi, sem forma e sem poupar: nada disso aparece
     ajustar_painel(cdp, "const j=p.jogos_semana[0]; if(j){ j.classico=false; j.mando='neutro'; "
-                        "j.estadio={nome:null, capacidade:null, neutro:true}; j.forma_adversario=[]; j.poupar=false}")
+                        "j.estadio={nome:null, capacidade:null, neutro:true}; j.forma_adversario=[]}; p.jogos_semana.forEach(x=>{x.poupar=false})")
     abrir_tela(cdp, url, "painel")
     cdp.esperar("!!document.querySelector('.hero')", 15)
     h = cdp.ev(HEROI)

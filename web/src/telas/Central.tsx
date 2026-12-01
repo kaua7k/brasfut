@@ -187,7 +187,7 @@ function Cenarios({ e }: { e: EmJogo }) {
 
 /** O estadio do mandante do jogo (o dele quando jogo fora); em campo neutro o mando ja diz tudo. */
 function Estadio({ e }: { e: JogoDaSemana['estadio'] }) {
-  return e.nome && e.capacidade ? <span className="hero-linha">{e.nome} · {e.capacidade.toLocaleString('pt-BR')} lugares</span> : null
+  return e?.nome && e.capacidade ? <span className="hero-linha">{e.nome} · {e.capacidade.toLocaleString('pt-BR')} lugares</span> : null
 }
 
 function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
