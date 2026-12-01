@@ -164,8 +164,10 @@ def _resumo_pontos(G, alvo, meu):
             j = next((j for j in fase["jogos"] if meu in (j["a"], j["b"])), None)
             if j is None:
                 return None
+            # ida e volta do estadual sao semanas diferentes: com a ida jogada (perna 1) o mandante troca
+            em_casa = j["b"] == meu if est.get("perna") else j["a"] == meu
             return _confronto(G, fase["nome"], j["a"], j["b"], j.get("ida"), j.get("volta"),
-                              em_casa=j["a"] == meu, unico=not fase["ida_volta"])
+                              em_casa=em_casa, unico=not fase["ida_volta"])
     t = dto.tabela(alvo)
     # estadual com grupos: a tabela e a do meu grupo
     linhas = next((g["linhas"] for g in t.get("grupos") or [] if any(l["eu"] for l in g["linhas"])), None) \

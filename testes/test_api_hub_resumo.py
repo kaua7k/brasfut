@@ -133,6 +133,34 @@ class TestResumoDoHub(unittest.TestCase):
         for it in vistos:
             self.assertTrue(any(l["eu"] for l in it["resumo"]["linhas"]))
 
+    def estadual_em_mata(self, meu_e_a, perna):
+        """Uma copia do G com o meu estadual no mata-mata de ida e volta: o meu confronto e a x b."""
+        import copy
+        G = copy.deepcopy(self.G)
+        chave, est = next((k, e) for k, e in eng.estaduais(G).items() if self.meu in e["times"])
+        outro = next(c for c in est["times"] if c != self.meu)
+        a, b = (self.meu, outro) if meu_e_a else (outro, self.meu)
+        est["rodada"] = len(est["rodadas"])
+        est["campeao"] = None
+        est["mata_fase"], est["perna"] = 0, perna
+        est["mata"] = [{"nome": "Semifinal", "ida_volta": True,
+                        "jogos": [{"a": a, "b": b, "ida": [2, 1] if perna else None, "volta": None, "venc": None}]}]
+        self.assertFalse(eng.estadual_terminado(est))
+        return G, "est:" + chave
+
+    def test_estadual_ida_e_volta_trocam_o_mandante(self):
+        # est['perna'] 0 = a ida (a em casa); 1 = a volta (b em casa), outra semana
+        for meu_e_a in (True, False):
+            G, alvo = self.estadual_em_mata(meu_e_a, 0)
+            r = competicoes._resumo_pontos(G, alvo, self.meu)
+            self.assertEqual((r["tipo"], r["em_casa"], r["ida"], r["jogo_unico"]), ("confronto", meu_e_a, None, False))
+            G, alvo = self.estadual_em_mata(meu_e_a, 1)
+            r = competicoes._resumo_pontos(G, alvo, self.meu)
+            self.assertEqual(r["em_casa"], not meu_e_a, "a volta tem o mandante trocado")
+            # a ida [2, 1] e de a: vista do meu lado, inverte quando eu sou b
+            self.assertEqual(r["ida"], [2, 1] if meu_e_a else [1, 2])
+            self.assertIsNone(r["volta"])
+
     def test_abrir_o_hub_nao_mexe_no_mundo(self):
         G = self.G
         antes = json.dumps(G, sort_keys=True, default=str)

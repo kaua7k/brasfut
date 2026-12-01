@@ -373,7 +373,9 @@ function estadoLegivel(estado: string) {
 function ondeJoga(r: Extract<ResumoTorneio, { tipo: 'confronto' }>) {
   if (r.em_casa === null) return r.jogo_unico ? 'jogo unico, campo neutro' : 'campo neutro'
   const lado = r.em_casa ? 'em casa' : 'fora'
-  return r.jogo_unico ? `jogo unico ${lado}` : `ida ${lado}`
+  if (r.jogo_unico) return `jogo unico ${lado}`
+  // a ida ja foi jogada e a volta nao: o jogo que vem e a volta (no estadual, outra semana)
+  return r.ida && !r.volta ? `volta ${lado}` : `ida ${lado}`
 }
 
 /** O resumo do torneio no bloco do hub: a tabela ao meu redor ou o meu confronto da fase. */
