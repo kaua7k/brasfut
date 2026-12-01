@@ -768,6 +768,28 @@ de chegada: o mesmo efeito do `RLock` da sessão, que continua lá e funciona
 no Pyodide. O `print` do motor é descartado (a API já captura o que importa).
 A tela de "abrindo o jogo" mostra a etapa da carga (`aoProgresso`).
 
+**Abrir mais rápido (D2).** Medido com `ferramentas/medir_abertura.py` (Pyodide 0.29.5 = Python 3.13.2, PC no
+navegador, sem freio): `loadPyodide` 2,9-3,7 s (60-75% do tempo de abrir), import dos `.py` **a frio 1,0-1,4 s**
+(o `brasfut.py` de 770 KB sozinho leva 0,7 s só compilando). Duas mudanças, só no build de celular
+(`npm run build:pages`; o PC não passa por aqui): **(1) `.pyc` pré-compilado**: `pages/montar.mjs` carrega o
+**próprio Pyodide do pacote npm em Node** (a mesma versão do Python do app), compila cada `.py` do motor com
+`py_compile` em modo `CHECKED_HASH` (o Python confere o hash do fonte: `.pyc` velho vira recompilação, nunca
+código errado) e põe o `.pyc` em `motor/py/**/__pycache__/` ao lado do `.py`; `motor/arquivos.json` ganha
+`pyc: [...]`. O `.py` **continua indo** como fallback. `api/boot.py` abre o motor: se o import falhar por causa de
+um `.pyc` (corrompido, cortado no download...), apaga todos os `__pycache__`, esquece os módulos meio importados e
+abre só pelos `.py`; `boot.py` e `api/__init__.py` vão **sem** `.pyc` (precisam ler antes). `.pyc` de outra
+versão do Python, vazio ou ausente (404) o Python/worker já ignora. Custo: +341 KB gz de download na primeira
+abertura (405 → 746 KB) e ~5 s no build. **(2) download em paralelo**: o worker (`baixarMotor`) busca `.py` e
+`.pyc` enquanto o `loadPyodide` sobe, em vez de depois (esconde a rede da primeira visita; com o service
+worker já cacheado o ganho é ~0,1 s). Resultado (`medir_pages.py`, 3 rodadas alternadas, máquina com carga,
+"importar" = o import do motor): **1,39 s → 0,26 s (-1,1 s, -81%)**; baixar+gravar os `.py` 0,11 → 0,01 s.
+`testes/test_boot_pyc.py` cobre (subprocesso, cópia do motor): `.pyc` válidos ficam, corpo cortado e vazio abrem
+pelo `.py` e apagam os `.pyc`, outro formato é ignorado, fonte mais novo que o `.pyc` vale o `.py` de hoje, sem
+nenhum `.pyc` abre. Conferido no Pyodide: com o `.pyc` do `brasfut` truncado e o do `dto` ausente o motor abre e joga.
+**Não feito (snapshot da memória):** Pyodide + motor prontos em ~0,3 s (contra ~4,2 s), mas **+16,7 MB gz de
+download (3x os 5,4 MB de hoje) e ~61 MB guardados no aparelho**, e `makeMemorySnapshot`/`_loadSnapshot` são API privada
+presa à versão exata do Pyodide: contra "leve primeiro" (cota do iPhone). Fica como ideia para o Kauã decidir.
+
 **Save.** `api/navegador.pedido` tira um retrato (mtime e tamanho) da pasta
 do save antes e depois da rota; mudou, o worker roda `syncfs(false)` em fila
 depois de responder. Os três slots, o `.resumo` do menu e o config funcionam
