@@ -61,14 +61,14 @@ body com o escudo */
 .clube-atual { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--txt-2); }
 body .clube-atual > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body .clube-atual.livre { color: var(--ok); font-weight: 600; }
-body .preco-forte { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); }
+body .preco-forte { font-size: var(--fs-base); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); }
 body .preco-forte.tag-ok { color: var(--ok); }
 body .preco-fraco { color: var(--txt-3); font-variant-numeric: tabular-nums; }
 
 body /* a faixa da verba: texto na esquerda,
 body medidor do caixa na direita */
-.verba-faixa { padding: 12px 18px; align-items: center; column-gap: 14px; }
-body .verba-faixa .faixa-icone { width: 34px; height: 34px; }
+.verba-faixa { padding: 8px 18px; align-items: center; column-gap: 14px; }
+body .verba-faixa .faixa-icone { width: 28px; height: 28px; }
 body .verba-texto { flex: 1 1 320px; min-width: 0; }
 body .verba-medidor { flex: 0 1 260px; min-width: 200px; display: flex; flex-direction: column; gap: 5px; margin-left: auto; }
 body .verba-legenda { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-mini); color: var(--txt-3); font-variant-numeric: tabular-nums; }

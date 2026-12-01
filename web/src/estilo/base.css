@@ -312,6 +312,7 @@
   /* pele das pecas compartilhadas (fase 2): o chanfro do canto do bloco, os
      rotulos e os numeros na condensada. Escala propria, fora dos 6 degraus --fs-* */
   --chanfro: 14px;          /* canto superior direito cortado do bloco */
+  --lista-max: 1060px;      /* a lista do Elenco/Mercado nao estica alem disto ao lado do painel */
   --lateral-w: 300px;       /* painel do jogador ao lado da lista (Elenco e Mercado, >= 1366 px) */
   --tela-max: 1520px;       /* largura maxima do conteudo das telas: a tabela nao estica em 1920 */
   --rot-fs: 15px;           /* rotulo do bloco e titulo de coluna (Barlow, caixa alta) */
@@ -351,7 +352,7 @@
     --bt-fs: 21px; --bt-m-fs: 18px; --bt-m-h: 46px; --bt-mini-fs: 17px; --bt-mini-h: 38px; --bt-h: 50px;
     --topo-h: 76px; --topo-nome: 36px; --topo-valor: 24px;
     --aba-h: 56px; --aba-fs: 23px; --subaba-h: 42px; --tecla-lado: 32px;
-    --casca-x: 40px; --chanfro: 18px; --tela-max: 1900px; --lateral-w: 380px;
+    --casca-x: 40px; --chanfro: 18px; --tela-max: 1900px; --lateral-w: 380px; --lista-max: 1340px;
   }
 }
 

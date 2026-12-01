@@ -238,11 +238,14 @@ function FaixaVerba({ f }: { f: Financeiro }) {
   return (
     <section className={`painel faixa verba-faixa ${f.estado}`}>
       <div className="faixa-icone">{iconeDeEstado(f.estado)}</div>
-      <div className="verba-texto">
+      {/* uma linha so; a conta por extenso fica no title (a lista precisa da altura) */}
+      <div
+        className="verba-texto"
+        title={`Caixa ${f.caixa}; ${f.reserva} reservados para ${f.meses} meses de folha e custos (${f.custos_mes} por mes). Saldo do mes: ${f.saldo_mes}. O salario de quem chega entra na reserva antes do passe.`}
+      >
         <div className="faixa-titulo">Verba para contratar: {f.verba}</div>
         <div className="faixa-detalhe">
-          Caixa {f.caixa}; {f.reserva} reservados para {f.meses} meses de folha e custos ({f.custos_mes} por mes). Saldo do
-          mes: {f.saldo_mes}. O salario de quem chega entra na reserva antes do passe.
+          Caixa {f.caixa} · reservado {f.reserva} ({f.meses} meses de folha e custos) · saldo do mes {f.saldo_mes}
         </div>
       </div>
       <div className="verba-medidor" role="img" aria-label={`Caixa ${f.caixa}: ${f.reserva} reservados, ${f.verba} livres`}>
