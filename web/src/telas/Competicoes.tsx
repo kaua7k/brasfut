@@ -444,7 +444,10 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
   let n = 0
   const parada = () => (n++ === 0 ? 0 : -1)
   // o ultimo bloco estica ate o fim da fileira (a grade tem 4 colunas; pontos corridos ocupa 2)
-  const vao = 4 - ((meus.length + meus.filter((c) => c.tipo === 'pontos').length + TELAS_VIZINHAS.length + 3) % 4)
+  const celulas = meus.length + meus.filter((c) => c.tipo === 'pontos').length + TELAS_VIZINHAS.length
+  const vao = 4 - ((celulas + 3) % 4)
+  // em 2 colunas (641-900 px) um total impar deixaria a ultima fileira com uma celula vazia
+  const vao2 = celulas % 2 ? 2 : 1
   return (
     <div className="mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarPelasSetas}>
       {ordenados.map((c) => (
@@ -468,7 +471,7 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
         </button>
       ))}
       {TELAS_VIZINHAS.map(([id, nome, texto], i) => (
-        <button key={id} type="button" data-tile="" data-id={id} tabIndex={parada()} className="painel tile hub-bloco" style={i === TELAS_VIZINHAS.length - 1 ? ({ '--vao': vao } as CSSProperties) : undefined} onClick={() => aoIrPara(id)}>
+        <button key={id} type="button" data-tile="" data-id={id} tabIndex={parada()} className="painel tile hub-bloco" style={i === TELAS_VIZINHAS.length - 1 ? ({ '--vao': vao, '--vao2': vao2 } as CSSProperties) : undefined} onClick={() => aoIrPara(id)}>
           <span className="hub-corpo">
             <span className="hub-titulo">{nome}</span>
             <span className="tag-fraco">{texto}</span>
