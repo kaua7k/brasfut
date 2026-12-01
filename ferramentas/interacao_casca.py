@@ -13,6 +13,9 @@ nova; nada toca o save de verdade) e confere:
   mesa      Mercado -> Negociar abre a mesa; Elenco -> marcar 2 -> Renovar abre
             o dialogo em lote; os dois cabem na tela e o ultimo botao fica
             clicavel (nada atras da barra do pe) em 1280x720 e 390x844
+  lista     Elenco e Mercado em 1440 px: setas cima/baixo andam de linha em linha, a
+            carta do painel acompanha a linha em foco, Espaco na linha escolhe sem
+            avancar a semana e Enter abre a ficha
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -42,7 +45,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "teclado"]  # o teclado avanca semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "teclado"]  # o teclado avanca semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -248,6 +251,82 @@ def teclado_clique(cdp, url):
             avancou = True
             break
     reg("Espaco no corpo da pagina avanca a semana", avancou, "antes=%s depois=%s" % (s0, quando(url)))
+
+
+def listas_com_painel(cdp, url):
+    """Elenco e Mercado em PC largo (1440 px): as setas andam de linha em linha, a linha em
+    foco alimenta a carta do painel ao lado, Enter abre a ficha e Espaco escolhe a linha sem
+    avancar a semana."""
+    LINHAS = "[role=row][tabindex]"
+    for tela, rotulo in (("elenco", "Elenco"), ("mercado", "Mercado")):
+        abrir_tela(cdp, url, tela)
+        reg("%s: lista e painel do jogador desenham em 1440 px" % rotulo,
+            bool(esperar_lista(cdp, LINHAS, 3)) and bool(cdp.esperar("!!document.querySelector('.painel-jogador .carta-fut')", 20)))
+        cdp.ev("document.querySelectorAll('%s')[0].focus()" % LINHAS)
+        cdp.tecla("ArrowDown", "ArrowDown", 40)
+        cdp.tecla("ArrowDown", "ArrowDown", 40)
+        info = cdp.ev("""(()=>{const l=[...document.querySelectorAll('%s')];
+            const i=l.findIndex(e=>e.getAttribute('aria-selected')=='true');
+            return {i:i, foco:l.indexOf(document.activeElement)}})()""" % LINHAS)
+        reg("%s: duas setas para baixo levam o foco e a escolha a terceira linha" % rotulo,
+            info["i"] == 2 and info["foco"] == 2, str(info))
+        nome = cdp.ev("document.querySelectorAll('%s')[2].querySelector('[class^=tag-]').textContent.trim()" % LINHAS)
+        cdp.esperar("document.querySelector('.painel-jogador .carta-nome') && "
+                    "document.querySelector('.painel-jogador .carta-nome').textContent.trim().toLowerCase()==%s" % json.dumps(nome.lower()), 15)
+        carta = cdp.ev("(document.querySelector('.painel-jogador .carta-nome')||{}).textContent")
+        reg("%s: a carta do painel e a do jogador da linha em foco" % rotulo, (carta or "").strip().lower() == nome.lower(),
+            "linha=%s carta=%s" % (nome, carta))
+        cdp.tecla("ArrowUp", "ArrowUp", 38)
+        reg("%s: seta para cima volta uma linha" % rotulo,
+            cdp.ev("[...document.querySelectorAll('%s')].findIndex(e=>e.getAttribute('aria-selected')=='true')" % LINHAS) == 1)
+        s0 = quando(url)
+        cdp.espaco()
+        time.sleep(1.0)
+        reg("%s: Espaco na linha escolhe a linha e NAO avanca a semana" % rotulo, quando(url) == s0, quando(url))
+        cdp.tecla("Enter", "Enter", 13, texto="\r")
+        abriu = cdp.esperar("!!document.querySelector('.fundo-modal')", 10)
+        reg("%s: Enter abre a ficha (dialogo)" % rotulo, bool(abriu))
+        fechar_dialogos(cdp)
+
+    # achado A do QA: marcar no Elenco, trocar de setor e a marcacao some (nada age no escondido)
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, LINHAS, 3)
+    cdp.ev("document.querySelectorAll('.grade-linha:not(.cab) .marca-caixa')[0].click()")
+    resumo = lambda: cdp.ev("document.querySelector('.barra-acoes .resumo').textContent")
+    reg("Elenco: marcar o primeiro jogador conta 1 marcado", "1 marcado" in (resumo() or ""), resumo())
+    cdp.ev("[...document.querySelectorAll('.chip-filtro')].find(b=>/^Ataque/.test(b.textContent)).click()")
+    cdp.esperar("document.querySelector('.barra-acoes .resumo').textContent.startsWith('nenhum')", 10)
+    reg("Elenco: trocar de setor tira da marcacao quem saiu da lista (Renovar/Vender nao agem no escondido)",
+        (resumo() or "").startswith("nenhum"), resumo())
+    reg("Elenco: com o filtro e sem marcado, Rescindir fica desligado",
+        bool(cdp.ev("[...document.querySelectorAll('.barra-acoes button')].find(b=>/Rescindir/.test(b.textContent)).disabled")))
+
+    # achado B do QA: o alvo do Mercado que o filtro tirou da lista deixa de ser o alvo
+    abrir_tela(cdp, url, "mercado")
+    esperar_lista(cdp, LINHAS, 3)
+    cdp.esperar("!!document.querySelector('.painel-jogador .carta-fut')", 20)
+    cdp.ev("document.querySelectorAll('%s')[0].click()" % LINHAS)
+    nome0 = cdp.ev("document.querySelectorAll('%s')[0].querySelector('[class^=tag-]').textContent.trim()" % LINHAS)
+    nome3 = cdp.ev("document.querySelectorAll('%s')[3].querySelector('[class^=tag-]').textContent.trim()" % LINHAS)
+    escolhido = cdp.esperar("!!document.querySelector('%s[aria-selected=true]')" % LINHAS, 10)
+    reg("Mercado: o primeiro jogador fica escolhido", bool(escolhido), "%s | foco=%s" % (nome0, cdp.ev("document.activeElement && document.activeElement.className")))
+    cdp.ev("""(()=>{const i=document.querySelector('.busca-lista input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+        set.call(i, %s); i.dispatchEvent(new Event('input',{bubbles:true}))})()""" % json.dumps(nome3))
+    cdp.esperar("document.querySelectorAll('%s').length < 4" % LINHAS, 10)
+    info = cdp.ev("""({sel: !!document.querySelector('%s[aria-selected=true]'),
+        negociar: [...document.querySelectorAll('.barra-presa button')].filter(b=>/Negociar/.test(b.textContent)).map(b=>b.disabled)})""" % LINHAS)
+    reg("Mercado: o filtro tira o alvo da lista e a escolha volta a nenhuma (Negociar desligado)",
+        not info["sel"] and all(info["negociar"]) and bool(info["negociar"]), str(info))
+
+
+def listas_no_celular(cdp, url):
+    """Elenco e Mercado em 390 px: sem rolagem horizontal na pagina e sem painel ao lado."""
+    for tela, rotulo in (("elenco", "Elenco"), ("mercado", "Mercado")):
+        abrir_tela(cdp, url, tela)
+        esperar_lista(cdp, "[role=row]", 3)
+        info = cdp.ev("({w:document.documentElement.scrollWidth, v:window.innerWidth, painel:!!document.querySelector('.painel-jogador')})")
+        reg("%s no celular: sem rolagem horizontal na pagina e sem painel do jogador" % rotulo,
+            info["w"] <= info["v"] and not info["painel"], str(info))
 
 
 def fechar_dialogos(cdp):
@@ -499,6 +578,10 @@ def main(args):
             com_navegador(mesa_e_renovar, url, "1280", viewport=(1280, 720, False))
         if "mesa390" in secoes:
             com_navegador(mesa_e_renovar, url, "390", viewport=(390, 844, True))
+        if "lista" in secoes:
+            com_navegador(listas_com_painel, url, viewport=(1440, 900, False))
+        if "lista390" in secoes:
+            com_navegador(listas_no_celular, url, viewport=(390, 844, True))
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas

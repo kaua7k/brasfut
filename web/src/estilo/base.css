@@ -312,6 +312,8 @@
   /* pele das pecas compartilhadas (fase 2): o chanfro do canto do bloco, os
      rotulos e os numeros na condensada. Escala propria, fora dos 6 degraus --fs-* */
   --chanfro: 14px;          /* canto superior direito cortado do bloco */
+  --lista-max: 1060px;      /* a lista do Elenco/Mercado nao estica alem disto ao lado do painel */
+  --lateral-w: 300px;       /* painel do jogador ao lado da lista (Elenco e Mercado, >= 1366 px) */
   --tela-max: 1520px;       /* largura maxima do conteudo das telas: a tabela nao estica em 1920 */
   --rot-fs: 15px;           /* rotulo do bloco e titulo de coluna (Barlow, caixa alta) */
   --num-fs: 24px;           /* numero de destaque das metricas */
@@ -350,7 +352,7 @@
     --bt-fs: 21px; --bt-m-fs: 18px; --bt-m-h: 46px; --bt-mini-fs: 17px; --bt-mini-h: 38px; --bt-h: 50px;
     --topo-h: 76px; --topo-nome: 36px; --topo-valor: 24px;
     --aba-h: 56px; --aba-fs: 23px; --subaba-h: 42px; --tecla-lado: 32px;
-    --casca-x: 40px; --chanfro: 18px; --tela-max: 1900px;
+    --casca-x: 40px; --chanfro: 18px; --tela-max: 1900px; --lateral-w: 380px; --lista-max: 1340px;
   }
 }
 
@@ -412,7 +414,6 @@ button:disabled { cursor: not-allowed; }
 
 .escudo.g { width: 44px; height: 44px; border-radius: var(--raio-m); }
 .escudo.gg { width: 52px; height: 52px; border-radius: var(--raio-m); }
-.escudo.rival { background: var(--rival-fundo); border-color: var(--rival); color: var(--critico-forte); }
 
 .bt-acao {
   margin-left: 6px;
@@ -1113,6 +1114,15 @@ button:disabled { cursor: not-allowed; }
    ========================================================================== */
 
 /* os estados que ainda nao tinham tag de texto */
+/* selo: a etiqueta pequena (situacao do jogador, oportunidade, janela do calendario).
+   O tom (ok, atencao, critico, info, acao) vem de uma segunda classe */
+.selo { display: inline-block; padding: 1px var(--pad-mini); border: 1px solid var(--borda-media); border-radius: var(--raio-p); color: var(--fraco); font-family: var(--titulo); font-size: var(--selo-fs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.selo.ok { color: var(--ok); border-color: var(--ok-fundo); background: var(--ok-brilho); }
+.selo.atencao { color: var(--atencao); border-color: var(--atencao-borda); background: var(--atencao-brilho); }
+.selo.critico { color: var(--critico); border-color: var(--critico-borda); background: var(--critico-brilho); }
+.selo.info { color: var(--acao-linha); border-color: var(--acao-linha); }
+.selo.acao { color: var(--acao-txt); border-color: var(--acao); background: var(--acao); }
+.selo.neutro { color: var(--txt-3); }
 .tag-atencao { color: var(--atencao); }
 .tag-critico { color: var(--critico); }
 .tag-neutro { color: var(--fraco); }
@@ -1606,7 +1616,6 @@ button:disabled { cursor: not-allowed; }
   color: var(--txt); font: inherit; font-size: var(--fs-base); padding: 10px 12px;
 }
 .campo-texto:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: 1px; border-color: var(--acao-linha); }
-.linha-config { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--fs-m); }
 .sobre { text-align: left; }
 .sobre p { color: var(--txt-2); }
 
@@ -1620,7 +1629,6 @@ button:disabled { cursor: not-allowed; }
 /* ------------------------------------------------------------------ carreira */
 .bt-link { background: none; border: 0; color: var(--acao-linha); font: inherit; font-size: var(--fs-p); cursor: pointer; padding: 0; }
 .bt-link:hover { text-decoration: underline; }
-.carreira-tecnico { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; flex-wrap: wrap; }
 .carreira-nome { font-family: var(--titulo); font-size: var(--fs-gg); font-weight: 700; margin-bottom: 4px; }
 .carreira-rep { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 2px 8px; min-width: 160px; }
 .carreira-rep .valor { font-family: var(--titulo); font-size: var(--fs-gg); font-weight: 700; color: var(--conquista); }
@@ -1632,8 +1640,6 @@ button:disabled { cursor: not-allowed; }
 .passagem:first-of-type { border-top: 0; padding-top: 0; }
 .passagem.atual .passagem-cab strong { color: var(--conquista); }
 .passagem-cab { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.passagem-numeros { font-size: var(--fs-m); color: var(--txt-2); margin-top: 3px; }
-.passagem-titulos { font-size: var(--fs-m); color: var(--ok); margin-top: 3px; }
 .passagem-marcos { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-p); color: var(--txt-3); }
 .linha-proposta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 0; }
 
@@ -1789,7 +1795,6 @@ button.forma-badge { border: 0; padding: 0; cursor: pointer; }
 .txt-acao { color: var(--acao-linha); }
 .txt-atencao { color: var(--atencao); }
 .txt-critico { color: var(--critico); }
-.txt-titular { color: var(--titular); }
 .txt-ok { color: var(--ok); }
 /* texto que so o leitor de tela le (a marca de cor ja diz para quem ve) */
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1803,7 +1808,6 @@ button.forma-badge { border: 0; padding: 0; cursor: pointer; }
 .mb-1 { margin-bottom: 4px; }
 .mb-2 { margin-bottom: 8px; }
 .mb-3 { margin-bottom: 12px; }
-.mb-4 { margin-bottom: 16px; }
 
 .painel.enxuto { padding: 14px 18px; }
 .painel.folgado { padding: 16px 22px; }

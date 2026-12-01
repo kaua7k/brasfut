@@ -22,11 +22,12 @@ FONTE_SOLTA = re.compile(r"font-size:\s*[0-9.]+(px|rem|em)")
 ESTILO = re.compile(r"style=\{\{(.*?)\}\}", re.S)
 
 
-# os refinos por grupo de telas seguem as mesmas regras de base.css
-EXTRAS = sorted(glob.glob(os.path.join(RAIZ, "web", "src", "estilo", "telas-*.css")))
-# pecas.css (carta, avatar, competicoes) e vitrine.css (so dev) seguem a mesma regra
-EXTRAS += [os.path.join(RAIZ, "web", "src", "estilo", n) for n in ("pecas.css", "vitrine.css")]
-
+# todo CSS de web/src/estilo segue as mesmas regras de base.css (grupos de telas, pecas, momentos,
+# o das telas novas...), menos as fontes: um arquivo novo entra no teste sem mexer aqui
+EXTRAS = sorted(
+    f for f in glob.glob(os.path.join(RAIZ, "web", "src", "estilo", "*.css"))
+    if os.path.basename(f) not in ("base.css", "fontes.css")
+)
 
 def _css():
     with open(CSS, encoding="utf-8") as f:

@@ -863,6 +863,11 @@ Só leitura do `G` e de funções que já existiam no motor; nada vai para o
 save (`testes/test_api_redesign.py` confere). Tipos espelhados em
 `web/src/tipos.ts` (`DeCompeticao`, `JogoDaSemana`, `EmJogo`, `Cansado`...).
 
+**Elenco (fase 3).** Cada linha de `GET /api/elenco` (`jogadores[]`) traz
+`teto`: a leitura do olheiro (`eng.scout`, ex.: `"74-80"`), a mesma da ficha e
+só leitura. Aparece na lista como o potencial; `testes/test_api_elenco_teto.py`.
+Tipo em `web/src/tipos.ts` (`JogadorElenco.teto`).
+
 **Chave e formato de competição.** Uma função só, `dto.competicao(G, comp,
 div=None, est=None, formato=None)`, devolve `{"competicao_chave",
 "competicao_formato"}` para espalhar no item. Também há

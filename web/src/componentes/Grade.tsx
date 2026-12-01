@@ -71,6 +71,12 @@ interface Props<T> {
    *  alvo natural). A caixa continua sendo o caminho do teclado. */
   marcarAoClicar?: boolean
   vazio?: string
+  /** A linha em foco (nao e a caixa de marcar): quem alimenta um painel de
+   *  detalhe ao lado. Com `aoSelecionar`, clicar, Tab, Espaco e as setas
+   *  cima/baixo escolhem a linha; Enter abre. Sem estes dois, a grade fica
+   *  exatamente como era. */
+  destaqueId?: number | null
+  aoSelecionar?: (item: T) => void
   /** Guarda a ordem escolhida entre visitas (por navegador). */
   memoria?: string
   /** false desliga a ordenacao na grade inteira (tabela de campeonato, etc.) */
@@ -186,6 +192,8 @@ export function Grade<T>({
   aoMarcarTodos,
   aoAbrir,
   marcarAoClicar = false,
+  destaqueId = null,
+  aoSelecionar,
   vazio,
   memoria,
   ordenavel = true,
@@ -301,31 +309,56 @@ export function Grade<T>({
         const id = idDe(item)
         const marcada = marcados?.has(id) ?? false
         const nome = nomeDe?.(item) ?? `item ${id}`
+        const emFoco = aoSelecionar !== undefined && destaqueId === id
         return (
           <div
             key={id}
             role="row"
             className={`grade-linha ${classeDe?.(item) ?? ''}${marcada ? ' marcada' : ''}${
               aoAbrir ? ' abrivel' : ''
-            }`}
+            }${emFoco ? ' destaque' : ''}`}
             style={estilo}
+            aria-selected={aoSelecionar ? emFoco : undefined}
             // abrir a ficha tambem pelo teclado: Tab chega na linha, Enter abre
-            tabIndex={aoAbrir ? 0 : undefined}
+            tabIndex={aoAbrir || aoSelecionar ? 0 : undefined}
             title={aoAbrir ? `${toque() ? 'Toque' : 'Duplo clique ou Enter'} abre a ficha de ${nome}` : undefined}
             onDoubleClick={aoAbrir ? () => aoAbrir(item) : undefined}
-            onKeyDown={
-              aoAbrir
+            onFocus={
+              aoSelecionar
                 ? (e) => {
-                    if (e.key === 'Enter' && e.target === e.currentTarget) aoAbrir(item)
+                    if (e.target === e.currentTarget) aoSelecionar(item)
+                  }
+                : undefined
+            }
+            onKeyDown={
+              aoAbrir || aoSelecionar
+                ? (e) => {
+                    if (e.target !== e.currentTarget) return
+                    if (e.key === 'Enter' && aoAbrir) aoAbrir(item)
+                    else if (e.key === ' ' && aoSelecionar) {
+                      e.preventDefault()
+                      aoSelecionar(item)
+                    } else if (aoSelecionar && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+                      // as setas andam de linha em linha; o foco escolhe a linha (onFocus)
+                      const linhas = [...e.currentTarget.parentElement!.querySelectorAll<HTMLElement>('[role="row"][tabindex]')]
+                      const i = linhas.indexOf(e.currentTarget)
+                      const j = e.key === 'Home' ? 0 : e.key === 'End' ? linhas.length - 1 : i + (e.key === 'ArrowDown' ? 1 : -1)
+                      if (linhas[j]) {
+                        e.preventDefault()
+                        linhas[j].focus()
+                      }
+                    }
                   }
                 : undefined
             }
             onClick={
               selecionavel && marcarAoClicar
                 ? () => aoMarcar?.(id)
-                : aoAbrir && toque()
-                  ? () => aoAbrir(item)
-                  : undefined
+                : aoSelecionar && !toque()
+                  ? () => aoSelecionar(item)
+                  : aoAbrir && toque()
+                    ? () => aoAbrir(item)
+                    : undefined
             }
           >
             {selecionavel && (

@@ -709,6 +709,8 @@ export interface JogadorElenco {
   capitao: boolean
   idade: number
   ovr: number
+  /** leitura do olheiro ("74-80"), a mesma da ficha */
+  teto: string
   cond: number
   salario: string
   salario_num: number
