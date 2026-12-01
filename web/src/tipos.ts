@@ -643,6 +643,22 @@ export interface RespostaEstado {
   slot?: number
 }
 
+/** O save de um slot como arquivo (POST /api/save/exportar): gzip do JSON do save, em base64. */
+export interface ArquivoSave {
+  arquivo: string
+  dados: string
+  bytes: number
+  resumo: SlotSave | null
+}
+
+/** POST /api/save/importar: sem `confirmar` e a pergunta; com ele o resultado (da carreira aberta vem como /api/abrir). */
+export interface RespostaImportar extends Partial<RespostaEstado> {
+  slot: number
+  confirmar?: Confirmar
+  novo?: SlotSave
+  atual?: SlotSave | null
+}
+
 /** O escudo de um clube (api/dto.py, escudo_de): so dado, o Escudo desenha. */
 export interface DadosEscudo {
   nome: string

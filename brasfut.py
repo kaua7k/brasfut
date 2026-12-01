@@ -16125,6 +16125,7 @@ def salvar(G, caminho=None):
     # SAVE resolvido na chamada, nao no import: como padrao de argumento ele
     # congelava o caminho e quem trocasse SAVE gravava no arquivo errado
     caminho = caminho or SAVE
+    G["versao_salva"] = VERSAO          # quem gravou: o importar recusa save de motor mais novo
     d = dict(G)
     d["clubes"] = {str(k): v for k, v in G["clubes"].items()}
     d["jogadores"] = {str(k): v for k, v in G["jogadores"].items()}
@@ -16185,6 +16186,60 @@ def carregar(caminho=None):
     d["clubes"] = {int(k): v for k, v in d["clubes"].items()}
     d["jogadores"] = {int(k): v for k, v in d["jogadores"].items()}
     return migrar(d)
+
+
+class SaveInvalido(ValueError):
+    """O arquivo nao e um save do BRASFUT (ou veio quebrado)."""
+
+
+# o que todo save tem; o resto (ligas, copas, estaduais...) o migrar completa nos saves antigos
+CHAVES_DO_SAVE = ("clubes", "jogadores", "temporada", "semana", "clube")
+# um save de verdade tem ~10 MB; o teto evita que um gzip pequeno vire gigabytes na memoria
+LIMITE_SAVE_DESCOMPRIMIDO = 96 * 1024 * 1024
+
+
+def _versao_em_numeros(v):
+    """"2.5" -> (2, 5); o que nao der para ler vale 0 (save sem versao e save antigo)."""
+    try:
+        return tuple(int(p) for p in str(v).split("."))
+    except ValueError:
+        return (0,)
+
+
+def save_de_bytes(dados):
+    """O mundo de um arquivo de save entregue pelo usuario: o JSON do save ou o gzip dele.
+    Confere que e do BRASFUT, converte as chaves e roda a migracao de save antigo (a mesma de
+    `carregar`). Qualquer coisa fora disso vira SaveInvalido, sem mexer em nada."""
+    import zlib
+    erro = SaveInvalido("Esse arquivo nao e um save do BRASFUT.")
+    try:
+        if dados[:2] == b"\x1f\x8b":
+            leitor = zlib.decompressobj(31)      # 31 = gzip; o teto vale na descompactacao
+            dados = leitor.decompress(dados, LIMITE_SAVE_DESCOMPRIMIDO)
+            if not leitor.eof:                    # passou do teto ou o arquivo esta cortado
+                raise erro
+        if len(dados) > LIMITE_SAVE_DESCOMPRIMIDO:
+            raise erro
+        d = json.loads(dados.decode("utf-8"))
+    except (OSError, EOFError, ValueError, zlib.error):
+        raise erro
+    if not isinstance(d, dict) or any(k not in d for k in CHAVES_DO_SAVE):
+        raise erro
+    if not (isinstance(d["clubes"], dict) and d["clubes"] and isinstance(d["jogadores"], dict)):
+        raise erro
+    do_save = _versao_em_numeros(d.get("versao_salva") or d.get("versao"))
+    if do_save > _versao_em_numeros(VERSAO):
+        raise SaveInvalido("Esse save e de uma versao mais nova do BRASFUT (%s): atualize o jogo neste aparelho "
+                           "antes de importar." % (d.get("versao_salva") or d.get("versao")))
+    try:
+        d["clubes"] = {int(k): v for k, v in d["clubes"].items()}
+        d["jogadores"] = {int(k): v for k, v in d["jogadores"].items()}
+        G = migrar(d)
+    except Exception:
+        raise SaveInvalido("Esse save esta quebrado e nao deu para abrir.")
+    if G.get("clube") not in G["clubes"]:
+        raise erro
+    return G
 
 
 # Janela, navegador e terminal gravam no mesmo save; abertos juntos, um
