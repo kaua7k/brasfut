@@ -28,6 +28,8 @@ interface Props {
   salvando: boolean
   momentos: boolean
   aoMomentos: (ligado: boolean) => void
+  aoExportar: () => void
+  aoImportar: (arquivo: File) => void
 }
 
 /** A confianca da diretoria: o numero na cor do estado e a seta da tendencia. */
@@ -53,7 +55,7 @@ function ChipDiretoria({ conf }: { conf: ConfiancaTopo }) {
   )
 }
 
-export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimular, avancando, aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos }: Props) {
+export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimular, avancando, aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos, aoExportar, aoImportar }: Props) {
   // durante a temporada o botao principal e o do jogo, como no Brasfoot: com
   // jogo na semana ele e "Jogar" (ao vivo); sem, "Ir para o jogo" pula ate ele.
   // Avancar semana fica ao lado, para quem quer andar rapido sem assistir.
@@ -137,6 +139,8 @@ export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimu
         salvando={salvando}
         momentos={momentos}
         aoMomentos={aoMomentos}
+        aoExportar={aoExportar}
+        aoImportar={aoImportar}
       />
     </header>
   )

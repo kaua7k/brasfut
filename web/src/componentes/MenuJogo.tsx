@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { porque, AGUARDE } from '../motivo'
-import { IconeAjuda, IconeCerto, IconeErro, IconeMais, IconeMenu, IconeSalvar } from '../icones'
+import { IconeAjuda, IconeCerto, IconeErro, IconeMais, IconeMenu, IconeSalvar, IconeSeta } from '../icones'
 
 interface Props {
   aoSalvar: () => void
@@ -19,12 +19,17 @@ interface Props {
   momentos: boolean
   /** liga ou desliga os momentos-chave: o mesmo Config.momentos das Configuracoes */
   aoMomentos: (ligado: boolean) => void
+  /** baixa o save deste slot como arquivo (D6) */
+  aoExportar: () => void
+  /** o arquivo escolhido para substituir esta carreira (o App pergunta antes) */
+  aoImportar: (arquivo: File) => void
 }
 
-export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos }: Props) {
+export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos, aoExportar, aoImportar }: Props) {
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
+  const arquivo = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!aberto) return
@@ -112,6 +117,14 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMome
             {momentos ? <IconeCerto /> : <IconeErro />}
             {`Momentos: ${momentos ? 'ligados' : 'desligados'}`}
           </button>
+          <button type="button" role="menuitem" disabled={salvando} title="Baixa a carreira como arquivo, para abrir em outro aparelho" onClick={escolher(aoExportar)}>
+            <IconeSalvar />
+            Exportar save
+          </button>
+          <button type="button" role="menuitem" disabled={salvando} title="Troca esta carreira pelo save de um arquivo (pergunta antes)" onClick={escolher(() => arquivo.current?.click())}>
+            <IconeSeta />
+            Importar save…
+          </button>
           <button
             type="button"
             role="menuitem"
@@ -124,6 +137,17 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMome
           </button>
         </div>
       )}
+      <input
+        ref={arquivo}
+        type="file"
+        accept=".gz,.json,application/gzip,application/json"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (f) aoImportar(f)
+        }}
+      />
     </div>
   )
 }

@@ -7,6 +7,8 @@
 
 import type {
   Ajuda,
+  ArquivoSave,
+  RespostaImportar,
   BoasVindas,
   ResumoTemporada,
   TelaCarreira,
@@ -138,6 +140,9 @@ export const api = {
     pedir<RespostaEstado>('/api/novo', { nome, opcoes, slot }),
   apagarSlot: (slot: number) => pedir<{ slots: SlotSave[] }>('/api/slot/apagar', { slot }),
   menu: () => pedir<RespostaEstado>('/api/menu', {}),
+  exportarSave: (slot?: number) => pedir<ArquivoSave>('/api/save/exportar', slot === undefined ? {} : { slot }),
+  importarSave: (dados: string, opcoes: { slot?: number; confirmar?: boolean } = {}) =>
+    pedir<RespostaImportar>('/api/save/importar', { dados, ...opcoes }),
   config: () => pedir<{ config: Config; dificuldades: OpcaoDificuldade[] }>('/api/config'),
   gravarConfig: (mudanca: Partial<Config>) =>
     pedir<{ config: Config; dificuldades: OpcaoDificuldade[] }>('/api/config', mudanca),
