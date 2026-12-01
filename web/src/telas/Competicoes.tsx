@@ -386,12 +386,12 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
   // a tabela de pontos corridos (o bloco largo) vem antes das copas
   const ordenados = [...meus].sort((a, b) => Number(b.tipo === 'pontos') - Number(a.tipo === 'pontos'))
   return (
-    <div className="hub-mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarNosBlocos}>
+    <div className="mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarNosBlocos}>
       {ordenados.map((c) => (
         <button
           key={c.id}
           type="button"
-          className={`painel hub-bloco${c.tipo === 'pontos' ? ' largo' : ''}`}
+          className={`painel tile hub-bloco${c.tipo === 'pontos' ? ' largo' : ''}`}
           disabled={ocupado}
           onClick={() => aoAbrir(c.id)}
         >
@@ -404,7 +404,7 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
         </button>
       ))}
       {TELAS_VIZINHAS.map(([id, nome, texto]) => (
-        <button key={id} type="button" className="painel hub-bloco" onClick={() => aoIrPara(id)}>
+        <button key={id} type="button" className="painel tile hub-bloco" onClick={() => aoIrPara(id)}>
           <span className="hub-corpo">
             <span className="hub-titulo">{nome}</span>
             <span className="tag-fraco">{texto}</span>

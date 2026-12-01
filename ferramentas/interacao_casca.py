@@ -331,7 +331,7 @@ def listas_no_celular(cdp, url):
         reg("%s no celular: sem rolagem horizontal na pagina e sem painel do jogador" % rotulo,
             info["w"] <= info["v"] and not info["painel"], str(info))
 def mosaico_de_competicoes(cdp, url):
-    BLOCOS = ".hub-mosaico .hub-bloco"
+    BLOCOS = ".mosaico .hub-bloco"
     reg("Competicoes abre no mosaico de blocos", bool(abrir_tela(cdp, url, "copas")) and bool(esperar_lista(cdp, BLOCOS, 3)))
     reg("mosaico: o foco ja nasce no primeiro bloco (o cursor do controle)",
         bool(cdp.esperar("document.activeElement && document.activeElement.matches('%s')" % BLOCOS, 10)))
@@ -346,14 +346,14 @@ def mosaico_de_competicoes(cdp, url):
     s0 = quando(url)
     cdp.espaco()
     time.sleep(1.0)
-    abriu = cdp.esperar("!document.querySelector('.hub-mosaico')", 15)
+    abriu = cdp.esperar("!document.querySelector('.mosaico')", 15)
     reg("mosaico: Espaco no bloco abre o torneio e NAO avanca a semana", bool(abriu) and quando(url) == s0, quando(url))
     # de volta ao mosaico: o primeiro bloco e um torneio do meu clube e Enter abre o detalhe
     abrir_tela(cdp, url, "copas")
     esperar_lista(cdp, BLOCOS, 3)
     cdp.ev("document.querySelectorAll('%s')[0].focus()" % BLOCOS)
     cdp.tecla("Enter", "Enter", 13, texto="\r")
-    saiu = cdp.esperar("!document.querySelector('.hub-mosaico') && !!document.querySelector('.comp-pele')", 20)
+    saiu = cdp.esperar("!document.querySelector('.mosaico') && !!document.querySelector('.comp-pele')", 20)
     reg("mosaico: Enter num bloco abre o detalhe do torneio", bool(saiu))
     # a tela de Classificacao pelo bloco vizinho
     abrir_tela(cdp, url, "copas")
