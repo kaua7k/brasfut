@@ -360,6 +360,36 @@ def listas_no_celular(cdp, url):
         info = cdp.ev("({w:document.documentElement.scrollWidth, v:window.innerWidth, painel:!!document.querySelector('.painel-jogador')})")
         reg("%s no celular: sem rolagem horizontal na pagina e sem painel do jogador" % rotulo,
             info["w"] <= info["v"] and not info["painel"], str(info))
+    # Escalacao com alguem marcado: a barra da troca fica compacta (uma linha) e colada na barra do pe,
+    # e o campo inteiro cabe acima dela
+    abrir_tela(cdp, url, "escalacao")
+    cdp.esperar("!!document.querySelector('.esc-campo .esc-ficha')", 20)
+    time.sleep(0.5)
+    cdp.ev("document.querySelector('.esc-campo .esc-ficha').click()")
+    time.sleep(0.4)
+    # so um titular marcado: 'Ver ficha' e a unica entrada para a ficha dele no toque (duplo clique nao e confiavel)
+    um = cdp.ev("""(()=>{const b=document.querySelector('.barra-fixa'); const f=[...b.querySelectorAll('button')].find(x=>x.textContent.trim()=='Ver ficha');
+        const l=[...b.querySelectorAll('button')].find(x=>x.textContent.trim()=='Limpar');
+        return {h:Math.round(b.getBoundingClientRect().height), ver:!!f && f.getBoundingClientRect().width>0, limpar:!!l && l.getBoundingClientRect().width>0,
+                doc:document.documentElement.scrollWidth, v:innerWidth}})()""")
+    reg("Escalacao no celular com 1 titular marcado: 'Ver ficha' segue visivel e a barra fica compacta",
+        bool(um) and um["ver"] and not um["limpar"] and um["h"] <= 60 and um["doc"] <= um["v"], str(um))
+    cdp.ev("document.querySelector('.esc-res-marca').click()")
+    time.sleep(0.4)
+    cdp.ev("document.querySelector('.esc-campo').scrollIntoView({block: 'start'})")
+    time.sleep(0.5)
+    troca = cdp.ev("""(()=>{const b=document.querySelector('.barra-fixa'); const r=b.getBoundingClientRect();
+        const c=document.querySelector('.esc-campo').getBoundingClientRect(); const pe=document.querySelector('.topo-acoes').getBoundingClientRect();
+        const t=document.querySelector('.tela').getBoundingClientRect();
+        return {h:Math.round(r.height), pos:getComputedStyle(b).position, folga:Math.round(pe.top-r.bottom),
+                campoH:Math.round(c.height), visivel:Math.round(Math.min(c.bottom,r.top)-Math.max(c.top,t.top)),
+                resumo:b.querySelector('.resumo').textContent, trocar:b.querySelector('.bt-acao').getBoundingClientRect().width>0,
+                doc:document.documentElement.scrollWidth, v:innerWidth}})()""")
+    reg("Escalacao no celular com jogador marcado: barra da troca compacta e colada na barra do pe, sem esconder o campo",
+        bool(troca) and troca["h"] <= 60 and troca["pos"] == "sticky" and abs(troca["folga"]) <= 2
+        and troca["visivel"] >= troca["campoH"] - 4 and troca["resumo"].startswith("sai ") and troca["trocar"]
+        and troca["doc"] <= troca["v"], str(troca))
+    foto(cdp, "escalacao-390-marcado")
     # a ficha do jogador (modal de tela cheia): o topo nao pode passar da caixa e fazer o modal rolar de lado
     abrir_tela(cdp, url, "elenco")
     esperar_lista(cdp, "[role=row]", 3)

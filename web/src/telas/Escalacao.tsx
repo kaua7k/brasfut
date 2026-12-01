@@ -566,7 +566,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
         {/* a barra da troca fica presa: a lista do banco e longa e o botao nao
             pode sumir da vista depois de marcar alguem la no fim */}
         <div className={`painel barra-acoes barra-fixa${validos.length > 0 ? ' com-marca' : ''}`} hidden={editando}>
-          <span className="resumo" aria-live="polite">
+          <span className="resumo" aria-live="polite" title={troca.resumo}>
             {troca.resumo}
           </span>
           {validos.length === 1 && (
@@ -576,7 +576,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
           )}
           <button
             type="button"
-            className="bt-fantasma"
+            className="bt-fantasma bt-limpar"
             title={porque([[validos.length === 0, 'Nada marcado para limpar']])}
             disabled={validos.length === 0}
             onClick={() => setMarcados([])}
