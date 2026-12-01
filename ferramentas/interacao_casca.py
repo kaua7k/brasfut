@@ -23,7 +23,8 @@ nova; nada toca o save de verdade) e confere:
   central   (1280x720) dia de jogo: o hero e os dois botoes de jogar aparecem inteiros, sem rolar nem
             ficar atras de outro elemento; com mais de um jogo e cansados o atalho do aviso leva a
             Escalacao; 'Jogar sem assistir' avanca a semana. Mosaico (semana sem jogo): o primeiro
-            bloco recebe o foco ao abrir (um cursor so, sem classe fixa), Tab chega nele, as setas andam
+            bloco so e a parada do Tab (nada recebe foco ao abrir: o Espaco avanca a semana; um cursor
+            so, sem classe fixa), as setas andam
             por geometria, Enter e Espaco abrem a tela do bloco, a alavanca Auto/Manual do XI fica fora
             do botao que abre a tela e funciona. Os casos que o save
             de teste nao tem (mais de um jogo + cansados, semana sem jogo) vem de uma resposta de
@@ -691,8 +692,8 @@ def central_mosaico(cdp, url):
     reg("mosaico: so o primeiro bloco esta na ordem do Tab",
         [b[1] for b in blocos] == [0, -1, -1, -1, -1, -1] and blocos[0][0] == "mosaico-proximo", json.dumps(blocos))
     ativo = "(()=>{const a=document.activeElement; return a&&a.matches('[data-tile]')?%s(a):null})()" % nome
-    reg("mosaico: ao abrir o primeiro bloco ja tem o foco e nao ha classe de foco fixa (um cursor so)",
-        cdp.ev(ativo) == "mosaico-proximo" and cdp.ev("document.querySelectorAll('.foco').length") == 0,
+    reg("mosaico: ao abrir nenhum bloco tem o foco e nao ha classe de foco fixa (um cursor so)",
+        cdp.ev(ativo) is None and cdp.ev("document.querySelectorAll('.foco').length") == 0,
         "%s / .foco=%s" % (cdp.ev(ativo), cdp.ev("document.querySelectorAll('.foco').length")))
 
     # a alavanca do XI fica fora do botao que abre a tela
@@ -733,13 +734,18 @@ def central_mosaico(cdp, url):
     reg("mosaico: Espaco no bloco Seu XI abre a Escalacao e NAO avanca a semana",
         hash_atual(cdp) == "escalacao" and quando(url) == s0, "%s; antes=%s depois=%s" % (hash_atual(cdp), s0, quando(url)))
 
-    # Enter abre o primeiro bloco (o foco inicial): Calendario
+    # Enter abre o primeiro bloco (a parada do Tab): Calendario
     abrir_tela(cdp, url, "painel")
     cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
-    time.sleep(0.5)
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    for _ in range(40):
+        cdp.tecla("Tab", "Tab", 9, pausa=0.1)
+        if cdp.ev(ativo):
+            break
+    time.sleep(0.4)
     cdp.tecla("Enter", "Enter", 13, texto="\r")
     cdp.esperar("location.hash=='#calendario'", 10)
-    reg("mosaico: Enter no foco inicial abre o Calendario", hash_atual(cdp) == "calendario", hash_atual(cdp))
+    reg("mosaico: Enter no primeiro bloco abre o Calendario", hash_atual(cdp) == "calendario", hash_atual(cdp))
 
     # a alavanca funciona: Manual liga, Auto desliga (a resposta traz a semana com jogo, entao o bloco do XI muda de lugar)
     abrir_tela(cdp, url, "painel")
@@ -768,6 +774,23 @@ def central_mosaico(cdp, url):
     cdp.clique(*centro)
     cdp.esperar("location.hash=='#escalacao'", 10)
     reg("mosaico: clique de mouse sobre o campinho do XI abre a Escalacao", hash_atual(cdp) == "escalacao", hash_atual(cdp))
+
+    # entrar na Central (semana sem jogo) e apertar Espaco avanca a semana: nada rouba o foco
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("document.querySelectorAll('[data-tile]').length > 0", 15)
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    time.sleep(0.5)
+    s0 = quando(url)
+    cdp.espaco()
+    avancou = False
+    for _ in range(40):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("mosaico: Espaco logo ao entrar na Central (semana sem jogo) avanca a semana", avancou,
+        "antes=%s depois=%s" % (s0, quando(url)))
+    fechar_dialogos(cdp)
 
 
 # ------------------------------------------------------------------- motor

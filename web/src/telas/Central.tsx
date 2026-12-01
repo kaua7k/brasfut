@@ -552,12 +552,6 @@ export function Mosaico({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
   const p = dados.proximo
   const d = dados.destaques[0]
 
-  // o primeiro bloco recebe o foco ao abrir, se o teclado nao esta em outro lugar
-  useEffect(() => {
-    const em = document.activeElement
-    if (!em || em === document.body) raiz.current?.querySelector<HTMLElement>('[data-tile="0"]')?.focus({ preventScroll: true })
-  }, [])
-
   const aoTecla = (e: React.KeyboardEvent) => {
     if (!e.key.startsWith('Arrow')) return
     const alvo = e.target as HTMLElement
