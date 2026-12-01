@@ -127,12 +127,12 @@ amarelo).
     (#67, com #66 e #68).
   - ~~**Fase 2** — pele e peças (carta FUT, avatar, identidade das competições)~~ feita (#70 e
     #72, com #69 e #71).
-  - **Fase 3** — telas com layout próprio: ~~Escalação (#74)~~, ~~Elenco e Mercado (#76)~~ e
-    ~~hub de Competições (#77)~~ feitos (QA em #73 e #75); **Central**: PR #___ (completar).
-  - **Fase 4** — momentos-chave (contratação, gol, título; som opcional): PR #___ (completar).
+  - ~~**Fase 3** — telas com layout próprio: Escalação (#74), Elenco e Mercado (#76), hub de
+    Competições (#77) e Central (#80)~~ feita (QA em #73 e #75; docs em #79).
+  - ~~**Fase 4** — momentos-chave (contratação, gol, título; som opcional)~~ feita (#78).
   - **Fase 5** — partida 2D: por fazer (ver *Redesign — pendente PC/ideias*).
   Como verificar: `npm run build` mostra o peso, o CI falha acima do orçamento
-  (`web/orcamento.json`: JS 157,2 KB, CSS 30,3 KB, entrada 105 KB, fontes 122,92 KB, gzip) e
+  (`web/orcamento.json`: JS 162,1 KB, CSS 31,9 KB, entrada 105 KB, fontes 122,92 KB, gzip) e
   `ferramentas/capturas.py`, `fumaca_telas.py` e `interacao_casca.py` conferem o visual e o
   teclado.
 
@@ -153,8 +153,6 @@ amarelo).
     API não tem campo para eles.
   - **Forma do rival** na Central.
   - **Fase 5 — partida 2D**: por fazer; carregada só quando a partida abre, só CSS e React (ata, seção 2).
-  - Quando a Central entrar: **remover `Campo.tsx`** e as regras `.jogador/.anel/.disco/.pip-*/
-    .campo-*` (só o Painel ainda usa; a Escalação já usa o `CampoTime`).
 
 - ~~**Partida lance a lance na web**~~ — feito: "Ver lance a lance" no cartão da partida abre `componentes/AoVivo.tsx` (relógio, placar, lances no minuto, intervalo, 1x/2x/4x, estatísticas no apito).
 - ~~**Testes do React**~~ — feito (fumaça): `ferramentas/fumaca_telas.py` no job Web do CI abre as 17 telas no Chrome headless e reprova tela que não desenha ou chunk do `React.lazy` que não carrega. Falta teste de interação (clicar, formulário), que não está no escopo da fumaça.
