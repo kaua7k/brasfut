@@ -15,7 +15,6 @@ import { LegendaCores } from '../componentes/LegendaCores'
 import { PainelJogador } from '../componentes/PainelJogador'
 import { useTelaLarga } from '../estreita'
 import type { Cedido, JogadorElenco, TelaElenco } from '../tipos'
-import '../estilo/elenco.css'
 
 export type AcaoElenco = 'tirar' | 'rescindir' | 'opcao' | 'chamar' | 'vender' | 'ceder' | 'renovar'
 
@@ -51,8 +50,8 @@ function situacao(j: JogadorElenco) {
   if (!j.jogo && !j.mercado) return null
   return (
     <span className="selos-situacao">
-      {j.jogo && <span className={`selo-situacao ${j.jogo.startsWith('pendurado') ? 'atencao' : 'critico'}`}>{j.jogo}</span>}
-      {j.mercado && <span className="selo-situacao neutro">{j.mercado}</span>}
+      {j.jogo && <span className={`selo ${j.jogo.startsWith('pendurado') ? 'atencao' : 'critico'}`}>{j.jogo}</span>}
+      {j.mercado && <span className="selo neutro">{j.mercado}</span>}
     </span>
   )
 }
@@ -194,9 +193,9 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     <div className="tela">
       <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} metricas={tela.metricas} />
 
-      <div className={`elenco-corpo${larga ? ' com-lateral' : ''}`}>
-      <div className="elenco-lista">
-      <div className="elenco-filtros">
+      <div className={`lista-corpo${larga ? ' com-lateral' : ''}`}>
+      <div className="lista-corpo">
+      <div className="barra-filtros">
         <div className="chips-filtro" role="group" aria-label="Setor">
           {SETORES.map((x) => (
             <button
@@ -211,7 +210,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             </button>
           ))}
         </div>
-        <label className="elenco-busca">
+        <label className="busca-lista">
           <span className="so-leitor">Buscar jogador pelo nome</span>
           <input
             className="seletor"

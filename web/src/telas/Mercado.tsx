@@ -33,7 +33,6 @@ import type {
   TelaMercado,
   TipoMesa,
 } from '../tipos'
-import '../estilo/mercado.css'
 
 export type AcaoMercado =
   | { tipo: 'buscar'; aba: AbaMercado; filtros?: Partial<FiltrosMercado> }
@@ -68,8 +67,8 @@ const BASE: Coluna<LinhaMercado>[] = [
         <Avatar nome={j.nome} clube={j.livre ? undefined : j.clube} tamanho={24} />
         <span className={`tag-${j.tag}`}>{j.nome}</span>
         {j.acertado && <span className="selo-nova-vaga">acertado</span>}
-        {j.marca === 'a_venda' && <span className="selo-oportunidade" title="O clube quer vender">a venda</span>}
-        {j.livre && <span className="selo-oportunidade" title="Sem clube: sem passe a pagar">livre</span>}
+        {j.marca === 'a_venda' && <span className="selo ok" title="O clube quer vender">a venda</span>}
+        {j.livre && <span className="selo ok" title="Sem clube: sem passe a pagar">livre</span>}
         {j.precontrato && (
           <span className="selo-observado" title="Ultimo ano de contrato: da para assinar pre-contrato, sem passe">
             pre-contrato
@@ -415,7 +414,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
         `${j.nome} ${j.clube}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(textoBusca)),
   )
   // o alvo e o marcado QUE A LISTA MOSTRA: se o filtro (oportunidade, busca) o tirou de vista,
-  // painel e Negociar nao ficam num jogador escondido; a marcacao volta a nenhuma
+  // painel e Negociar nao ficam num jogador escondido; a marcacao volta a nenhum
   const alvo = visiveis.find((j) => j.id === marcado) ?? null
   useEffect(() => {
     if (marcado !== null && !alvo) setMarcado(null)
@@ -473,10 +472,10 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             </section>
           ) : (
           <>
-          <div className="mercado-barra">
+          <div className="barra-filtros">
             {(
               <div className="chips-filtro" role="group" aria-label="Posicao">
-                <span className="rot-filtro">Posicao</span>
+                <span className="painel-titulo">Posicao</span>
                 {['', ...tela.posicoes].map((p) => (
                   <button
                     key={p || 'todas'}
@@ -494,7 +493,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             )}
             {aba !== 'emprestimo' && (contaOport.venda > 0 || contaOport.livres > 0 || contaOport.pre > 0 || oport !== 'todas') && (
               <div className="chips-filtro" role="group" aria-label="Oportunidades">
-                <span className="rot-filtro">Oportunidades</span>
+                <span className="painel-titulo">Oportunidades</span>
                 {([['todas', 'Todos'], ['venda', 'A venda'], ['livres', 'Livres'], ['pre', 'Pre-contrato']] as const)
                   .filter(([id]) => id === 'todas' || contaOport[id] > 0 || oport === id)
                   .map(([id, nome]) => (
@@ -519,7 +518,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             >
               Filtros{ativos > 0 ? ` (${ativos})` : ''}
             </button>
-            <label className="mercado-busca">
+            <label className="busca-lista">
               <span className="so-leitor">Filtrar a lista por nome ou clube</span>
               <input
                 className="seletor"
@@ -607,7 +606,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           </>
           )}
 
-          <div className={`mercado-corpo${larga ? ' com-lateral' : ''}`}>
+          <div className={`lista-corpo${larga ? ' com-lateral' : ''}`}>
           <section className="painel painel-lista">
             <Grade
               colunas={colunasDaAba}

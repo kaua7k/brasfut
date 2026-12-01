@@ -1113,6 +1113,15 @@ button:disabled { cursor: not-allowed; }
    ========================================================================== */
 
 /* os estados que ainda nao tinham tag de texto */
+/* selo: a etiqueta pequena (situacao do jogador, oportunidade, janela do calendario).
+   O tom (ok, atencao, critico, info, acao) vem de uma segunda classe */
+.selo { display: inline-block; padding: 1px var(--pad-mini); border: 1px solid var(--borda-media); border-radius: var(--raio-p); color: var(--fraco); font-family: var(--titulo); font-size: var(--selo-fs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.selo.ok { color: var(--ok); border-color: var(--ok-fundo); background: var(--ok-brilho); }
+.selo.atencao { color: var(--atencao); border-color: var(--atencao-borda); background: var(--atencao-brilho); }
+.selo.critico { color: var(--critico); border-color: var(--critico-borda); background: var(--critico-brilho); }
+.selo.info { color: var(--acao-linha); border-color: var(--acao-linha); }
+.selo.acao { color: var(--acao-txt); border-color: var(--acao); background: var(--acao); }
+.selo.neutro { color: var(--txt-3); }
 .tag-atencao { color: var(--atencao); }
 .tag-critico { color: var(--critico); }
 .tag-neutro { color: var(--fraco); }

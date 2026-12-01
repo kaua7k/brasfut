@@ -59,8 +59,25 @@
 .grade-linha > .corta:has(> .avatar-svg) { display: flex; align-items: center; gap: var(--pad-mini); }
 .grade-linha > .corta:has(> .avatar-svg) > .avatar-svg { flex: none; }
 .grade-linha > .corta:has(> .avatar-svg) > :not(.avatar-svg) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.rot-filtro { font-family: var(--titulo); font-size: var(--rot-fs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fraco); }
 
 /* linhas compactas: o rosto de 24 px manda na altura, o resto do respiro e pouco */
-.elenco-lista .grade-linha:not(.cab),
-.mercado-corpo .grade-linha:not(.cab) { padding-top: var(--pad-mini); padding-bottom: var(--pad-mini); }
+.lista-corpo .grade-linha:not(.cab) { padding-top: var(--pad-mini); padding-bottom: var(--pad-mini); }
+
+/* Elenco e Mercado: o corpo (lista, ou lista e painel ao lado), a barra de filtros e a busca */
+.lista-corpo { display: flex; flex-direction: column; gap: var(--pad-meio); }
+.lista-corpo > * { min-width: 0; }
+.lista-corpo.com-lateral { display: grid; grid-template-columns: minmax(0, 1fr) var(--lateral-w); align-items: start; gap: var(--pad); }
+.lista-corpo.com-lateral > .painel-jogador { position: sticky; top: 0; }
+.barra-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-meio) var(--pad); }
+.barra-filtros .chips-filtro { align-items: center; }
+.selos-situacao { display: inline-flex; gap: var(--pad-mini); }
+.busca-lista { margin-left: auto; }
+.busca-lista .seletor { min-height: var(--bt-mini-h); width: 220px; padding: 0 var(--pad-meio); }
+.mercado-mais { margin-left: auto; }
+.mercado-mais + .busca-lista { margin-left: 0; }
+.grade-linha.oportunidade { box-shadow: inset 3px 0 0 var(--ok); }
+.grade-linha.oportunidade.destaque { box-shadow: inset 3px 0 0 var(--acao-linha); }
+/* com o painel ao lado a barra de acoes em lote do Elenco precisa caber em uma fileira */
+.lista-corpo.com-lateral .barra-acoes { gap: var(--pad-mini); }
+.lista-corpo.com-lateral .barra-acoes .resumo { flex: 1 1 80px; min-width: 0; }
+.lista-corpo.com-lateral .barra-acoes > .bt-fantasma { padding: 0 var(--pad-meio); letter-spacing: 0.02em; }

@@ -11,6 +11,7 @@ import type { JogoCalendario, SemanaCalendario, TelaCalendario } from '../tipos'
 
 const SEMANAS_POR_MES = 4
 
+const TOM_JANELA: Record<string, string> = { abre: 'info', aberta: 'ok', fecha: 'atencao' }
 const JANELA: Record<string, string> = {
   abre: 'Janela abre',
   aberta: 'Janela aberta',
@@ -67,12 +68,12 @@ function Semana({ s, refAtual }: { s: SemanaCalendario; refAtual?: Ref<HTMLLIEle
     <li className={classe} ref={s.atual ? refAtual : undefined} aria-current={s.atual ? 'step' : undefined}>
       <div className="cal-cab">
         <span className="cal-rotulo">{s.rotulo}</span>
-        {s.atual && <span className="cal-selo cal-selo-atual">agora</span>}
+        {s.atual && <span className="selo acao">agora</span>}
       </div>
       {(s.janela || s.fifa) && (
         <div className="cal-selos">
-          {s.janela && <span className={`cal-selo cal-janela-${s.janela}`}>{JANELA[s.janela]}</span>}
-          {s.fifa && <span className="cal-selo cal-fifa">Data FIFA</span>}
+          {s.janela && <span className={`selo ${TOM_JANELA[s.janela] ?? 'neutro'}`}>{JANELA[s.janela]}</span>}
+          {s.fifa && <span className="selo cal-fifa">Data FIFA</span>}
         </div>
       )}
       {s.jogos.length === 0 ? (

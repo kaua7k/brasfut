@@ -106,22 +106,7 @@
 .cal-rotulo { font-family: var(--titulo); font-size: var(--fs-base); font-weight: 700; color: var(--txt); }
 
 .cal-selos { display: flex; flex-wrap: wrap; gap: var(--pad-mini); }
-.cal-selo {
-  font-size: var(--fs-mini);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 1px var(--pad-mini);
-  border-radius: var(--raio-p);
-  border: 1px solid var(--borda-media);
-  color: var(--fraco);
-  white-space: nowrap;
-}
-.cal-selo-atual { color: var(--acao-txt); background: var(--acao); border-color: var(--acao); }
-.cal-janela-abre { color: var(--acao-linha); border-color: var(--acao-linha); }
-.cal-janela-aberta { color: var(--ok); border-color: var(--ok-fundo); }
-.cal-janela-fecha { color: var(--atencao); border-color: var(--atencao-borda); background: var(--atencao-brilho); }
-.cal-fifa { color: var(--titular); border-color: var(--titular); background: var(--titular-fundo); }
+.selo.cal-fifa { color: var(--titular); border-color: var(--titular); background: var(--titular-fundo); }
 
 /* jogos dentro do quadrado */
 .cal-jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pad-meio); }
