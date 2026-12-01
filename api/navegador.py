@@ -22,6 +22,7 @@ import os
 import shutil
 import tempfile
 import time
+import zlib
 
 import brasfut as eng
 
@@ -100,7 +101,7 @@ def medir(semanas=10, divisao="A"):
     hook_antes = eng.trocar_de_clube
     jogar_antes, salvar_antes = eng.jogar_semana, eng.salvar
     pasta = tempfile.mkdtemp(prefix="brasfut-medicao-")
-    relogio = {"motor": 0.0, "gravar": 0.0}
+    relogio = {"motor": 0.0, "gravar": 0.0, "serializar": 0.0}
 
     def jogar_cronometrado(G):
         t0 = time.perf_counter()
@@ -116,6 +117,16 @@ def medir(semanas=10, divisao="A"):
         finally:
             relogio["gravar"] += time.perf_counter() - t0
 
+    # o json.dumps do save, a parte cara de eng.salvar, cronometrado a parte (diagnostico da D1)
+    dumps_antes = json.dumps
+
+    def dumps_cronometrado(*a, **k):
+        t0 = time.perf_counter()
+        try:
+            return dumps_antes(*a, **k)
+        finally:
+            relogio["serializar"] += time.perf_counter() - t0
+
     fora = {"semanas": [], "divisao": divisao}
     try:
         SESSAO.__dict__.clear()
@@ -123,6 +134,7 @@ def medir(semanas=10, divisao="A"):
         SESSAO._save_base = os.path.join(pasta, "brasfut_save.json")
         eng.SAVE = SESSAO._save_base
         eng.jogar_semana, eng.salvar = jogar_cronometrado, salvar_cronometrado
+        json.dumps = dumps_cronometrado
 
         t0 = time.perf_counter()
         # sem demissao: a medida e de tempo, uma demissao travaria a corrida
@@ -139,22 +151,39 @@ def medir(semanas=10, divisao="A"):
         for _ in range(semanas):
             G = SESSAO.G
             semana, fase = G["semana"], G["fase"]
-            relogio["motor"] = relogio["gravar"] = 0.0
+            relogio["motor"] = relogio["gravar"] = relogio["serializar"] = 0.0
             t0 = time.perf_counter()
             r = _chamar("POST", "/api/avancar", {})
             if "confirmar" in r:
                 r = _chamar("POST", "/api/avancar", {"confirmar": True})
             total = time.perf_counter() - t0
             fora["semanas"].append({"semana": semana, "fase": fase, "total": total,
-                                    "motor": relogio["motor"], "gravar": relogio["gravar"]})
+                                    "motor": relogio["motor"], "gravar": relogio["gravar"],
+                                    "serializar": relogio["serializar"]})
             if r.get("encerrada") or SESSAO.pendencia:
                 break
 
         t0 = time.perf_counter()
         eng.carregar(eng.SAVE)
         fora["carregar_save"] = time.perf_counter() - t0
+        # diagnostico da D1: zlib no wasm (tempo de comprimir, tamanho, e abrir de volta)
+        json.dumps = dumps_antes
+        with open(eng.SAVE, "rb") as f:
+            bruto = f.read()
+        t0 = time.perf_counter()
+        json.loads(bruto)
+        fora["abrir_json"] = time.perf_counter() - t0
+        fora["zlib"] = {}
+        for nivel in (1, 3):
+            t0 = time.perf_counter()
+            comp = zlib.compress(bruto, nivel)
+            t_c = time.perf_counter() - t0
+            t0 = time.perf_counter()
+            json.loads(zlib.decompress(comp))
+            fora["zlib"][str(nivel)] = {"comprimir": t_c, "tamanho": len(comp), "abrir": time.perf_counter() - t0}
     finally:
         eng.jogar_semana, eng.salvar = jogar_antes, salvar_antes
+        json.dumps = dumps_antes
         SESSAO.__dict__.clear()
         SESSAO.__dict__.update(guardada)
         eng.SAVE = save_antes
@@ -165,6 +194,7 @@ def medir(semanas=10, divisao="A"):
     fora["semana"] = _resumo([s["total"] for s in fora["semanas"]])
     fora["motor"] = _resumo([s["motor"] for s in fora["semanas"]])
     fora["gravar"] = _resumo([s["gravar"] for s in fora["semanas"]])
+    fora["serializar"] = _resumo([s["serializar"] for s in fora["semanas"]])
     return fora
 
 
