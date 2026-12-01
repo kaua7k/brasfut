@@ -15,7 +15,7 @@ Pega o que o `npm run build` nao pega: chunk do React.lazy que nao carrega
     python ferramentas/fumaca_telas.py --telas painel,elenco
     python ferramentas/fumaca_telas.py --salvar pasta   # guarda o DOM de cada tela
 
-Porta: BRASFUT_PORTA (padrao 8792). Navegador: BRASFUT_NAVEGADOR, ou o Chrome/
+Porta: BRASFUT_PORTA (padrao: uma livre). Navegador: BRASFUT_NAVEGADOR, ou o Chrome/
 Edge/Chromium que achar. Sai com 1 se alguma tela falhar. So stdlib.
 """
 
@@ -33,7 +33,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import capturas  # noqa: E402  (lancador isolado, abrir_carreira, _post)
 
-PORTA = int(os.environ.get("BRASFUT_PORTA", "8792"))
+PORTA = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 # virtual-time-budget corre o relogio da pagina sem esperar o de verdade; o
 # limite real e so a rede de seguranca para um navegador que nao volta
 ORCAMENTO_VIRTUAL = 10000

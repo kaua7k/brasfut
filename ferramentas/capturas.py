@@ -16,6 +16,7 @@ So stdlib: o PNG do Edge e lido com zlib (8 bits, RGB/RGBA, sem entrelacamento).
 import json
 import os
 import shutil
+import socket
 import struct
 import subprocess
 import sys
@@ -28,7 +29,16 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TELAS = ["painel", "elenco", "base", "treino", "escalacao", "tabela", "copas",
          "mercado", "financas", "estadio", "infra", "noticias", "carreira"]
 RESOLUCOES = ["1280x720", "1366x768", "1440x900", "1920x1080", "2560x1440"]
-PORTA = int(os.environ.get("BRASFUT_PORTA", "8791"))
+def porta_livre():
+    """Uma porta que ninguem usa agora. Porta fixa colidia quando dois agentes rodavam
+    as ferramentas juntos na mesma maquina (no Windows duas copias do servidor
+    ligam na mesma porta e as requisicoes caem em qualquer uma delas)."""
+    with socket.socket() as soquete:
+        soquete.bind(("127.0.0.1", 0))
+        return soquete.getsockname()[1]
+
+
+PORTA = int(os.environ.get("BRASFUT_PORTA") or porta_livre())
 SEMENTE = 20261130
 EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
@@ -130,7 +140,7 @@ def _foto_cdp(edge, url, arquivo, w, h, espera, pronta):
     if os.path.exists(arquivo):
         os.remove(arquivo)
     perfil = tempfile.mkdtemp(prefix="brasfut-edge-")
-    porta = PORTA + 100
+    porta = int(os.environ.get("BRASFUT_PORTA_CDP") or porta_livre())
     proc = subprocess.Popen([edge, "--headless=new", "--disable-gpu", "--remote-debugging-port=%d" % porta,
                              "--remote-allow-origins=*", "--user-data-dir=" + perfil, "about:blank"]
                             + flags_do_sistema(),

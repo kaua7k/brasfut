@@ -8,6 +8,7 @@ rede e sem `apoio`: nao toca no motor nem no save.
 """
 
 import os
+import socket
 import struct
 import sys
 import tempfile
@@ -65,6 +66,29 @@ class TestDefeitoDaCaptura(unittest.TestCase):
         caminho = self.caminho("tela.png")
         _png(caminho, 96, 56, lambda x, y: ((x * 7) % 256, (y * 13) % 256, ((x + y) * 5) % 256))
         self.assertEqual(capturas._defeito(caminho), "")
+
+
+class TestPortaLivre(unittest.TestCase):
+    """Duas execucoes das ferramentas na mesma maquina (dois agentes, ou voce e o CI local)
+    nao podem brigar pela mesma porta: sem BRASFUT_PORTA cada uma pede uma livre."""
+
+    def test_devolve_uma_porta_que_da_para_ligar(self):
+        porta = capturas.porta_livre()
+        self.assertGreater(porta, 1023)
+        with socket.socket() as soquete:
+            soquete.bind(("127.0.0.1", porta))
+
+    def test_nao_devolve_a_porta_que_esta_ocupada(self):
+        with socket.socket() as ocupada:
+            ocupada.bind(("127.0.0.1", 0))
+            ocupada.listen(1)
+            self.assertNotEqual(capturas.porta_livre(), ocupada.getsockname()[1])
+
+    def test_as_tres_ferramentas_nao_tem_porta_fixa(self):
+        for nome in ("capturas.py", "fumaca_telas.py", "interacao_casca.py"):
+            texto = open(os.path.join(RAIZ, "ferramentas", nome), encoding="utf-8").read()
+            for fixa in ("8791", "8792", "8796", "9333"):
+                self.assertNotIn(fixa, texto, "%s ainda cita a porta fixa %s" % (nome, fixa))
 
 
 if __name__ == "__main__":

@@ -23,8 +23,8 @@ nova; nada toca o save de verdade) e confere:
 Seletores da casca da fase 1 do redesign FIFA 17 (.aba-topo, header.topo,
 .topo-acoes, .fundo-modal): na casca antiga (menu lateral) as verificacoes de
 teclado falham de proposito. Roda no job Web do CI (google-chrome do ubuntu-latest), depois da fumaca. Sai com 1 se
-alguma verificacao falhar. Portas: BRASFUT_PORTA (jogo, 8796) e
-BRASFUT_PORTA_CDP (navegador, 9333). So stdlib.
+alguma verificacao falhar. Portas: BRASFUT_PORTA (jogo) e
+BRASFUT_PORTA_CDP (navegador); sem elas, uma livre de cada vez. So stdlib.
 """
 
 import json
@@ -40,8 +40,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import capturas  # noqa: E402  (copia isolada, abrir_carreira, _edge)
 import cdp_min  # noqa: E402
 
-PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA", "8796"))
-PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP", "9333"))
+PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
+PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
 SECOES = ["pe", "mesa1280", "mesa390", "teclado"]  # o teclado avanca semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
@@ -86,6 +86,21 @@ def esperar_lista(cdp, seletor, minimo=3):
 
 
 # ------------------------------------------------------------------- teclado
+
+def marcar_linhas(cdp, quantas, tentativas=3):
+    """Marca as primeiras `quantas` linhas da lista pela caixa e CONFERE que a marca ficou
+    (.grade-linha.marcada). O clique logo depois de a lista aparecer podia cair antes de a
+    tela assentar (a tela que volta do servidor zera as marcas): sem a conferencia o
+    roteiro seguia com o botao de acao ainda desabilitado e reprovava de vez em quando."""
+    for _ in range(tentativas):
+        cdp.ev("""(()=>{[...document.querySelectorAll('.conteudo .grade-linha:not(.cab)')].slice(0,%d)
+           .forEach(l=>{if(l.classList.contains('marcada')) return; const cx=l.querySelector('.marca-caixa'); (cx||l).click()})})()""" % quantas)
+        if cdp.esperar("document.querySelectorAll('.conteudo .grade-linha.marcada').length>=%d" % quantas, 2.5):
+            time.sleep(0.4)  # a barra de acoes habilita os botoes no render seguinte
+            return True
+        time.sleep(0.8)
+    return False
+
 def teclado_abas(cdp, url):
     reg("painel abre com a casca", bool(abrir_tela(cdp, url, "painel")))
     atuais = cdp.ev("[...document.querySelectorAll('[aria-current]')].map(e=>e.textContent.trim())")
@@ -334,9 +349,7 @@ def fechar_pelo_botao(cdp):
 def mesa_e_renovar(cdp, url, tag):
     abrir_tela(cdp, url, "mercado")
     esperar_lista(cdp, ".conteudo .grade-linha")
-    cdp.ev("""(()=>{const l=document.querySelector('.conteudo .grade-linha:not(.cab)');
-       const cx=l.querySelector('.marca-caixa'); (cx||l).click()})()""")
-    time.sleep(0.8)
+    marcar_linhas(cdp, 1)
     clicou = cdp.ev("""(()=>{const b=[...document.querySelectorAll('.conteudo button')]
        .find(b=>/Negociar (compra|contrato)/.test(b.textContent)&&!b.disabled);
        if(!b) return false; b.scrollIntoView({block:'center'}); b.click(); return true})()""")
@@ -349,9 +362,7 @@ def mesa_e_renovar(cdp, url, tag):
 
     abrir_tela(cdp, url, "elenco")
     esperar_lista(cdp, ".conteudo .grade-linha")
-    cdp.ev("""(()=>{[...document.querySelectorAll('.conteudo .grade-linha:not(.cab)')].slice(0,2)
-       .forEach(l=>{const cx=l.querySelector('.marca-caixa'); (cx||l).click()})})()""")
-    time.sleep(0.8)
+    marcar_linhas(cdp, 2)
     clicou = cdp.ev("""(()=>{const b=[...document.querySelectorAll('.conteudo button')]
        .find(b=>b.textContent.trim()==='Renovar'&&!b.disabled);
        if(!b) return false; b.scrollIntoView({block:'center'}); b.click(); return true})()""")
@@ -401,9 +412,7 @@ def barra_do_pe(cdp, url):
     for tela, quantos in (("elenco", 2), ("mercado", 1)):
         abrir_tela(cdp, url, tela)
         esperar_lista(cdp, ".conteudo .grade-linha")
-        cdp.ev("""(()=>{[...document.querySelectorAll('.conteudo .grade-linha:not(.cab)')].slice(0,%d)
-           .forEach(l=>{const cx=l.querySelector('.marca-caixa'); (cx||l).click()})})()""" % quantos)
-        time.sleep(0.8)
+        marcar_linhas(cdp, quantos)
         botoes = cdp.ev(BOTOES_PRESOS)
         foto(cdp, "barra-de-acoes-%s-390" % tela)
         reg("barra de acoes do %s em 390: botoes visiveis, nenhum atras da barra do pe" % tela,
