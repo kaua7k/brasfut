@@ -15,6 +15,10 @@ inteira no vermelho em cinco anos) e mediu o patrocinio novo.
 Por temporada e por liga: caixa mediano, clubes no vermelho, e receita, folha e
 estrutura semanais medianas. Usa um save proprio em testes/_tmp, entao pode
 rodar ao lado da suite.
+
+Tambem mede a fatia dos socios na receita das series A a D (p50/p90/maximo entre
+os clubes da IA, por temporada): socios_mensal / (receita_mensal + socios_mensal).
+A cauda (p90 e maximo da C e da D) e o que o teto SOCIOS_TETO controla.
 """
 
 import argparse
@@ -34,10 +38,34 @@ apoio.SAVE_TESTE = os.path.join(apoio.TMP, "economia_save.json")
 eng.SAVE = apoio.SAVE_TESTE
 
 LIGAS = ["A", "B", "C", "D", "ENG", "ESP", "POR", "USA", "ARG", "COL", "BOL"]
+SERIES_SOCIOS = "ABCD"
+
+
+def p90(valores):
+    """O percentil 90 (interpolado) de uma lista; o maximo se so ha um valor."""
+    v = sorted(valores)
+    if len(v) < 2:
+        return v[0]
+    return st.quantiles(v, n=10, method="inclusive")[8]
+
+
+def fatias_socios(G):
+    """Por serie brasileira: [p50, p90, maximo] da fatia socios/receita dos clubes da IA."""
+    out = {}
+    for d in SERIES_SOCIOS:
+        fatias = []
+        for c in G["clubes"].values():
+            if c["divisao"] != d or c["id"] == G["clube"]:
+                continue
+            socios = eng.socios_mensal(c)
+            fatias.append(socios / float(eng.receita_mensal(G, c) + socios))
+        if fatias:
+            out[d] = [round(st.median(fatias), 4), round(p90(fatias), 4), round(max(fatias), 4)]
+    return out
 
 
 def foto(G):
-    out = {"t": int(G["temporada"])}
+    out = {"t": int(G["temporada"]), "socios_fatia": fatias_socios(G)}
     for d in LIGAS:
         cs = [c for c in G["clubes"].values() if c["divisao"] == d and c["id"] != G["clube"]]
         if not cs:
@@ -78,6 +106,24 @@ def tabela(fotos, titulo):
         if d in fotos[0]:
             print("%-5s " % d + " ".join("%5.1f/%-3d" % (f[d]["caixa"] / 1e6, f[d]["negativos"])
                                          if d in f else "%9s" % "-" for f in fotos))
+    tabela_socios(fotos)
+
+
+def tabela_socios(fotos):
+    """A fatia dos socios na receita, por serie e temporada: p50 / p90 / maximo, em %."""
+    if "socios_fatia" not in fotos[0]:
+        return                                  # arquivo gravado antes desta medida
+    print("\nsocios / receita (p50 p90 max, % dos clubes da IA)")
+    print("serie " + " ".join("%14d" % f["t"] for f in fotos))
+    for d in SERIES_SOCIOS:
+        print("%-5s " % d + " ".join("%4.1f %4.1f %4.1f" % tuple(100 * x for x in f["socios_fatia"][d])
+                                     if d in f["socios_fatia"] else "%14s" % "-" for f in fotos))
+    for d in SERIES_SOCIOS:
+        todos = [f["socios_fatia"][d] for f in fotos[1:] if d in f["socios_fatia"]]
+        if todos:
+            print("serie %s em %d temporadas: p50 %.1f%%, p90 mediano %.1f%% (pior %.1f%%), maximo %.1f%%" % (
+                d, len(todos), 100 * st.median(x[0] for x in todos), 100 * st.median(x[1] for x in todos),
+                100 * max(x[1] for x in todos), 100 * max(x[2] for x in todos)))
 
 
 def main():

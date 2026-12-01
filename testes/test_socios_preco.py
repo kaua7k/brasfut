@@ -69,6 +69,44 @@ class TestSociosPreco(unittest.TestCase):
         eng.migrar(G)
         self.assertEqual(c["socios_base"], antes)
 
+    # --- a cauda da fatia dos socios na receita (E2) --------------------------
+
+    def _fatias(self, div):
+        """socios / (receita + socios) de cada clube da IA da divisao, do menor para o maior."""
+        fatias = []
+        for c in self.G["clubes"].values():
+            if c["divisao"] == div and c["id"] != self.G["clube"]:
+                socios = eng.socios_mensal(c)
+                fatias.append(socios / float(eng.receita_mensal(self.G, c) + socios))
+        return sorted(fatias)
+
+    def test_clube_novo_nao_nasce_com_socios_acima_do_teto_da_base(self):
+        # o numero nasce de capacidade x sorteio: estadio enorme e torcida pequena (C e D) abriam
+        # a serie com socios valendo 15-22% da receita
+        for c in self.G["clubes"].values():
+            if eng.brasileiro(c):
+                self.assertLessEqual(c["socios"], eng.limites_base_socios(c)[1], c["nome"])
+
+    def test_mundo_novo_sem_cauda_de_socios_na_receita(self):
+        # medido em 8 seeds (testes/economia.py): C p90 9,5% e maximo 10,9%; D p90 6,6% e 8,2%
+        for div in "ABCD":
+            fatias = self._fatias(div)
+            p90 = fatias[int(0.9 * (len(fatias) - 1))]
+            self.assertLessEqual(p90, 0.10, "%s p90 %.3f" % (div, p90))
+            self.assertLessEqual(fatias[-1], 0.13, "%s maximo %.3f" % (div, fatias[-1]))
+
+    def test_save_antigo_com_socios_acima_do_teto_nao_muda_ao_reabrir(self):
+        # o corte e do clube NOVO: quem salvou antes tem socios e base acima do teto de hoje, e
+        # reabrir (migrar) so cria o que falta, nunca prende de novo (fix #57)
+        G = copy.deepcopy(self.G)
+        c = next(c for c in G["clubes"].values() if c["divisao"] == "C" and c["id"] != G["clube"])
+        hi = eng.limites_base_socios(c)[1]
+        c["socios"] = c["socios_base"] = hi * 3
+        eng.migrar(G)
+        self.assertEqual((c["socios"], c["socios_base"]), (hi * 3, hi * 3))
+        eng.garantir_socios(c)
+        self.assertEqual(c["socios"], hi * 3)
+
     # --- preco -------------------------------------------------------------
 
     def test_faixa_relativa_a_divisao(self):
