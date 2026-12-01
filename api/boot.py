@@ -39,7 +39,9 @@ def abrir(pasta_save):
     """Importa a api (de .pyc se houver, senao dos .py) e aponta o save. Devolve api.navegador."""
     try:
         from api import navegador
-    except Exception:       # .pyc ruim: EOFError, ValueError, ImportError... o .py cobre
+    except Exception as e:  # .pyc ruim: EOFError, ValueError, ImportError... o .py cobre
+        # o stderr do Pyodide vai para o console do navegador: a medicao de abertura denuncia o .pyc ruim
+        print("BRASFUT: .pyc ruim (%s: %s); abrindo so pelos .py" % (type(e).__name__, e), file=sys.stderr)
         _esquecer_pyc()
         from api import navegador
     navegador.iniciar(pasta_save)

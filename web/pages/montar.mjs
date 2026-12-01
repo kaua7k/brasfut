@@ -61,6 +61,8 @@ const versaoMotor = h.digest('hex').slice(0, 12)
 // Python confere o hash do fonte: um .pyc velho vira recompilacao, nunca codigo errado) e vai ao lado do .py,
 // que continua indo como fallback. api/boot.py e api/__init__.py ficam sem .pyc: precisam ler antes de qualquer
 // um (boot.py abre o motor e, se um .pyc estiver ruim, apaga todos e abre so pelos .py).
+// ATENCAO: o GitHub Pages so serve a pasta __pycache__ por causa do .nojekyll (o Jekyll ignora pastas com '_'):
+// sem ele todo .pyc daria 404 e o ganho sumiria em silencio (o fim deste arquivo confere que ele existe).
 const SEM_PYC = new Set(['api/__init__.py', 'api/boot.py'])
 const paraCompilar = arquivos.filter((a) => !SEM_PYC.has(a))
 const { loadPyodide } = await import('pyodide')
@@ -130,6 +132,11 @@ const sw = readFileSync(join(WEB, 'pages', 'sw.js'), 'utf8')
   .replace("'__VERSAO__'", JSON.stringify(versaoApp))
   .replace('[] /* __ARQUIVOS__ */', JSON.stringify(['./', ...guardar.filter((c) => c !== 'index.html')], null, 1))
 writeFileSync(join(SAIDA, 'sw.js'), sw)
+
+if (!existsSync(join(SAIDA, '.nojekyll'))) {
+  console.error('falta dist-pages/.nojekyll: o GitHub Pages esconderia o __pycache__ e os .pyc dariam 404')
+  process.exit(1)
+}
 
 const mb = guardar.reduce((s, c) => s + statSync(join(SAIDA, c)).size, 0) / 1048576
 console.log(
