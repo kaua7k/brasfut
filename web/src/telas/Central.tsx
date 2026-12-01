@@ -18,11 +18,12 @@ import { dinheiro, plural } from '../formato'
 import { MarcaZona } from '../componentes/Zona'
 import { EscudoRival } from '../icones'
 import { andarPelasSetas } from '../mosaico'
-import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario, TelaCalendario, TelaCompeticoes } from '../tipos'
+import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario, TelaCalendario } from '../tipos'
 
 const MANDO = { casa: 'em casa', fora: 'fora', neutro: 'campo neutro' } as const
 const FORMATO = { pontos: 'pontos corridos', 'mata-mata': 'mata-mata', grupos: 'fase de grupos' } as const
 const CONDICAO = (c: number) => (c < 45 ? 'critico' : 'atencao')
+const DICA_POUPAR = 'Semana com copa e liga: pense em poupar.'
 const SEM_JOGO: Record<string, string> = { folga: 'Semana livre: o seu clube não joga', pretemporada: 'Pré-temporada: ainda sem jogo', copa: 'Copa: adversário a definir' }
 
 export interface AcoesCentral {
@@ -184,6 +185,11 @@ function Cenarios({ e }: { e: EmJogo }) {
   )
 }
 
+/** O estadio do mandante do jogo (o dele quando jogo fora); em campo neutro o mando ja diz tudo. */
+function Estadio({ e }: { e: JogoDaSemana['estadio'] }) {
+  return e.nome && e.capacidade ? <span className="hero-linha">{e.nome} · {e.capacidade.toLocaleString('pt-BR')} lugares</span> : null
+}
+
 function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
   const mata = jogo.competicao_formato === 'mata-mata' && jogo.perna !== null
   const outra = jogo.perna === 'ida' ? 'Volta' : jogo.perna === 'volta' ? 'Ida' : null
@@ -216,6 +222,7 @@ function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
               {jogo.espera && jogo.espera.length > 0 && <> · esperam: {jogo.espera.join(', ')}</>}
             </span>
           )}
+          <Estadio e={jogo.estadio} />
           <Forcas p={dados.proximo} />
         </>
       ) : (
@@ -225,6 +232,7 @@ function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
             {MANDO[jogo.mando]}
             {jogo.adversario ? '' : ' · adversário a definir'}
           </span>
+          <Estadio e={jogo.estadio} />
           <Estilo dados={dados} />
           {jogo.em_jogo && <Cenarios e={jogo.em_jogo} />}
           <Forcas p={dados.proximo} />
@@ -236,7 +244,6 @@ function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
 
 function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: AcoesCentral }) {
   const info = infoDaCompeticao(jogo.competicao_chave)
-  const formaDele = useFormaRival(jogo.adversario, dados.cabecalho.quando)
   const jogos = dados.jogos_semana.length
   const ok = dados.prontidao.estado === 'ok'
   const meu = jogo.em_jogo
@@ -263,6 +270,7 @@ function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: A
       >
         <span className="hero-etiquetas">
           <span className="selo">{FORMATO[jogo.competicao_formato]}</span>
+          {jogo.classico && <span className="selo atencao">Clássico</span>}
           {jogos > 1 && <span className="selo">{plural(jogos, 'jogo')} nesta semana</span>}
           {ok && <span className="selo ok">{dados.prontidao.titulo}</span>}
         </span>
@@ -280,7 +288,7 @@ function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: A
             </button>
           </div>
         </div>
-        <Lado nome={jogo.adversario} linha={linhaDele} forma={formaDele} />
+        <Lado nome={jogo.adversario} linha={linhaDele} forma={jogo.forma_adversario} />
       </div>
     </section>
   )
@@ -297,12 +305,21 @@ function BlocoXI({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
       </div>
       <MiniCampo escalacao={e} />
       <NotaXI escalacao={e} />
+      {dados.jogos_semana.some((j) => j.poupar) && (
+        <>
+          <div className="bloco-nota atencao">{DICA_POUPAR}</div>
+          <button type="button" className="bt-fantasma bloco-bt" onClick={() => a.aoIr('escalacao')}>
+            Ver escalação
+          </button>
+        </>
+      )}
     </section>
   )
 }
 
 function BlocoCansados({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
   const jogos = dados.jogos_semana.length
+  const poupar = dados.jogos_semana.some((j) => j.poupar)
   const e = dados.escalacao
   return (
     <section className="painel bloco atencao-bloco">
@@ -311,7 +328,7 @@ function BlocoCansados({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
         <Alavanca escalacao={e} a={a} />
       </div>
       <div className="bloco-nota">
-        {jogos > 1 ? 'Pense no rodízio: ' : ''}
+        {poupar ? `${DICA_POUPAR} ` : jogos > 1 ? 'Pense no rodízio: ' : ''}
         {plural(dados.cansados.length, 'titular', 'titulares')} abaixo de 70 de físico.
       </div>
       <ul className="cansados">
@@ -440,52 +457,6 @@ function LinhaProxima({ w }: { w: SemanaCalendario }) {
       </span>
     </li>
   )
-}
-
-type FormaDoClube = DadosPainel['resultados']['forma']
-
-/** Os ultimos 5 resultados de `clube` nas rodadas ja jogadas de uma tabela de pontos corridos. */
-function formaNaTabela(d: TelaCompeticoes['detalhe'], clube: string): FormaDoClube {
-  if (d.tipo !== 'pontos') return []
-  const feitos = d.rodadas
-    .filter((r) => r.jogada)
-    .flatMap((r) => r.jogos.filter((j) => j.gc !== null && j.gf !== null && (j.casa === clube || j.fora === clube)))
-  return feitos.slice(-5).map((j) => {
-    const saldo = (j.casa === clube ? 1 : -1) * (j.gc! - j.gf!)
-    return { letra: saldo > 0 ? 'V' : saldo < 0 ? 'D' : 'E', descricao: `${j.casa} ${j.gc} x ${j.gf} ${j.fora}` }
-  })
-}
-
-/** A forma do rival sem campo novo na API: le as rodadas que o /api/competicoes ja manda (a
- *  liga do meu clube e, se ele nao esta nela, as series B a D). So com o motor ocioso; sem
- *  achar o rival (clube de fora, estadual) fica sem forma. */
-function useFormaRival(rival: string | null, quando: string): FormaDoClube {
-  const [forma, setForma] = useState<FormaDoClube>([])
-  useEffect(() => {
-    setForma([])
-    if (!rival) return
-    let vivo = true
-    const buscar = async () => {
-      try {
-        let r = await api.competicoes()
-        let achou = formaNaTabela(r.tela.detalhe, rival)
-        const outras = r.tela.lista.filter((c) => c.tipo === 'pontos' && /^serie-[a-d]$/.test(c.competicao_chave) && c.id !== r.tela.alvo)
-        for (let i = 0; vivo && achou.length === 0 && i < outras.length; i++) {
-          r = await api.competicoes(outras[i].id)
-          achou = formaNaTabela(r.tela.detalhe, rival)
-        }
-        if (vivo) setForma(achou)
-      } catch {
-        // sem a forma dele a tela segue igual
-      }
-    }
-    const cancelar = quandoOcioso(buscar)
-    return () => {
-      vivo = false
-      cancelar()
-    }
-  }, [rival, quando])
-  return forma
 }
 
 function quandoOcioso(f: () => void): () => void {
