@@ -105,6 +105,7 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMome
             type="button"
             role="menuitemcheckbox"
             aria-checked={momentos}
+            aria-label="Momentos de destaque"
             title="Momentos de destaque: a carta do reforço, a faixa de gol e a taça do título"
             onClick={() => aoMomentos(!momentos)}
           >
