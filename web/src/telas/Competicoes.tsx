@@ -20,6 +20,7 @@ import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { Chip, Pele, nomeParaPele } from '../componentes/Competicao'
 import { Grade, type Coluna } from '../componentes/Grade'
 import { LegendaZonas, MarcaZona } from '../componentes/Zona'
+import { Escudo } from '../componentes/Escudo'
 import { iconeDeEstado } from '../icones'
 import type {
   DetalheCopa,
@@ -29,9 +30,11 @@ import type {
   JogoCopa,
   ItemCompeticao,
   LinhaClassificacao,
+  ResumoTorneio,
   TelaCompeticoes,
 } from '../tipos'
 import { andarPelasSetas, focarBloco } from '../mosaico'
+import '../estilo/central.css'
 import '../estilo/hub.css'
 
 interface Props {
@@ -366,6 +369,54 @@ function estadoLegivel(estado: string) {
   return m ? `Comeca na rodada 1 de ${m[1]}` : estado
 }
 
+/** O jogo da fase em palavras: "ida em casa", "jogo unico, campo neutro"... */
+function ondeJoga(r: Extract<ResumoTorneio, { tipo: 'confronto' }>) {
+  if (r.em_casa === null) return r.jogo_unico ? 'jogo unico, campo neutro' : 'campo neutro'
+  const lado = r.em_casa ? 'em casa' : 'fora'
+  return r.jogo_unico ? `jogo unico ${lado}` : `ida ${lado}`
+}
+
+/** O resumo do torneio no bloco do hub: a tabela ao meu redor ou o meu confronto da fase. */
+function MiniResumo({ r }: { r?: ResumoTorneio | null }) {
+  if (!r) return null
+  if (r.tipo === 'tabela') {
+    return (
+      <>
+        {r.linhas.map((l) => (
+          <span key={l.pos} className={`trow${l.eu ? ' eu' : ''}`}>
+            <span className="pos">{l.pos}</span>
+            <span className="clube">
+              <MarcaZona zona={l.zona} />
+              <Escudo nome={l.clube} tamanho={16} />
+              {l.clube}
+            </span>
+            <span className="num">{l.sg > 0 ? `+${l.sg}` : l.sg}</span>
+            <span className="num forte">{l.p}</span>
+          </span>
+        ))}
+      </>
+    )
+  }
+  return (
+    <>
+      <span className="txt-p">{r.adversario ? `x ${r.adversario}` : 'voce espera esta fase'}</span>
+      {r.adversario && <span className="tag-fraco">{ondeJoga(r)}</span>}
+      {r.ida && (
+        <span className="tag-fraco">
+          ida {r.ida[0]} x {r.ida[1]}
+          {r.volta && r.agregado ? ` · volta ${r.volta[0]} x ${r.volta[1]} · agregado ${r.agregado[0]} x ${r.agregado[1]}` : ''}
+        </span>
+      )}
+      {r.espera.length > 0 && (
+        <span className="tag-fraco">
+          esperam: {r.espera.slice(0, 3).join(', ')}
+          {r.espera.length > 3 ? ` +${r.espera.length - 3}` : ''}
+        </span>
+      )}
+    </>
+  )
+}
+
 function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }: {
   meus: ItemCompeticao[]
   outros: ItemCompeticao[]
@@ -409,6 +460,7 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
           <span className="hub-corpo">
             <span className="hub-estado">{estadoLegivel(c.estado)}</span>
             <span className={c.vivo ? 'tag-ok' : 'tag-fraco'}>{c.vivo ? 'em disputa' : 'encerrado para voce'}</span>
+            <MiniResumo r={c.resumo} />
             <span className="hub-ir">{c.tipo === 'pontos' ? 'tabela e rodadas' : 'jogos e chaveamento'} →</span>
           </span>
         </button>

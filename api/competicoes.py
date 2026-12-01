@@ -74,7 +74,117 @@ def _lista(G):
                               and not caiu})
     ordem = (dto.BRASIL, dto.ESTADUAIS, dto.AMERICA_SUL, dto.EUROPA, dto.MUNDIAL, dto.OUTRAS)
     itens.sort(key=lambda x: (not x["meu"], ordem.index(x["grupo"])))
+    for item in itens:
+        if item["meu"]:
+            item["resumo"] = _resumo(G, item["id"])
     return itens
+
+
+# ============================================================ resumo do hub
+JANELA_RESUMO = 5      # a minha linha, duas acima e duas abaixo
+
+
+def _janela_tabela(linhas):
+    """A minha linha com 2 acima e 2 abaixo: 5 linhas, a janela encosta na ponta da tabela."""
+    i = next((k for k, l in enumerate(linhas) if l["eu"]), 0)
+    ini = max(0, min(i - 2, len(linhas) - JANELA_RESUMO))
+    return [{k: l[k] for k in ("pos", "clube", "p", "j", "sg", "eu", "zona")}
+            for l in linhas[ini:ini + JANELA_RESUMO]]
+
+
+def _confronto(G, fase, a, b, ida=None, volta=None, em_casa=None, unico=False, espera=None):
+    """O meu confronto da fase em curso, do meu ponto de vista (`ida` e `volta` vem do G como
+    [gols de a, gols de b]); `adversario` None quando eu espero a fase (so `espera`)."""
+    meu = G["clube"]
+    adv = None if b is None else (b if a == meu else a)
+
+    def visto(p):
+        return None if not p else ([p[0], p[1]] if a == meu else [p[1], p[0]])
+
+    ida_v, volta_v = visto(ida), visto(volta)
+    return {"tipo": "confronto", "fase": fase,
+            "adversario": _nome(G, adv) if adv is not None else None,
+            "jogo_unico": unico, "em_casa": em_casa, "ida": ida_v, "volta": volta_v,
+            "agregado": [ida_v[0] + volta_v[0], ida_v[1] + volta_v[1]] if ida_v and volta_v else None,
+            "espera": [_nome(G, x) for x in espera or []]}
+
+
+def _par_sorteado(cp, meu):
+    """O meu par no sorteio guardado da fase (so leitura: sorteio_da_copa pode sortear em save
+    antigo, e abrir o hub nao pode mexer no mundo). None se o sorteio nao bate com os vivos."""
+    pares = cp.get("sorteio") or []
+    if sorted(x for p in pares for x in p) != sorted(cp["vivos"]):
+        return None
+    return next((p for p in pares if meu in p), None)
+
+
+def _resumo_copa(G, chave, meu):
+    cp = G["copas"][chave]
+    if cp["campeao"]:
+        return None
+    if eng.em_grupos(cp):
+        g = eng.grupo_de(cp, meu)
+        if g is None:
+            return None
+        vagas = dto.vagas_grupo_copa(cp)
+        linhas = []
+        for i, cid in enumerate(eng.classificacao(G, g), 1):
+            t = g["tabela"][str(cid)]
+            linhas.append({"pos": i, "clube": G["clubes"][cid]["nome"], "p": t["p"], "j": t["j"],
+                           "sg": t["gp"] - t["gc"], "eu": cid == meu, "zona": "alta" if i <= vagas else ""})
+        return {"tipo": "tabela", "linhas": _janela_tabela(linhas)}
+    espera = cp.get("espera") or []
+    if meu in espera:
+        return _confronto(G, eng.fase_da_copa(cp), meu, None, espera=espera)
+    par = _par_sorteado(cp, meu)
+    if not par or meu not in cp["vivos"]:
+        return None
+    _final, unico, neutro = eng.formato_da_fase(cp)
+    return _confronto(G, eng.fase_da_copa(cp), par[0], par[1], em_casa=None if neutro else par[0] == meu,
+                      unico=unico, espera=espera)
+
+
+def _resumo_copinha(G, meu):
+    cp = eng.copinha(G)
+    if not cp or cp["campeao"] or meu not in cp["vivos"]:
+        return None
+    par = _par_sorteado(cp, meu)
+    if not par:
+        return None
+    return _confronto(G, eng.nome_fase(len(cp["vivos"])), par[0], par[1], unico=True)
+
+
+def _resumo_pontos(G, alvo, meu):
+    est = eng.estaduais(G).get(alvo[4:]) if alvo.startswith("est:") else None
+    if est is not None:
+        if meu not in est["times"] or eng.estadual_terminado(est):
+            return None
+        if est["rodada"] >= len(est["rodadas"]) and eng.tem_mata(est):
+            fase = est["mata"][est["mata_fase"]]
+            j = next((j for j in fase["jogos"] if meu in (j["a"], j["b"])), None)
+            if j is None:
+                return None
+            return _confronto(G, fase["nome"], j["a"], j["b"], j.get("ida"), j.get("volta"),
+                              em_casa=j["a"] == meu, unico=not fase["ida_volta"])
+    t = dto.tabela(alvo)
+    # estadual com grupos: a tabela e a do meu grupo
+    linhas = next((g["linhas"] for g in t.get("grupos") or [] if any(l["eu"] for l in g["linhas"])), None) \
+        or t["linhas"]
+    return {"tipo": "tabela", "linhas": _janela_tabela(linhas)} if linhas else None
+
+
+def _resumo(G, alvo):
+    """O que o bloco do meu torneio mostra no hub, sem abrir o torneio: a tabela ao meu redor
+    (pontos corridos e grupos) ou o meu confronto da fase (mata-mata). So leitura do G; None
+    quando nao ha o que mostrar (eliminado, campeao, ainda sem sorteio)."""
+    meu = G["clube"]
+    if alvo.startswith(("liga:", "est:")):
+        return _resumo_pontos(G, alvo, meu)
+    if alvo == "copinha":
+        return _resumo_copinha(G, meu)
+    if alvo.startswith("copa:"):
+        return _resumo_copa(G, alvo[5:], meu)
+    return None
 
 
 def _padrao(G):
