@@ -302,6 +302,16 @@
 /* carta grande no topo da ficha do jogador */
 .ficha-topo .carta-fut { margin-right: var(--pad-meio); }
 
+/* janela baixa (720 de altura): a carta da ficha cai para o tamanho medio e as barras ficam a vista */
+@media (max-height: 799px) {
+  .ficha-topo .carta-fut.grande { width: 132px; }
+  .ficha-topo .carta-fut.grande .carta-miolo { padding: 11% 7% 16%; }
+  .ficha-topo .carta-fut.grande .carta-ovr { font-size: var(--fs-gg); }
+  .ficha-topo .carta-fut.grande .carta-pos, .ficha-topo .carta-fut.grande .carta-nome, .ficha-topo .carta-fut.grande .carta-attrs dd { font-size: var(--fs-p); }
+  .ficha-topo .carta-fut.grande .carta-pais { display: none; }
+  .ficha-topo .carta-fut.grande .avatar-svg { width: 50px; height: 50px; }
+}
+
 @media (max-width: 640px) {
   /* celular: a carta grande vai em cima do nome, e o resto da ficha desce */
   .modal-ficha .ficha-topo { flex-direction: column; align-items: center; text-align: center; }
