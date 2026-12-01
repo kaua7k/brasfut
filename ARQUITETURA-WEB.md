@@ -776,6 +776,31 @@ só do `server.py` e não roda aqui. O app pede `navigator.storage.persist()`;
 no iPhone, Safari apaga dados de site **não instalado** após 7 dias sem uso,
 então o jogo precisa ser adicionado à Tela de Início.
 
+**Gravar menos (D1).** Serializar o save de 8 MB (`json.dumps`) é 95% do custo de gravar:
+0,17 s por clique no navegador do PC (~0,7 s num celular médio); escrever no disco virtual são 9 ms e
+o `syncfs` do IndexedDB (16 ms) já roda depois da resposta. Por isso, **só no navegador**
+(`api/navegador.py`; o `server.py` grava a cada clique como sempre), as rotas **leves**
+(`ROTAS_LEVES`: trocar/inverter/esquema/auto/plano/condicional/desfazer da Escalação, regime/foco/limpar
+do Treino, preço do ingresso, mensalidade, observar, preferência do intervalo) só marcam o save como
+*sujo*, sem serializar. As **importantes** (semana, jogo, mercado, crédito, obra, base, slot, importar,
+Salvar...) gravam **antes de responder**, como antes; na dúvida a rota é importante. Os POSTs que só leem
+(`ROTAS_LEITURA`: mesa, ficha, tabelas, competições, prévia da formação...) não gravam nem forçam o flush;
+trocar de carreira com o save sujo que **não deu para gravar** aborta com a mensagem de erro (nada se perde),
+e um clique leve não apaga o aviso de falha de save enquanto o save segue sujo. O sujo sai:
+(a) junto com qualquer rota importante (o `G` inteiro vai para o disco, uma gravação só; se ela não
+gravou, `pedido` grava o sujo antes de responder; `abrir`/`novo`/`clube`/`slot/apagar`/`importar` gravam o sujo
+**antes** de rodar, porque trocam o `G` na memória); (b) pelo worker, **4 s depois da primeira mexida
+leve** (temporizador em `worker.ts`, chama `gravar()` do Python e sincroniza o IndexedDB); (c) quando a
+página esconde (`visibilitychange` e `pagehide` mandam `{tipo: 'gravar'}` ao worker). A resposta de
+`navegador.pedido` ganhou `sujo`. **Perda máxima se a aba morrer: as mexidas leves dos últimos 4 s**; nunca
+uma semana, compra, venda ou renovação. `testes/test_navegador_adiar.py` cobre: leve não grava (contador do
+`eng.salvar`), importante grava uma vez antes de responder, `gravar()`, abrir outro slot grava o slot de
+antes, o servidor não adia e o cenário "aba morre". Medido com `ferramentas/medir_pages.py --trocas 10`
+(10 trocas de titulares seguidas, Pyodide no navegador do PC): **0,43 s → 0,011 s por clique** (4,32 s → 0,10 s
+no total); o `gravar` de 0,3-0,4 s sai uma vez (ocioso ou aba escondida). `ferramentas/medir_gravacao.py`
+(nativo) e `medir_pages.py` (sem argumentos) medem o custo de gravar por partes (serializar, escrever,
+zlib, abrir). zlib no wasm: nível 1 leva 44 ms para 1,1 MB (14%): não compensa no tempo, só em espaço.
+
 **PWA.** `sw.js` (modelo em `pages/sw.js`) guarda os 38 arquivos (13,3 MB) no
 `install`, responde do cache (navegação devolve o `index`), e cada build tem
 cache novo (o nome leva o hash de todos os arquivos); o antigo é apagado no
