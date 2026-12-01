@@ -17,7 +17,7 @@ nova; nada toca o save de verdade) e confere:
             carta do painel acompanha a linha em foco, Espaco na linha escolhe sem
             avancar a semana e Enter abre a ficha
   mosaico   Competicoes abre no mosaico: setas movem o foco entre os blocos, Espaco no
-            bloco nao avanca a semana, Enter abre o detalhe do torneio, e o bloco
+            bloco abre o torneio sem avancar a semana, Enter tambem, e o bloco
             Classificacao leva a tela de Classificacao
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
@@ -333,6 +333,8 @@ def listas_no_celular(cdp, url):
 def mosaico_de_competicoes(cdp, url):
     BLOCOS = ".hub-mosaico .hub-bloco"
     reg("Competicoes abre no mosaico de blocos", bool(abrir_tela(cdp, url, "copas")) and bool(esperar_lista(cdp, BLOCOS, 3)))
+    reg("mosaico: o foco ja nasce no primeiro bloco (o cursor do controle)",
+        bool(cdp.esperar("document.activeElement && document.activeElement.matches('%s')" % BLOCOS, 10)))
     cdp.ev("document.querySelectorAll('%s')[0].focus()" % BLOCOS)
     cdp.tecla("ArrowRight", "ArrowRight", 39)
     cdp.tecla("ArrowRight", "ArrowRight", 39)
@@ -344,8 +346,11 @@ def mosaico_de_competicoes(cdp, url):
     s0 = quando(url)
     cdp.espaco()
     time.sleep(1.0)
-    reg("mosaico: Espaco no bloco nao avanca a semana", quando(url) == s0, quando(url))
-    # o primeiro bloco e um torneio do meu clube: Enter abre o detalhe (sai o mosaico)
+    abriu = cdp.esperar("!document.querySelector('.hub-mosaico')", 15)
+    reg("mosaico: Espaco no bloco abre o torneio e NAO avanca a semana", bool(abriu) and quando(url) == s0, quando(url))
+    # de volta ao mosaico: o primeiro bloco e um torneio do meu clube e Enter abre o detalhe
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, BLOCOS, 3)
     cdp.ev("document.querySelectorAll('%s')[0].focus()" % BLOCOS)
     cdp.tecla("Enter", "Enter", 13, texto="\r")
     saiu = cdp.esperar("!document.querySelector('.hub-mosaico') && !!document.querySelector('.comp-pele')", 20)

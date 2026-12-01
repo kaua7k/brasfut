@@ -14,7 +14,7 @@
 // estaduais no ano, e botao para cada um afogaria os quatro que importam.
 
 import { porque, AGUARDE } from '../motivo'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { agrupar } from '../formato'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { Chip, Pele, nomeParaPele } from '../componentes/Competicao'
@@ -376,9 +376,16 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
   aoIrPara: (tela: string) => void
   aoVerTodos: () => void
 }) {
+  // o cursor do controle ja nasce no primeiro bloco: setas andam, Enter abre
+  const raiz = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    raiz.current?.querySelector<HTMLElement>('.hub-bloco')?.focus({ preventScroll: true })
+  }, [])
+  // a tabela de pontos corridos (o bloco largo) vem antes das copas
+  const ordenados = [...meus].sort((a, b) => Number(b.tipo === 'pontos') - Number(a.tipo === 'pontos'))
   return (
-    <div className="hub-mosaico" role="group" aria-label="Competicoes" onKeyDown={andarNosBlocos}>
-      {meus.map((c) => (
+    <div className="hub-mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarNosBlocos}>
+      {ordenados.map((c) => (
         <button
           key={c.id}
           type="button"
