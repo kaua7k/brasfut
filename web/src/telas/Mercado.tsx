@@ -396,7 +396,6 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
   }
 
   const aba = tela.aba
-  const alvo = tela.jogadores.find((j) => j.id === marcado) ?? null
   const quando = {
     venda: (j: LinhaMercado) => j.marca === 'a_venda',
     livres: (j: LinhaMercado) => j.livre,
@@ -415,6 +414,12 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
       (!textoBusca ||
         `${j.nome} ${j.clube}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(textoBusca)),
   )
+  // o alvo e o marcado QUE A LISTA MOSTRA: se o filtro (oportunidade, busca) o tirou de vista,
+  // painel e Negociar nao ficam num jogador escondido; a marcacao volta a nenhuma
+  const alvo = visiveis.find((j) => j.id === marcado) ?? null
+  useEffect(() => {
+    if (marcado !== null && !alvo) setMarcado(null)
+  }, [marcado, alvo])
   // o painel mostra o primeiro da lista enquanto ninguem foi marcado
   const emFoco = alvo ?? visiveis[0] ?? null
   // com o painel ao lado a lista perde largura: idade e a marca de emprestimo ficam na carta

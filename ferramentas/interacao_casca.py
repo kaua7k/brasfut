@@ -288,6 +288,36 @@ def listas_com_painel(cdp, url):
         reg("%s: Enter abre a ficha (dialogo)" % rotulo, bool(abriu))
         fechar_dialogos(cdp)
 
+    # achado A do QA: marcar no Elenco, trocar de setor e a marcacao some (nada age no escondido)
+    abrir_tela(cdp, url, "elenco")
+    esperar_lista(cdp, LINHAS, 3)
+    cdp.ev("document.querySelectorAll('.grade-linha:not(.cab) .marca-caixa')[0].click()")
+    resumo = lambda: cdp.ev("document.querySelector('.barra-acoes .resumo').textContent")
+    reg("Elenco: marcar o primeiro jogador conta 1 marcado", "1 marcado" in (resumo() or ""), resumo())
+    cdp.ev("[...document.querySelectorAll('.chip-filtro')].find(b=>/^Ataque/.test(b.textContent)).click()")
+    cdp.esperar("document.querySelector('.barra-acoes .resumo').textContent.startsWith('nenhum')", 10)
+    reg("Elenco: trocar de setor tira da marcacao quem saiu da lista (Renovar/Vender nao agem no escondido)",
+        (resumo() or "").startswith("nenhum"), resumo())
+    reg("Elenco: com o filtro e sem marcado, Rescindir fica desligado",
+        bool(cdp.ev("[...document.querySelectorAll('.barra-acoes button')].find(b=>/Rescindir/.test(b.textContent)).disabled")))
+
+    # achado B do QA: o alvo do Mercado que o filtro tirou da lista deixa de ser o alvo
+    abrir_tela(cdp, url, "mercado")
+    esperar_lista(cdp, LINHAS, 3)
+    cdp.esperar("!!document.querySelector('.painel-jogador .carta-fut')", 20)
+    cdp.ev("document.querySelectorAll('%s')[0].click()" % LINHAS)
+    nome0 = cdp.ev("document.querySelectorAll('%s')[0].querySelector('[class^=tag-]').textContent.trim()" % LINHAS)
+    nome3 = cdp.ev("document.querySelectorAll('%s')[3].querySelector('[class^=tag-]').textContent.trim()" % LINHAS)
+    escolhido = cdp.esperar("!!document.querySelector('%s[aria-selected=true]')" % LINHAS, 10)
+    reg("Mercado: o primeiro jogador fica escolhido", bool(escolhido), "%s | foco=%s" % (nome0, cdp.ev("document.activeElement && document.activeElement.className")))
+    cdp.ev("""(()=>{const i=document.querySelector('.busca-lista input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+        set.call(i, %s); i.dispatchEvent(new Event('input',{bubbles:true}))})()""" % json.dumps(nome3))
+    cdp.esperar("document.querySelectorAll('%s').length < 4" % LINHAS, 10)
+    info = cdp.ev("""({sel: !!document.querySelector('%s[aria-selected=true]'),
+        negociar: [...document.querySelectorAll('.barra-presa button')].filter(b=>/Negociar/.test(b.textContent)).map(b=>b.disabled)})""" % LINHAS)
+    reg("Mercado: o filtro tira o alvo da lista e a escolha volta a nenhuma (Negociar desligado)",
+        not info["sel"] and all(info["negociar"]) and bool(info["negociar"]), str(info))
+
 
 def listas_no_celular(cdp, url):
     """Elenco e Mercado em 390 px: sem rolagem horizontal na pagina e sem painel ao lado."""

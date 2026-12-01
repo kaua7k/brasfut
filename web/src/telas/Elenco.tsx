@@ -137,29 +137,6 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     setMarcadosCedidos(new Set())
   }, [tela])
 
-  // contar o que esta marcado: acao em lote sem isso e um tiro no escuro
-  const resumo = useMemo(() => {
-    const js = tela.jogadores.filter((j) => marcados.has(j.id))
-    if (js.length === 0) return 'nenhum jogador marcado'
-    const folha = js.reduce((s, j) => s + j.salario_num, 0)
-    const valor = js.reduce((s, j) => s + j.valor_num, 0)
-    return `${plural(js.length, 'marcado')} · folha ${dinheiro(folha)} por mes · valor somado ${dinheiro(valor)}`
-  }, [tela.jogadores, marcados])
-
-  // Jogo e Mercado so falam quando ha o que dizer (lesao, selecao, suspensao,
-  // a venda): sem nenhuma linha com texto a coluna sai, em vez de uma faixa vazia
-  const larga = useTelaLarga()
-  const colunas = useMemo(
-    () =>
-      colunasDoElenco(tela.cabecalho.clube).filter((c) => {
-        if (c.chave === 'situacao') return tela.jogadores.some((j) => j.jogo || j.mercado)
-        // com o painel ao lado a lista perde largura: idade e valor ficam na carta
-        if (larga && (c.chave === 'idade' || c.chave === 'val')) return false
-        return true
-      }),
-    [tela.jogadores, tela.cabecalho.clube, larga],
-  )
-
   // filtros: setor e nome. A lista (e o "marcar todos") so enxerga o que passa
   const [setor, setSetor] = useState('todos')
   const [busca, setBusca] = useState('')
@@ -177,10 +154,41 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
   const focoId = visiveis.some((j) => j.id === foco) ? foco : (visiveis[0]?.id ?? null)
   const jogadorFoco = tela.jogadores.find((j) => j.id === focoId)
 
-  const ids = [...marcados]
+  // o que sai do filtro (setor ou busca) sai da marcacao: Renovar, Vender e Rescindir
+  // so agem no que a lista mostra, nunca num jogador escondido
+  const idsVisiveis = useMemo(() => new Set(visiveis.map((j) => j.id)), [visiveis])
+  const marcadosAgora = useMemo(() => new Set([...marcados].filter((id) => idsVisiveis.has(id))), [marcados, idsVisiveis])
+  useEffect(() => {
+    if (marcadosAgora.size !== marcados.size) setMarcados(marcadosAgora)
+  }, [marcadosAgora, marcados])
+
+  // contar o que esta marcado: acao em lote sem isso e um tiro no escuro
+  const resumo = useMemo(() => {
+    const js = tela.jogadores.filter((j) => marcadosAgora.has(j.id))
+    if (js.length === 0) return 'nenhum jogador marcado'
+    const folha = js.reduce((s, j) => s + j.salario_num, 0)
+    const valor = js.reduce((s, j) => s + j.valor_num, 0)
+    return `${plural(js.length, 'marcado')} · folha ${dinheiro(folha)} por mes · valor somado ${dinheiro(valor)}`
+  }, [tela.jogadores, marcadosAgora])
+
+  // Jogo e Mercado so falam quando ha o que dizer (lesao, selecao, suspensao,
+  // a venda): sem nenhuma linha com texto a coluna sai, em vez de uma faixa vazia
+  const larga = useTelaLarga()
+  const colunas = useMemo(
+    () =>
+      colunasDoElenco(tela.cabecalho.clube).filter((c) => {
+        if (c.chave === 'situacao') return tela.jogadores.some((j) => j.jogo || j.mercado)
+        // com o painel ao lado a lista perde largura: idade e valor ficam na carta
+        if (larga && (c.chave === 'idade' || c.chave === 'val')) return false
+        return true
+      }),
+    [tela.jogadores, tela.cabecalho.clube, larga],
+  )
+
+  const ids = [...marcadosAgora]
   const nenhum = ids.length === 0
   // emprestado aqui nao conta: o contrato dele e com o dono
-  const acabando = tela.jogadores.filter((j) => j.contrato <= 1 && !j.emprestado_aqui).map((j) => j.id)
+  const acabando = visiveis.filter((j) => j.contrato <= 1 && !j.emprestado_aqui).map((j) => j.id)
 
   return (
     <div className="tela">
@@ -221,7 +229,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           itens={visiveis}
           idDe={(j) => j.id}
           classeDe={(j) => (j.estado === 'critico' ? 'linha-critica' : '')}
-          marcados={marcados}
+          marcados={marcadosAgora}
           aoMarcar={(id) => setMarcados((s) => alternarMarca(s, id))}
           aoMarcarTodos={(ids) => setMarcados(new Set(ids))}
           aoAbrir={(j) => aoAbrirFicha(j.id)}
