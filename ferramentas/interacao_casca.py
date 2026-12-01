@@ -353,9 +353,12 @@ def mosaico_de_competicoes(cdp, url):
     fechar_dialogos(cdp)
     abrir_tela(cdp, url, "copas")
     esperar_lista(cdp, BLOCOS, 3)
+    # o ultimo controle antes da tela e a ultima sub-aba: o proximo Tab tem que cair no 1o bloco
+    cdp.ev("[...document.querySelectorAll('.subaba-topo')].pop().focus()")
     cdp.tecla("Tab", "Tab", 9)
     chegou = cdp.ev("document.activeElement === document.querySelectorAll('%s')[0]" % BLOCOS)
-    reg("mosaico: Tab chega ao primeiro bloco", bool(chegou))
+    reg("mosaico: Tab chega ao primeiro bloco", bool(chegou),
+        str(cdp.ev("(()=>{const a=document.activeElement; return a ? a.tagName+'.'+a.className+' | '+(a.textContent||'').slice(0,40) : null})()")))
     # setas em 2D, pela posicao
     x0, y0 = cdp.ev(centro)
     cdp.tecla("ArrowRight", "ArrowRight", 39)
