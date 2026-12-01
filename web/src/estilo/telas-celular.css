@@ -92,6 +92,7 @@ body {
     .cabecalho-tela h2 { font-size: var(--num-fs); }
     .grade-linha { gap: 6px; padding: 8px 10px; }
     .metrica { min-width: 0; flex: 1 1 30%; padding: 6px 10px; }
+    .metrica .valor { font-size: var(--fs-g); }
     .barra-acoes { padding: 10px 12px; flex-wrap: wrap; }
     .barra-acoes .resumo { flex: 1 1 100%; margin-right: 0; }
     .barra-acoes > button { flex: 1 1 auto; }
@@ -99,6 +100,11 @@ body {
     .painel-lista .barra-presa { flex-wrap: wrap; padding: 10px 12px; }
     .painel-lista .barra-presa .resumo { flex: 1 1 100%; }
     .painel-lista .barra-presa button { flex: 1 1 auto; }
+    /* a barra presa cobria ~230 px da lista com 8 botoes, quase todos apagados: aqui so aparecem os que valem */
+    .painel-lista .barra-presa button:disabled { display: none; }
+    /* os chips de filtro (setor, posicao) numa fileira so, que rola, em vez de quebrar em duas */
+    .chips-filtro { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+    .chip-filtro { flex: none; }
 
     /* --------------------------------------------------------- escalacao */
     .comando-divisor { display: none; }

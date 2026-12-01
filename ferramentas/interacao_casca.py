@@ -360,6 +360,17 @@ def listas_no_celular(cdp, url):
         info = cdp.ev("({w:document.documentElement.scrollWidth, v:window.innerWidth, painel:!!document.querySelector('.painel-jogador')})")
         reg("%s no celular: sem rolagem horizontal na pagina e sem painel do jogador" % rotulo,
             info["w"] <= info["v"] and not info["painel"], str(info))
+        # C3: nada marcado, a barra presa so mostra o que vale (fica baixa), os chips de filtro cabem numa
+        # fileira que rola e a primeira linha da lista nao fica atras da barra
+        c3 = cdp.ev("""(()=>{const b=document.querySelector('.barra-presa'); const r=b.getBoundingClientRect();
+            const chips=[...document.querySelectorAll('.chips-filtro')].map(c=>Math.round(c.getBoundingClientRect().height));
+            const apagados=[...b.querySelectorAll('button:disabled')].every(x=>getComputedStyle(x).display==='none');
+            const l=document.querySelector('.grade-linha:not(.cab)').getBoundingClientRect();
+            const el=document.elementFromPoint(l.left+l.width/2, l.top+l.height/2);
+            return {barraH:Math.round(r.height), apagados, chips, linhaLivre:l.bottom<=r.top || !!el.closest('.grade-linha')}})()""")
+        reg("%s no celular: barra presa baixa (so os botoes que valem), chips numa fileira e a 1a linha livre" % rotulo,
+            bool(c3) and c3["barraH"] <= 130 and c3["apagados"] and all(h <= 48 for h in c3["chips"]) and c3["linhaLivre"], str(c3))
+        foto(cdp, "c3-%s-390" % tela)
     # Escalacao com alguem marcado: a barra da troca fica compacta (uma linha) e colada na barra do pe,
     # e o campo inteiro cabe acima dela
     abrir_tela(cdp, url, "escalacao")
