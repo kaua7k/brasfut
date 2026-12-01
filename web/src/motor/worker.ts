@@ -23,12 +23,18 @@ interface Motor {
   py: PyodideAPI
   pedido: (metodo: string, caminho: string, corpo: string | null) => string
   medir: (semanas: number) => string
+  gravar: () => string
   carga: TemposCarga
 }
 
 const nasceu = performance.now()
 let motor: Promise<Motor> | null = null
 let fila: Promise<void> = Promise.resolve()
+// Gravar menos (D1): as rotas leves (trocar titular, preco...) deixam o save "sujo" e o Python so o
+// grava depois: 4 s depois da primeira mexida, quando a pagina avisa que vai esconder, ou quando uma
+// rota importante precisa. Perda maxima se a aba morrer: as mexidas leves desses 4 s.
+const ATRASO_GRAVAR_MS = 4000
+let temporizador: ReturnType<typeof setTimeout> | undefined
 
 function responder(r: RespostaDoMotor) {
   self.postMessage(r)
@@ -96,6 +102,7 @@ _nav.iniciar(${JSON.stringify(PASTA_SAVE)})
   const nav = py.pyimport('api.navegador') as unknown as {
     pedido: Motor['pedido']
     medir_json: Motor['medir']
+    gravar: Motor['gravar']
   }
   const t4 = performance.now()
   const carga: TemposCarga = {
@@ -106,7 +113,17 @@ _nav.iniciar(${JSON.stringify(PASTA_SAVE)})
     total: t4 - nasceu,
     memoria_mb: memoriaMb(py),
   }
-  return { py, pedido: nav.pedido, medir: nav.medir_json, carga }
+  return { py, pedido: nav.pedido, medir: nav.medir_json, gravar: nav.gravar, carga }
+}
+
+/** Grava o save sujo (se houver) e sincroniza o IndexedDB; cancela o temporizador pendente. */
+async function gravarSujo(m: Motor) {
+  if (temporizador !== undefined) {
+    clearTimeout(temporizador)
+    temporizador = undefined
+  }
+  const r = JSON.parse(m.gravar()) as { gravou: boolean }
+  if (r.gravou) await persistir(m.py)
 }
 
 /** Quanto custa gravar um save do tamanho medido no IndexedDB (ms). */
@@ -138,9 +155,24 @@ self.onmessage = async (ev: MessageEvent<PedidoAoMotor>) => {
         status: number
         corpo: unknown
         gravou: boolean
+        sujo: boolean
       }
       responder({ id: msg.id, tipo: 'resposta', status: r.status, corpo: r.corpo })
       if (r.gravou) void persistir(m.py)
+      if (r.sujo) {
+        temporizador ??= setTimeout(() => {
+          temporizador = undefined
+          void gravarSujo(m)
+        }, ATRASO_GRAVAR_MS)
+      } else if (temporizador !== undefined) {
+        clearTimeout(temporizador)
+        temporizador = undefined
+      }
+      return
+    }
+    if (msg.tipo === 'gravar') {
+      await gravarSujo(m)
+      responder({ id: msg.id, tipo: 'resposta', status: 200, corpo: {} })
       return
     }
     if (msg.tipo === 'medir') {

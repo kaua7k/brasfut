@@ -8,6 +8,8 @@ export type PedidoAoMotor =
   | { id: number; tipo: 'iniciar'; base: string }
   | { id: number; tipo: 'pedido'; metodo: 'GET' | 'POST'; caminho: string; corpo?: unknown }
   | { id: number; tipo: 'medir'; semanas: number }
+  /** grava o save que as rotas leves deixaram "sujo" (a pagina manda ao esconder a aba) */
+  | { id: number; tipo: 'gravar' }
 
 /** Quanto custou subir o motor, em ms, medido dentro do worker. */
 export interface TemposCarga {

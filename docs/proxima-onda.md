@@ -31,9 +31,11 @@ Medido (*Menu principal > Medir desempenho*, clique de Avançar inteiro, Série 
 | Semana, média / pior | 0,63 / 0,72 s | 1,12 / 1,46 s | 2,50 / 3,26 s | 5,16 / 6,10 s |
 
 O que falta para virar produto, em ordem de impacto:
-- **Gravar menos**: cada clique regrava o save de 8 MB em JSON (0,9 s de 5,2 s no 4x).
-  Gravar a cada N semanas ou só no Salvar/fechar a aba (`visibilitychange`), ou gravar
-  compactado (zlib já está na stdlib).
+- **Gravar menos** — **feito no navegador (D1)**: as rotas leves só marcam o save como sujo e ele
+  sai em 4 s, ao esconder a aba ou com a próxima rota importante (ver `ARQUITETURA-WEB.md`, "Gravar
+  menos"); 10 trocas de titulares: 4,32 s → 0,10 s. Falta (etapa 3, separada): gravar compactado
+  (zlib) só por **espaço** (7,8 → 1,1 MB no IndexedDB), lendo os dois formatos para não quebrar save
+  antigo nem o importar; e, mais adiante, save incremental (os jogadores são 95% do `json.dumps`).
 - **Motor mais leve no wasm**: o motor sozinho é ~1,8x o nativo; o `desempenho.py` aponta
   as semanas de Champions/Europa como as mais caras. Ligas de fora em segundo plano mais
   simples no celular seria a alavanca grande.
