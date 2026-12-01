@@ -27,7 +27,7 @@ Hoje o front tem **133 KB de JS e 24 KB de CSS (gzip)**; a ideia é não passar 
 | Som | Opcional e **desligado por padrão**; os arquivos só carregam quando o jogador liga |
 | Partida 2D | Fase própria, **depois** da casca visual, carregada só quando a partida abre |
 | Bibliotecas | **Só CSS e React**: sem framer-motion nem outra lib de UI ou animação |
-| Celular | Desktop e celular **juntos em cada tela** |
+| Celular | ~~Desktop e celular juntos em cada tela~~ **Mudou em 2026-11-30**: foco na entrega para **PC (1280 a 2560)**; o celular (390) só **não pode quebrar** e o polimento fica pendente (seção 9) |
 | Fonte | **Uma família condensada** (Barlow Condensed), woff2, subconjunto latino, no máximo 2 pesos (600 e 700), salva no projeto. Substitui a Space Grotesk nos títulos, para o total de fontes não crescer |
 | Direção | **A e B juntas**: B no dia de jogo, A nos hubs (seção 3) |
 | Competições | **Cada campeonato com identidade própria** na UX/UI (seção 4) |
@@ -131,3 +131,50 @@ Os números dos desenhos (pontos, prêmios, físico) são de exemplo; na tela v�
 
 - Nenhuma decisão pendente para começar a fase 0.
 - Antes da fase 3: o Kauã pode pedir capricho extra em telas além das quatro principais.
+- Depois da rodada: o que sobrou (celular, ideias de PC, fase 5) está em `docs/proxima-onda.md`,
+  nas listas *Redesign — pendente celular* e *Redesign — pendente PC/ideias*.
+
+## 9. Mudanças durante a execução
+
+Decisões tomadas depois da ata, ao longo das fases 0 a 4. Onde conflitam com as seções
+acima, valem estas.
+
+**Escopo (Kauã, 2026-11-30)**
+- **PC primeiro.** A entrega é para 1280x720, 1366x768, 1920x1080 e 2560x1440. O celular
+  (390x844) só não pode quebrar (sem rolagem horizontal nova, nada inacessível); o polimento
+  de celular ficou pendente. Isso troca "desktop e celular juntos em cada tela" da seção 2.
+
+**Teclado e foco**
+- **Mosaicos sem foco automático.** Ao entrar numa aba de hub nada ganha foco sozinho; o 1º
+  bloco só é a parada de Tab, com realce azul em `:focus-visible`. Assim **Espaço** continua
+  avançando a semana (atalho da seção 2) e não abre um bloco por engano.
+- **Setas em 2D, compartilhadas.** Seta para baixo vai ao bloco de baixo (por geometria, não
+  por ordem da lista). A lógica vive em `web/src/mosaico.ts` e vale para o hub de Competições
+  e para a Central (que adota o helper ao entrar). Enter e Espaço (num bloco focado) abrem; `← Mosaico` devolve o foco ao
+  bloco que estava aberto.
+
+**Telas**
+- **Carta média na Ficha em janela baixa.** Em janela de pouca altura (1280x720) a carta da
+  Ficha usa o tamanho médio, para as barras de atributo ficarem à vista sem rolar.
+- **`momentos.css` na entrada.** As animações dos momentos-chave (fase 4) ficam no CSS de
+  entrada, não no chunk de cada tela, porque disparam de qualquer lugar (contratação, gol,
+  título).
+
+**CSS e peso**
+- **CSS consolidado** para pagar o peso do que entrou: `.selo` genérico no `base.css` (tons
+  ok, atenção, crítico, info, ação e neutro) adotado em Elenco, Mercado e Calendário;
+  `.mosaico` e `.tile` genéricos no `base.css` (o hub e a Central usam só eles);
+  `elenco.css` e `mercado.css` dentro de `painel-jogador.css` (um chunk só); 17 regras de
+  classes sem uso saíram do `base.css`, além do CSS antigo da Escalação.
+- **`cssCodeSplit` mantido.** Cogitou-se juntar todo o CSS num arquivo só; não foi feito
+  porque engordaria o 1º carregamento (o CSS de cada tela só baixa com a tela, por `lazy`).
+- **Limites de peso finais** (gzip, `web/orcamento.json`, conferidos pelo CI): JS total
+  **157,2 KB**, CSS **30,3 KB**, JS de entrada **105 KB**, fontes **122,92 KB**. Ficam
+  abaixo dos tetos do redesign da seção 7 (JS total 165, CSS 32, entrada 115). Cada subida
+  de limite veio com antes/depois no corpo da PR e só depois de enxugar.
+
+**Fases**
+- Fases 0 a 2 e a fase 3 de Escalação, Elenco/Mercado e hub de Competições estão na `main`;
+  Momentos (fase 4) e a Central (último item da fase 3) entram em PRs próprias (números em
+  `docs/proxima-onda.md`). Falta a **fase 5 (partida 2D)**, que a ata já previa como fase
+  própria, carregada só quando a partida abre.
