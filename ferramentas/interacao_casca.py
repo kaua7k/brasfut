@@ -366,7 +366,14 @@ def listas_no_celular(cdp, url):
     cdp.esperar("!!document.querySelector('.esc-campo .esc-ficha')", 20)
     time.sleep(0.5)
     cdp.ev("document.querySelector('.esc-campo .esc-ficha').click()")
-    time.sleep(0.3)
+    time.sleep(0.4)
+    # so um titular marcado: 'Ver ficha' e a unica entrada para a ficha dele no toque (duplo clique nao e confiavel)
+    um = cdp.ev("""(()=>{const b=document.querySelector('.barra-fixa'); const f=[...b.querySelectorAll('button')].find(x=>x.textContent.trim()=='Ver ficha');
+        const l=[...b.querySelectorAll('button')].find(x=>x.textContent.trim()=='Limpar');
+        return {h:Math.round(b.getBoundingClientRect().height), ver:!!f && f.getBoundingClientRect().width>0, limpar:!!l && l.getBoundingClientRect().width>0,
+                doc:document.documentElement.scrollWidth, v:innerWidth}})()""")
+    reg("Escalacao no celular com 1 titular marcado: 'Ver ficha' segue visivel e a barra fica compacta",
+        bool(um) and um["ver"] and not um["limpar"] and um["h"] <= 60 and um["doc"] <= um["v"], str(um))
     cdp.ev("document.querySelector('.esc-res-marca').click()")
     time.sleep(0.4)
     cdp.ev("document.querySelector('.esc-campo').scrollIntoView({block: 'start'})")
