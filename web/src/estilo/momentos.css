@@ -58,9 +58,10 @@
   border-radius: var(--raio-p);
 }
 .mom-gol-palavra { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; background: var(--conquista); color: var(--conquista-txt); }
-.mom-gol-gol { display: inline-block; font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.4); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; }
+.mom-gol-gol, .mom-gol-num { display: inline-block; font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.4); line-height: 1; }
+.mom-gol-gol { letter-spacing: 0.06em; text-transform: uppercase; }
 .mom-gol-placar { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; min-width: 0; }
-.mom-gol-num { display: inline-block; min-width: 1ch; font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.4); line-height: 1; font-variant-numeric: tabular-nums; }
+.mom-gol-num { min-width: 1ch; font-variant-numeric: tabular-nums; }
 .mom-gol-num.marcou { color: var(--conquista); }
 .mom-gol-x { color: var(--fraco); }
 .mom-gol-detalhe { margin-top: 6px; text-align: center; font-size: var(--fs-m); font-weight: 600; color: var(--txt); }
