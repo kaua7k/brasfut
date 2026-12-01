@@ -172,6 +172,23 @@ class TestSalvarComprimido(unittest.TestCase):
         with open(SESSAO.caminho_slot(2), "rb") as f:
             self.assertEqual(f.read(1), b"x")
 
+    def test_exportar_save_corrompido_da_erro_legivel_e_nao_500(self):
+        eng.COMPRIMIR_SAVE = True
+        apoio.chamar("POST", "/api/salvar")
+        caminho = SESSAO.caminho_slot(1)
+        with open(caminho, "rb") as f:
+            bom = f.read()
+        self.addCleanup(lambda: open(caminho, "wb").write(bom))
+        with open(caminho, "wb") as f:
+            f.write(bom[:300])
+        # o slot aberto e regravado antes de exportar: o corrompido de verdade e o de OUTRO slot
+        apoio.chamar("POST", "/api/save/exportar", {"slot": 3}, status=400)
+        with open(SESSAO.caminho_slot(3), "wb") as f:
+            f.write(bom[:300])
+        self.addCleanup(lambda: os.path.exists(SESSAO.caminho_slot(3)) and os.remove(SESSAO.caminho_slot(3)))
+        r = apoio.chamar("POST", "/api/save/exportar", {"slot": 3}, status=400)
+        self.assertRegex(r["erro"], "corrompido|cortado")      # frase do motor, nao o 500 generico
+
     def test_importar_aceita_o_zlib_do_navegador_e_recusa_zlib_corrompido(self):
         eng.COMPRIMIR_SAVE = True
         apoio.chamar("POST", "/api/salvar")
