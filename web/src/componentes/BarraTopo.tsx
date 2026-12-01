@@ -26,6 +26,8 @@ interface Props {
   aoMenu: () => void
   aoAjuda: () => void
   salvando: boolean
+  momentos: boolean
+  aoMomentos: (ligado: boolean) => void
 }
 
 /** A confianca da diretoria: o numero na cor do estado e a seta da tendencia. */
@@ -51,7 +53,7 @@ function ChipDiretoria({ conf }: { conf: ConfiancaTopo }) {
   )
 }
 
-export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimular, avancando, aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
+export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimular, avancando, aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos }: Props) {
   // durante a temporada o botao principal e o do jogo, como no Brasfoot: com
   // jogo na semana ele e "Jogar" (ao vivo); sem, "Ir para o jogo" pula ate ele.
   // Avancar semana fica ao lado, para quem quer andar rapido sem assistir.
@@ -128,7 +130,14 @@ export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimu
           </button>
         )}
       </div>
-      <MenuJogo aoSalvar={aoSalvar} aoMenu={aoMenu} aoAjuda={aoAjuda} salvando={salvando} />
+      <MenuJogo
+        aoSalvar={aoSalvar}
+        aoMenu={aoMenu}
+        aoAjuda={aoAjuda}
+        salvando={salvando}
+        momentos={momentos}
+        aoMomentos={aoMomentos}
+      />
     </header>
   )
 }

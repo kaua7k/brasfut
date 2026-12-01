@@ -1,5 +1,5 @@
-// O menu de utilidades do jogo, no canto do topo: Salvar, Ajuda e Menu
-// principal. Era o rodape do menu lateral; com as abas no topo ganhou este
+// O menu de utilidades do jogo, no canto do topo: Salvar, Ajuda, a chave dos
+// momentos de destaque e Menu principal. Era o rodape do menu lateral; com as abas no topo ganhou este
 // botao de tres pontos. Aberto, o foco vai para o primeiro item e as setas
 // (cima, baixo, Home, End) andam pela lista. Esc fecha e devolve o foco ao
 // botao; escolher um item tambem; tocar fora fecha; Q e E (trocar de aba)
@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { porque, AGUARDE } from '../motivo'
-import { IconeAjuda, IconeMais, IconeMenu, IconeSalvar } from '../icones'
+import { IconeAjuda, IconeCerto, IconeErro, IconeMais, IconeMenu, IconeSalvar } from '../icones'
 
 interface Props {
   aoSalvar: () => void
@@ -15,9 +15,13 @@ interface Props {
   aoMenu: () => void
   aoAjuda: () => void
   salvando: boolean
+  /** os momentos-chave (contratacao, gol, titulo) estao ligados */
+  momentos: boolean
+  /** liga ou desliga os momentos-chave: o mesmo Config.momentos das Configuracoes */
+  aoMomentos: (ligado: boolean) => void
 }
 
-export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
+export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos }: Props) {
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
@@ -47,7 +51,7 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
   }, [aberto])
 
   function itens(): HTMLButtonElement[] {
-    return Array.from(raiz.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])
+    return Array.from(raiz.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? [])
   }
 
   const aoTeclaNaLista = (e: React.KeyboardEvent) => {
@@ -81,7 +85,7 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls="menu-jogo-lista"
-        title="Salvar, Ajuda e Menu principal"
+        title="Salvar, Ajuda, Momentos de destaque e Menu principal"
         onClick={() => setAberto(!aberto)}
       >
         <IconeMais />
@@ -95,6 +99,18 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando }: Props) {
           <button type="button" role="menuitem" onClick={escolher(aoAjuda)} title="Ajuda e atalhos">
             <IconeAjuda />
             Ajuda
+          </button>
+          {/* uma chave, nao uma acao: o menu fica aberto para ver o estado mudar */}
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={momentos}
+            aria-label="Momentos de destaque"
+            title="Momentos de destaque: a carta do reforço, a faixa de gol e a taça do título"
+            onClick={() => aoMomentos(!momentos)}
+          >
+            {momentos ? <IconeCerto /> : <IconeErro />}
+            {`Momentos: ${momentos ? 'ligados' : 'desligados'}`}
           </button>
           <button
             type="button"
