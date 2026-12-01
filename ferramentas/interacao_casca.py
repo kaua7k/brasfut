@@ -60,7 +60,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "mosaico", "central", "teclado"]  # a central e o teclado avancam semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "mosaico", "central", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -874,6 +874,38 @@ def central_dados_do_jogo(cdp, url):
     reg("central (B2): sem semana mista nao ha dica de poupar", not any("poupar" in n for n in notas), str(notas))
 
 
+def central_390(cdp, url):
+    """C3: a Central em 390x844. Dia de jogo: os blocos numa fileira que rola na horizontal (dentro da
+    fileira, nunca na pagina), o proximo bloco aparece pela borda, o hero nao repete os botoes da barra
+    do pe e nada passa da largura da tela."""
+    reg("central 390: o painel abre", bool(abrir_tela(cdp, url, "painel")))
+    cdp.esperar("!!document.querySelector('.hero, .mosaico')", 15)
+    time.sleep(0.8)
+    if not cdp.ev("!!document.querySelector('.hero')"):
+        reg("central 390: dia de jogo no save de teste", False, "sem hero")
+        return
+    info = cdp.ev("""(()=>{const f=document.querySelector('.blocos'); const bs=[...f.children].map(b=>b.getBoundingClientRect());
+        const cs=getComputedStyle(f); const hb=document.querySelector('.hero-botoes');
+        return {fileira:{sw:f.scrollWidth, cw:f.clientWidth, ox:cs.overflowX, snap:cs.scrollSnapType},
+                primeiro:Math.round(bs[0].width), espia:bs.length>1 && bs[1].left < innerWidth - 8 && bs[1].left > bs[0].right - 1,
+                heroBotoes: hb ? getComputedStyle(hb).display : null,
+                horizontal:Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth,
+                barra:[...document.querySelectorAll('.topo-acoes button')].every(b=>b.getBoundingClientRect().width>0)}})()""")
+    foto(cdp, "central-390")
+    reg("central 390: a fileira de blocos rola na horizontal (dentro dela) e encaixa", bool(info) and info["fileira"]["sw"] > info["fileira"]["cw"] + 40
+        and info["fileira"]["ox"] == "auto" and "x" in info["fileira"]["snap"], str(info))
+    reg("central 390: cada bloco ocupa ~3/4 da largura e o proximo aparece pela borda", bool(info) and 230 <= info["primeiro"] <= 300 and info["espia"], str(info))
+    reg("central 390: o hero nao repete os botoes de jogar da barra do pe", bool(info) and info["heroBotoes"] == "none" and info["barra"], str(info))
+    reg("central 390: sem rolagem horizontal na pagina", bool(info) and info["horizontal"] <= 0, str(info))
+    # por teclado: o foco num botao do ultimo bloco (fora da tela) rola a fileira ate ele
+    cdp.ev("""(()=>{const b=[...document.querySelector('.blocos').children].pop().querySelector('button, a'); b && b.focus()})()""")
+    time.sleep(0.5)
+    depois = cdp.ev("""(()=>{const a=document.activeElement; const r=a.getBoundingClientRect(); const f=document.querySelector('.blocos');
+        return {noBloco:!!a.closest('.blocos'), dentro:r.left>=0 && r.right<=innerWidth+1, rolou:f.scrollLeft>0}})()""")
+    reg("central 390: o foco num botao do ultimo bloco rola a fileira e ele entra na tela",
+        bool(depois) and depois["noBloco"] and depois["dentro"] and depois["rolou"], str(depois))
+
+
 def central_dia_de_jogo(cdp, url):
     reg("central: o painel abre", bool(abrir_tela(cdp, url, "painel")))
     cdp.esperar("!!document.querySelector('.hero, .mosaico')", 15)
@@ -1130,6 +1162,8 @@ def main(args):
             com_navegador(listas_com_painel, url, viewport=(1440, 900, False))
         if "lista390" in secoes:
             com_navegador(listas_no_celular, url, viewport=(390, 844, True))
+        if "central390" in secoes:
+            com_navegador(central_390, url, viewport=(390, 844, True))
         if "mosaico" in secoes:
             com_navegador(mosaico_de_competicoes, url)
         if "central" in secoes:

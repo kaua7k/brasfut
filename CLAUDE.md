@@ -15,7 +15,8 @@ que está pronto para codar, como verificar) está em `docs/proxima-onda.md`.
 Vários agentes ao mesmo tempo (subagentes em `.claude/agents/`, worktrees,
 workspace no Maestri): `AGENTS.md` e `docs/MAESTRI-WORKSPACE.md`.
 
-**Perto do limite de tokens** (aviso de 90% do uso, de contexto cheio ou ordem
+**Perto do limite de tokens** (aviso de 90% da janela de 5 h, de 50% do uso
+semanal, de contexto cheio ou ordem
 de PAUSA do Maestro): faça um checkpoint (`/checkpoint`): ponto seguro, nada pela
 metade no git e uma linha de retomada, como manda a seção "Checkpoint perto do
 limite de tokens" do `AGENTS.md`.
