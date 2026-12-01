@@ -10,8 +10,12 @@ import { barraFisico, seloCapitao, seloOvr, seloPos } from '../componentes/Celul
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { alternarMarca, Grade, type Coluna } from '../componentes/Grade'
 import { dinheiro, plural } from '../formato'
+import { Avatar } from '../componentes/Avatar'
 import { LegendaCores } from '../componentes/LegendaCores'
+import { PainelJogador } from '../componentes/PainelJogador'
+import { useTelaLarga } from '../estreita'
 import type { Cedido, JogadorElenco, TelaElenco } from '../tipos'
+import '../estilo/elenco.css'
 
 export type AcaoElenco = 'tirar' | 'rescindir' | 'opcao' | 'chamar' | 'vender' | 'ceder' | 'renovar'
 
@@ -22,7 +26,39 @@ interface Props {
   aoAgir: (acao: AcaoElenco, ids: number[]) => void
 }
 
-const COLUNAS: Coluna<JogadorElenco>[] = [
+/** Os setores do filtro: a posicao principal ("ZAG/LAT" conta como ZAG). */
+const SETORES: { id: string; nome: string; pos: string[] }[] = [
+  { id: 'todos', nome: 'Todos', pos: [] },
+  { id: 'gol', nome: 'Goleiros', pos: ['GOL'] },
+  { id: 'def', nome: 'Defesa', pos: ['ZAG', 'LAT'] },
+  { id: 'mei', nome: 'Meio', pos: ['VOL', 'MEI'] },
+  { id: 'ata', nome: 'Ataque', pos: ['ATA'] },
+]
+
+function noSetor(j: JogadorElenco, pos: string[]) {
+  return pos.length === 0 || pos.includes(j.pos.split('/')[0].trim().toUpperCase())
+}
+
+/** Sem acento e sem caixa, para a busca por nome achar "Joao" em "João". */
+function limpo(t: string) {
+  return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+}
+
+/** Jogo e Mercado numa coluna so: o que tira o jogador do proximo jogo e o que o
+ *  mercado ve dele, cada um num selo. Vazia na maioria das linhas, entao a coluna
+ *  so existe quando alguem tem o que dizer. */
+function situacao(j: JogadorElenco) {
+  if (!j.jogo && !j.mercado) return null
+  return (
+    <span className="selos-situacao">
+      {j.jogo && <span className={`selo-situacao ${j.jogo.startsWith('pendurado') ? 'atencao' : 'critico'}`}>{j.jogo}</span>}
+      {j.mercado && <span className="selo-situacao neutro">{j.mercado}</span>}
+    </span>
+  )
+}
+
+function colunasDoElenco(clube: string): Coluna<JogadorElenco>[] {
+  return [
   { chave: 'pos', rotulo: 'Pos', largura: '46px', classe: 'centro', render: (j) => seloPos(j.pos) },
   {
     chave: 'nome',
@@ -31,6 +67,7 @@ const COLUNAS: Coluna<JogadorElenco>[] = [
     classe: 'corta',
     render: (j) => (
       <>
+        <Avatar nome={j.nome} clube={clube} tamanho={24} />
         <span className={`tag-${j.tag}`}>{j.nome}</span>
         {j.capitao && seloCapitao()}
       </>
@@ -38,6 +75,7 @@ const COLUNAS: Coluna<JogadorElenco>[] = [
   },
   { chave: 'idade', secundaria: true, rotulo: 'Idade', largura: '52px', classe: 'num', render: (j) => j.idade },
   { chave: 'ovr', rotulo: 'Ovr', largura: '44px', classe: 'num', render: (j) => seloOvr(j.ovr) },
+  { chave: 'pot', secundaria: true, rotulo: 'Pot', largura: '62px', classe: 'centro', render: (j) => <span className="preco-fraco">{j.teto}</span> },
   {
     chave: 'fis',
     rotulo: 'Fisico',
@@ -61,22 +99,16 @@ const COLUNAS: Coluna<JogadorElenco>[] = [
     ),
   },
   {
-    chave: 'jogo',
+    chave: 'situacao',
     secundaria: true,
-    rotulo: 'Jogo',
-    largura: 'minmax(110px, 1fr)',
+    rotulo: 'Situacao',
+    largura: 'minmax(120px, 1fr)',
     classe: 'corta',
-    render: (j) => <span className={j.jogo.startsWith('pendurado') ? 'tag-atencao' : 'tag-critico'}>{j.jogo}</span>,
+    ordem: (j) => (j.jogo || j.mercado ? `${j.jogo} ${j.mercado}`.trim() : null),
+    render: situacao,
   },
-  {
-    chave: 'mercado',
-    secundaria: true,
-    rotulo: 'Mercado',
-    largura: 'minmax(110px, 1fr)',
-    classe: 'corta',
-    render: (j) => j.mercado,
-  },
-]
+  ]
+}
 
 const COLUNAS_CEDIDOS: Coluna<Cedido>[] = [
   {
@@ -116,14 +148,34 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
 
   // Jogo e Mercado so falam quando ha o que dizer (lesao, selecao, suspensao,
   // a venda): sem nenhuma linha com texto a coluna sai, em vez de uma faixa vazia
+  const larga = useTelaLarga()
   const colunas = useMemo(
-    () => COLUNAS.filter((c) => {
-      if (c.chave === 'jogo') return tela.jogadores.some((j) => j.jogo)
-      if (c.chave === 'mercado') return tela.jogadores.some((j) => j.mercado)
-      return true
-    }),
+    () =>
+      colunasDoElenco(tela.cabecalho.clube).filter((c) => {
+        if (c.chave === 'situacao') return tela.jogadores.some((j) => j.jogo || j.mercado)
+        // com o painel ao lado a lista perde largura: idade e valor ficam na carta
+        if (larga && (c.chave === 'idade' || c.chave === 'val')) return false
+        return true
+      }),
+    [tela.jogadores, tela.cabecalho.clube, larga],
+  )
+
+  // filtros: setor e nome. A lista (e o "marcar todos") so enxerga o que passa
+  const [setor, setSetor] = useState('todos')
+  const [busca, setBusca] = useState('')
+  const [foco, setFoco] = useState<number | null>(null)
+  const conta = useMemo(
+    () => Object.fromEntries(SETORES.map((x) => [x.id, tela.jogadores.filter((j) => noSetor(j, x.pos)).length])),
     [tela.jogadores],
   )
+  const visiveis = useMemo(() => {
+    const pos = SETORES.find((x) => x.id === setor)?.pos ?? []
+    const nome = limpo(busca.trim())
+    return tela.jogadores.filter((j) => noSetor(j, pos) && (!nome || limpo(j.nome).includes(nome)))
+  }, [tela.jogadores, setor, busca])
+  // o foco cai no primeiro da lista quando o escolhido saiu do filtro
+  const focoId = visiveis.some((j) => j.id === foco) ? foco : (visiveis[0]?.id ?? null)
+  const jogadorFoco = tela.jogadores.find((j) => j.id === focoId)
 
   const ids = [...marcados]
   const nenhum = ids.length === 0
@@ -134,19 +186,50 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     <div className="tela">
       <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} metricas={tela.metricas} />
 
+      <div className={`elenco-corpo${larga ? ' com-lateral' : ''}`}>
+      <div className="elenco-lista">
+      <div className="elenco-filtros">
+        <div className="chips-filtro" role="group" aria-label="Setor">
+          {SETORES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className={`chip-filtro${setor === x.id ? ' ativo' : ''}`}
+              aria-pressed={setor === x.id}
+              onClick={() => setSetor(x.id)}
+            >
+              {x.nome}
+              <span className="chip-conta">{conta[x.id]}</span>
+            </button>
+          ))}
+        </div>
+        <label className="elenco-busca">
+          <span className="so-leitor">Buscar jogador pelo nome</span>
+          <input
+            className="seletor"
+            type="search"
+            placeholder="Buscar pelo nome"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </label>
+      </div>
+
       <section className="painel painel-lista">
         <Grade
           colunas={colunas}
-          itens={tela.jogadores}
+          itens={visiveis}
           idDe={(j) => j.id}
           classeDe={(j) => (j.estado === 'critico' ? 'linha-critica' : '')}
           marcados={marcados}
           aoMarcar={(id) => setMarcados((s) => alternarMarca(s, id))}
           aoMarcarTodos={(ids) => setMarcados(new Set(ids))}
           aoAbrir={(j) => aoAbrirFicha(j.id)}
+          destaqueId={focoId}
+          aoSelecionar={(j) => setFoco(j.id)}
           nomeDe={(j) => j.nome}
           memoria="elenco"
-          vazio="Elenco vazio. Contrate no Mercado."
+          vazio={tela.jogadores.length === 0 ? 'Elenco vazio. Contrate no Mercado.' : 'Ninguem com esse filtro.'}
         />
         <LegendaCores critico="machucado ou suspenso" />
 
@@ -163,6 +246,8 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             Contrato acabando ({acabando.length})
           </button>
 
+          {/* com o painel ao lado, a ficha completa fica nele */}
+          {!larga && (
           <button
             type="button"
             className="bt-fantasma"
@@ -172,6 +257,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           >
             Ver ficha
           </button>
+          )}
           <button
             type="button"
             className="bt-fantasma"
@@ -236,6 +322,28 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           </div>
         )}
       </section>
+      </div>
+
+      {larga && (
+        <PainelJogador
+          id={focoId}
+          versao={tela}
+          vazio="Escolha um jogador na lista."
+          aoAbrirFicha={aoAbrirFicha}
+          dados={
+            jogadorFoco
+              ? [
+                  ['Contrato', plural(jogadorFoco.contrato, 'ano') + (jogadorFoco.ultimo_ano ? ' !' : '')],
+                  ['Salario', jogadorFoco.salario],
+                  ['Valor', jogadorFoco.valor],
+                  ...(jogadorFoco.jogo ? ([['Jogo', jogadorFoco.jogo]] as [string, string][]) : []),
+                  ...(jogadorFoco.mercado ? ([['Mercado', jogadorFoco.mercado]] as [string, string][]) : []),
+                ]
+              : []
+          }
+        />
+      )}
+      </div>
 
       {/* quem eu cedi sai do elenco e sem esta tabela simplesmente sumiria */}
       {tela.cedidos.length > 0 && (

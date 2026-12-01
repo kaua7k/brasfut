@@ -24,8 +24,8 @@ ESTILO = re.compile(r"style=\{\{(.*?)\}\}", re.S)
 
 # os refinos por grupo de telas seguem as mesmas regras de base.css
 EXTRAS = sorted(glob.glob(os.path.join(RAIZ, "web", "src", "estilo", "telas-*.css")))
-# pecas.css (carta, avatar, competicoes) e vitrine.css (so dev) seguem a mesma regra
-EXTRAS += [os.path.join(RAIZ, "web", "src", "estilo", n) for n in ("pecas.css", "vitrine.css")]
+# pecas.css (carta, avatar, competicoes), vitrine.css (so dev) e o CSS do Elenco e do Mercado seguem a mesma regra
+EXTRAS += [os.path.join(RAIZ, "web", "src", "estilo", n) for n in ("pecas.css", "vitrine.css", "painel-jogador.css", "elenco.css", "mercado.css")]
 
 
 def _css():

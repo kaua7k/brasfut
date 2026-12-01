@@ -13,7 +13,10 @@ import { useEffect, useState } from 'react'
 import { seloOvr, seloPos } from '../componentes/Celulas'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { CampoDinheiro } from '../componentes/CampoDinheiro'
+import { Avatar } from '../componentes/Avatar'
 import { Escudo } from '../componentes/Escudo'
+import { PainelJogador } from '../componentes/PainelJogador'
+import { useTelaLarga } from '../estreita'
 import { alternarMarca, chaveDeOrdem, Grade, type Coluna } from '../componentes/Grade'
 import { dinheiro, plural } from '../formato'
 import { LegendaCores } from '../componentes/LegendaCores'
@@ -30,6 +33,7 @@ import type {
   TelaMercado,
   TipoMesa,
 } from '../tipos'
+import '../estilo/mercado.css'
 
 export type AcaoMercado =
   | { tipo: 'buscar'; aba: AbaMercado; filtros?: Partial<FiltrosMercado> }
@@ -61,8 +65,11 @@ const BASE: Coluna<LinhaMercado>[] = [
     classe: 'corta',
     render: (j) => (
       <>
+        <Avatar nome={j.nome} clube={j.livre ? undefined : j.clube} tamanho={24} />
         <span className={`tag-${j.tag}`}>{j.nome}</span>
         {j.acertado && <span className="selo-nova-vaga">acertado</span>}
+        {j.marca === 'a_venda' && <span className="selo-oportunidade" title="O clube quer vender">a venda</span>}
+        {j.livre && <span className="selo-oportunidade" title="Sem clube: sem passe a pagar">livre</span>}
         {j.precontrato && (
           <span className="selo-observado" title="Ultimo ano de contrato: da para assinar pre-contrato, sem passe">
             pre-contrato
@@ -343,6 +350,11 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
   const [potMin, setPotMin] = useState(tela.filtros.pot_min ? String(tela.filtros.pot_min) : '')
   const [regiao, setRegiao] = useState(tela.filtros.regiao ?? '')
   const [soVenda, setSoVenda] = useState(tela.filtros.so_venda ?? false)
+  // o que o servidor devolveu, refinado aqui no cliente: oportunidade e nome/clube
+  const [oport, setOport] = useState<'todas' | 'venda' | 'livres' | 'pre'>('todas')
+  const [busca, setBusca] = useState('')
+  const larga = useTelaLarga()
+  const [maisFiltros, setMaisFiltros] = useState(false)
 
   // a tela voltou do servidor (outra aba, negocio fechado): marcacoes antigas
   // podem apontar para quem ja saiu
@@ -364,6 +376,13 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     regiao: regiao || null,
     so_venda: soVenda,
   })
+  // os filtros em numero ficam recolhidos (a lista ganha a altura); abrem sozinhos
+  // quando algum esta valendo, para nao esconder o que limita a lista
+  const ativos = [ovr, idade, idadeMin, potMin, regiao].filter(Boolean).length + (teto ? 1 : 0) + (soVenda ? 1 : 0)
+  const escolherPos = (p: string) => {
+    setPos(p)
+    aoAgir({ tipo: 'buscar', aba, filtros: { ...filtros(), pos: p || null } })
+  }
   const limpar = () => {
     setPos('')
     setOvr('')
@@ -378,6 +397,30 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
 
   const aba = tela.aba
   const alvo = tela.jogadores.find((j) => j.id === marcado) ?? null
+  const quando = {
+    venda: (j: LinhaMercado) => j.marca === 'a_venda',
+    livres: (j: LinhaMercado) => j.livre,
+    pre: (j: LinhaMercado) => Boolean(j.precontrato),
+  }
+  const contaOport = {
+    todas: tela.jogadores.length,
+    venda: tela.jogadores.filter(quando.venda).length,
+    livres: tela.jogadores.filter(quando.livres).length,
+    pre: tela.jogadores.filter(quando.pre).length,
+  }
+  const textoBusca = busca.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const visiveis = tela.jogadores.filter(
+    (j) =>
+      (oport === 'todas' || quando[oport](j)) &&
+      (!textoBusca ||
+        `${j.nome} ${j.clube}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(textoBusca)),
+  )
+  // o painel mostra o primeiro da lista enquanto ninguem foi marcado
+  const emFoco = alvo ?? visiveis[0] ?? null
+  // com o painel ao lado a lista perde largura: idade e a marca de emprestimo ficam na carta
+  const colunasDaAba = (aba === 'emprestimo' ? COLUNAS_EMPRESTIMO : aba === 'observados' ? COLUNAS_OBSERVADOS : COLUNAS_COMPRA).filter(
+    (c) => !(larga && (c.chave === 'idade' || c.chave === 'emp')),
+  )
   const ofertasIdx = tela.ofertas.map((o, i) => ({ ...o, indice: i }))
   const itensOfertas = ofertasIdx
     .filter((o) => ofertas.has(o.indice))
@@ -424,6 +467,65 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               </span>
             </section>
           ) : (
+          <>
+          <div className="mercado-barra">
+            {(
+              <div className="chips-filtro" role="group" aria-label="Posicao">
+                <span className="rot-filtro">Posicao</span>
+                {['', ...tela.posicoes].map((p) => (
+                  <button
+                    key={p || 'todas'}
+                    type="button"
+                    className={`chip-filtro${pos === p ? ' ativo' : ''}`}
+                    aria-pressed={pos === p}
+                    title={porque([[ocupado, AGUARDE]])}
+                    disabled={ocupado}
+                    onClick={() => escolherPos(p)}
+                  >
+                    {p || 'Todas'}
+                  </button>
+                ))}
+              </div>
+            )}
+            {aba !== 'emprestimo' && (contaOport.venda > 0 || contaOport.livres > 0 || contaOport.pre > 0 || oport !== 'todas') && (
+              <div className="chips-filtro" role="group" aria-label="Oportunidades">
+                <span className="rot-filtro">Oportunidades</span>
+                {([['todas', 'Todos'], ['venda', 'A venda'], ['livres', 'Livres'], ['pre', 'Pre-contrato']] as const)
+                  .filter(([id]) => id === 'todas' || contaOport[id] > 0 || oport === id)
+                  .map(([id, nome]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`chip-filtro oport${oport === id ? ' ativo' : ''}`}
+                      aria-pressed={oport === id}
+                      onClick={() => setOport(id)}
+                    >
+                      {nome}
+                      <span className="chip-conta">{contaOport[id]}</span>
+                    </button>
+                  ))}
+              </div>
+            )}
+            <button
+              type="button"
+              className="bt-fantasma bt-mini mercado-mais"
+              aria-expanded={maisFiltros || ativos > 0}
+              onClick={() => setMaisFiltros((v) => !v)}
+            >
+              Filtros{ativos > 0 ? ` (${ativos})` : ''}
+            </button>
+            <label className="mercado-busca">
+              <span className="so-leitor">Filtrar a lista por nome ou clube</span>
+              <input
+                className="seletor"
+                type="search"
+                placeholder="Nome ou clube"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </label>
+          </div>
+          {(maisFiltros || ativos > 0) && (
           <form
             className="painel barra-acoes filtros filtros-c"
             onSubmit={(e) => {
@@ -431,15 +533,6 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               aoAgir({ tipo: 'buscar', aba, filtros: filtros() })
             }}
           >
-            <label className="campo-rotulo">
-              Posicao
-              <select className="seletor" value={pos} onChange={(e) => setPos(e.target.value)}>
-                <option value="">Todas</option>
-                {tela.posicoes.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </label>
             <label className="campo-rotulo">
               Ovr min
               <input
@@ -506,21 +599,29 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             </div>
           </form>
           )}
+          </>
+          )}
 
+          <div className={`mercado-corpo${larga ? ' com-lateral' : ''}`}>
           <section className="painel painel-lista">
             <Grade
-              colunas={aba === 'emprestimo' ? COLUNAS_EMPRESTIMO : aba === 'observados' ? COLUNAS_OBSERVADOS : COLUNAS_COMPRA}
-              itens={tela.jogadores}
+              colunas={colunasDaAba}
+              itens={visiveis}
               idDe={(j) => j.id}
+              classeDe={(j) => (j.marca === 'a_venda' || j.livre || j.precontrato ? 'oportunidade' : '')}
               nomeDe={(j) => j.nome}
               marcados={new Set(marcado === null ? [] : [marcado])}
               aoMarcar={(id) => setMarcado(marcado === id ? null : id)}
+              destaqueId={marcado}
+              aoSelecionar={(j) => setMarcado(j.id)}
               memoria={`mercado-${aba}`}
               aoAbrir={(j) => aoAbrirFicha(j.id)}
               vazio={
                 aba === 'observados'
                   ? 'Ninguem na lista. Marque um jogador nas outras abas e use Observar.'
-                  : 'Ninguem com esse perfil agora. Afrouxe os filtros.'
+                  : tela.jogadores.length > 0
+                    ? 'Nada na lista com esse filtro.'
+                    : 'Ninguem com esse perfil agora. Afrouxe os filtros.'
               }
             />
             <LegendaCores />
@@ -589,6 +690,28 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               </button>
             </div>
           </section>
+          {larga && (
+            <PainelJogador
+              id={emFoco?.id ?? null}
+              versao={tela}
+              vazio="Nada na lista para mostrar."
+              aoAbrirFicha={aoAbrirFicha}
+              dados={
+                emFoco
+                  ? [
+                      aba === 'emprestimo'
+                        ? ['Dono quer', `${emFoco.pct}%`]
+                        : ['Pedido', emFoco.livre ? 'agente livre' : (emFoco.pedido ?? '-')],
+                      ['Valor', emFoco.valor],
+                      ['Salario', emFoco.salario],
+                      ['Clube', emFoco.livre ? 'sem clube' : emFoco.clube],
+                      ...(emFoco.emprestimo ? ([['Emprestimo', 'tambem sai']] as [string, string][]) : []),
+                    ]
+                  : []
+              }
+            />
+          )}
+          </div>
         </>
       ) : (
         <>

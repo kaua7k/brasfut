@@ -1,0 +1,30 @@
+/* Mercado (fase 3): a barra de posicao, oportunidades e busca, a lista com
+ * marca de oportunidade e o painel do jogador ao lado em tela larga. So
+ * var(--...); sem animacao. Carregado com a tela. */
+
+.mercado-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-meio) var(--pad); }
+.mercado-barra .chips-filtro { align-items: center; }
+.mercado-mais { margin-left: auto; }
+.mercado-busca .seletor { min-height: var(--bt-mini-h); width: 220px; padding: 0 var(--pad-meio); }
+
+.mercado-corpo { display: flex; flex-direction: column; gap: var(--pad-meio); }
+.mercado-corpo.com-lateral { display: grid; grid-template-columns: minmax(0, 1fr) var(--lateral-w); align-items: start; gap: var(--pad); }
+.mercado-corpo.com-lateral > .painel-jogador { position: sticky; top: 0; }
+.mercado-corpo > .painel-lista { min-width: 0; }
+
+/* quem e oportunidade ganha uma marca verde na borda e um selo no nome */
+.grade-linha.oportunidade { box-shadow: inset 3px 0 0 var(--ok); }
+.grade-linha.oportunidade.destaque { box-shadow: inset 3px 0 0 var(--acao-linha); }
+.selo-oportunidade {
+  margin-left: var(--pad-mini);
+  padding: 1px var(--pad-mini);
+  border: 1px solid var(--ok-fundo);
+  border-radius: var(--raio-p);
+  background: var(--ok-brilho);
+  color: var(--ok);
+  font-family: var(--titulo);
+  font-size: var(--selo-fs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

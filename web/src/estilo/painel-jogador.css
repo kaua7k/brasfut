@@ -1,0 +1,66 @@
+/* O painel de detalhe do jogador (Elenco e Mercado em tela larga): a carta FUT
+ * grande e os dados da linha. So var(--...); sem animacao. */
+
+.painel-jogador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pad-meio);
+  min-width: 0;
+  padding: var(--pad);
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  clip-path: polygon(0 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%);
+}
+.pj-vazio { margin: var(--pad) 0; color: var(--fraco); font-size: var(--fs-m); text-align: center; }
+.pj-papel { margin: 0; color: var(--txt-3); font-size: var(--fs-p); text-align: center; }
+.pj-dados { width: 100%; margin: 0; }
+.pj-dados > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pad-meio);
+  padding: var(--pad-mini) 0;
+  border-bottom: 1px solid var(--divisor);
+  font-size: var(--fs-m);
+}
+.pj-dados > div:last-child { border-bottom: 0; }
+.pj-dados dt { color: var(--fraco); }
+.pj-dados dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pj-ficha { width: 100%; justify-content: center; }
+
+/* pecas das listas de jogador (Elenco e Mercado): chips de filtro e a linha em foco */
+.chips-filtro { display: flex; flex-wrap: wrap; gap: var(--pad-mini); }
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pad-mini);
+  height: var(--bt-mini-h);
+  padding: 0 var(--pad-meio);
+  background: var(--chip);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-m);
+  color: var(--txt-2);
+  font-family: var(--titulo);
+  font-size: var(--bt-mini-fs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.chip-filtro:hover { border-color: var(--acao-linha); color: var(--branco); }
+.chip-filtro.ativo { background: var(--acao); border-color: var(--acao); color: var(--acao-txt); }
+.chip-conta { font-variant-numeric: tabular-nums; opacity: 0.8; }
+
+/* a linha em foco: a mesma marca azul da casca, sem mexer no que ja era marcado */
+.grade-linha.destaque { background: var(--acao-marcada); box-shadow: inset 3px 0 0 var(--acao-linha); }
+.grade-linha[tabindex]:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: -2px; }
+
+/* o rosto ao lado do nome, na mesma linha; o nome e os selos encolhem com reticencias */
+.grade-linha > .corta:has(> .avatar-svg) { display: flex; align-items: center; gap: var(--pad-mini); }
+.grade-linha > .corta:has(> .avatar-svg) > .avatar-svg { flex: none; }
+.grade-linha > .corta:has(> .avatar-svg) > :not(.avatar-svg) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rot-filtro { font-family: var(--titulo); font-size: var(--rot-fs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fraco); }
+
+/* linhas compactas: o rosto de 24 px manda na altura, o resto do respiro e pouco */
+.elenco-lista .grade-linha:not(.cab),
+.mercado-corpo .grade-linha:not(.cab) { padding-top: var(--pad-mini); padding-bottom: var(--pad-mini); }
