@@ -1,10 +1,10 @@
 // Quem joga e como joga.
 //
-// O objeto principal e o campo com o XI; a lista ao lado repete os mesmos 11
-// (em roxo) e o banco logo abaixo. O resto - formacao, tatica, plano de jogo -
-// fica numa barra so, e o que e ajuste fino (mentalidade e os cinco eixos do
-// plano) abre sob demanda: antes eram quatro faixas de controles empilhadas
-// antes do campo aparecer.
+// O objeto principal e o campo grande com o XI na formacao do motor, uma ficha
+// por titular (componentes/CampoTime.tsx); ao lado ficam os reservas em linhas
+// compactas. O resto - formacao, tatica, plano de jogo - fica numa barra so, e o
+// que e ajuste fino (mentalidade e os cinco eixos do plano) abre sob demanda.
+// O estilo mora em estilo/telas-escalacao.css, que so baixa com esta tela.
 //
 // A troca e em dois cliques explicitos e so entao o botao. Titular + reserva:
 // um sai, o outro entra. Dois titulares: trocam de lugar. Clicar e ja trocar
@@ -21,13 +21,14 @@
 
 import { porque, AGUARDE } from '../motivo'
 import { useRef, useState } from 'react'
-import { barraFisico, seloCapitao, seloOvr, seloPos } from '../componentes/Celulas'
+import { Avatar } from '../componentes/Avatar'
+import { seloCapitao, seloOvr, seloPos } from '../componentes/Celulas'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
-import { Campo } from '../componentes/Campo'
+import { CampoTime, FisicoMini, LIMITE_CANSADO } from '../componentes/CampoTime'
 import { EditorFormacao } from '../componentes/EditorFormacao'
-import { Grade, type Coluna } from '../componentes/Grade'
 import { iconeDeEstado, IconeSeta } from '../icones'
 import type { Contagem, JogadorBanco, JogadorEmCampo, TelaEscalacao } from '../tipos'
+import '../estilo/telas-escalacao.css'
 
 export type AcaoEscalacao =
   | { tipo: 'auto'; ligada: boolean }
@@ -68,78 +69,6 @@ function gravarTaticaAberta(aberta: boolean) {
     // sem armazenamento: o painel so volta fechado na proxima visita
   }
 }
-
-function colunasXi(novaVaga: Set<number>): Coluna<JogadorEmCampo>[] {
-  return [
-    {
-      chave: 'vaga',
-      rotulo: 'Vaga',
-      largura: '72px',
-      classe: 'centro',
-      // improvisado mostra de onde veio e para onde foi: VOL > ZAG
-      render: (j) => (
-        <span className={j.improvisado ? `tag-${j.estado === 'critico' ? 'critico' : 'atencao'}` : undefined}>
-          {j.improvisado ? `${j.pos} > ${j.vaga}` : j.vaga}
-        </span>
-      ),
-    },
-    {
-      chave: 'nome',
-      rotulo: 'Jogador',
-      largura: 'minmax(110px, 1fr)',
-      classe: 'corta',
-      render: (j) => (
-        <>
-          <span className="nome-titular">{j.nome}</span>
-          {j.capitao && seloCapitao()}
-          {novaVaga.has(j.id) && <span className="selo-nova-vaga">nova vaga</span>}
-        </>
-      ),
-    },
-    { chave: 'ovr', rotulo: 'Ovr', largura: '40px', classe: 'num', render: (j) => seloOvr(j.ovr) },
-    {
-      chave: 'fis',
-      rotulo: 'Fis',
-      largura: '64px',
-      classe: 'num',
-      render: (j) => barraFisico(j.cond),
-    },
-    {
-      chave: 'obs',
-      secundaria: true,
-      rotulo: 'Situacao',
-      largura: '92px',
-      classe: 'corta',
-      render: (j) => <span className={`tag-${j.estado}`}>{j.obs}</span>,
-      ordem: (j) => j.obs || null,
-    },
-  ]
-}
-
-const COLUNAS_BANCO: Coluna<JogadorBanco>[] = [
-  { chave: 'pos', rotulo: 'Pos', largura: '72px', classe: 'centro', render: (j) => seloPos(j.pos) },
-  {
-    chave: 'nome',
-    rotulo: 'Jogador',
-    largura: 'minmax(110px, 1fr)',
-    classe: 'corta',
-    render: (j) => (
-      <>
-        {j.nome}
-        {j.capitao && seloCapitao()}
-      </>
-    ),
-  },
-  { chave: 'ovr', rotulo: 'Ovr', largura: '40px', classe: 'num', render: (j) => seloOvr(j.ovr) },
-  {
-    chave: 'fis',
-    rotulo: 'Fis',
-    largura: '64px',
-    classe: 'num',
-    render: (j) => barraFisico(j.cond),
-  },
-  { chave: 'sit', secundaria: true, rotulo: 'Situacao', largura: '92px', classe: 'corta', render: (j) => j.situacao },
-]
 
 /** Opcao do select: a contagem entre parenteses e o aviso de sem laterais. */
 function rotuloOpcao(rotulo: string, c: Contagem, semLaterais: boolean) {
@@ -231,6 +160,9 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       acao: null,
     }
   }
+
+  // titulares que pedem um olho: improviso, desgaste, pendurado ou cansado (< 70)
+  const atencao = tela.titulares.filter((j) => j.obs || j.cond < LIMITE_CANSADO)
 
   const trocar = () => {
     if (!troca.acao) return
@@ -505,59 +437,64 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       )}
 
       {/* ------------------------------------------------------- quem joga */}
-      <div className="escalacao-corpo" hidden={editando}>
-        <section className="painel escalacao-campo" aria-label="Campo">
-          <div className="campo-cab">
+      <div className="esc-corpo" hidden={editando}>
+        <section className="painel esc-principal" aria-label="Campo">
+          <div className="esc-cab">
             <h3 className="painel-titulo">Em campo</h3>
+            <span className="esc-esquema">{tela.formacao_rotulo}</span>
             <span className="espaco" />
-            {tela.metricas.map((m) => (
-              <span className="campo-forca" key={m.nome}>
-                {m.nome} <strong className={m.estado ?? undefined}>{m.valor}</strong>
-              </span>
-            ))}
+            <div className="esc-forca" role="group" aria-label="Forca do time">
+              {tela.metricas.map((m) => (
+                <span className="esc-forca-item" key={m.nome}>
+                  {m.nome} <strong className={m.estado ?? undefined}>{m.valor}</strong>
+                </span>
+              ))}
+            </div>
           </div>
-          <Campo
+          <CampoTime
             jogadores={tela.titulares}
             vagasAbertas={tela.vagas_abertas}
+            clube={tela.cabecalho.clube}
             marcados={conjunto}
             novaVaga={novaVaga}
-            aoClicar={(j) => alternar(j.id)}
+            aoMarcar={alternar}
+            aoAbrir={aoAbrirFicha}
           />
-          <div className="legenda-campo">
+          {atencao.length > 0 && (
+            <ul className="esc-atencao" aria-label="Titulares que pedem atencao">
+              {atencao.map((j) => (
+                <li key={j.id} className={j.estado}>
+                  <strong>{j.nome}</strong>
+                  <span>{j.improvisado ? `${j.pos} jogando de ${j.vaga}` : j.vaga}</span>
+                  <span>{[j.obs, j.cond < LIMITE_CANSADO ? `fisico ${j.cond}` : ''].filter(Boolean).join(' · ')}</span>
+                  {novaVaga.has(j.id) && <span className="selo-nova-vaga">nova vaga</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="esc-legenda">
             <span>
-              <i className="disco-mini">77</i> overall
+              <i className="esc-amostra cansado" /> fisico abaixo de {LIMITE_CANSADO}
             </span>
-            <span className="txt-atencao">
-              <i className="ponto" /> custa rendimento
+            <span>
+              <i className="esc-amostra critico" /> improviso grave ou desgaste
             </span>
-            <span className="txt-critico">
-              <i className="ponto" /> cobra caro
-            </span>
-            <span className="txt-acao">
-              <i className="ponto cheio" /> marcado
+            <span>
+              <i className="esc-amostra marcado" /> marcado para a troca
             </span>
           </div>
         </section>
 
-        <section className="painel escalacao-listas">
-          <h3 className="lista-cab">
-            <span className="painel-titulo titular">Titulares</span>
-            <span className="lista-conta">{tela.titulares.length}</span>
-          </h3>
-          <Grade
-            colunas={colunasXi(novaVaga)}
-            itens={tela.titulares}
-            idDe={(j) => j.id}
-            nomeDe={(j) => `${j.nome}, titular`}
-            classeDe={() => 'titular'}
+        <aside className="painel esc-lado" aria-label="Reservas">
+          <Reservas
+            banco={tela.banco}
+            clube={tela.cabecalho.clube}
             marcados={conjunto}
             aoMarcar={alternar}
-            marcarAoClicar
-            aoAbrir={(j) => aoAbrirFicha(j.id)}
-            vazio="Ninguem escalado. Use Montar melhor time."
+            aoAbrir={aoAbrirFicha}
           />
           {tela.capitao.opcoes.length > 0 && (
-            <div className="linha-flex larga mt-2">
+            <div className="esc-capitao">
               <label className="campo-rotulo">
                 Capitao
                 <select
@@ -576,32 +513,20 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
               <span className="tag-fraco">a bracadeira segura um ponto de moral na derrota</span>
             </div>
           )}
-
-          <h3 className="lista-cab">
-            <span className="painel-titulo">Reservas</span>
-            <span className="lista-conta">{tela.banco.length}</span>
-          </h3>
-          <Grade
-            colunas={COLUNAS_BANCO}
-            itens={tela.banco}
-            idDe={(j) => j.id}
-            nomeDe={(j) => `${j.nome}, reserva`}
-            classeDe={(j) => (j.disponivel ? '' : 'linha-critica')}
-            marcados={conjunto}
-            aoMarcar={alternar}
-            marcarAoClicar
-            aoAbrir={(j) => aoAbrirFicha(j.id)}
-            vazio="Sem reservas no elenco."
-          />
-        </section>
+        </aside>
       </div>
 
       {/* a barra da troca fica presa embaixo: a lista do banco e longa e o
           botao nao pode sumir da vista depois de marcar alguem la no fim */}
-      <div className="painel barra-acoes barra-fixa" hidden={editando}>
+      <div className={`painel barra-acoes barra-fixa${validos.length > 0 ? ' com-marca' : ''}`} hidden={editando}>
         <span className="resumo" aria-live="polite">
           {troca.resumo}
         </span>
+        {validos.length === 1 && (
+          <button type="button" className="bt-fantasma" onClick={() => aoAbrirFicha(validos[0])}>
+            Ver ficha
+          </button>
+        )}
         <button
           type="button"
           className="bt-fantasma"
@@ -611,11 +536,103 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
         >
           Limpar
         </button>
-        <button type="button" className="bt-acao bt-media" title={porque([[!troca.acao, 'Marque dois jogadores para trocar'], [ocupado, AGUARDE]])}
-        disabled={!troca.acao || ocupado} onClick={trocar}>
+        <button
+          type="button"
+          className="bt-acao bt-media"
+          title={porque([[!troca.acao, 'Marque dois jogadores para trocar'], [ocupado, AGUARDE]])}
+          disabled={!troca.acao || ocupado}
+          onClick={trocar}
+        >
           Trocar
         </button>
       </div>
     </div>
+  )
+}
+
+type Ordem = 'motor' | 'pos' | 'ovr' | 'fis'
+const ORDENS: { id: Ordem; rotulo: string }[] = [
+  { id: 'motor', rotulo: 'Padrao' },
+  { id: 'pos', rotulo: 'Posicao' },
+  { id: 'ovr', rotulo: 'Overall' },
+  { id: 'fis', rotulo: 'Fisico' },
+]
+const FILA_POS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA']
+
+function ordenar(banco: JogadorBanco[], ordem: Ordem) {
+  const lista = [...banco]
+  const fila = (j: JogadorBanco) => FILA_POS.indexOf(j.pos.split('/')[0].trim().toUpperCase())
+  if (ordem === 'pos') lista.sort((a, b) => fila(a) - fila(b) || b.ovr - a.ovr)
+  if (ordem === 'ovr') lista.sort((a, b) => b.ovr - a.ovr)
+  if (ordem === 'fis') lista.sort((a, b) => a.cond - b.cond)
+  return lista
+}
+
+interface PropsReservas {
+  banco: JogadorBanco[]
+  clube: string
+  marcados: Set<number>
+  aoMarcar: (id: number) => void
+  aoAbrir: (id: number) => void
+}
+
+/** Banco e reservas em linhas compactas: clicar marca para a troca, "Ficha" abre. */
+function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) {
+  const [ordem, setOrdem] = useState<Ordem>('motor')
+  const lista = ordenar(banco, ordem)
+  return (
+    <>
+      <div className="esc-res-cab">
+        <h3 className="painel-titulo">Reservas</h3>
+        <span className="lista-conta">{banco.length}</span>
+        <span className="espaco" />
+        <div className="esc-ordem" role="group" aria-label="Ordenar reservas">
+          {ORDENS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              className={ordem === o.id ? 'ativo' : ''}
+              aria-pressed={ordem === o.id}
+              onClick={() => setOrdem(o.id)}
+            >
+              {o.rotulo}
+            </button>
+          ))}
+        </div>
+      </div>
+      {lista.length === 0 && <p className="tag-fraco esc-vazio">Sem reservas no elenco.</p>}
+      <ul className="esc-res">
+        {lista.map((j) => {
+          const marcado = marcados.has(j.id)
+          const classe = ['esc-res-linha', marcado ? 'escolhido' : '', j.disponivel ? '' : 'indisponivel', j.cond < LIMITE_CANSADO ? 'cansado' : '']
+          return (
+            <li key={j.id} className={classe.filter(Boolean).join(' ')}>
+              <button
+                type="button"
+                className="esc-res-marca"
+                aria-pressed={marcado}
+                aria-label={`${j.nome}, reserva, ${j.pos}, overall ${j.ovr}, fisico ${j.cond}${j.situacao ? `, ${j.situacao}` : ''}`}
+                title="Clique marca para trocar; duplo clique abre a ficha"
+                onClick={() => aoMarcar(j.id)}
+                onDoubleClick={() => aoAbrir(j.id)}
+              >
+                <Avatar nome={j.nome} clube={clube} tamanho={28} />
+                {seloPos(j.pos)}
+                <span className="esc-res-nome">
+                  {j.nome}
+                  {j.capitao && seloCapitao()}
+                  {j.situacao && <small>{j.situacao}</small>}
+                </span>
+                {seloOvr(j.ovr)}
+                <FisicoMini cond={j.cond} />
+              </button>
+              <button type="button" className="esc-res-ficha" aria-label={`Abrir a ficha de ${j.nome}`} onClick={() => aoAbrir(j.id)}>
+                Ficha
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }

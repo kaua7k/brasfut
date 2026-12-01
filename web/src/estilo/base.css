@@ -372,7 +372,7 @@ h1, h2, h3 { font-family: var(--titulo); margin: 0; }
 a { color: var(--acao-linha); text-decoration: none; }
 a:hover { color: var(--branco); }
 
-/* hidden tem que vencer o display das classes (.escalacao-corpo e grid) */
+/* hidden tem que vencer o display das classes (grades e flex) */
 [hidden] { display: none !important; }
 
 button { font: inherit; cursor: pointer; }
@@ -661,7 +661,6 @@ button:disabled { cursor: not-allowed; }
 
 .jogador.atencao .disco { border-color: var(--atencao); color: var(--atencao); }
 .jogador.critico .disco { border-color: var(--critico); color: var(--critico); }
-button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: scale(1.12); }
 .jogador.acima { flex-direction: column-reverse; }
 .jogador.vazia .disco { border-style: dashed; border-color: var(--critico); color: var(--critico); background: var(--disco-vazio); }
 
@@ -669,21 +668,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 .legenda-campo span { display: flex; align-items: center; gap: 5px; }
 .ponto { width: 8px; height: 8px; border-radius: 50%; border: 2px solid currentColor; }
 .ponto.cheio { background: currentColor; }
-.disco-mini {
-  font-style: normal;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid var(--txt);
-  background: var(--poco);
-  color: var(--txt);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--titulo);
-  font-size: var(--fs-mini);
-  font-weight: 800;
-}
 
 /* --------------------------------------------------------------- lista do XI */
 .xi-lista { display: flex; flex-direction: column; flex: none; }
@@ -1210,81 +1194,12 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
 }
 .plano-desc { font-size: var(--fs-p); color: var(--fraco); line-height: 1.4; }
 
-.escalacao-corpo {
-  display: grid;
-  grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-.escalacao-campo {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-}
-.escalacao-campo .campo-area { min-height: 420px; }
-.campo-cab { display: flex; align-items: center; gap: 14px; padding: 0 2px 10px; }
-.campo-cab h3 { margin: 0; }
-.campo-forca {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: var(--fs-mini);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fraco);
-}
-.campo-forca strong { font-family: var(--titulo); font-size: var(--fs-g); letter-spacing: 0; color: var(--txt); }
-.escalacao-listas { display: flex; flex-direction: column; min-width: 0; overflow: clip; }
-.lista-cab {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px 6px;
-  margin: 0;
-  font-family: var(--corpo);
-  font-weight: 700;
-}
-.lista-cab + .grade .grade-linha.cab { top: 0; }
-.escalacao-listas .grade + .lista-cab { border-top: 1px solid var(--borda); margin-top: 4px; padding-top: 14px; }
-.painel-titulo.titular { color: var(--titular); }
-.lista-conta {
-  font-size: var(--fs-mini);
-  font-weight: 700;
-  color: var(--txt-3);
-  background: var(--chip);
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio-p);
-  padding: 0 8px;
-  line-height: 18px;
-}
-
-/* titular: nome em roxo e um filete na borda; a secao "Titulares" e a coluna
-   Vaga dizem o mesmo por escrito */
-.grade-linha.titular { background: var(--titular-fundo); box-shadow: inset 3px 0 0 var(--titular); }
-.grade-linha.titular .nome-titular { color: var(--titular); font-weight: 700; }
-.grade-linha.titular.marcada { background: var(--acao-marcada); }
-
-.jogador.escolhido .disco {
-  border-color: var(--acao);
-  background: var(--acao);
-  color: var(--acao-txt);
-  transform: scale(1.15);
-}
-
 /* a barra da troca nao sai da vista enquanto se rola o banco */
 .barra-fixa {
   position: sticky;
   bottom: 0;
   z-index: 2;
   box-shadow: var(--sombra-barra);
-}
-
-@media (max-width: 1180px) {
-  .escalacao-corpo { grid-template-columns: 1fr; }
-  .escalacao-campo { position: static; }
 }
 
 /* ----------------------------------------------------------------- treino */
@@ -1371,14 +1286,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
   .editor-linhas { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* quem mudou de vaga pisca uma vez e ganha selo por escrito na lista */
-.jogador.nova-vaga .disco { animation: pisca-vaga 0.7s ease-in-out 3; }
-@keyframes pisca-vaga {
-  50% { box-shadow: 0 0 0 6px var(--acao-brilho); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jogador.nova-vaga .disco { animation: none; box-shadow: 0 0 0 3px var(--acao-brilho); }
-}
 /* na lista do olheiro (Mercado) */
 .selo-observado {
   margin-left: 8px;

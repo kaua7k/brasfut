@@ -1,0 +1,315 @@
+/* Escalacao (redesign FIFA 17, fase 3): o campo grande com as fichas dos
+ * titulares e os reservas em linhas compactas. Importado so por telas/Escalacao.tsx
+ * (a tela e lazy): este arquivo nao entra no pacote de entrada.
+ *
+ * So var(--...) (testes/test_tokens.py). Animacao so em transform e opacity,
+ * e desligada com prefers-reduced-motion. Sem blur, sem backdrop-filter. */
+
+/* ------------------------------------------------------------------ corpo */
+.esc-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: var(--pad-meio);
+  align-items: start;
+}
+.esc-principal { padding: var(--pad-meio); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.esc-lado { padding: 0; display: flex; flex-direction: column; min-width: 0; overflow: clip; }
+
+/* cabecalho do campo: o esquema e a forca do time, grandes */
+.esc-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 0 2px 10px; border-bottom: 1px solid var(--divisor); }
+.esc-cab h3 { margin: 0; }
+.esc-esquema { font-family: var(--titulo); font-size: var(--num-fs); font-weight: 700; line-height: 1; color: var(--txt); }
+.esc-forca { display: flex; flex-wrap: wrap; gap: 8px; }
+.esc-forca-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 12px;
+  background: var(--painel-alto);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--acao-linha);
+  border-radius: var(--raio-p);
+  font-family: var(--titulo);
+  font-size: var(--rot-fs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fraco);
+}
+.esc-forca-item strong { font-size: var(--num-fs); letter-spacing: 0; line-height: 1; color: var(--txt); font-variant-numeric: tabular-nums; }
+.esc-forca-item strong.ok { color: var(--ok); }
+.esc-forca-item strong.atencao { color: var(--atencao); }
+.esc-forca-item strong.critico { color: var(--critico); }
+
+/* ---------------------------------------------------------------- gramado */
+/* O campo tem a proporcao de um campo de verdade (105 x 68) e nao passa da
+ * altura da janela: a largura sai da altura que sobra. */
+.esc-campo {
+  --esc-av: clamp(30px, 4.4cqw, 58px);
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 105 / 68;
+  width: min(100%, calc((100dvh - 290px) * 1.544));
+  min-width: min(100%, 520px);
+  margin-inline: auto;
+  border-radius: var(--raio-m);
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--gramado), var(--gramado-escuro));
+  box-shadow: inset 0 0 0 1px var(--borda-forte);
+}
+.esc-gramado { position: absolute; inset: 0; width: 100%; height: 100%; }
+.esc-faixa { fill: color-mix(in srgb, var(--preto) 12%, transparent); }
+.esc-linhas { fill: none; stroke: var(--cal); stroke-width: 0.35; }
+.esc-ponto { fill: var(--cal); }
+
+/* ------------------------------------------------------------------ ficha */
+.esc-ficha {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--txt);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  --anel: var(--borda-media);
+}
+.esc-ficha.vazia { cursor: default; }
+.esc-ficha.atencao, .esc-ficha.cansado { --anel: var(--atencao); }
+.esc-ficha.critico { --anel: var(--critico); }
+.esc-ficha:focus-visible { outline: none; }
+.esc-ficha:focus-visible .esc-retrato { outline: 2px solid var(--acao-linha); outline-offset: 3px; }
+
+.esc-retrato {
+  position: relative;
+  display: block;
+  width: var(--esc-av);
+  height: var(--esc-av);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--anel), var(--sombra-disco);
+  transition: transform 0.12s ease;
+}
+.esc-retrato .avatar-svg { width: 100%; height: 100%; }
+.esc-ficha:hover .esc-retrato, .esc-ficha:focus-visible .esc-retrato { transform: scale(1.08); }
+.esc-ficha.escolhido { --anel: var(--acao-linha); }
+.esc-ficha.escolhido .esc-retrato { transform: scale(1.14); box-shadow: 0 0 0 3px var(--acao-linha), 0 0 0 6px var(--acao-brilho); }
+
+/* overall: o selo da lista, colado no canto do retrato */
+.esc-ovr { position: absolute; left: -35%; top: -12%; line-height: 0; }
+.esc-ovr .selo-ovr { min-width: 0; padding: 0 4px; font-size: var(--fs-base); line-height: 1.25; box-shadow: var(--sombra-disco); }
+.esc-cap {
+  position: absolute;
+  right: -22%;
+  top: -12%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--conquista);
+  color: var(--conquista-txt);
+  font-size: var(--fs-mini);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: var(--sombra-disco);
+}
+
+/* placa: sobrenome, vaga, fisico e a barrinha */
+.esc-placa {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  min-width: 4.8em;
+  max-width: 10em;
+  padding: 2px 6px 3px;
+  background: var(--disco-fundo);
+  border-radius: var(--raio-p);
+  box-shadow: var(--sombra-disco);
+}
+.esc-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-p); font-weight: 700; line-height: 1.2; text-align: center; }
+.esc-meta { display: flex; justify-content: space-between; gap: 6px; font-family: var(--titulo); font-size: var(--selo-fs); font-weight: 700; line-height: 1.1; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+.esc-vaga.improvisado { color: var(--atencao); }
+.esc-ficha.critico .esc-vaga.improvisado { color: var(--critico); }
+.esc-fis { color: var(--txt-2); }
+.esc-ficha.cansado .esc-fis { color: var(--atencao); }
+.esc-ficha.critico .esc-fis { color: var(--critico); }
+.esc-barra { display: block; height: 3px; border-radius: 2px; background: var(--neutro); overflow: hidden; }
+.esc-barra i { display: block; height: 100%; background: var(--ok); }
+.esc-ficha.cansado .esc-barra i { background: var(--atencao); }
+.esc-ficha.critico .esc-barra i { background: var(--critico); }
+
+.esc-oco {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px dashed var(--critico);
+  border-radius: 50%;
+  background: var(--disco-vazio);
+  font-family: var(--titulo);
+  font-weight: 700;
+  font-size: var(--fs-g);
+  color: var(--critico);
+}
+
+/* o titular que mudou de vaga na ultima troca de formacao pisca uma vez */
+.esc-ficha.nova-vaga .esc-retrato::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--acao-linha);
+  opacity: 0;
+  animation: esc-pisca 0.7s ease-in-out 3;
+}
+@keyframes esc-pisca {
+  0%, 100% { opacity: 0; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* --------------------------------------------------- atencao e legenda */
+.esc-atencao { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.esc-atencao li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 10px;
+  background: var(--atencao-fundo);
+  border: 1px solid var(--atencao-borda);
+  border-radius: var(--raio-p);
+  font-size: var(--fs-p);
+  color: var(--txt-2);
+}
+.esc-atencao li strong { color: var(--atencao); }
+.esc-atencao li.critico { background: var(--critico-fundo); border-color: var(--critico-borda); }
+.esc-atencao li.critico strong { color: var(--critico-claro); }
+.esc-atencao li.ok { background: var(--chip); border-color: var(--borda-media); }
+.esc-atencao li.ok strong { color: var(--txt); }
+.esc-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-mini); color: var(--fraco); }
+.esc-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.esc-amostra { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--borda-media); }
+.esc-amostra.cansado { border-color: var(--atencao); }
+.esc-amostra.critico { border-color: var(--critico); }
+.esc-amostra.marcado { border-color: var(--acao-linha); background: var(--acao-brilho); }
+
+/* ---------------------------------------------------------------- reservas */
+.esc-res-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 12px 14px 8px; }
+.esc-res-cab h3 { margin: 0; }
+.lista-conta {
+  font-size: var(--fs-mini);
+  font-weight: 700;
+  color: var(--txt-3);
+  background: var(--chip);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+  padding: 0 8px;
+  line-height: 18px;
+}
+.esc-ordem { display: flex; gap: 2px; }
+.esc-ordem button {
+  min-height: 26px;
+  padding: 0 8px;
+  background: none;
+  border: 1px solid var(--borda-media);
+  border-radius: var(--raio-p);
+  color: var(--txt-3);
+  font-family: var(--titulo);
+  font-size: var(--selo-fs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.esc-ordem button:hover { color: var(--branco); border-color: var(--acao-linha); }
+.esc-ordem button.ativo { background: var(--acao); border-color: var(--acao); color: var(--acao-txt); }
+.esc-ordem button:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: 2px; }
+.esc-vazio { padding: 0 14px 12px; margin: 0; }
+
+.esc-res { list-style: none; margin: 0; padding: 0; }
+.esc-res-linha { display: flex; align-items: stretch; border-top: 1px solid var(--divisor); }
+.esc-res-marca {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px 44px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px 5px 14px;
+  background: none;
+  border: 0;
+  color: var(--txt);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.esc-res-marca .avatar-svg { width: 28px; height: 28px; }
+.esc-res-marca .selo-pos { min-width: 0; }
+.esc-res-marca .selo-ovr { font-size: var(--fs-base); }
+.esc-res-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-m); font-weight: 600; }
+.esc-res-nome small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-mini); font-weight: 600; color: var(--critico-claro); }
+.esc-res-nome .selo-capitao { margin-left: 6px; }
+.esc-res-linha:hover { background: var(--painel-alto); box-shadow: inset 3px 0 0 var(--acao-linha); }
+.esc-res-linha.escolhido { background: var(--acao-marcada); box-shadow: inset 3px 0 0 var(--acao); }
+.esc-res-linha.indisponivel .esc-res-marca { opacity: 0.6; }
+.esc-res-marca:focus-visible, .esc-res-ficha:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: -2px; }
+.esc-res-ficha {
+  flex: none;
+  padding: 0 12px 0 6px;
+  background: none;
+  border: 0;
+  color: var(--acao-linha);
+  font-family: var(--titulo);
+  font-size: var(--selo-fs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.esc-res-ficha:hover { color: var(--branco); }
+.esc-fis-mini { display: inline-grid; grid-template-columns: 28px 3ch; align-items: center; gap: 6px; font-size: var(--fs-p); font-weight: 700; color: var(--txt-2); font-variant-numeric: tabular-nums; }
+.esc-fis-mini .esc-barra { height: 4px; }
+.esc-res-linha.cansado .esc-fis-mini { color: var(--atencao); }
+.esc-res-linha.cansado .esc-barra i { background: var(--atencao); }
+.esc-capitao { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-top: 1px solid var(--borda); }
+
+/* ----------------------------------------------------- comando (barra do topo) */
+.comando .seletor-formacao { font-family: var(--titulo); font-size: var(--bt-m-fs); font-weight: 700; letter-spacing: 0.03em; }
+
+/* --------------------------------------------------------- telas menores */
+@media (max-width: 1180px) {
+  .esc-corpo { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 1700px) {
+  .esc-nome { font-size: var(--fs-m); }
+  .esc-meta { font-size: var(--bt-mini-fs); }
+}
+
+/* celular (390): campo em pe, fichas enxutas; a barra da troca fica acima da
+ * barra do pe para nenhuma das duas cobrir o campo */
+@media (max-width: 640px) {
+  .esc-principal { padding: 10px; }
+  .esc-campo { aspect-ratio: 68 / 105; width: 100%; min-width: 0; --esc-av: clamp(28px, 9cqw, 38px); }
+  .esc-placa { min-width: 0; max-width: 17cqw; padding: 1px 3px 2px; }
+  .esc-nome { font-size: var(--fs-mini); }
+  .esc-meta { font-size: var(--fs-mini); gap: 2px; }
+  .esc-ovr { left: -30%; }
+  .esc-res-marca { grid-template-columns: 28px 40px minmax(0, 1fr) auto auto; padding-left: 10px; }
+  .esc-fis-mini { grid-template-columns: 20px 3ch; }
+  /* sem ninguem marcado a barra e so um recado e desce com a pagina; com alguem
+   * marcado ela fica presa, acima da barra do pe, e o botao Trocar nao some */
+  .barra-fixa { position: static; box-shadow: none; }
+  .barra-fixa.com-marca { position: sticky; bottom: calc(var(--barra-pe-h) + env(safe-area-inset-bottom)); box-shadow: var(--sombra-barra); }
+  .barra-fixa .resumo { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .barra-fixa > button { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esc-retrato { transition: none; }
+  .esc-ficha.nova-vaga .esc-retrato::after { animation: none; opacity: 1; }
+}

@@ -74,10 +74,7 @@ body {
     line-height: 1;
     box-shadow: var(--sombra-disco);
   }
-  .jogador.escolhido .anel { background: conic-gradient(var(--acao-linha) 100%, transparent 0); box-shadow: 0 0 0 3px var(--acao-brilho); }
   .jogador .nome { box-shadow: var(--sombra-disco); }
-  .jogador:focus-visible { outline: none; }
-  .jogador:focus-visible .anel { outline: 2px solid var(--acao-linha); outline-offset: 2px; }
 
   /* ---------------------------------------------------------------- celulas */
   .selo-pos { background: color-mix(in srgb, currentColor 12%, transparent); }
@@ -129,11 +126,7 @@ body {
   .fisico { display: inline-grid; grid-template-columns: 30px 3ch; align-items: center; justify-content: end; justify-items: end; }
   .grade-linha .num, .grade-linha .centro { font-variant-numeric: tabular-nums; }
 
-  /* -------------------------------------------------------------- escalacao */
-  .escalacao-campo { background: var(--painel); }
-  .campo-cab { border-bottom: 1px solid var(--divisor); margin-bottom: 12px; padding-bottom: 10px; }
   .legenda-campo { padding-top: 10px; }
-  .escalacao-listas .grade-linha.titular .selo-capitao { margin-left: 8px; }
 
   /* ------------------------------------------------------------------ treino */
   .regime { position: relative; overflow: hidden; border-width: 1px; transition: border-color 0.12s ease, background 0.12s ease; }
