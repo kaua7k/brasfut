@@ -1532,6 +1532,35 @@ export type Origem = { tela: 'elenco' } | { tela: 'mercado'; aba: AbaMercado; fi
 // Competicoes
 // ============================================================================
 
+/** Uma linha da tabela ao meu redor no bloco do hub (/api/competicoes, `resumo`). */
+export interface LinhaResumo {
+  pos: number
+  clube: string
+  p: number
+  j: number
+  sg: number
+  eu: boolean
+  zona: string
+}
+
+/** O que o bloco de um torneio meu mostra no hub: a tabela (minha linha, 2 acima e 2 abaixo) ou o meu confronto da fase. */
+export type ResumoTorneio =
+  | { tipo: 'tabela'; linhas: LinhaResumo[] }
+  | {
+      tipo: 'confronto'
+      fase: string
+      /** null: eu espero a fase (so `espera`) */
+      adversario: string | null
+      jogo_unico: boolean
+      /** null: campo neutro ou sem mando (jogo unico) */
+      em_casa: boolean | null
+      /** [meus gols, gols dele] */
+      ida: [number, number] | null
+      volta: [number, number] | null
+      agregado: [number, number] | null
+      espera: string[]
+    }
+
 export interface ItemCompeticao extends DeCompeticao {
   id: string
   nome: string
@@ -1541,6 +1570,8 @@ export interface ItemCompeticao extends DeCompeticao {
   vivo: boolean
   /** regiao no seletor: Brasil, Estaduais, America do Sul, Europa, Mundial... */
   grupo: string
+  /** so nos torneios do meu clube; null quando nao ha o que mostrar (eliminado, sem sorteio) */
+  resumo?: ResumoTorneio | null
 }
 
 export interface JogoRodada {
