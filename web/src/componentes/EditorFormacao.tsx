@@ -11,9 +11,11 @@ import { useEffect, useRef, useState } from 'react'
 import { api, ErroDaApi } from '../api'
 import { plural } from '../formato'
 import type { Contagem, PreviaEsquema } from '../tipos'
-import { Campo } from './Campo'
+import { CampoTime } from './CampoTime'
 
 interface Props {
+  /** clube do tecnico: a camisa do avatar na previa leva as cores dele */
+  clube: string
   inicial: Contagem
   limites: Record<string, { min: number; max: number }>
   ocupado: boolean
@@ -36,7 +38,7 @@ function igual(a: Contagem, b: Contagem) {
   return LINHAS.every((l) => a[l.id] === b[l.id])
 }
 
-export function EditorFormacao({ inicial, limites, ocupado, aoAplicar, aoSair }: Props) {
+export function EditorFormacao({ clube, inicial, limites, ocupado, aoAplicar, aoSair }: Props) {
   const [cont, setCont] = useState<Contagem>(inicial)
   const [previa, setPrevia] = useState<PreviaEsquema | null>(null)
   const [carregando, setCarregando] = useState(false)
@@ -110,9 +112,9 @@ export function EditorFormacao({ inicial, limites, ocupado, aoAplicar, aoSair }:
     >
       <div className="editor-campo" aria-hidden={carregando}>
         {previa?.jogadores ? (
-          <Campo jogadores={previa.jogadores} vagasAbertas={previa.vagas_abertas ?? 0} />
+          <CampoTime jogadores={previa.jogadores} vagasAbertas={previa.vagas_abertas ?? 0} clube={clube} />
         ) : (
-          <div className="campo-area editor-vazio">
+          <div className="esc-campo editor-vazio">
             <span>{total === LINHA_TOTAL ? 'calculando…' : `${ajuda} de linha`}</span>
           </div>
         )}

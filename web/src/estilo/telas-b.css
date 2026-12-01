@@ -118,9 +118,9 @@ body {
   /* ------------------------------------------------------------------ grade */
   .grade-linha.cab { background: var(--painel-alto); border-bottom-color: var(--borda-forte); }
   .grade-linha:not(.cab) { transition: background 0.12s ease; }
-  .grade-linha.abrivel:hover { background: var(--painel-alto); box-shadow: inset 3px 0 0 var(--acao-linha); }
-  .grade-linha.abrivel:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: -2px; }
-  .grade-linha.marcada { box-shadow: inset 3px 0 0 var(--acao); }
+  .grade-linha.abrivel:hover, .esc-res-linha:hover { background: var(--painel-alto); box-shadow: inset 3px 0 0 var(--acao-linha); }
+  .grade-linha.abrivel:focus-visible, .esc-res-marca:focus-visible, .esc-res-ficha:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: -2px; }
+  .grade-linha.marcada, .esc-res-linha.escolhido { box-shadow: inset 3px 0 0 var(--acao); }
   .grade-ordenar.ativa { color: var(--acao-linha); }
   .grade-ordenar:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: 2px; border-radius: 4px; }
   .fisico { display: inline-grid; grid-template-columns: 30px 3ch; align-items: center; justify-content: end; justify-items: end; }

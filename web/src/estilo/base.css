@@ -937,7 +937,7 @@ button:disabled { cursor: not-allowed; }
 
 .grade-linha.abrivel { cursor: pointer; }
 .grade-linha.abrivel:hover { background: var(--painel-alto); box-shadow: inset 3px 0 0 var(--acao-linha); }
-.grade-linha.marcada { background: var(--acao-marcada); }
+.grade-linha.marcada, .esc-res-linha.escolhido { background: var(--acao-marcada); }
 .grade-linha.eu { background: var(--acao-leve); font-weight: 700; }
 
 .grade-linha .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -1223,8 +1223,8 @@ button:disabled { cursor: not-allowed; }
 .seletor-formacao { max-width: 360px; }
 
 .editor-formacao { display: flex; flex-direction: column; gap: 12px; }
-.editor-campo .campo-area { min-height: 340px; }
-.editor-vazio { display: flex; align-items: center; justify-content: center; color: var(--sobre-gramado); font-weight: 600; }
+.editor-campo .esc-campo { width: min(100%, 720px); }
+.editor-vazio { display: grid; place-items: center; color: var(--sobre-gramado); font-weight: 600; }
 
 .editor-linhas {
   display: grid;

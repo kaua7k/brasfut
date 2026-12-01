@@ -10,6 +10,7 @@
 import type { CSSProperties } from 'react'
 import { useTelaEstreita } from '../estreita'
 import type { JogadorEmCampo } from '../tipos'
+import '../estilo/telas-escalacao.css'
 import { Avatar } from './Avatar'
 import { seloOvr } from './Celulas'
 
@@ -74,10 +75,11 @@ interface Props {
   vagasAbertas: number
   /** clube do jogador: a camisa do avatar leva as cores dele */
   clube: string
-  marcados: Set<number>
-  novaVaga: Set<number>
-  aoMarcar: (id: number) => void
-  aoAbrir: (id: number) => void
+  /** Sem aoMarcar o campo e so leitura (previa do editor de formacao): as fichas nao sao botoes. */
+  marcados?: Set<number>
+  novaVaga?: Set<number>
+  aoMarcar?: (id: number) => void
+  aoAbrir?: (id: number) => void
 }
 
 export function CampoTime({ jogadores, vagasAbertas, clube, marcados, novaVaga, aoMarcar, aoAbrir }: Props) {
@@ -91,23 +93,11 @@ export function CampoTime({ jogadores, vagasAbertas, clube, marcados, novaVaga, 
     <div className={`esc-campo${vertical ? ' em-pe' : ''}`}>
       <Gramado vertical={vertical} />
       {jogadores.map((j) => {
-        const cansado = j.cond < LIMITE_CANSADO
-        const nova = novaVaga.has(j.id)
-        const marcado = marcados.has(j.id)
-        const classe = ['esc-ficha', j.estado, cansado ? 'cansado' : '', marcado ? 'escolhido' : '', nova ? 'nova-vaga' : '']
-        return (
-          <button
-            key={j.id}
-            type="button"
-            className={classe.filter(Boolean).join(' ')}
-            style={ponto(j.x, j.y)}
-            title={`${descrever(j, nova)}. Clique marca para trocar; duplo clique abre a ficha.`}
-            aria-label={descrever(j, nova)}
-            aria-pressed={marcado}
-            // o duplo clique abre a ficha: o segundo clique (detail 2) nao desmarca
-            onClick={(e) => e.detail < 2 && aoMarcar(j.id)}
-            onDoubleClick={() => aoAbrir(j.id)}
-          >
+        const nova = novaVaga?.has(j.id) ?? false
+        const marcado = marcados?.has(j.id) ?? false
+        const classe = ['esc-ficha', j.estado, j.cond < LIMITE_CANSADO ? 'cansado' : '', marcado ? 'escolhido' : '', nova ? 'nova-vaga' : '']
+        const miolo = (
+          <>
             <span className="esc-retrato">
               <Avatar nome={j.nome} clube={clube} tamanho={48} />
               <span className="esc-ovr">{seloOvr(j.ovr)}</span>
@@ -126,6 +116,28 @@ export function CampoTime({ jogadores, vagasAbertas, clube, marcados, novaVaga, 
               </span>
               {nova && <span className="selo-nova-vaga">nova vaga</span>}
             </span>
+          </>
+        )
+        const comum = { className: classe.filter(Boolean).join(' '), style: ponto(j.x, j.y), 'aria-label': descrever(j, nova) }
+        if (!aoMarcar) {
+          return (
+            <div key={j.id} role="img" title={descrever(j, nova)} {...comum}>
+              {miolo}
+            </div>
+          )
+        }
+        return (
+          <button
+            key={j.id}
+            type="button"
+            title={`${descrever(j, nova)}. Clique marca para trocar; duplo clique abre a ficha.`}
+            aria-pressed={marcado}
+            // o duplo clique abre a ficha: o segundo clique (detail 2) nao desmarca
+            onClick={(e) => e.detail < 2 && aoMarcar(j.id)}
+            onDoubleClick={() => aoAbrir?.(j.id)}
+            {...comum}
+          >
+            {miolo}
           </button>
         )
       })}

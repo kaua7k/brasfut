@@ -93,8 +93,6 @@
 .esc-res-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 12px 14px 8px; }
 .esc-res { list-style: none; margin: 0; padding: 0; }
 .esc-res-linha { display: flex; border-top: 1px solid var(--divisor); }
-.esc-res-linha:hover { background: var(--painel-alto); box-shadow: inset 3px 0 0 var(--acao-linha); }
-.esc-res-linha.escolhido { background: var(--acao-marcada); box-shadow: inset 3px 0 0 var(--acao); }
 .esc-res-linha.indisponivel .avatar-svg { opacity: 0.5; }
 .esc-res-marca, .esc-res-ficha { background: none; border: 0; font: inherit; cursor: pointer; }
 .esc-res-marca {
@@ -113,7 +111,6 @@
 .esc-res-marca .selo-ovr { font-size: var(--fs-base); }
 .esc-res-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-m); font-weight: 600; }
 .esc-res-nome small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-mini); color: var(--critico-claro); }
-.esc-res-marca:focus-visible, .esc-res-ficha:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: -2px; }
 .esc-res-ficha { flex: none; padding: 0 12px 0 6px; color: var(--acao-linha); font-family: var(--titulo); font-size: var(--selo-fs); font-weight: 700; text-transform: uppercase; }
 .esc-capitao { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-top: 1px solid var(--borda); }
 .esc-capitao .seletor { width: 100%; min-width: 0; }

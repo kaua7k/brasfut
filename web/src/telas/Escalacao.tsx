@@ -428,6 +428,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       {editando && (
         <section className="painel compacto" aria-label="Editar formacao">
           <EditorFormacao
+            clube={tela.cabecalho.clube}
             inicial={tela.contagem}
             limites={tela.limites}
             ocupado={ocupado}
