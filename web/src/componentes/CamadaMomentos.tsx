@@ -7,7 +7,7 @@
 
 import { lazy, Suspense } from 'react'
 import { momentos, useMomentoAberto } from '../momentos'
-import type { ChaveCompeticao } from './Competicao'
+import type { ChaveCompeticao } from '../tipos'
 
 const Contratacao = lazy(() => import('./Momentos').then((m) => ({ default: m.MomentoContratacao })))
 const Gol = lazy(() => import('./Momentos').then((m) => ({ default: m.MomentoGol })))

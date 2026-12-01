@@ -11,9 +11,10 @@
 
 import type { CSSProperties } from 'react'
 import { CartaFut, type DadosCarta } from './CartaFut'
-import { infoDaCompeticao, Pele, type ChaveCompeticao } from './Competicao'
+import { infoDaCompeticao, Pele } from './Competicao'
 import { Escudo } from './Escudo'
 import { useMomento, type OpcoesMomento } from './momento'
+import type { ChaveCompeticao } from '../tipos'
 import '../estilo/momentos.css'
 
 export type { OpcoesMomento, TocarSom, NomeMomento } from './momento'
@@ -34,7 +35,6 @@ export function MomentoContratacao({ jogador, clube, rotulo = 'Novo reforço', .
   const alvo = useMomento<HTMLDivElement>('contratacao', opcoes, 4500, true)
   return (
     <div className="mom mom-contr">
-      <div className="mom-veu" aria-hidden="true" />
       <div
         ref={alvo}
         className="mom-palco"
@@ -43,7 +43,6 @@ export function MomentoContratacao({ jogador, clube, rotulo = 'Novo reforço', .
         aria-label={`${jogador.nome} é o novo reforço do ${clube}`}
         onClick={opcoes.aoFechar}
       >
-        <button type="button" className="mom-fechar" aria-label="Fechar">×</button>
         <div className="mom-rotulo">{rotulo}</div>
         <div className="mom-carta">
           <CartaFut {...jogador} clube={jogador.clube ?? clube} />
@@ -147,12 +146,11 @@ function Confete() {
 function Taca() {
   return (
     <svg className="mom-taca" viewBox="0 0 96 112" width="96" height="112" aria-hidden="true">
-      <path className="t-alca" d="M24 14H10c0 18 6 28 20 32M72 14h14c0 18-6 28-20 32" />
-      <path className="t-copa" d="M22 8h52v22c0 18-11 30-26 30S22 48 22 30z" />
-      <path className="t-brilho" d="M30 14h8v20c0 8 3 14 8 18-10-3-16-12-16-24z" />
-      <rect className="t-copa" x="42" y="58" width="12" height="20" />
-      <path className="t-copa" d="M30 78h36l6 14H24z" />
-      <rect className="t-base" x="20" y="92" width="56" height="14" rx="3" />
+      <path fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" d="M24 14H10c0 18 6 28 20 32M72 14h14c0 18-6 28-20 32" />
+      <path d="M22 8h52v22c0 18-11 30-26 30S22 48 22 30z" />
+      <rect x="42" y="58" width="12" height="20" />
+      <path d="M30 78h36l6 14H24z" />
+      <rect x="20" y="92" width="56" height="14" rx="3" opacity=".75" />
     </svg>
   )
 }
@@ -163,7 +161,6 @@ export function MomentoTitulo({ chave, clube, subtitulo, ...opcoes }: PropsTitul
   const info = infoDaCompeticao(chave)
   return (
     <div className={`mom mom-titulo comp comp-${info.slug}`} style={info.estilo}>
-      <div className="mom-veu" aria-hidden="true" />
       <Confete />
       <div
         ref={alvo}
@@ -173,7 +170,6 @@ export function MomentoTitulo({ chave, clube, subtitulo, ...opcoes }: PropsTitul
         aria-label={`${clube} é campeão: ${info.nome}`}
         onClick={opcoes.aoFechar}
       >
-        <button type="button" className="mom-fechar" aria-label="Fechar">×</button>
         <Pele chave={chave} subtitulo={subtitulo ?? 'Campeão'} />
         <div className="mom-titulo-corpo">
           <Taca />

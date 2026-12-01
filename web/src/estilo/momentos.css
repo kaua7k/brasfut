@@ -19,7 +19,7 @@
   padding: var(--pad);
   pointer-events: none;
 }
-.mom-veu { position: absolute; inset: 0; background: var(--veu); }
+.mom-contr, .mom-titulo { background: var(--veu); }
 
 .mom-palco {
   position: relative;
@@ -33,24 +33,6 @@
   cursor: pointer;
   pointer-events: auto;
 }
-.mom-palco:focus { outline: none; }
-.mom-palco:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: 2px; }
-
-.mom-fechar {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  z-index: 1;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--txt-2);
-  font-size: var(--fs-g);
-  line-height: 1;
-  cursor: pointer;
-}
 
 .mom-clube { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; font-family: var(--titulo); font-weight: 700; font-size: var(--fs-g); letter-spacing: 0.02em; text-transform: uppercase; }
 .mom-clube span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -60,29 +42,13 @@
 .mom-contr .mom-palco { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px var(--pad) var(--pad); }
 .mom-rotulo { padding: 3px 12px; border-radius: var(--raio-p); background: var(--conquista); color: var(--conquista-txt); font-family: var(--titulo); font-weight: 700; font-size: var(--fs-p); letter-spacing: 0.12em; text-transform: uppercase; }
 
-/* a carta e a propria forma: o brilho que passa por cima e cortado pelo mesmo
-   poligono de .carta-fut (pecas.css); se um mudar, o outro muda junto */
-.mom-carta {
-  position: relative;
-  width: 220px;
-  max-width: 100%;
-  clip-path: polygon(0 7%, 14% 0, 86% 0, 100% 7%, 100% 85%, 50% 100%, 0 85%);
-}
+.mom-carta { width: 220px; max-width: 100%; }
 .mom-carta .carta-fut { display: block; max-width: 100%; }
-.mom-carta::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 38%, var(--branco) 50%, transparent 62%);
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* ---------- gol ---------- */
 
 .mom-gol-camada { place-items: start center; padding-top: 18vh; }
 .mom-gol { width: min(100%, 460px); pointer-events: auto; cursor: pointer; }
-.mom-gol:focus { outline: none; }
 .mom-gol-faixa {
   display: flex;
   align-items: stretch;
@@ -106,12 +72,9 @@
 /* ---------- titulo ---------- */
 
 .mom-titulo .mom-palco { width: min(100%, 420px); padding: 0; }
+.mom-titulo .comp-pele { text-align: left; }
 .mom-titulo-corpo { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px var(--pad) var(--pad); }
-.mom-taca { display: block; width: 96px; height: 112px; }
-.mom-taca .t-copa { fill: var(--conquista); }
-.mom-taca .t-alca { fill: none; stroke: var(--conquista); stroke-width: 5; stroke-linecap: round; }
-.mom-taca .t-brilho { fill: var(--carta-ouro-1); }
-.mom-taca .t-base { fill: var(--carta-ouro-3); }
+.mom-taca { display: block; width: 96px; height: 112px; color: var(--conquista); fill: currentColor; }
 .mom-titulo-campeao { font-family: var(--titulo); font-weight: 700; font-size: calc(var(--fs-gg) * 1.6); line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; color: var(--conquista); }
 
 /* confete: poucos pedacos, cada um um retangulo que cai girando. Posicao,
@@ -135,12 +98,10 @@
 /* ---------- movimento (so com permissao) ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .mom-veu { animation: mom-fundo 0.25s ease-out both; }
   .mom-palco { animation: mom-entra 0.3s ease-out both; }
 
   /* contratacao: gira entrando, depois o brilho atravessa, depois o texto sobe */
   .mom-carta { animation: mom-gira 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
-  .mom-carta::after { animation: mom-brilho 0.8s ease-in-out 1.05s both; }
   .mom-rotulo, .mom-contr .mom-clube { animation: mom-sobe 0.45s ease-out 0.7s both; }
 
   /* gol: a faixa entra rapido, segura e some; o numero do time que marcou pulsa */
@@ -148,9 +109,8 @@
   .mom-gol-gol { animation: mom-gol-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) 0.1s both; }
   .mom-gol-num.marcou { animation: mom-pulsa 0.5s ease-out 0.25s both; }
   /* 4x: a mesma coreografia em 0,7 s */
-  .mom-gol.curto { animation-duration: 0.7s; }
-  .mom-gol.curto .mom-gol-gol { animation-duration: 0.25s; animation-delay: 0.05s; }
-  .mom-gol.curto .mom-gol-num.marcou { animation-duration: 0.35s; animation-delay: 0.15s; }
+  .mom-gol.curto, .mom-gol.curto * { animation-duration: 0.7s; }
+  .mom-gol.curto .mom-gol-gol, .mom-gol.curto .mom-gol-num { animation-duration: 0.3s; }
 
   /* titulo: a taca sobe com um quique, o confete cai uma vez */
   .mom-taca { animation: mom-taca 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.2s both; }
@@ -160,16 +120,11 @@
   }
 }
 
-@keyframes mom-fundo { from { opacity: 0; } }
 @keyframes mom-entra { from { opacity: 0; transform: scale(0.94); } }
 @keyframes mom-sobe { from { opacity: 0; transform: translateY(12px); } }
 @keyframes mom-gira {
   from { opacity: 0; transform: perspective(900px) rotateY(-540deg) scale(0.35); }
   60% { opacity: 1; }
-}
-@keyframes mom-brilho {
-  from { opacity: 0.45; transform: translateX(-100%); }
-  to { opacity: 0.45; transform: translateX(100%); }
 }
 @keyframes mom-gol-faixa {
   from { opacity: 0; transform: translateX(-40px); }
