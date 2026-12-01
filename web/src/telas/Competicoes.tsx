@@ -31,6 +31,7 @@ import type {
   LinhaClassificacao,
   TelaCompeticoes,
 } from '../tipos'
+import { andarPelasSetas, focarBloco } from '../mosaico'
 import '../estilo/hub.css'
 
 interface Props {
@@ -354,57 +355,64 @@ function Grupos({ grupos, titulo, nota }: { grupos: GrupoCopa[]; titulo: string;
 }
 
 // ====================================================================== mosaico
-/** As setas andam entre os blocos na ordem em que aparecem; Enter e Espaco abrem (sao botoes). */
-function andarNosBlocos(e: React.KeyboardEvent<HTMLElement>) {
-  const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
-  if (!passo) return
-  const blocos = [...e.currentTarget.querySelectorAll<HTMLElement>('.hub-bloco')]
-  const i = blocos.indexOf(document.activeElement as HTMLElement)
-  if (i < 0) return
-  e.preventDefault()
-  blocos[(i + passo + blocos.length) % blocos.length].focus()
-}
-
 const TELAS_VIZINHAS: [string, string, string][] = [
   ['tabela', 'Classificacao', 'As quatro series e os estaduais, a tabela inteira de cada um.'],
   ['estatisticas', 'Estatisticas', 'Artilheiros, assistencias e o que o campeonato tem de melhor.'],
 ]
 
-function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
+/** "rodada 0 de 38" na semana 1 le melhor como o que vem: Comeca na rodada 1. */
+function estadoLegivel(estado: string) {
+  const m = /^rodada 0 de (\d+)/i.exec(estado)
+  return m ? `Comeca na rodada 1 de ${m[1]}` : estado
+}
+
+function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }: {
   meus: ItemCompeticao[]
   outros: ItemCompeticao[]
   ocupado: boolean
+  /** o bloco que estava aberto: o foco volta a ele (null = nada ganha foco sozinho) */
+  foco: string | null
   aoAbrir: (id: string) => void
   aoIrPara: (tela: string) => void
   aoVerTodos: () => void
 }) {
-  // o cursor do controle ja nasce no primeiro bloco: setas andam, Enter abre
   const raiz = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    raiz.current?.querySelector<HTMLElement>('.hub-bloco')?.focus({ preventScroll: true })
+    if (foco === null) return
+    const blocos = [...(raiz.current?.querySelectorAll<HTMLElement>('[data-tile]') ?? [])]
+    const alvo = blocos.find((b) => b.dataset.id === foco)
+    if (alvo) focarBloco(blocos, alvo)
+    // so ao montar: voltar do detalhe devolve o foco, e nada mais mexe nele
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   // a tabela de pontos corridos (o bloco largo) vem antes das copas
   const ordenados = [...meus].sort((a, b) => Number(b.tipo === 'pontos') - Number(a.tipo === 'pontos'))
+  // o primeiro bloco e a unica parada de Tab; os outros recebem o foco pelas setas
+  let n = 0
+  const parada = () => (n++ === 0 ? 0 : -1)
   return (
-    <div className="mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarNosBlocos}>
+    <div className="mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarPelasSetas}>
       {ordenados.map((c) => (
         <button
           key={c.id}
           type="button"
+          data-tile=""
+          data-id={c.id}
+          tabIndex={parada()}
           className={`painel tile hub-bloco${c.tipo === 'pontos' ? ' largo' : ''}`}
           disabled={ocupado}
           onClick={() => aoAbrir(c.id)}
         >
           <Pele chave={c.competicao_chave} titulo={nomeParaPele(c.competicao_chave, c.nome)} />
           <span className="hub-corpo">
-            <span className="hub-estado">{c.estado}</span>
+            <span className="hub-estado">{estadoLegivel(c.estado)}</span>
             <span className={c.vivo ? 'tag-ok' : 'tag-fraco'}>{c.vivo ? 'em disputa' : 'encerrado para voce'}</span>
             <span className="hub-ir">{c.tipo === 'pontos' ? 'tabela e rodadas' : 'jogos e chaveamento'} →</span>
           </span>
         </button>
       ))}
       {TELAS_VIZINHAS.map(([id, nome, texto]) => (
-        <button key={id} type="button" className="painel tile hub-bloco" onClick={() => aoIrPara(id)}>
+        <button key={id} type="button" data-tile="" data-id={id} tabIndex={parada()} className="painel tile hub-bloco" onClick={() => aoIrPara(id)}>
           <span className="hub-corpo">
             <span className="hub-titulo">{nome}</span>
             <span className="tag-fraco">{texto}</span>
@@ -415,13 +423,15 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
       {outros.length > 0 && (
         <section className="painel hub-mundo" aria-label="Sem o seu clube">
           <div className="painel-titulo">Sem o seu clube</div>
-          {outros.slice(0, 6).map((c) => (
-            <button key={c.id} type="button" className="hub-linha hub-bloco" disabled={ocupado} onClick={() => aoAbrir(c.id)}>
-              <Chip chave={c.competicao_chave} rotulo={nomeParaPele(c.competicao_chave, c.nome)} />
-              <span className="tag-fraco">{c.estado}</span>
-            </button>
-          ))}
-          <button type="button" className="bt-link hub-bloco" onClick={aoVerTodos}>
+          <div className="hub-linhas">
+            {outros.slice(0, 6).map((c) => (
+              <button key={c.id} type="button" data-tile="" data-id={c.id} tabIndex={parada()} className="hub-linha" disabled={ocupado} onClick={() => aoAbrir(c.id)}>
+                <Chip chave={c.competicao_chave} rotulo={nomeParaPele(c.competicao_chave, c.nome)} />
+                <span className="tag-fraco">{estadoLegivel(c.estado)}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" data-tile="" data-id="todas" tabIndex={parada()} className="hub-ir hub-ver-todas" onClick={aoVerTodos}>
             ver todas as {outros.length} competicoes →
           </button>
         </section>
@@ -438,10 +448,13 @@ export function Competicoes({ tela, comAlvo, ocupado, aoTrocar, aoIrPara }: Prop
   const alvoEOutro = outros.some((c) => c.id === tela.alvo)
   // abre no mosaico; escolher um bloco leva ao detalhe de sempre
   const [mosaico, setMosaico] = useState(!comAlvo)
+  // o bloco que estava aberto: ao voltar pelo botao Mosaico, o foco volta a ele
+  const [ultimo, setUltimo] = useState<string | null>(null)
   useEffect(() => {
     if (comAlvo) setMosaico(false)
   }, [comAlvo, tela.alvo])
   const abrir = (id: string) => {
+    setUltimo(id)
     setMosaico(false)
     if (id !== tela.alvo) aoTrocar(id)
   }
@@ -450,7 +463,7 @@ export function Competicoes({ tela, comAlvo, ocupado, aoTrocar, aoIrPara }: Prop
     return (
       <div className="tela">
         <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} />
-        <Mosaico meus={meus} outros={outros} ocupado={ocupado} aoAbrir={abrir} aoIrPara={aoIrPara} aoVerTodos={() => setMosaico(false)} />
+        <Mosaico meus={meus} outros={outros} ocupado={ocupado} foco={ultimo} aoAbrir={abrir} aoIrPara={aoIrPara} aoVerTodos={() => { setUltimo('todas'); setMosaico(false) }} />
       </div>
     )
   }

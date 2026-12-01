@@ -16,9 +16,10 @@ nova; nada toca o save de verdade) e confere:
   lista     Elenco e Mercado em 1440 px: setas cima/baixo andam de linha em linha, a
             carta do painel acompanha a linha em foco, Espaco na linha escolhe sem
             avancar a semana e Enter abre a ficha
-  mosaico   Competicoes abre no mosaico: setas movem o foco entre os blocos, Espaco no
-            bloco abre o torneio sem avancar a semana, Enter tambem, e o bloco
-            Classificacao leva a tela de Classificacao
+  mosaico   Competicoes abre no mosaico sem foco automatico (o 1o bloco e so a parada
+            de Tab): Espaco ao entrar avanca a semana, as setas andam em 2D pela
+            posicao, Espaco/Enter num bloco focado abrem o torneio, '<- Mosaico'
+            devolve o foco ao bloco aberto e o bloco Classificacao leva a tela dela
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -331,24 +332,56 @@ def listas_no_celular(cdp, url):
         reg("%s no celular: sem rolagem horizontal na pagina e sem painel do jogador" % rotulo,
             info["w"] <= info["v"] and not info["painel"], str(info))
 def mosaico_de_competicoes(cdp, url):
-    BLOCOS = ".mosaico .hub-bloco"
+    BLOCOS = ".mosaico [data-tile]"
+    centro = "(()=>{const r=document.activeElement.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]})()"
     reg("Competicoes abre no mosaico de blocos", bool(abrir_tela(cdp, url, "copas")) and bool(esperar_lista(cdp, BLOCOS, 3)))
-    reg("mosaico: o foco ja nasce no primeiro bloco (o cursor do controle)",
-        bool(cdp.esperar("document.activeElement && document.activeElement.matches('%s')" % BLOCOS, 10)))
-    cdp.ev("document.querySelectorAll('%s')[0].focus()" % BLOCOS)
-    cdp.tecla("ArrowRight", "ArrowRight", 39)
-    cdp.tecla("ArrowRight", "ArrowRight", 39)
-    i = cdp.ev("[...document.querySelectorAll('%s')].indexOf(document.activeElement)" % BLOCOS)
-    reg("mosaico: duas setas para a direita levam o foco ao terceiro bloco", i == 2, str(i))
-    cdp.tecla("ArrowLeft", "ArrowLeft", 37)
-    i = cdp.ev("[...document.querySelectorAll('%s')].indexOf(document.activeElement)" % BLOCOS)
-    reg("mosaico: seta para a esquerda volta um bloco", i == 1, str(i))
+    # nada ganha foco sozinho: o primeiro bloco e so a parada de Tab
+    info = cdp.ev("""({ativo: !!document.activeElement.closest('.mosaico'),
+        tabs: [...document.querySelectorAll('%s')].map(b=>b.tabIndex)})""" % BLOCOS)
+    reg("mosaico: nenhum bloco nasce focado; so o primeiro e parada de Tab (tabIndex 0, os outros -1)",
+        not info["ativo"] and info["tabs"][0] == 0 and all(t == -1 for t in info["tabs"][1:]), str(info["tabs"]))
+    # entrar na aba e apertar Espaco avanca a semana (nada abre por baixo)
     s0 = quando(url)
     cdp.espaco()
-    time.sleep(1.0)
+    avancou = False
+    for _ in range(30):
+        time.sleep(0.5)
+        if quando(url) != s0:
+            avancou = True
+            break
+    reg("mosaico: Espaco logo ao entrar na aba avanca a semana", avancou, "antes=%s depois=%s" % (s0, quando(url)))
+    fechar_dialogos(cdp)
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, BLOCOS, 3)
+    cdp.tecla("Tab", "Tab", 9)
+    chegou = cdp.ev("document.activeElement === document.querySelectorAll('%s')[0]" % BLOCOS)
+    reg("mosaico: Tab chega ao primeiro bloco", bool(chegou))
+    # setas em 2D, pela posicao
+    x0, y0 = cdp.ev(centro)
+    cdp.tecla("ArrowRight", "ArrowRight", 39)
+    x1, y1 = cdp.ev(centro)
+    reg("mosaico: seta para a direita vai para um bloco mais a direita", x1 > x0 + 4, "%s -> %s" % (x0, x1))
+    cdp.tecla("ArrowLeft", "ArrowLeft", 37)
+    x2, y2 = cdp.ev(centro)
+    reg("mosaico: seta para a esquerda volta ao bloco de antes", abs(x2 - x0) < 4 and abs(y2 - y0) < 4)
+    cdp.tecla("ArrowDown", "ArrowDown", 40)
+    x3, y3 = cdp.ev(centro)
+    reg("mosaico: seta para baixo vai para o bloco de baixo (nao o proximo da ordem)", y3 > y0 + 4, "%s -> %s" % (y0, y3))
+    cdp.tecla("ArrowUp", "ArrowUp", 38)
+    x4, y4 = cdp.ev(centro)
+    reg("mosaico: seta para cima volta", abs(y4 - y0) < 4 and abs(x4 - x0) < 4)
+    # Espaco num bloco focado abre o torneio, sem avancar a semana
+    s1 = quando(url)
+    cdp.espaco()
     abriu = cdp.esperar("!document.querySelector('.mosaico')", 15)
-    reg("mosaico: Espaco no bloco abre o torneio e NAO avanca a semana", bool(abriu) and quando(url) == s0, quando(url))
-    # de volta ao mosaico: o primeiro bloco e um torneio do meu clube e Enter abre o detalhe
+    reg("mosaico: Espaco num bloco focado abre o torneio e NAO avanca a semana", bool(abriu) and quando(url) == s1, quando(url))
+    # voltar pelo botao Mosaico devolve o foco ao bloco que estava aberto
+    cdp.ev("[...document.querySelectorAll('button')].find(b=>/Mosaico/.test(b.textContent)).click()")
+    cdp.esperar("!!document.querySelector('.mosaico')", 15)
+    volta = cdp.esperar("document.activeElement && document.activeElement.matches('.mosaico [data-tile]') && document.activeElement.tabIndex === 0", 10)
+    reg("mosaico: '<- Mosaico' devolve o foco ao bloco que estava aberto", bool(volta),
+        str(cdp.ev("document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id")))
+    # Enter abre o detalhe de um torneio meu
     abrir_tela(cdp, url, "copas")
     esperar_lista(cdp, BLOCOS, 3)
     cdp.ev("document.querySelectorAll('%s')[0].focus()" % BLOCOS)
@@ -358,7 +391,7 @@ def mosaico_de_competicoes(cdp, url):
     # a tela de Classificacao pelo bloco vizinho
     abrir_tela(cdp, url, "copas")
     esperar_lista(cdp, BLOCOS, 3)
-    cdp.ev("""[...document.querySelectorAll('.hub-bloco')].find(b=>/Classifica/.test(b.textContent)).focus()""")
+    cdp.ev("""[...document.querySelectorAll('%s')].find(b=>/Classifica/.test(b.textContent)).focus()""" % BLOCOS)
     cdp.tecla("Enter", "Enter", 13, texto="\r")
     cdp.esperar("location.hash=='#tabela'", 20)
     reg("mosaico: o bloco Classificacao leva a tela de Classificacao", hash_atual(cdp) == "tabela", hash_atual(cdp))
