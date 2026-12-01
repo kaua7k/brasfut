@@ -22,9 +22,9 @@
 import { porque, AGUARDE } from '../motivo'
 import { useRef, useState } from 'react'
 import { Avatar } from '../componentes/Avatar'
-import { seloCapitao, seloOvr, seloPos } from '../componentes/Celulas'
+import { barraFisico, seloCapitao, seloOvr, seloPos } from '../componentes/Celulas'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
-import { CampoTime, FisicoMini, LIMITE_CANSADO } from '../componentes/CampoTime'
+import { CampoTime, LIMITE_CANSADO } from '../componentes/CampoTime'
 import { EditorFormacao } from '../componentes/EditorFormacao'
 import { iconeDeEstado, IconeSeta } from '../icones'
 import type { Contagem, JogadorBanco, JogadorEmCampo, TelaEscalacao } from '../tipos'
@@ -173,7 +173,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
   return (
     <div className="tela">
       {/* ataque e defesa moram em cima do campo, junto do time que os produz */}
-      <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} />
+      <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} metricas={tela.metricas} />
 
       <section
         className={`painel faixa ${tela.prontidao.estado}${saida ? '' : ' compacta'}`}
@@ -439,18 +439,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       {/* ------------------------------------------------------- quem joga */}
       <div className="esc-corpo" hidden={editando}>
         <section className="painel esc-principal" aria-label="Campo">
-          <div className="esc-cab">
-            <h3 className="painel-titulo">Em campo</h3>
-            <span className="esc-esquema">{tela.formacao_rotulo}</span>
-            <span className="espaco" />
-            <div className="esc-forca" role="group" aria-label="Forca do time">
-              {tela.metricas.map((m) => (
-                <span className="esc-forca-item" key={m.nome}>
-                  {m.nome} <strong className={m.estado ?? undefined}>{m.valor}</strong>
-                </span>
-              ))}
-            </div>
-          </div>
+          <h3 className="painel-titulo">Em campo · {tela.formacao_rotulo}</h3>
           <CampoTime
             jogadores={tela.titulares}
             vagasAbertas={tela.vagas_abertas}
@@ -463,24 +452,27 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
           {atencao.length > 0 && (
             <ul className="esc-atencao" aria-label="Titulares que pedem atencao">
               {atencao.map((j) => (
-                <li key={j.id} className={j.estado}>
-                  <strong>{j.nome}</strong>
-                  <span>{j.improvisado ? `${j.pos} jogando de ${j.vaga}` : j.vaga}</span>
-                  <span>{[j.obs, j.cond < LIMITE_CANSADO ? `fisico ${j.cond}` : ''].filter(Boolean).join(' · ')}</span>
+                <li key={j.id}>
+                  <strong className={j.estado === 'critico' ? 'tag-critico' : 'tag-atencao'}>{j.nome}</strong>
+                  <span>
+                    {[j.improvisado ? `${j.pos} jogando de ${j.vaga}` : j.vaga, j.obs, j.cond < LIMITE_CANSADO ? `fisico ${j.cond}` : '']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
                   {novaVaga.has(j.id) && <span className="selo-nova-vaga">nova vaga</span>}
                 </li>
               ))}
             </ul>
           )}
-          <div className="esc-legenda">
-            <span>
-              <i className="esc-amostra cansado" /> fisico abaixo de {LIMITE_CANSADO}
+          <div className="legenda-campo">
+            <span className="txt-atencao">
+              <i className="ponto" /> fisico abaixo de {LIMITE_CANSADO}
             </span>
-            <span>
-              <i className="esc-amostra critico" /> improviso grave ou desgaste
+            <span className="txt-critico">
+              <i className="ponto" /> improviso grave ou desgaste
             </span>
-            <span>
-              <i className="esc-amostra marcado" /> marcado para a troca
+            <span className="txt-acao">
+              <i className="ponto cheio" /> marcado para a troca
             </span>
           </div>
         </section>
@@ -584,9 +576,9 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) 
     <>
       <div className="esc-res-cab">
         <h3 className="painel-titulo">Reservas</h3>
-        <span className="lista-conta">{banco.length}</span>
+        <span className="tag-fraco">{banco.length}</span>
         <span className="espaco" />
-        <div className="esc-ordem" role="group" aria-label="Ordenar reservas">
+        <div className="alavanca" role="group" aria-label="Ordenar reservas">
           {ORDENS.map((o) => (
             <button
               key={o.id}
@@ -604,7 +596,7 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) 
       <ul className="esc-res">
         {lista.map((j) => {
           const marcado = marcados.has(j.id)
-          const classe = ['esc-res-linha', marcado ? 'escolhido' : '', j.disponivel ? '' : 'indisponivel', j.cond < LIMITE_CANSADO ? 'cansado' : '']
+          const classe = ['esc-res-linha', marcado ? 'escolhido' : '', j.disponivel ? '' : 'indisponivel']
           return (
             <li key={j.id} className={classe.filter(Boolean).join(' ')}>
               <button
@@ -624,7 +616,7 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) 
                   {j.situacao && <small>{j.situacao}</small>}
                 </span>
                 {seloOvr(j.ovr)}
-                <FisicoMini cond={j.cond} />
+                {barraFisico(j.cond)}
               </button>
               <button type="button" className="esc-res-ficha" aria-label={`Abrir a ficha de ${j.nome}`} onClick={() => aoAbrir(j.id)}>
                 Ficha

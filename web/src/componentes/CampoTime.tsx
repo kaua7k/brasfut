@@ -16,18 +16,6 @@ import { seloOvr } from './Celulas'
 /** Abaixo disto o titular esta cansado: o Painel usa o mesmo corte (dto.LIMITE_CANSADO). */
 export const LIMITE_CANSADO = 70
 
-/** Fisico de reserva em linha compacta: barra e numero, ambar abaixo do corte. */
-export function FisicoMini({ cond }: { cond: number }) {
-  return (
-    <span className="esc-fis-mini">
-      <span className="esc-barra" aria-hidden="true">
-        <i style={{ width: `${Math.max(0, Math.min(100, cond))}%` }} />
-      </span>
-      {cond}
-    </span>
-  )
-}
-
 function descrever(j: JogadorEmCampo) {
   const partes = [
     `${j.nome}${j.capitao ? ' (capitao)' : ''}, ${j.pos}${j.improvisado ? ` jogando de ${j.vaga}` : ''}`,
@@ -120,11 +108,7 @@ export function CampoTime({ jogadores, vagasAbertas, clube, marcados, novaVaga, 
             <span className="esc-retrato">
               <Avatar nome={j.nome} clube={clube} tamanho={48} />
               <span className="esc-ovr">{seloOvr(j.ovr)}</span>
-              {j.capitao && (
-                <span className="esc-cap" aria-hidden="true">
-                  C
-                </span>
-              )}
+              {j.capitao && <span className="esc-cap selo-capitao" aria-hidden="true">C</span>}
             </span>
             <span className="esc-placa">
               <span className="esc-nome">{j.curto}</span>
