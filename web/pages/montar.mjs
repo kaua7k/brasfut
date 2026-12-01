@@ -54,7 +54,40 @@ for (const arq of arquivos) {
   copiar(join(RAIZ, arq), join(SAIDA, 'motor', 'py', arq))
 }
 const versaoMotor = h.digest('hex').slice(0, 12)
-writeFileSync(join(SAIDA, 'motor', 'arquivos.json'), JSON.stringify({ versao: versaoMotor, arquivos }, null, 1))
+
+// ------------------------------------------------------------------- .pyc
+// O import a frio do brasfut.py (770 KB) custa ~0,7 s no navegador a cada abertura (D2). O .pyc sai daqui,
+// compilado pelo PROPRIO Pyodide do pacote npm (a mesma versao do Python do app), em modo CHECKED_HASH (o
+// Python confere o hash do fonte: um .pyc velho vira recompilacao, nunca codigo errado) e vai ao lado do .py,
+// que continua indo como fallback. api/boot.py e api/__init__.py ficam sem .pyc: precisam ler antes de qualquer
+// um (boot.py abre o motor e, se um .pyc estiver ruim, apaga todos e abre so pelos .py).
+const SEM_PYC = new Set(['api/__init__.py', 'api/boot.py'])
+const paraCompilar = arquivos.filter((a) => !SEM_PYC.has(a))
+const { loadPyodide } = await import('pyodide')
+const pyodide = await loadPyodide({ indexURL: origemPyodide + sep, stdout: () => {}, stderr: () => {} })
+for (const arq of paraCompilar) {
+  pyodide.FS.mkdirTree(dirname(`/motor/${arq}`))
+  pyodide.FS.writeFile(`/motor/${arq}`, readFileSync(join(RAIZ, arq)))
+}
+const pycs = JSON.parse(
+  pyodide.runPython(`
+import importlib.util, json, os, py_compile
+saida = []
+for rel in ${JSON.stringify(paraCompilar)}:
+    fonte = '/motor/' + rel
+    pyc = importlib.util.cache_from_source(fonte)
+    py_compile.compile(fonte, cfile=pyc, doraise=True, invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+    saida.append(os.path.relpath(pyc, '/motor'))
+json.dumps(saida)
+`),
+)
+for (const rel of pycs) {
+  const destino = join(SAIDA, 'motor', 'py', ...rel.split('/'))
+  mkdirSync(dirname(destino), { recursive: true })
+  writeFileSync(destino, pyodide.FS.readFile(`/motor/${rel}`))
+}
+const pycBytes = pycs.reduce((s, rel) => s + statSync(join(SAIDA, 'motor', 'py', ...rel.split('/'))).size, 0)
+writeFileSync(join(SAIDA, 'motor', 'arquivos.json'), JSON.stringify({ versao: versaoMotor, arquivos, pyc: pycs }, null, 1))
 
 // --------------------------------------------------------------------- PWA
 for (const arq of readdirSync(join(WEB, 'pages', 'icones'))) copiar(join(WEB, 'pages', 'icones', arq), join(SAIDA, 'icones', arq))
@@ -100,6 +133,6 @@ writeFileSync(join(SAIDA, 'sw.js'), sw)
 
 const mb = guardar.reduce((s, c) => s + statSync(join(SAIDA, c)).size, 0) / 1048576
 console.log(
-  `dist-pages: pyodide ${versaoPyodide}, motor ${versaoMotor} (${arquivos.length} .py), ` +
+  `dist-pages: pyodide ${versaoPyodide}, motor ${versaoMotor} (${arquivos.length} .py + ${pycs.length} .pyc de ${(pycBytes / 1024).toFixed(0)} KB), ` +
     `service worker ${versaoApp} com ${guardar.length} arquivos (${mb.toFixed(1)} MB)`,
 )

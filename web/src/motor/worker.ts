@@ -19,6 +19,37 @@ declare const self: DedicatedWorkerGlobalScope
 const PASTA_CODIGO = '/brasfut/codigo'
 const PASTA_SAVE = '/brasfut/save'
 
+interface ListaMotor {
+  versao: string
+  arquivos: string[]
+  /** os .pyc pre-compilados (caminhos relativos a motor/py/); builds antigos nao trazem */
+  pyc?: string[]
+}
+
+type Baixado = [string, Uint8Array]
+
+/** Baixa os .py do motor e, se o build mandou, os .pyc ao lado (o import deixa de compilar o brasfut.py).
+ *  Roda em paralelo com o loadPyodide: a rede nao espera o Python subir. Um .pyc que nao baixa e ignorado
+ *  (o .py cobre); um .py que falta e erro. */
+async function baixarMotor(base: string): Promise<{ py: Baixado[]; pyc: Baixado[] }> {
+  const lista = (await (await fetch(`${base}motor/arquivos.json`)).json()) as ListaMotor
+  const buscar = async (arq: string): Promise<Baixado | null> => {
+    const r = await fetch(`${base}motor/py/${arq}?v=${lista.versao}`)
+    return r.ok ? [arq, new Uint8Array(await r.arrayBuffer())] : null
+  }
+  const [py, pyc] = await Promise.all([
+    Promise.all(
+      lista.arquivos.map(async (arq) => {
+        const f = await buscar(arq)
+        if (!f) throw new Error(`faltou ${arq}`)
+        return f
+      }),
+    ),
+    Promise.all((lista.pyc ?? []).map((arq) => buscar(arq).catch(() => null))),
+  ])
+  return { py, pyc: pyc.filter((f): f is Baixado => f !== null) }
+}
+
 interface Motor {
   py: PyodideAPI
   pedido: (metodo: string, caminho: string, corpo: string | null) => string
@@ -62,6 +93,8 @@ function persistir(py: PyodideAPI): Promise<void> {
 
 async function subir(base: string): Promise<Motor> {
   const t0 = performance.now()
+  const baixando = baixarMotor(base)
+  baixando.catch(() => {}) // o erro, se vier, aparece quando o motor for esperado
   progresso('baixando o Python (Pyodide)')
   const { loadPyodide } = (await import(/* @vite-ignore */ `${base}pyodide/pyodide.mjs`)) as {
     loadPyodide: typeof CarregarPyodide
@@ -79,16 +112,12 @@ async function subir(base: string): Promise<Motor> {
   const t2 = performance.now()
 
   progresso('baixando o motor do jogo')
-  const lista = (await (await fetch(`${base}motor/arquivos.json`)).json()) as { versao: string; arquivos: string[] }
-  await Promise.all(
-    lista.arquivos.map(async (arq) => {
-      const r = await fetch(`${base}motor/py/${arq}?v=${lista.versao}`)
-      if (!r.ok) throw new Error(`faltou ${arq} (${r.status})`)
-      const destino = `${PASTA_CODIGO}/${arq}`
-      py.FS.mkdirTree(destino.slice(0, destino.lastIndexOf('/')))
-      py.FS.writeFile(destino, new Uint8Array(await r.arrayBuffer()))
-    }),
-  )
+  const { py: fontes, pyc } = await baixando
+  for (const [arq, bytes] of [...fontes, ...pyc]) {
+    const destino = `${PASTA_CODIGO}/${arq}`
+    py.FS.mkdirTree(destino.slice(0, destino.lastIndexOf('/')))
+    py.FS.writeFile(destino, bytes)
+  }
   const t3 = performance.now()
 
   progresso('preparando o mundo')
@@ -96,8 +125,8 @@ async function subir(base: string): Promise<Motor> {
 import sys
 sys.path.insert(0, ${JSON.stringify(PASTA_CODIGO)})
 sys.dont_write_bytecode = True
-from api import navegador as _nav
-_nav.iniciar(${JSON.stringify(PASTA_SAVE)})
+from api import boot
+boot.abrir(${JSON.stringify(PASTA_SAVE)})
 `)
   const nav = py.pyimport('api.navegador') as unknown as {
     pedido: Motor['pedido']
