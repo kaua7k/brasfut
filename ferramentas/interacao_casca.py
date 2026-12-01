@@ -60,7 +60,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "mosaico", "central", "teclado"]  # a central e o teclado avancam semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -890,6 +890,49 @@ def central_dados_do_jogo(cdp, url):
     reg("central (B2): sem semana mista nao ha dica de poupar", not any("poupar" in n for n in notas), str(notas))
 
 
+def hub_duas_colunas(cdp, url):
+    """C5: entre 641 e 900 px o hub tem 2 colunas e nenhuma fileira pode ficar com uma celula vazia
+    (o ultimo bloco ocupa as duas colunas quando o total de celulas e impar)."""
+    largura = cdp.ev("innerWidth")
+    reg("hub %d px: Competicoes abre no mosaico" % largura,
+        bool(abrir_tela(cdp, url, "copas")) and bool(esperar_lista(cdp, ".mosaico [data-tile]", 3)))
+    time.sleep(0.8)
+    r = cdp.ev("""(()=>{const m=document.querySelector('.mosaico'); const mr=m.getBoundingClientRect();
+        const cols=getComputedStyle(m).gridTemplateColumns.split(' ').length; const linhas={};
+        for(const b of m.querySelectorAll(':scope > [data-tile]')){const q=b.getBoundingClientRect(); const k=Math.round(q.top); (linhas[k]=linhas[k]||[]).push(q)}
+        const vazias=Object.keys(linhas).filter(k=>Math.max(...linhas[k].map(q=>q.right)) < mr.right-2);
+        return {cols, fileiras:Object.keys(linhas).length, vazias, horizontal:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()""")
+    foto(cdp, "hub-%d" % largura)
+    reg("hub %d px: 2 colunas e nenhuma fileira com celula vazia (o ultimo bloco fecha a fileira)" % largura,
+        bool(r) and r["cols"] == 2 and r["vazias"] == [] and r["horizontal"] <= 0, str(r))
+    # total PAR de celulas (a Copinha deixa de ser "minha": 3 blocos + 1 largo + 2 = 6): nada a esticar,
+    # o ultimo bloco continua de uma coluna so e a grade segue sem buraco
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source="""(()=>{
+      const f = window.fetch;
+      window.fetch = async function (u) {
+        const r = await f.apply(this, arguments);
+        try {
+          if (String(u).includes('/api/competicoes')) {
+            const j = await r.clone().json();
+            j.tela.lista = j.tela.lista.map((i) => i.id === 'copinha' ? Object.assign({}, i, {meu: false}) : i);
+            return new Response(JSON.stringify(j), {status: r.status, headers: {'Content-Type': 'application/json'}});
+          }
+        } catch (e) {}
+        return r;
+      };
+    })()""")
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, ".mosaico [data-tile]", 3)
+    time.sleep(0.8)
+    par = cdp.ev("""(()=>{const m=document.querySelector('.mosaico'); const mr=m.getBoundingClientRect();
+        const bs=[...m.querySelectorAll(':scope > [data-tile]')]; const ult=bs[bs.length-1].getBoundingClientRect(); const linhas={};
+        for(const b of bs){const q=b.getBoundingClientRect(); const k=Math.round(q.top); (linhas[k]=linhas[k]||[]).push(q)}
+        const vazias=Object.keys(linhas).filter(k=>Math.max(...linhas[k].map(q=>q.right)) < mr.right-2);
+        return {blocos:bs.length, ultimaLargura:Math.round(ult.width), mosaico:Math.round(mr.width), vazias}})()""")
+    reg("hub %d px: total par de celulas, o ultimo bloco NAO estica e nao sobra buraco" % largura,
+        bool(par) and par["vazias"] == [] and par["ultimaLargura"] < par["mosaico"] * 0.7, str(par))
+
+
 def central_390(cdp, url):
     """C3: a Central em 390x844. Dia de jogo: os blocos numa fileira que rola na horizontal (dentro da
     fileira, nunca na pagina), o proximo bloco aparece pela borda, o hero nao repete os botoes da barra
@@ -1180,6 +1223,9 @@ def main(args):
             com_navegador(listas_no_celular, url, viewport=(390, 844, True))
         if "central390" in secoes:
             com_navegador(central_390, url, viewport=(390, 844, True))
+        if "hub2col" in secoes:
+            com_navegador(hub_duas_colunas, url, viewport=(700, 900, False))
+            com_navegador(hub_duas_colunas, url, viewport=(900, 900, False))
         if "mosaico" in secoes:
             com_navegador(mosaico_de_competicoes, url)
         if "central" in secoes:
