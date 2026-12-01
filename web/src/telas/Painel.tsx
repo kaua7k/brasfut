@@ -1,34 +1,26 @@
-// O Painel responde uma pergunta so: posso avancar a semana agora?
+// O Painel (a Central) responde uma pergunta so: posso avancar a semana agora?
 //
-// Tudo se ordena por isso. O veredito vem primeiro, a prova (o XI que entra em
-// campo) e o maior bloco da tela, e o resto e contexto da aposta e memoria.
-// E a mesma hierarquia da janela tkinter, redesenhada.
+// Em cima ficam os avisos (o veredito e o que pede resposta), depois o jogo
+// da semana (Central.tsx: dia de jogo com o hero, ou o mosaico quando nao ha
+// jogo) e, abaixo, a memoria: a ultima partida, o objetivo, as noticias e o
+// resto do futebol.
 
-import { porque, AGUARDE } from '../motivo'
 import { useState } from 'react'
-import { Campo } from '../componentes/Campo'
 import { ResumoPartida } from '../componentes/Partida'
-import { plural } from '../formato'
-import { LegendaZonas, MarcaZona } from '../componentes/Zona'
-import { EscudoRival, iconeDeEstado } from '../icones'
-import { Escudo } from '../componentes/Escudo'
-import { CartaFut } from '../componentes/CartaFut'
-import { Chip, Pele } from '../componentes/Competicao'
+import { iconeDeEstado } from '../icones'
+import { Chip } from '../componentes/Competicao'
+import { DiaDeJogo, Mosaico } from './Central'
+import '../estilo/central.css'
 import type {
   AvisoContratos,
   Confianca,
   DadosPainel,
-  Destaque,
-  Escalacao,
-  JogoDaSemana,
   Manchete,
   Noticia,
   Objetivo,
   Prontidao,
   PropostaEmprego,
-  Proximo,
   Resultados,
-  Tabela,
 } from '../tipos'
 
 interface Props {
@@ -39,15 +31,23 @@ interface Props {
   /** renova esses jogadores (varios: renovacao em lote; um: a mesa) */
   aoRenovar: (ids: number[]) => void
   aoResponderProposta: (id: number, aceitar: boolean) => void
+  /** "Jogar sem assistir" (como o Avancar) e "Jogar ao vivo" (como o Jogar do topo) */
+  aoAvancar: () => void
+  aoJogar: () => void
+  ocupado: boolean
 }
 
-export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoResponderProposta }: Props) {
+export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoResponderProposta, aoAvancar, aoJogar, ocupado }: Props) {
   // o botao da faixa leva a outra tela; se ela ainda nao migrou, ele avisa
   const prontas = new Set(dados.cabecalho.menu.filter((m) => m.pronta).map((m) => m.id))
+  const jogo = dados.jogos_semana[0] ?? null
+  const a = { aoIr, aoAvancar, aoJogar, aoDefinirAuto, mudandoAuto, ocupado }
+  // pronto (verde) vai na etiqueta do hero; o resto vira aviso em cima
+  const prontoNoHero = jogo !== null && dados.prontidao.estado === 'ok'
   return (
-    <div className="corpo">
-      <div className="coluna">
-        <FaixaProntidao prontidao={dados.prontidao} prontas={prontas} aoIr={aoIr} />
+    <div className="central">
+      <div className="avisos">
+        {!prontoNoHero && <FaixaProntidao prontidao={dados.prontidao} prontas={prontas} aoIr={aoIr} />}
         {dados.contratos && <FaixaContratos aviso={dados.contratos} aoRenovar={aoRenovar} />}
         {dados.propostas_jogadores && (
           <section className="painel faixa ok">
@@ -99,25 +99,23 @@ export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoR
             </button>
           </section>
         )}
-        {dados.resultados.partidas.length > 0 ? (
-          <ResumoPartida partidas={dados.resultados.partidas} alerta={dados.resultados.alerta} />
-        ) : (
-          <FaixaResultados resultados={dados.resultados} />
-        )}
-        <CardProximo proximo={dados.proximo} meuClube={dados.cabecalho.clube} jogo={dados.jogos_semana[0] ?? null} />
-        <CardEscalacao
-          escalacao={dados.escalacao}
-          aoDefinirAuto={aoDefinirAuto}
-          mudandoAuto={mudandoAuto}
-        />
       </div>
 
-      <div className="coluna">
-        <CardObjetivo objetivo={dados.objetivo} />
-        <CardTabela tabela={dados.tabela} />
-        <CardDestaques destaques={dados.destaques} meuClube={dados.cabecalho.clube} />
-        <CardNoticias noticias={dados.noticias} />
-        <CardMundo mundo={dados.mundo} aoIr={aoIr} />
+      {jogo ? <DiaDeJogo dados={dados} jogo={jogo} a={a} /> : <Mosaico dados={dados} a={a} />}
+
+      <div className="central-baixo">
+        <div className="coluna">
+          {dados.resultados.partidas.length > 0 ? (
+            <ResumoPartida partidas={dados.resultados.partidas} alerta={dados.resultados.alerta} />
+          ) : (
+            <FaixaResultados resultados={dados.resultados} />
+          )}
+          {jogo && <CardNoticias noticias={dados.noticias} />}
+        </div>
+        <div className="coluna">
+          <CardObjetivo objetivo={dados.objetivo} />
+          <CardMundo mundo={dados.mundo} aoIr={aoIr} />
+        </div>
       </div>
     </div>
   )
@@ -292,203 +290,6 @@ function FaixaResultados({ resultados }: { resultados: Resultados }) {
   )
 }
 
-// --------------------------------------------------------------- proximo jogo
-const PERNA: Record<string, string> = { ida: 'Ida', volta: 'Volta', unica: 'Jogo único' }
-
-function CardProximo({ proximo, meuClube, jogo }: { proximo: Proximo; meuClube: string; jogo: JogoDaSemana | null }) {
-  const temAdversario = proximo.tipo === 'jogo'
-  return (
-    <section className={jogo ? 'painel corte' : 'painel folgado'}>
-      {jogo && (
-        <Pele
-          chave={jogo.competicao_chave}
-          titulo={jogo.competicao_chave === 'outra' ? jogo.competicao : undefined}
-          subtitulo={jogo.fase ?? undefined}
-        >
-          {jogo.perna && <span className="pele-nota">{PERNA[jogo.perna]}</span>}
-        </Pele>
-      )}
-      <div className={jogo ? 'proximo-corpo' : undefined}>
-      <div className="painel-cab mb-3">
-        <span className="painel-titulo">Proximo jogo</span>
-        {!jogo && (
-          <span className="txt-mini negrito txt-acao">
-            {proximo.legenda}
-          </span>
-        )}
-      </div>
-
-      <div className="confronto">
-        <div className="confronto-lado">
-          <Escudo nome={meuClube} tamanho={50} />
-          <div className="confronto-nome">{meuClube}</div>
-        </div>
-
-        <div className="confronto-vs">
-          <div className="vs">{temAdversario ? 'VS' : '—'}</div>
-          <div className="onde">
-            {proximo.em_casa === null
-              ? proximo.tipo === 'folga' ? 'semana livre' : 'a definir'
-              : proximo.em_casa ? 'em casa' : 'fora de casa'}
-          </div>
-        </div>
-
-        <div className="confronto-lado">
-          {temAdversario ? (
-            <Escudo nome={proximo.adversario} tamanho={50} />
-          ) : (
-            <div className="escudo gg">
-              <EscudoRival tamanho={24} />
-            </div>
-          )}
-          <div className={`confronto-nome${proximo.forte ? ' forte' : ''}`}>
-            {proximo.adversario}
-          </div>
-        </div>
-      </div>
-
-      {proximo.estilo && (
-        <div className="txt-mini mt-3 a-centro" title={proximo.estilo.desc}>
-          Estilo dele: <strong>{proximo.estilo.nome}</strong>
-          <span className="tag-fraco"> · {proximo.estilo.desc} · contra voce deve vir {proximo.estilo.tatica}</span>
-        </div>
-      )}
-
-      {proximo.extras > 0 && (
-        <div className="txt-mini txt-atencao mt-3 a-centro">
-          +{plural(proximo.extras, 'jogo')} nesta semana
-        </div>
-      )}
-
-      <div className="forcas">
-        {/* a partida cruza ataque com defesa: e esse duelo que a barra mostra */}
-        <Forca
-          nome={proximo.ataque.dele === null ? 'Ataque' : 'Seu ataque x defesa dele'}
-          meu={proximo.ataque.meu}
-          dele={proximo.ataque.dele}
-        />
-        <Forca
-          nome={proximo.defesa.dele === null ? 'Defesa' : 'Sua defesa x ataque dele'}
-          meu={proximo.defesa.meu}
-          dele={proximo.defesa.dele}
-        />
-      </div>
-      </div>
-    </section>
-  )
-}
-
-function Forca({ nome, meu, dele }: { nome: string; meu: number; dele: number | null }) {
-  // sem adversario definido nao ha comparacao: a barra fica cheia e neutra
-  const fatia = dele === null ? 100 : (100 * meu) / Math.max(meu + dele, 0.1)
-  const razao = dele === null ? 1 : meu / Math.max(dele, 0.1)
-  const cor = dele === null ? '' : razao >= 1.05 ? 'ok' : razao >= 0.92 ? '' : 'critico'
-  // o sinal repete o que a cor diz: quem nao ve cor continua lendo
-  const sinal = dele === null ? '' : meu > dele ? '>' : meu < dele ? '<' : '='
-  return (
-    <div>
-      <div className="forca-topo">
-        <span>{nome}</span>
-        <span>
-          <strong>{meu.toFixed(1)}</strong> {sinal} {dele === null ? '--' : dele.toFixed(1)}
-        </span>
-      </div>
-      <div className="barra">
-        <div className={cor} style={{ width: `${fatia}%` }} />
-      </div>
-    </div>
-  )
-}
-
-// ------------------------------------------------------------------ escalacao
-function CardEscalacao({
-  escalacao,
-  aoDefinirAuto,
-  mudandoAuto,
-}: {
-  escalacao: Escalacao
-  aoDefinirAuto: (ligada: boolean) => void
-  mudandoAuto: boolean
-}) {
-  const ressalvas = escalacao.jogadores.filter((j) => j.estado !== 'ok')
-  return (
-    <section
-      className="painel folgado estica"
-    >
-      <div className="painel-cab mb-3">
-        <span className="painel-titulo">
-          Escalacao · {escalacao.formacao} · {escalacao.tatica}
-        </span>
-        <div className="alavanca">
-          <button
-            type="button"
-            className={escalacao.auto ? 'ativo' : ''}
-            title={porque([[mudandoAuto, AGUARDE]], 'O time se monta sozinho antes de cada jogo')}
-            disabled={mudandoAuto}
-            onClick={() => aoDefinirAuto(true)}
-          >
-            Automatico
-          </button>
-          <button
-            type="button"
-            className={!escalacao.auto ? 'ativo' : ''}
-            title={porque([[mudandoAuto, AGUARDE]], 'O seu XI e soberano, so repomos quem nao pode jogar')}
-            disabled={mudandoAuto}
-            onClick={() => aoDefinirAuto(false)}
-          >
-            Manual
-          </button>
-        </div>
-      </div>
-
-      <Campo jogadores={escalacao.jogadores} vagasAbertas={escalacao.vagas_abertas} />
-
-      <div className="legenda-campo">
-        <span><i className="ponto txt-normal" /> em ordem</span>
-        <span className="txt-atencao"><i className="ponto" /> custa rendimento</span>
-        <span className="txt-critico"><i className="ponto" /> cobra caro</span>
-      </div>
-
-      {/* o campo mostra a forma; a lista mostra o preco. So aparece quem tem
-          algo a explicar - quem esta em ordem nao tem, e onze linhas iguais
-          roubavam do campo a altura que ele precisa para ser legivel */}
-      {ressalvas.length === 0 ? (
-        <div className="sem-ressalva">
-          {iconeDeEstado('ok', 14)}
-          Ninguem improvisado ou desgastado no XI.
-        </div>
-      ) : (
-        <div className="xi-lista mt-3">
-          {ressalvas.map((j) => (
-            <div className="xi-linha" key={j.id}>
-              <span className={`xi-vaga ${j.improvisado ? j.estado : ''}`}>
-                {j.improvisado ? `${j.pos}>${j.vaga}` : j.vaga}
-              </span>
-              <span className="xi-nome" title={j.nome}>{j.nome}</span>
-              <span className="xi-num">{j.ovr}</span>
-              <span className={`xi-fis ${j.cond < 45 ? 'critico' : j.cond < 65 ? 'atencao' : ''}`}>
-                fis {j.cond}
-              </span>
-              <span className={`xi-obs ${j.estado}`}>{j.obs}</span>
-            </div>
-          ))}
-          {escalacao.vagas_abertas > 0 && (
-            <div className="xi-linha">
-              <span className="xi-vaga critico">---</span>
-              <span className="xi-nome txt-critico">
-                {plural(escalacao.vagas_abertas, 'vaga')} sem jogador apto
-              </span>
-              <span className="xi-num">--</span>
-              <span className="xi-fis">--</span>
-              <span className="xi-obs critico">contrate</span>
-            </div>
-          )}
-        </div>
-      )}
-    </section>
-  )
-}
-
 // ------------------------------------------------------------------- objetivo
 function CardObjetivo({ objetivo }: { objetivo: Objetivo }) {
   return (
@@ -554,70 +355,6 @@ function ConfiancaDiretoria({ c, fala }: { c: Confianca; fala: string }) {
       )}
       <div className={`diretoria${c.aviso ? ' txt-critico negrito' : ''}`}>Diretoria: {fala}</div>
     </div>
-  )
-}
-
-// --------------------------------------------------------------------- tabela
-function CardTabela({ tabela }: { tabela: Tabela }) {
-  return (
-    <section className="painel em-lista">
-      <div className="painel-titulo cab-lista">{tabela.titulo}</div>
-      {tabela.vazio ? (
-        <div className="vazio">{tabela.vazio}</div>
-      ) : (
-        <>
-          <div className="tablerow cab">
-            <span>Pos</span>
-            <span>Clube</span>
-            <span className="num">J</span>
-            <span className="num">SG</span>
-            <span className="num">V</span>
-            <span className="num">Pts</span>
-          </div>
-          {tabela.linhas.map((l) => (
-            <div className={`tablerow ${l.zona}${l.eu ? ' eu' : ''}`} key={l.pos}>
-              <span className="pos">{l.pos}</span>
-              <span className="clube">
-                <MarcaZona zona={l.zona} texto={l.zona_texto} />
-                {l.clube}
-              </span>
-              <span className="num">{l.j}</span>
-              <span className="num">{l.sg > 0 ? `+${l.sg}` : l.sg}</span>
-              <span className="num">{l.v}</span>
-              <span className="num">{l.pts}</span>
-            </div>
-          ))}
-          <LegendaZonas linhas={tabela.linhas} />
-        </>
-      )}
-    </section>
-  )
-}
-
-// ------------------------------------------------------------------ destaques
-function CardDestaques({ destaques, meuClube }: { destaques: Destaque[]; meuClube: string }) {
-  return (
-    <section className="painel enxuto">
-      <div className="painel-titulo mb-3">Destaques do elenco</div>
-      <div className="destaques-cartas">
-        {destaques.map((d) => (
-          <div className="destaque-carta" key={d.id}>
-            <CartaFut
-              tamanho="media"
-              nome={d.nome}
-              overall={d.ovr}
-              posicao={d.pos}
-              idade={d.idade}
-              pais={d.pais}
-              potencial={d.teto}
-              fisico={d.cond}
-              clube={meuClube}
-            />
-            <div className="destaque-linha">{plural(d.g, 'gol')} · {d.a} assist.</div>
-          </div>
-        ))}
-      </div>
-    </section>
   )
 }
 

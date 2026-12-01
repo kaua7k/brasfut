@@ -15,3 +15,4 @@ html, body { height: auto; }
 .vit-comp-corpo code { font-size: var(--fs-mini); color: var(--txt-3); }
 .vit.estreita { max-width: 390px; margin: 0; }
 .vit label.vit-linha { gap: 8px; font-size: var(--fs-p); color: var(--txt-2); }
+html:has(.vit-central), html:has(.vit-central) body, #vitrine { height: 100%; }

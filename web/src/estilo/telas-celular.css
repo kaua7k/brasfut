@@ -88,7 +88,6 @@ body {
     .bt-jogo-sub { max-width: 100%; }
 
     /* ------------------------------------------------------ telas e grade */
-    .corpo { padding: 12px 12px 16px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
     .tela { padding: 12px 12px 0; gap: 12px; }
     .cabecalho-tela h2 { font-size: var(--num-fs); }
     .grade-linha { gap: 6px; padding: 8px 10px; }
@@ -127,7 +126,7 @@ body {
      * Na tela larga varios blocos ficam lado a lado; a 390 px isso espremia o
      * texto numa coluna de uma palavra por linha (Estadio, Financas). */
     .estadio-grade, .financas-resumo, .financas-colunas, .partida-lances,
-    .partida-detalhe, .forcas, .clube-info, .clube-topo, .competicao-corpo,
+    .partida-detalhe, .clube-info, .clube-topo, .competicao-corpo,
     .resumo-secoes, .estat-grade, .grade-grupos, .patrocinio-grade, .clube-sala {
       grid-template-columns: minmax(0, 1fr);
     }
