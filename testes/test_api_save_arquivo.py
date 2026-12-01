@@ -154,6 +154,22 @@ class TestSaveEmArquivo(unittest.TestCase):
         quebrado = dict(d, clubes={"1": 7}, jogadores={})
         self.assertIn("quebrado", self.recusa(_b64(json.dumps(quebrado).encode())))
 
+    def test_recusa_gzip_que_expande_alem_do_teto(self):
+        # um gzip pequeno que vira muito mais na memoria (bomba): o teto corta na descompactacao
+        teto = eng.LIMITE_SAVE_DESCOMPRIMIDO
+        eng.LIMITE_SAVE_DESCOMPRIMIDO = 1024 * 1024
+        try:
+            bomba = gzip.compress(b" " * (4 * 1024 * 1024))
+            self.assertLess(len(bomba), 100 * 1024)
+            self.assertIn("nao e um save", self.recusa(_b64(bomba)))
+        finally:
+            eng.LIMITE_SAVE_DESCOMPRIMIDO = teto
+
+    def test_recusa_gzip_cortado_no_meio(self):
+        r = self.exportar()
+        cortado = base64.b64decode(r["dados"])[:200]
+        self.assertIn("nao e um save", self.recusa(_b64(cortado)))
+
     def test_slot_invalido_e_recusado(self):
         r = self.exportar()
         apoio.chamar("POST", "/api/save/importar", {"dados": r["dados"], "slot": 9, "confirmar": True}, status=400)

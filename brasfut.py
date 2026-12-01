@@ -16193,18 +16193,22 @@ class SaveInvalido(ValueError):
 
 # o que todo save tem; o resto (ligas, copas, estaduais...) o migrar completa nos saves antigos
 CHAVES_DO_SAVE = ("clubes", "jogadores", "temporada", "semana", "clube")
+# um save de verdade tem ~10 MB; o teto evita que um gzip pequeno vire gigabytes na memoria
+LIMITE_SAVE_DESCOMPRIMIDO = 256 * 1024 * 1024
 
 
 def save_de_bytes(dados):
     """O mundo de um arquivo de save entregue pelo usuario: o JSON do save ou o gzip dele.
     Confere que e do BRASFUT, converte as chaves e roda a migracao de save antigo (a mesma de
     `carregar`). Qualquer coisa fora disso vira SaveInvalido, sem mexer em nada."""
-    import gzip
     import zlib
     erro = SaveInvalido("Esse arquivo nao e um save do BRASFUT.")
     try:
         if dados[:2] == b"\x1f\x8b":
-            dados = gzip.decompress(dados)
+            leitor = zlib.decompressobj(31)      # 31 = gzip; o teto vale na descompactacao
+            dados = leitor.decompress(dados, LIMITE_SAVE_DESCOMPRIMIDO)
+            if not leitor.eof:                    # passou do teto ou o arquivo esta cortado
+                raise erro
         d = json.loads(dados.decode("utf-8"))
     except (OSError, EOFError, ValueError, zlib.error):
         raise erro
