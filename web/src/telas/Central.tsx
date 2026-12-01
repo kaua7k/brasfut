@@ -9,7 +9,7 @@
 // Tudo vem do contrato que o Painel ja tem (jogos_semana, cansados,
 // competicao_chave e competicao_formato): nenhum campo novo.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { api } from '../api'
 import { CartaFut } from '../componentes/CartaFut'
 import { Chip, Pele, infoDaCompeticao, nomeParaPele } from '../componentes/Competicao'
@@ -17,11 +17,13 @@ import { Escudo } from '../componentes/Escudo'
 import { dinheiro, plural } from '../formato'
 import { MarcaZona } from '../componentes/Zona'
 import { EscudoRival } from '../icones'
-import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario } from '../tipos'
+import { andarPelasSetas } from '../mosaico'
+import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario, TelaCalendario } from '../tipos'
 
 const MANDO = { casa: 'em casa', fora: 'fora', neutro: 'campo neutro' } as const
 const FORMATO = { pontos: 'pontos corridos', 'mata-mata': 'mata-mata', grupos: 'fase de grupos' } as const
 const CONDICAO = (c: number) => (c < 45 ? 'critico' : 'atencao')
+const SEM_JOGO: Record<string, string> = { folga: 'Semana livre: o seu clube não joga', pretemporada: 'Pré-temporada: ainda sem jogo', copa: 'Copa: adversário a definir' }
 
 export interface AcoesCentral {
   aoIr: (destino: string) => void
@@ -259,9 +261,9 @@ function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: A
         subtitulo={jogo.fase ?? undefined}
       >
         <span className="hero-etiquetas">
-          <span className="hero-etiqueta">{FORMATO[jogo.competicao_formato]}</span>
-          {jogos > 1 && <span className="hero-etiqueta">{plural(jogos, 'jogo')} nesta semana</span>}
-          {ok && <span className="hero-pronto">{dados.prontidao.titulo}</span>}
+          <span className="selo">{FORMATO[jogo.competicao_formato]}</span>
+          {jogos > 1 && <span className="selo">{plural(jogos, 'jogo')} nesta semana</span>}
+          {ok && <span className="selo ok">{dados.prontidao.titulo}</span>}
         </span>
       </Pele>
       <div className="hero-corpo">
@@ -399,9 +401,9 @@ function BlocoDestaque({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
   )
 }
 
-/** As proximas semanas com jogo, do mesmo endpoint do Calendario; falhou, o bloco fica so com esta semana. */
-function useProximas(quando: string): SemanaCalendario[] {
-  const [semanas, setSemanas] = useState<SemanaCalendario[]>([])
+/** O Calendario ja existe: a janela de transferencias e as proximas semanas com jogo vem do mesmo endpoint; falhou, os blocos ficam sem isso. */
+function useCalendario(quando: string) {
+  const [dados, setDados] = useState<{ proximas: SemanaCalendario[]; resumo: TelaCalendario['resumo'] | null }>({ proximas: [], resumo: null })
   useEffect(() => {
     let vivo = true
     // so quando a tela esta ociosa: no Pyodide o motor e um so, e o calendario nao pode atrasar o clique em Jogar
@@ -411,7 +413,8 @@ function useProximas(quando: string): SemanaCalendario[] {
         .then((r) => {
           const todas = r.tela.blocos.flatMap((b) => b.semanas)
           const i = todas.findIndex((x) => x.atual)
-          if (vivo) setSemanas(i < 0 ? [] : todas.slice(i + 1).filter((x) => x.jogos[0]?.competicao_chave).slice(0, 3))
+          const proximas = i < 0 ? [] : todas.slice(i + 1).filter((x) => x.jogos[0]?.competicao_chave).slice(0, 3)
+          if (vivo) setDados({ proximas, resumo: r.tela.resumo })
         })
         .catch(() => {})
     const cancelar = quandoOcioso(buscar)
@@ -420,7 +423,22 @@ function useProximas(quando: string): SemanaCalendario[] {
       cancelar()
     }
   }, [quando])
-  return semanas
+  return dados
+}
+
+function LinhaProxima({ w }: { w: SemanaCalendario }) {
+  const j = w.jogos[0]
+  return (
+    <li className="semana-prox">
+      <span className="semana-num">Sem {w.numero}</span>
+      <Chip chave={j.competicao_chave} rotulo={infoDaCompeticao(j.competicao_chave).nome} />
+      <span className="semana-txt">
+        {j.mando === 'fora' ? 'em ' : 'x '}
+        {j.adversario ?? 'a definir'}
+        {w.jogos.length > 1 ? ` +${w.jogos.length - 1}` : ''}
+      </span>
+    </li>
+  )
 }
 
 function quandoOcioso(f: () => void): () => void {
@@ -433,7 +451,7 @@ function quandoOcioso(f: () => void): () => void {
 }
 
 function BlocoSemana({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
-  const proximas = useProximas(dados.cabecalho.quando)
+  const { proximas } = useCalendario(dados.cabecalho.quando)
   return (
     <section className="painel bloco">
       <Cab titulo="Sua semana" ver="calendário" aoVer={() => a.aoIr('calendario')} />
@@ -449,15 +467,7 @@ function BlocoSemana({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
           </li>
         ))}
         {proximas.map((w) => (
-          <li key={w.numero} className="semana-prox">
-            <span className="semana-num">Sem {w.numero}</span>
-            <Chip chave={w.jogos[0].competicao_chave} rotulo={infoDaCompeticao(w.jogos[0].competicao_chave).nome} />
-            <span className="semana-txt">
-              {w.jogos[0].mando === 'fora' ? 'em ' : 'x '}
-              {w.jogos[0].adversario ?? 'a definir'}
-              {w.jogos.length > 1 ? ` +${w.jogos.length - 1}` : ''}
-            </span>
-          </li>
+          <LinhaProxima key={w.numero} w={w} />
         ))}
       </ul>
     </section>
@@ -484,10 +494,8 @@ interface PropsTile {
   classe: string
   titulo: string
   destino: string
-  /** posicao no mosaico e qual bloco esta na ordem do Tab (so um) */
+  /** posicao no mosaico: so o primeiro bloco e a parada de Tab (as setas movem o resto, mosaico.ts) */
   indice: number
-  ativo: number
-  aoFocar: (indice: number) => void
   aoIr: (destino: string) => void
   /** controles do bloco (a alavanca do XI): ficam fora do botao que abre a tela */
   acoes?: ReactNode
@@ -495,7 +503,7 @@ interface PropsTile {
 }
 
 /** O titulo e um botao de verdade (Enter e Espaco abrem) que se estica sobre o bloco todo; o conteudo e a descricao dele. */
-function Tile({ classe, titulo, destino, indice, ativo, aoFocar, aoIr, acoes, children }: PropsTile) {
+function Tile({ classe, titulo, destino, indice, aoIr, acoes, children }: PropsTile) {
   const corpo = useId()
   return (
     <div className={`painel bloco tile ${classe}`}>
@@ -504,9 +512,8 @@ function Tile({ classe, titulo, destino, indice, ativo, aoFocar, aoIr, acoes, ch
           type="button"
           className="tile-abrir painel-titulo"
           data-tile={indice}
-          tabIndex={indice === ativo ? 0 : -1}
+          tabIndex={indice === 0 ? 0 : -1}
           aria-describedby={corpo}
-          onFocus={() => aoFocar(indice)}
           onClick={() => aoIr(destino)}
         >
           {titulo}
@@ -520,66 +527,43 @@ function Tile({ classe, titulo, destino, indice, ativo, aoFocar, aoIr, acoes, ch
   )
 }
 
-/** O tile mais perto na direcao da seta, pelo centro de cada um. */
-function vizinho(atual: HTMLElement, todos: HTMLElement[], seta: string): HTMLElement | null {
-  const c = (el: HTMLElement) => {
-    const r = el.getBoundingClientRect()
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-  }
-  const a = c(atual)
-  const horizontal = seta === 'ArrowLeft' || seta === 'ArrowRight'
-  const sinal = seta === 'ArrowLeft' || seta === 'ArrowUp' ? -1 : 1
-  let melhor: HTMLElement | null = null
-  let custo = Infinity
-  for (const t of todos) {
-    if (t === atual) continue
-    const p = c(t)
-    const ao = horizontal ? (p.x - a.x) * sinal : (p.y - a.y) * sinal
-    if (ao <= 4) continue
-    const lado = Math.abs(horizontal ? p.y - a.y : p.x - a.x)
-    const d = ao + lado * 2
-    if (d < custo) {
-      custo = d
-      melhor = t
-    }
-  }
-  return melhor
-}
-
 export function Mosaico({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
-  const raiz = useRef<HTMLDivElement>(null)
-  const [ativo, setAtivo] = useState(0)
   const p = dados.proximo
   const d = dados.destaques[0]
-
-  const aoTecla = (e: React.KeyboardEvent) => {
-    if (!e.key.startsWith('Arrow')) return
-    const alvo = e.target as HTMLElement
-    if (!alvo.matches('[data-tile]')) return
-    e.preventDefault()
-    const blocos = [...(raiz.current?.querySelectorAll<HTMLElement>('.tile') ?? [])]
-    const prox = vizinho(alvo.closest<HTMLElement>('.tile')!, blocos, e.key)
-    const botao = prox?.querySelector<HTMLElement>('[data-tile]')
-    if (botao) {
-      setAtivo(Number(botao.dataset.tile))
-      botao.focus()
-    }
-  }
-  const t = { ativo, aoFocar: setAtivo, aoIr: a.aoIr }
+  const t = { aoIr: a.aoIr }
+  const { proximas, resumo } = useCalendario(dados.cabecalho.quando)
   return (
-    <div className="mosaico" ref={raiz} onKeyDown={aoTecla}>
+    <div className="mosaico" onKeyDown={andarPelasSetas}>
       <Tile {...t} indice={0} classe="mosaico-proximo" titulo="Próximo jogo" destino="calendario">
-        <div className="hero-corpo mosaico-confronto">
-          <Lado nome={dados.cabecalho.clube} linha={null} />
-          <div className="hero-centro">
-            <span className="hero-vs">{p.tipo === 'jogo' ? 'VS' : '—'}</span>
-            <span className="hero-linha">
-              {p.em_casa === null ? (p.tipo === 'folga' ? 'semana livre' : 'a definir') : p.em_casa ? 'em casa' : 'fora de casa'}
-            </span>
-          </div>
-          <Lado nome={p.tipo === 'jogo' ? p.adversario : null} linha={p.tipo === 'jogo' ? null : p.adversario} />
-        </div>
-        <span className="bloco-nota">{p.legenda}</span>
+        {p.tipo === 'jogo' ? (
+          <>
+            <div className="hero-corpo mosaico-confronto">
+              <Lado nome={dados.cabecalho.clube} linha={null} />
+              <div className="hero-centro">
+                <span className="hero-vs">VS</span>
+                <span className="hero-linha">{p.em_casa === null ? 'a definir' : p.em_casa ? 'em casa' : 'fora de casa'}</span>
+              </div>
+              <Lado nome={p.adversario} linha={null} />
+            </div>
+            <span className="bloco-nota">{p.legenda}</span>
+          </>
+        ) : (
+          <>
+            <span className="hero-linha">{SEM_JOGO[p.tipo] ?? 'Sem jogo do seu clube agora'}</span>
+            {resumo && (
+              <span className="hero-linha">
+                Janela de transferências: <strong>{resumo.janela}</strong>
+                {resumo.proximo ? <> · próximo: <strong>{resumo.proximo}</strong></> : null}
+              </span>
+            )}
+            <ul className="semana">
+              {proximas.map((w) => (
+                <LinhaProxima key={w.numero} w={w} />
+              ))}
+            </ul>
+            <span className="bloco-nota">{p.legenda}</span>
+          </>
+        )}
       </Tile>
       <Tile {...t} indice={1} classe="mosaico-destaque" titulo="Em alta" destino="elenco">
         {d && (

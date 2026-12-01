@@ -696,6 +696,12 @@ def central_mosaico(cdp, url):
         cdp.ev(ativo) is None and cdp.ev("document.querySelectorAll('.foco').length") == 0,
         "%s / .foco=%s" % (cdp.ev(ativo), cdp.ev("document.querySelectorAll('.foco').length")))
 
+    # semana sem jogo: o bloco Proximo jogo traz um resumo util (janela de transferencias e os proximos jogos)
+    util = cdp.esperar("(()=>{const t=document.querySelector('.mosaico-proximo'); "
+                       "return !!t && /Janela de transfer/.test(t.innerText) && t.querySelectorAll('.semana li').length>0})()", 15)
+    reg("mosaico: o bloco Proximo jogo mostra a janela de transferencias e os proximos jogos", bool(util),
+        str(cdp.ev("document.querySelector('.mosaico-proximo').innerText.slice(0,160)")))
+
     # a alavanca do XI fica fora do botao que abre a tela
     reg("mosaico: a alavanca Auto/Manual esta no bloco do XI, fora do botao que abre a tela",
         bool(cdp.ev("(()=>{const b=document.querySelector('.mosaico-xi .alavanca button'); "
