@@ -848,6 +848,8 @@ export function App() {
           aoMenu={voltarAoMenu}
           aoAjuda={abrirAjuda}
           salvando={salvando}
+          momentos={config?.momentos ?? true}
+          aoMomentos={(ligado) => gravarConfig({ momentos: ligado })}
         />
         <AbasTopo
           menu={cabecalho.menu}

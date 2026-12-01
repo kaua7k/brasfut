@@ -448,10 +448,10 @@ def menu_de_tres_pontos(cdp, url):
         return
     info = cdp.ev("""(()=>{const b=document.querySelector('%s'); const a=document.activeElement;
         return {haspopup:b.getAttribute('aria-haspopup'), expandido:b.getAttribute('aria-expanded'),
-                itens:[...document.querySelectorAll('[role=menu] [role=menuitem]')].map(i=>i.textContent.trim()),
+                itens:[...document.querySelectorAll('[role=menu] [role^=menuitem]')].map(i=>i.textContent.trim()),
                 foco:a.getAttribute('role'), focoTexto:a.textContent.trim()}})()""" % botao)
-    reg("menu: aria-haspopup=menu, aria-expanded=true, 3 itens e o foco entra no primeiro",
-        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 3
+    reg("menu: aria-haspopup=menu, aria-expanded=true, 4 itens e o foco entra no primeiro",
+        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 4
         and info["foco"] == "menuitem" and info["focoTexto"] == info["itens"][0],
         json.dumps(info, ensure_ascii=True))
     texto = "document.activeElement.textContent.trim()"
@@ -469,6 +469,43 @@ def menu_de_tres_pontos(cdp, url):
     voltou = cdp.ev("document.activeElement === document.querySelector('%s')" % botao)
     reg("menu: Esc fecha e devolve o foco ao botao", fechado and voltou,
         "fechado=%s foco_no_botao=%s" % (fechado, voltou))
+
+    # a chave dos momentos de destaque: menuitemcheckbox com aria-checked, o mesmo Config.momentos
+    # das Configuracoes da Abertura; fica com o menu aberto e a semana nao avanca
+    chave = "[role=menu] [role=menuitemcheckbox]"
+    estado = "document.querySelector('%s')?.getAttribute('aria-checked')" % chave
+
+    def momentos_no_servidor():
+        return json.loads(urllib.request.urlopen(url + "api/config", timeout=30).read())["config"]["momentos"]
+
+    def abrir_menu():
+        cdp.ev("document.querySelector('%s').focus()" % botao)
+        cdp.tecla("Enter", "Enter", 13, texto="\r")
+        return cdp.esperar("!!document.querySelector('%s')" % chave, 8)
+
+    ligado = bool(abrir_menu()) and cdp.ev(estado) == "true" and momentos_no_servidor() is True
+    reg("menu: a chave dos momentos e um menuitemcheckbox, ligada por padrao", ligado,
+        "aria-checked=%s servidor=%s" % (cdp.ev(estado), momentos_no_servidor()))
+    cdp.ev("document.querySelector('%s').focus()" % chave)
+    s1 = quando(url)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("%s == 'false'" % estado, 8)
+    reg("menu: Enter na chave desliga os momentos (aria-checked=false, servidor false) e o menu fica aberto",
+        cdp.ev(estado) == "false" and momentos_no_servidor() is False
+        and bool(cdp.ev("!!document.querySelector('[role=menu]')")),
+        "aria-checked=%s servidor=%s" % (cdp.ev(estado), momentos_no_servidor()))
+    foto(cdp, "menu-momentos-desligado")
+    abrir_tela(cdp, url, "painel")
+    abrir_menu()
+    reg("menu: momentos desligados persistem ao recarregar a pagina", cdp.ev(estado) == "false",
+        "aria-checked=%s" % cdp.ev(estado))
+    cdp.ev("document.querySelector('%s').focus()" % chave)
+    cdp.espaco()
+    cdp.esperar("%s == 'true'" % estado, 8)
+    reg("menu: Espaco na chave religa os momentos e NAO avanca a semana",
+        cdp.ev(estado) == "true" and momentos_no_servidor() is True and quando(url) == s1,
+        "aria-checked=%s servidor=%s semana %s -> %s" % (cdp.ev(estado), momentos_no_servidor(), s1, quando(url)))
+    cdp.tecla("Escape", "Escape", 27)
 
     # Q/E fecham o menu antes de a aba mudar
     cdp.tecla("Enter", "Enter", 13, texto="\r")
