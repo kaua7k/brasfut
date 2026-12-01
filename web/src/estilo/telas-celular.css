@@ -90,7 +90,7 @@ body {
     /* ------------------------------------------------------ telas e grade */
     .corpo { padding: 12px 12px 16px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
     .tela { padding: 12px 12px 0; gap: 12px; }
-    .cabecalho-tela h2 { font-size: var(--fs-g); }
+    .cabecalho-tela h2 { font-size: var(--num-fs); }
     .grade-linha { gap: 6px; padding: 8px 10px; }
     .metrica { min-width: 0; flex: 1 1 30%; padding: 6px 10px; }
     .barra-acoes { padding: 10px 12px; flex-wrap: wrap; }

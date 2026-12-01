@@ -61,7 +61,7 @@ body com o escudo */
 .clube-atual { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--txt-2); }
 body .clube-atual > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body .clube-atual.livre { color: var(--ok); font-weight: 600; }
-body .preco-forte { font-family: var(--titulo); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); }
+body .preco-forte { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); }
 body .preco-forte.tag-ok { color: var(--ok); }
 body .preco-fraco { color: var(--txt-3); font-variant-numeric: tabular-nums; }
 
@@ -319,7 +319,7 @@ body .dlg-sub { font-size: var(--fs-p); color: var(--txt-3); margin-top: 4px; li
 body .dlg-selo {
   flex: none;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--raio-p);
   background: var(--acao-marcada);
   border: 1px solid var(--acao-linha);
   color: var(--branco);

@@ -17,8 +17,10 @@ interface Props {
 export function CabecalhoTela({ titulo, sub, metricas, children }: Props) {
   return (
     <div className="cabecalho-tela">
-      <h2>{titulo}</h2>
-      {sub && <div className="sub">{sub}</div>}
+      <div className="cabecalho-titulo">
+        <h2>{titulo}</h2>
+        {sub && <div className="sub">{sub}</div>}
+      </div>
       {metricas && metricas.length > 0 && (
         <div className="metricas">
           {metricas.map((m) => (
