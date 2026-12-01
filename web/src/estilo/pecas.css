@@ -286,7 +286,13 @@
 .proximo-corpo { padding: var(--pad) 22px; }
 
 /* topo da aba Competicoes */
-.comp-topo { border-radius: var(--raio-m); overflow: hidden; margin-bottom: var(--pad-meio); }
+.comp-topo {
+  border-radius: var(--raio-m);
+  overflow: hidden;
+  margin-bottom: var(--pad-meio);
+  /* o mesmo canto cortado dos blocos */
+  clip-path: polygon(0 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%);
+}
 
 /* Destaques do elenco: tres cartas medias lado a lado */
 .destaques-cartas { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: var(--pad-meio); }
