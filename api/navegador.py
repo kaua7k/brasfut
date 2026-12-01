@@ -273,8 +273,9 @@ def medir(semanas=10, divisao="A"):
         json.dumps = dumps_antes
         with open(eng.SAVE, "rb") as f:
             bruto = f.read()
-        fora["tamanho_json"] = len(eng.descomprimir_save(bruto))
-        bruto = eng.descomprimir_save(bruto)         # o save do navegador esta comprimido: abaixo e o JSON puro
+        fora["tamanho_save_final"] = len(bruto)          # no disco (IndexedDB) depois das semanas jogadas
+        bruto = eng.descomprimir_save(bruto)             # o save do navegador esta comprimido: abaixo e o JSON puro
+        fora["tamanho_json"] = len(bruto)
         t0 = time.perf_counter()
         json.loads(bruto)
         fora["abrir_json"] = time.perf_counter() - t0
