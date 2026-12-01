@@ -1297,7 +1297,8 @@ def mudar_preco(corpo):
         c["preco"] = int(eng.clamp(preco, dto.PRECO_MIN, dto.PRECO_MAX))
         eng.salvar_auto(G, forcar=True)
         recado = "Ingresso a R$ %d. Caro afasta publico, barato enche o estadio." % c["preco"]
-        return {"recado": _com_aviso(arredondou, "Arredondado para R$ %d" % preco, recado),
+        # so avisa quando o preco arredondado e o que valeu (a faixa do motor pode prende-lo)
+        return {"recado": _com_aviso(arredondou and preco == c["preco"], "Arredondado para R$ %d" % preco, recado),
                 "tela": dto.estadio()}
 
 
@@ -1310,9 +1311,9 @@ def mudar_mensalidade(corpo):
         c = G["clubes"][G["clube"]]
         if not eng.brasileiro(c):
             raise ErroDeUso("Clube de fora do Brasil nao tem socio-torcedor.")
-        _, recado = eng.definir_mensalidade(G, c, valor)
+        aplicado, recado = eng.definir_mensalidade(G, c, valor)
         eng.salvar_auto(G, forcar=True)
-        return {"recado": _com_aviso(arredondou, "Arredondado para R$ %d" % valor, recado),
+        return {"recado": _com_aviso(arredondou and aplicado == valor, "Arredondado para R$ %d" % valor, recado),
                 "tela": dto.financas()}
 
 
@@ -1320,13 +1321,15 @@ def mudar_mensalidade(corpo):
 def contratar_obra(corpo):
     """O custo e o prazo sao calculados aqui, nunca aceitos do cliente."""
     lugares, arredondou = _inteiro(corpo, "lugares", "a quantidade de lugares")
-    aviso = "Arredondado para %s lugares" % dto.milhar(lugares)
+    arredondados = lugares
     with SESSAO.cadeado:
         G = SESSAO.exigir()
         c = G["clubes"][G["clube"]]
         if c["obra_semanas"]:
             raise ErroDeUso("Ja existe uma obra em andamento.")
         lugares = int(eng.clamp(lugares, dto.LUGARES_MIN, dto.LUGARES_MAX))
+        arredondou = arredondou and lugares == arredondados     # a faixa do motor pode te-lo preso
+        aviso = "Arredondado para %s lugares" % dto.milhar(lugares)
         custo = lugares * dto.CUSTO_LUGAR
         semanas = dto.semanas_de_obra(lugares)
         if custo > c["dinheiro"]:
@@ -1410,8 +1413,12 @@ def propor(corpo):
             SESSAO.invalidar()
             SESSAO.anotar(texto)
         eng.salvar_auto(G, forcar=True)
-        aviso = mercado.aviso_de_arredondamento(corpo.get("proposta"))
-        fora = {"fechou": fechou, "recado": "%s %s" % (aviso, texto) if aviso else texto, "mesa": leitura}
+        # o aviso aparece em UM lugar: fechou, o front mostra o recado (as falas somem); nao fechou,
+        # ele vai nas falas desta resposta (sem gravar no estado da mesa, nada empilha)
+        aviso = mercado.aviso_de_arredondamento(corpo.get("proposta"), tipo)
+        if aviso and not fechou:
+            leitura["falas"] = leitura["falas"] + [aviso]
+        fora = {"fechou": fechou, "recado": "%s %s" % (aviso, texto) if aviso and fechou else texto, "mesa": leitura}
         # compra, emprestimo ou livre fechados: o front abre a carta do reforco
         # (renovacao fecha tambem, mas ninguem chegou)
         if fechou and tipo in ("compra", "emprestimo"):

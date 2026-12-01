@@ -349,25 +349,35 @@ def _inteiro(v, padrao=0):
         return padrao
 
 
-# campo da proposta, como o aviso o chama, e se e dinheiro
-_CAMPOS_DA_PROPOSTA = (("valor", "o valor", True), ("salario", "o salario", True),
-                       ("opcao", "a opcao de compra", True), ("pct", "o percentual", False),
-                       ("anos", "os anos", False))
+# campo da proposta, como o aviso o chama, se e dinheiro e a faixa que o motor aplica
+_CAMPOS_DA_PROPOSTA = {
+    "valor": ("o valor", True, 0, None), "salario": ("o salario", True, 0, None),
+    "opcao": ("a opcao de compra", True, 0, None), "pct": ("o percentual", False, 0, 100),
+    "anos": ("os anos", False, 1, 5),
+}
+# o que cada mesa le da proposta (o pre-contrato forca o valor a 0; o emprestimo nao tem salario nem anos)
+_CAMPOS_DO_TIPO = {"compra": ("valor", "salario", "anos"), "emprestimo": ("pct", "opcao"),
+                   "renovacao": ("salario", "anos")}
 
 
-def aviso_de_arredondamento(p):
-    """'Arredondado: o salario para R$ 51 mil.' quando a proposta trouxe casa decimal; senao ''."""
+def aviso_de_arredondamento(p, tipo="compra"):
+    """'Arredondado: o salario para R$ 51 mil.' quando a proposta trouxe casa decimal num campo que
+    esta mesa usa e o numero arredondado e o que vale (dentro da faixa do motor); senao ''."""
     if not isinstance(p, dict):
         return ""
+    campos = _CAMPOS_DO_TIPO.get(tipo, ())
+    if tipo == "compra" and p.get("precontrato"):
+        campos = ("salario", "anos")
     partes = []
-    for campo, nome, dinheiro in _CAMPOS_DA_PROPOSTA:
+    for campo in campos:
         if campo not in p:
             continue
+        nome, dinheiro, minimo, maximo = _CAMPOS_DA_PROPOSTA[campo]
         try:
             valor, arredondou = numeros.arredondar(p[campo])
         except (TypeError, ValueError, OverflowError):
             continue
-        if arredondou and valor >= 0:
+        if arredondou and valor >= minimo and (maximo is None or valor <= maximo):
             partes.append("%s para %s" % (nome, eng.din(valor) if dinheiro else valor))
     return "Arredondado: %s." % ", ".join(partes) if partes else ""
 
@@ -553,10 +563,6 @@ def propor(tipo, pid, p):
     if m["encerrada"]:
         raise ValueError("Essa mesa ja fechou nesta semana. Tente de novo na proxima.")
     anos = int(eng.clamp(_inteiro(p.get("anos"), 3) or 3, 1, 5))
-    aviso = aviso_de_arredondamento(p)
-    if aviso:
-        # a mesa mostra as falas mesmo quando o negocio nao fecha
-        m["falas"].append(aviso)
 
     if tipo == "compra" and p.get("precontrato"):
         pode, porque_nao = eng.pode_precontrato(G, j, c)

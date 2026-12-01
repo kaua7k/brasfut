@@ -8,7 +8,7 @@ NaN, Infinity e texto que nao e numero continuam recusados.
 """
 
 import math
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_FLOOR
 
 
 def arredondar(valor):
@@ -19,9 +19,15 @@ def arredondar(valor):
     transforma em erro de uso ou cai no padrao)."""
     if isinstance(valor, int):
         return valor, False
+    if isinstance(valor, str):
+        try:
+            return int(valor.strip()), False       # texto inteiro e exato, mesmo acima de 2**53
+        except ValueError:
+            pass
     n = float(valor)
     if not math.isfinite(n):
         raise ValueError("numero nao finito")
     if n == int(n):
         return int(n), False
-    return int(Decimal(repr(n)).quantize(Decimal(1), rounding=ROUND_HALF_UP)), True
+    # meio para cima de verdade (tambem no negativo: -50,5 vira -50); a soma em Decimal e exata
+    return int((Decimal(repr(n)) + Decimal("0.5")).to_integral_value(rounding=ROUND_FLOOR)), True
