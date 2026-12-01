@@ -18,7 +18,7 @@ import { dinheiro, plural } from '../formato'
 import { MarcaZona } from '../componentes/Zona'
 import { EscudoRival } from '../icones'
 import { andarPelasSetas } from '../mosaico'
-import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario, TelaCalendario } from '../tipos'
+import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario, TelaCalendario, TelaCompeticoes } from '../tipos'
 
 const MANDO = { casa: 'em casa', fora: 'fora', neutro: 'campo neutro' } as const
 const FORMATO = { pontos: 'pontos corridos', 'mata-mata': 'mata-mata', grupos: 'fase de grupos' } as const
@@ -236,6 +236,7 @@ function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
 
 function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: AcoesCentral }) {
   const info = infoDaCompeticao(jogo.competicao_chave)
+  const formaDele = useFormaRival(jogo.adversario, dados.cabecalho.quando)
   const jogos = dados.jogos_semana.length
   const ok = dados.prontidao.estado === 'ok'
   const meu = jogo.em_jogo
@@ -279,7 +280,7 @@ function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: A
             </button>
           </div>
         </div>
-        <Lado nome={jogo.adversario} linha={linhaDele} />
+        <Lado nome={jogo.adversario} linha={linhaDele} forma={formaDele} />
       </div>
     </section>
   )
@@ -439,6 +440,52 @@ function LinhaProxima({ w }: { w: SemanaCalendario }) {
       </span>
     </li>
   )
+}
+
+type FormaDoClube = DadosPainel['resultados']['forma']
+
+/** Os ultimos 5 resultados de `clube` nas rodadas ja jogadas de uma tabela de pontos corridos. */
+function formaNaTabela(d: TelaCompeticoes['detalhe'], clube: string): FormaDoClube {
+  if (d.tipo !== 'pontos') return []
+  const feitos = d.rodadas
+    .filter((r) => r.jogada)
+    .flatMap((r) => r.jogos.filter((j) => j.gc !== null && j.gf !== null && (j.casa === clube || j.fora === clube)))
+  return feitos.slice(-5).map((j) => {
+    const saldo = (j.casa === clube ? 1 : -1) * (j.gc! - j.gf!)
+    return { letra: saldo > 0 ? 'V' : saldo < 0 ? 'D' : 'E', descricao: `${j.casa} ${j.gc} x ${j.gf} ${j.fora}` }
+  })
+}
+
+/** A forma do rival sem campo novo na API: le as rodadas que o /api/competicoes ja manda (a
+ *  liga do meu clube e, se ele nao esta nela, as series B a D). So com o motor ocioso; sem
+ *  achar o rival (clube de fora, estadual) fica sem forma. */
+function useFormaRival(rival: string | null, quando: string): FormaDoClube {
+  const [forma, setForma] = useState<FormaDoClube>([])
+  useEffect(() => {
+    setForma([])
+    if (!rival) return
+    let vivo = true
+    const buscar = async () => {
+      try {
+        let r = await api.competicoes()
+        let achou = formaNaTabela(r.tela.detalhe, rival)
+        const outras = r.tela.lista.filter((c) => c.tipo === 'pontos' && /^serie-[a-d]$/.test(c.competicao_chave) && c.id !== r.tela.alvo)
+        for (let i = 0; vivo && achou.length === 0 && i < outras.length; i++) {
+          r = await api.competicoes(outras[i].id)
+          achou = formaNaTabela(r.tela.detalhe, rival)
+        }
+        if (vivo) setForma(achou)
+      } catch {
+        // sem a forma dele a tela segue igual
+      }
+    }
+    const cancelar = quandoOcioso(buscar)
+    return () => {
+      vivo = false
+      cancelar()
+    }
+  }, [rival, quando])
+  return forma
 }
 
 function quandoOcioso(f: () => void): () => void {

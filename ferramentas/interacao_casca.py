@@ -684,6 +684,11 @@ def central_dia_de_jogo(cdp, url):
         reg("central: o hero mostra ataque x defesa dos dois times e nenhum bloco tem o cursor azul fixo",
             cdp.ev("document.querySelectorAll('.hero-forca').length") == 2
             and cdp.ev("document.querySelectorAll('.blocos .foco, .tile.foco').length") == 0)
+        # a forma do rival vem das rodadas de /api/competicoes (sem campo novo), com o motor ocioso
+        badges = "(()=>{const l=document.querySelectorAll('.hero-lado'); return l.length==2 ? l[1].querySelectorAll('.forma-badge').length : -1})()"
+        cdp.esperar("%s >= 1" % badges, 10)
+        n = cdp.ev(badges)
+        reg("central: o hero mostra a forma do rival (1 a 5 resultados V/E/D, igual a nossa)", 1 <= n <= 5, "badges=%s" % n)
 
     # mais de um jogo e titulares cansados: o aviso leva a Escalacao
     ajustar_painel(cdp, "const j=p.jogos_semana[0]; if(j){p.jogos_semana=[j, Object.assign({}, j)]}; "
