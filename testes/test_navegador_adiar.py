@@ -129,12 +129,49 @@ class TestAdiarGravacao(unittest.TestCase):
         self.assertGreater((no_disco["temporada"], no_disco["semana"]), (SESSAO.G["temporada"], semana - 1))
 
     def test_importante_que_nao_grava_leva_o_sujo_junto(self):
-        # a previa da formacao nao grava: ainda assim o save sai em dia antes de responder
+        # /api/config grava so o brasfut_config.json: ainda assim o save sai em dia antes de responder
         novo, _ = self.mexer_preco()
-        r = self.pedir("POST", "/api/escalacao/previa", {})
+        r = self.pedir("POST", "/api/config", {"escala": 100})
         self.assertEqual(self.escritas, 1)
         self.assertFalse(r["sujo"])
         self.assertEqual(self.preco_no_disco(), novo)
+
+    def test_post_de_leitura_nao_forca_o_flush(self):
+        # a previa da formacao (e a mesa, a ficha, as tabelas...) so le: o sujo continua esperando
+        self.mexer_preco()
+        r = self.pedir("POST", "/api/escalacao/previa", {})
+        self.assertEqual(self.escritas, 0, "um POST de leitura gravou o save")
+        self.assertTrue(r["sujo"])
+
+    def test_rota_leve_nao_apaga_o_aviso_de_falha_de_save(self):
+        eng.FALHA_AO_SALVAR = "OSError: disco cheio"
+        self.addCleanup(setattr, eng, "FALHA_AO_SALVAR", None)
+        self.mexer_preco()
+        self.assertEqual(eng.FALHA_AO_SALVAR, "OSError: disco cheio",
+                         "o clique leve apagou o aviso enquanto o save segue sujo")
+        nav.gravar()                      # gravou de verdade: o aviso sai
+        self.assertIsNone(eng.FALHA_AO_SALVAR)
+
+    def test_trocar_de_carreira_sem_conseguir_gravar_aborta(self):
+        novo, _ = self.mexer_preco()
+        G = SESSAO.G
+
+        def falha(G2, caminho=None):
+            raise OSError("sem espaco")
+
+        nav._salvar_original = falha
+        self.addCleanup(setattr, eng, "FALHA_AO_SALVAR", None)
+        r = self.pedir("POST", "/api/abrir", {"slot": 1})
+        self.assertEqual(r["status"], 400)
+        self.assertIn("Nao deu para gravar", r["corpo"]["erro"])
+        self.assertIs(SESSAO.G, G, "trocou de carreira sem gravar as mexidas")
+        self.assertTrue(r["sujo"])
+        self.assertEqual(SESSAO.clube["preco"], novo)
+
+    def test_medir_nao_zera_o_sujo_da_carreira_aberta(self):
+        self.mexer_preco()
+        nav.medir(1)
+        self.assertTrue(nav.sujo(), "a medicao apagou a mexida leve pendente")
 
     def test_abrir_outro_slot_grava_o_sujo_do_slot_de_antes(self):
         exportado = self.pedir("POST", "/api/save/exportar", {"slot": 1})["corpo"]

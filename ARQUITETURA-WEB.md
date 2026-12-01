@@ -783,7 +783,10 @@ o `syncfs` do IndexedDB (16 ms) já roda depois da resposta. Por isso, **só no 
 (`ROTAS_LEVES`: trocar/inverter/esquema/auto/plano/condicional/desfazer da Escalação, regime/foco/limpar
 do Treino, preço do ingresso, mensalidade, observar, preferência do intervalo) só marcam o save como
 *sujo*, sem serializar. As **importantes** (semana, jogo, mercado, crédito, obra, base, slot, importar,
-Salvar...) gravam **antes de responder**, como antes; na dúvida a rota é importante. O sujo sai:
+Salvar...) gravam **antes de responder**, como antes; na dúvida a rota é importante. Os POSTs que só leem
+(`ROTAS_LEITURA`: mesa, ficha, tabelas, competições, prévia da formação...) não gravam nem forçam o flush;
+trocar de carreira com o save sujo que **não deu para gravar** aborta com a mensagem de erro (nada se perde),
+e um clique leve não apaga o aviso de falha de save enquanto o save segue sujo. O sujo sai:
 (a) junto com qualquer rota importante (o `G` inteiro vai para o disco, uma gravação só; se ela não
 gravou, `pedido` grava o sujo antes de responder; `abrir`/`novo`/`clube`/`slot/apagar`/`importar` gravam o sujo
 **antes** de rodar, porque trocam o `G` na memória); (b) pelo worker, **4 s depois da primeira mexida

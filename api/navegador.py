@@ -47,6 +47,12 @@ ROTAS_LEVES = frozenset((
     "/api/treino/regime", "/api/treino/foco", "/api/treino/limpar",
     "/api/estadio/preco", "/api/financas/mensalidade", "/api/observar", "/api/intervalo/preferencia",
 ))
+# POSTs que so LEEM (a tela pergunta de novo a cada mexida): nao gravam e nao forcam o flush do sujo
+ROTAS_LEITURA = frozenset((
+    "/api/estatisticas", "/api/tabela", "/api/competicoes", "/api/clube/ficha", "/api/ficha",
+    "/api/escalacao/previa", "/api/mercado", "/api/mercado/mesa", "/api/mercado/renovar-lote/linhas",
+    "/api/mercado/vitrine/linhas", "/api/mercado/vitrine/sugerir", "/api/mercado/ceder/ofertas",
+))
 # rotas que trocam a carreira na memoria sem gravar a que estava aberta: o sujo sai antes
 GRAVAR_ANTES = frozenset(("/api/abrir", "/api/novo", "/api/clube", "/api/slot/apagar", "/api/save/importar"))
 
@@ -145,12 +151,21 @@ def pedido(metodo, caminho, corpo_json=None):
     if escreve and caminho in GRAVAR_ANTES:
         with SESSAO.cadeado:
             _gravar_sujo()
+            if sujo():
+                # nao deu para gravar o que ficou esperando: trocar a carreira agora perderia essas mexidas
+                return json.dumps({"status": 400, "gravou": False, "sujo": True, "corpo": {"erro": (
+                    "Nao deu para gravar o jogo antes de continuar (%s). Nada mudou: tente de novo."
+                    % (eng.FALHA_AO_SALVAR or "erro ao gravar"))}})
+    falha_antes = eng.FALHA_AO_SALVAR
     _estado["adiar"] = leve
     try:
         status, obj = rotas.despachar(metodo, caminho, corpo)
     finally:
         _estado["adiar"] = False
-    if escreve and not leve:
+    if leve and sujo():
+        # salvar_auto zera o aviso de falha de save como se tivesse gravado; o save segue sujo
+        eng.FALHA_AO_SALVAR = falha_antes
+    if escreve and not leve and caminho not in ROTAS_LEITURA:
         # rota importante: antes de responder o save esta em dia (se ela nao gravou, grava o sujo agora)
         with SESSAO.cadeado:
             _gravar_sujo()
@@ -182,6 +197,7 @@ def medir(semanas=10, divisao="A"):
     """
     semanas = max(1, min(int(semanas), 38))
     guardada = dict(SESSAO.__dict__)
+    estado_antes = dict(_estado)      # a medida nao pode zerar o sujo da carreira aberta
     save_antes = eng.SAVE
     hook_antes = eng.trocar_de_clube
     jogar_antes, salvar_antes = eng.jogar_semana, eng.salvar
@@ -271,6 +287,7 @@ def medir(semanas=10, divisao="A"):
         json.dumps = dumps_antes
         SESSAO.__dict__.clear()
         SESSAO.__dict__.update(guardada)
+        _estado.update(estado_antes)
         eng.SAVE = save_antes
         eng.trocar_de_clube = hook_antes
         shutil.rmtree(pasta, ignore_errors=True)
