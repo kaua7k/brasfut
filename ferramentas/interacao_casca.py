@@ -905,6 +905,32 @@ def hub_duas_colunas(cdp, url):
     foto(cdp, "hub-%d" % largura)
     reg("hub %d px: 2 colunas e nenhuma fileira com celula vazia (o ultimo bloco fecha a fileira)" % largura,
         bool(r) and r["cols"] == 2 and r["vazias"] == [] and r["horizontal"] <= 0, str(r))
+    # total PAR de celulas (a Copinha deixa de ser "minha": 3 blocos + 1 largo + 2 = 6): nada a esticar,
+    # o ultimo bloco continua de uma coluna so e a grade segue sem buraco
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source="""(()=>{
+      const f = window.fetch;
+      window.fetch = async function (u) {
+        const r = await f.apply(this, arguments);
+        try {
+          if (String(u).includes('/api/competicoes')) {
+            const j = await r.clone().json();
+            j.tela.lista = j.tela.lista.map((i) => i.id === 'copinha' ? Object.assign({}, i, {meu: false}) : i);
+            return new Response(JSON.stringify(j), {status: r.status, headers: {'Content-Type': 'application/json'}});
+          }
+        } catch (e) {}
+        return r;
+      };
+    })()""")
+    abrir_tela(cdp, url, "copas")
+    esperar_lista(cdp, ".mosaico [data-tile]", 3)
+    time.sleep(0.8)
+    par = cdp.ev("""(()=>{const m=document.querySelector('.mosaico'); const mr=m.getBoundingClientRect();
+        const bs=[...m.querySelectorAll(':scope > [data-tile]')]; const ult=bs[bs.length-1].getBoundingClientRect(); const linhas={};
+        for(const b of bs){const q=b.getBoundingClientRect(); const k=Math.round(q.top); (linhas[k]=linhas[k]||[]).push(q)}
+        const vazias=Object.keys(linhas).filter(k=>Math.max(...linhas[k].map(q=>q.right)) < mr.right-2);
+        return {blocos:bs.length, ultimaLargura:Math.round(ult.width), mosaico:Math.round(mr.width), vazias}})()""")
+    reg("hub %d px: total par de celulas, o ultimo bloco NAO estica e nao sobra buraco" % largura,
+        bool(par) and par["vazias"] == [] and par["ultimaLargura"] < par["mosaico"] * 0.7, str(par))
 
 
 def central_390(cdp, url):
