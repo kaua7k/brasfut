@@ -82,17 +82,22 @@ class TestSociosPreco(unittest.TestCase):
 
     def test_clube_novo_nao_nasce_com_socios_acima_do_teto_da_base(self):
         # o numero nasce de capacidade x sorteio: estadio enorme e torcida pequena (C e D) abriam
-        # a serie com socios valendo 15-22% da receita
+        # a serie com socios valendo 15-22% da receita. Vale para o mundo recem-criado do setUpClass:
+        # se o setUp passar a avancar semanas, os eventos de socios mudam o numero e o teste deixa de
+        # falar de clube novo
         for c in self.G["clubes"].values():
             if eng.brasileiro(c):
                 self.assertLessEqual(c["socios"], eng.limites_base_socios(c)[1], c["nome"])
 
     def test_mundo_novo_sem_cauda_de_socios_na_receita(self):
-        # medido em 8 seeds (testes/economia.py): C p90 9,5% e maximo 10,9%; D p90 6,6% e 8,2%
+        # medido em 8 seeds (testes/economia.py): C p90 9,5% e maximo 10,9%; D p90 6,6% e 8,2%. O
+        # mundo daqui e o da seed 41 (e o p90 por indice, nao o interpolado do economia.py): mudar a
+        # ordem em que novo_clube/criar_mundo consomem o rng desloca os clubes. O limite tem folga
+        # (11%) e ainda pega o defeito de antes (C p90 13%, maximo 22%)
         for div in "ABCD":
             fatias = self._fatias(div)
             p90 = fatias[int(0.9 * (len(fatias) - 1))]
-            self.assertLessEqual(p90, 0.10, "%s p90 %.3f" % (div, p90))
+            self.assertLessEqual(p90, 0.11, "%s p90 %.3f" % (div, p90))
             self.assertLessEqual(fatias[-1], 0.13, "%s maximo %.3f" % (div, fatias[-1]))
 
     def test_save_antigo_com_socios_acima_do_teto_nao_muda_ao_reabrir(self):

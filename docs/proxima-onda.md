@@ -175,7 +175,9 @@ amarelo).
     teto da C vai a 2,3: mundo novo com C p90 9,5% e máximo 10,9%, D p90 6,6% e máximo 8,2%; em 9
     temporadas (seeds 77 e 1127) o p90 fica abaixo de 10% em todas as séries. `testes/economia.py`
     passou a imprimir a tabela (p50/p90/máximo por série e temporada). Save antigo não muda ao
-    reabrir (a migração só cria o que falta).
+    reabrir (a migração só cria o que falta), mas o teto novo da C vale para o alvo semanal e para
+    a base na virada: nos saves antigos a base da C encolhe aos poucos (3% por semana) e na próxima
+    virada.
   - *Tempo da semana em máquina descarregada*: lado a lado com a `main` não há regressão
     (1,09–1,25 s contra 1,10–1,13 s numa máquina ~2× mais lenta que a da linha de base de
     0,56 s). O valor absoluto contra o limite de 0,6 s só vale medido sem carga.
