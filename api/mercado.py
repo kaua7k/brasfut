@@ -12,7 +12,7 @@ na sessao e vale pela semana - "nao adianta insistir" passa a ser verdade.
 """
 
 from .sessao import SESSAO
-from . import dto
+from . import dto, numeros
 import re
 import brasfut as eng
 
@@ -341,10 +341,45 @@ def _leitura(oferta, pedido):
 
 
 def _inteiro(v, padrao=0):
+    """Numero da proposta: arredonda meio para cima (50,5 vira 51), nunca corta. A rota
+    avisa o arredondamento (aviso_de_arredondamento); texto, NaN e Infinity caem no padrao."""
     try:
-        return max(0, int(v))
-    except (TypeError, ValueError):
+        return max(0, numeros.arredondar(v)[0])
+    except (TypeError, ValueError, OverflowError):
         return padrao
+
+
+# campo da proposta, como o aviso o chama, se e dinheiro e a faixa que o motor aplica
+_CAMPOS_DA_PROPOSTA = {
+    "valor": ("o valor", True, 0, None), "salario": ("o salario", True, 0, None),
+    "opcao": ("a opcao de compra", True, 0, None), "pct": ("o percentual", False, 0, 100),
+    "anos": ("os anos", False, 1, 5),
+}
+# o que cada mesa le da proposta (o pre-contrato forca o valor a 0; o emprestimo nao tem salario nem anos)
+_CAMPOS_DO_TIPO = {"compra": ("valor", "salario", "anos"), "emprestimo": ("pct", "opcao"),
+                   "renovacao": ("salario", "anos")}
+
+
+def aviso_de_arredondamento(p, tipo="compra"):
+    """'Arredondado: o salario para R$ 51 mil.' quando a proposta trouxe casa decimal num campo que
+    esta mesa usa e o numero arredondado e o que vale (dentro da faixa do motor); senao ''."""
+    if not isinstance(p, dict):
+        return ""
+    campos = _CAMPOS_DO_TIPO.get(tipo, ())
+    if tipo == "compra" and p.get("precontrato"):
+        campos = ("salario", "anos")
+    partes = []
+    for campo in campos:
+        if campo not in p:
+            continue
+        nome, dinheiro, minimo, maximo = _CAMPOS_DA_PROPOSTA[campo]
+        try:
+            valor, arredondou = numeros.arredondar(p[campo])
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if arredondou and valor >= minimo and (maximo is None or valor <= maximo):
+            partes.append("%s para %s" % (nome, eng.din(valor) if dinheiro else valor))
+    return "Arredondado: %s." % ", ".join(partes) if partes else ""
 
 
 def mesa(tipo, pid, proposta=None):
