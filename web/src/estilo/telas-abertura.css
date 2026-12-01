@@ -49,7 +49,8 @@
   border-radius: var(--ab-raio-janela);
   background: var(--ab-vidro);
   border: 1px solid var(--ab-vidro-borda);
-  box-shadow: var(--ab-sombra);
+  /* o chanfro do bloco do jogo todo; recorta a sombra, que ja era so um halo */
+  clip-path: polygon(0 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%);
   animation: ab-entrar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ab-janela.inicio { padding: 44px 36px 22px; }
@@ -98,7 +99,7 @@
   padding: 0 22px;
   margin: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ab-raio-lista);
   font-family: var(--ab-fonte);
   font-size: var(--fs-g);
   font-weight: 600;
@@ -310,7 +311,7 @@
 .ab-slot.vazio:hover { background: var(--ab-lista); transform: translateY(-2px); }
 .ab-slot-topo { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .ab-slot-num { font-size: var(--fs-mini); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ab-txt-2); }
-.ab-selo { padding: 2px 8px; border-radius: 999px; font-size: var(--fs-mini); font-weight: 600; }
+.ab-selo { padding: 2px 8px; border-radius: var(--ab-raio-lista); font-size: var(--fs-mini); font-weight: 600; }
 .ab-selo.caos { background: var(--ab-vermelho-leve); color: var(--ab-vermelho); }
 .ab-slot-escudo { display: grid; place-items: center; height: 68px; margin: 10px 0 6px; }
 .ab-slot-mais {
@@ -348,7 +349,7 @@
   padding: 0 14px;
   margin: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ab-raio-lista);
   background: var(--ab-cinza-bt);
   font-family: var(--ab-fonte);
   font-size: var(--fs-m);

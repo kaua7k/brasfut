@@ -156,8 +156,8 @@
   --ab-sombra-icone: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --ab-sombra-segmento: 0 3px 8px rgba(0, 0, 0, 0.28), 0 1px 1px rgba(0, 0, 0, 0.2);
   --ab-icone-fundo: linear-gradient(160deg, #1f6b3d 0%, #0f3a22 100%);
-  --ab-raio-janela: 26px;
-  --ab-raio-lista: 12px;
+  --ab-raio-janela: 4px;   /* igual ao resto do jogo: 4 px e o canto cortado */
+  --ab-raio-lista: 4px;
 
   /* identidade das competicoes (redesign FIFA 17, ata 2026-11-30 secao 4;
      valores de docs/design/redesign-fifa17/Kit-Competicoes.html).
@@ -363,7 +363,7 @@ button:disabled { cursor: not-allowed; }
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 18px 26px 22px;
+  padding: 18px max(26px, calc((100% - var(--tela-max)) / 2)) 22px;
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   align-items: start;
@@ -497,7 +497,7 @@ button:disabled { cursor: not-allowed; }
 .confronto-nome { font-weight: 700; font-size: var(--fs-m); text-align: center; }
 .confronto-nome.forte { color: var(--titular); }
 .confronto-vs { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.confronto-vs .vs { font-family: var(--titulo); font-size: var(--fs-gg); font-weight: 700; color: var(--apagado); }
+.confronto-vs .vs { font-family: var(--titulo); font-size: var(--fs-gg); font-weight: 700; color: var(--fraco); }
 .confronto-vs .onde { font-size: var(--fs-mini); color: var(--fraco); }
 
 .forcas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
@@ -550,7 +550,7 @@ button:disabled { cursor: not-allowed; }
 }
 
 .jogador .nome {
-  max-width: 92px;
+  max-width: 9em;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--fs-mini);
@@ -815,7 +815,8 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 18px 26px 0;
+  /* o conteudo para em --tela-max e fica centralizado; a casca segue de ponta a ponta */
+  padding: 18px max(26px, calc((100% - var(--tela-max)) / 2)) 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -825,9 +826,6 @@ button.jogador:hover .disco, button.jogador:focus-visible .disco { transform: sc
    um flex em coluna encolhe ate caber na janela e corta a lista - o Elenco
    perdia os ultimos jogadores e a barra de acoes inteira, sem scroll nenhum */
 .tela > * { flex-shrink: 0; }
-/* telas de lista e formulario: o conteudo para de crescer em tela larga (os cartoes
-   simples ja tem o proprio max-width) */
-.tela > :not(.cartao) { max-width: var(--tela-max); }
 .tela::after { content: ""; flex: none; height: 24px; }
 
 .cabecalho-tela { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }

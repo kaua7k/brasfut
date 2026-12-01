@@ -146,7 +146,7 @@
 }
 .cal-indef { color: var(--fraco); font-weight: 400; font-style: italic; }
 .cal-mando { font-size: var(--fs-p); color: var(--fraco); white-space: nowrap; }
-.cal-folga { font-size: var(--fs-p); color: var(--apagado); margin: auto 0; text-align: center; }
+.cal-folga { font-size: var(--fs-p); color: var(--fraco); margin: auto 0; text-align: center; }
 
 .cal-placar {
   font-family: var(--titulo);
