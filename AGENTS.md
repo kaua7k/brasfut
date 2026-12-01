@@ -83,6 +83,11 @@ cd web && npm run dev                       # Vite 5173 com proxy /api -> 8770
   mudou de lugar)? Atualize **só a seção que mudou** de
   `docs/MAPA-DO-PROJETO.md`.
 
+**Peso da web** (`web/orcamento.json`, conferido no CI): os limites sobem só com
+antes/depois e justificativa na PR, e nunca passam dos tetos aprovados pelo Kauã:
+JS de entrada <= 115 KB, JS total <= 170 KB, CSS <= 34 KB, fontes <= 122,92 KB (gzip;
+decisão de 2026-12-01, ata `docs/three-amigos/2026-11-30-redesign-fifa17.md`).
+
 ## Trabalhando em paralelo (vários agentes)
 
 Quando há mais de um agente ao mesmo tempo:
