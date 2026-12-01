@@ -680,7 +680,7 @@ por vendas (antes quase triplicava num ano); público médio A 27,8 mil, D 2
 mil.
 
 **Capturas.** `ferramentas/capturas.py` sobe uma cópia isolada do jogo
-(motor, api, `web/dist` e cópia do save) na porta 8791, abre o save e
+(motor, api, `web/dist` e cópia do save) numa porta livre (`BRASFUT_PORTA` fixa uma; porta fixa colidia quando dois agentes rodavam as ferramentas juntos), abre o save e
 fotografa as 13 telas (`--avancar N` joga N semanas na cópia antes; `--query` põe parâmetro na URL, para build de teste) em 1280x720, 1366x768, 1440x900, 1920x1080 e
 2560x1440 com o Edge headless (`--timeout` porque a Escalação tem animação
 infinita e segurava o Edge). `comparar <antes> <depois>` dá a porcentagem de
