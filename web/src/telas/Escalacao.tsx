@@ -23,7 +23,6 @@ import { porque, AGUARDE } from '../motivo'
 import { useRef, useState } from 'react'
 import { Avatar } from '../componentes/Avatar'
 import { barraFisico, seloCapitao, seloOvr, seloPos } from '../componentes/Celulas'
-import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { CampoTime, LIMITE_CANSADO } from '../componentes/CampoTime'
 import { EditorFormacao } from '../componentes/EditorFormacao'
 import { iconeDeEstado, IconeSeta } from '../icones'
@@ -98,6 +97,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
   const botaoEditar = useRef<HTMLButtonElement>(null)
   const novaVaga = new Set(tela.nova_vaga)
   const saida = tela.prontidao.estrutural
+  const pedeAtencao = Boolean(saida) || tela.prontidao.estado !== 'ok'
 
   const porTitular = new Map(tela.titulares.map((j) => [j.id, j]))
   const porReserva = new Map(tela.banco.map((j) => [j.id, j]))
@@ -172,52 +172,56 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
 
   return (
     <div className="tela">
-      {/* ataque e defesa moram em cima do campo, junto do time que os produz */}
-      <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} metricas={tela.metricas} />
+      {/* o titulo fica so para o leitor de tela (a aba do topo ja diz onde se esta); a
+          forca do time e a dica moram na coluna do campo, para o XI caber sem rolar */}
+      <h2 className="so-leitor">{tela.titulo}</h2>
 
-      <section
-        className={`painel faixa ${tela.prontidao.estado}${saida ? '' : ' compacta'}`}
-        aria-live="polite"
-      >
-        <div className="faixa-icone">{iconeDeEstado(tela.prontidao.estado)}</div>
-        <div className="encolhe">
-          <div className="faixa-titulo">{tela.prontidao.titulo}</div>
-          <div className="faixa-detalhe">{tela.prontidao.detalhe}</div>
-          {saida && !saida.alternativa && (
-            <div className="faixa-detalhe">Nenhuma formacao pronta tira o improviso com este elenco.</div>
+      {/* time pronto vira um selo no cabecalho do campo; so o que pede decisao ocupa uma faixa */}
+      {pedeAtencao && (
+        <section
+          className={`painel faixa ${tela.prontidao.estado}`}
+          aria-live="polite"
+        >
+          <div className="faixa-icone">{iconeDeEstado(tela.prontidao.estado)}</div>
+          <div className="encolhe">
+            <div className="faixa-titulo">{tela.prontidao.titulo}</div>
+            <div className="faixa-detalhe">{tela.prontidao.detalhe}</div>
+            {saida && !saida.alternativa && (
+              <div className="faixa-detalhe">Nenhuma formacao pronta tira o improviso com este elenco.</div>
+            )}
+          </div>
+          <div className="espaco" />
+          {saida?.alternativa && (
+            <button
+              type="button"
+              className="bt-fantasma"
+              title={porque([[ocupado, AGUARDE]])}
+              disabled={ocupado}
+              onClick={() => aoAgir({ tipo: 'esquema', formacao: saida.alternativa!.formacao })}
+            >
+              Usar {saida.alternativa.formacao}: ataque {saida.alternativa.ataque} / defesa{' '}
+              {saida.alternativa.defesa}
+            </button>
           )}
-        </div>
-        <div className="espaco" />
-        {saida?.alternativa && (
-          <button
-            type="button"
-            className="bt-fantasma"
-            title={porque([[ocupado, AGUARDE]])}
-            disabled={ocupado}
-            onClick={() => aoAgir({ tipo: 'esquema', formacao: saida.alternativa!.formacao })}
-          >
-            Usar {saida.alternativa.formacao}: ataque {saida.alternativa.ataque} / defesa{' '}
-            {saida.alternativa.defesa}
-          </button>
-        )}
-        {saida && (
-          <button
-            type="button"
-            className="bt-fantasma"
-            disabled={!mercadoPronto || !saida.mercado}
-            title={
-              !mercadoPronto
-                ? 'o Mercado ainda nao migrou'
-                : !saida.mercado
-                  ? 'janela de transferencias fechada'
-                  : undefined
-            }
-            onClick={() => aoIr('mercado')}
-          >
-            Ver {saida.plural} no Mercado
-          </button>
-        )}
-      </section>
+          {saida && (
+            <button
+              type="button"
+              className="bt-fantasma"
+              disabled={!mercadoPronto || !saida.mercado}
+              title={
+                !mercadoPronto
+                  ? 'o Mercado ainda nao migrou'
+                  : !saida.mercado
+                    ? 'janela de transferencias fechada'
+                    : undefined
+              }
+              onClick={() => aoIr('mercado')}
+            >
+              Ver {saida.plural} no Mercado
+            </button>
+          )}
+        </section>
+      )}
 
       {/* ------------------------------------------ comando, esquema e tatica */}
       <section className="painel comando">
@@ -438,8 +442,29 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
 
       {/* ------------------------------------------------------- quem joga */}
       <div className="esc-corpo" hidden={editando}>
+        <div className="esc-forca">
+          <div className="metricas" role="group" aria-label="Forca do time">
+            {tela.metricas.map((m) => (
+              <div className="metrica" key={m.nome}>
+                <div className={`valor ${m.estado ?? ''}`}>{m.valor}</div>
+                <div className="nome">{m.nome}</div>
+              </div>
+            ))}
+          </div>
+          <p className="tag-fraco">{tela.subtitulo}</p>
+        </div>
+
         <section className="painel esc-principal" aria-label="Campo">
-          <h3 className="painel-titulo">Em campo · {tela.formacao_rotulo}</h3>
+          <div className="esc-cab">
+            <h3 className="painel-titulo">Em campo · {tela.formacao_rotulo}</h3>
+            {!pedeAtencao && (
+              <span className="esc-pronto tag-ok" aria-live="polite">
+                {iconeDeEstado('ok', 16)}
+                <strong>{tela.prontidao.titulo}</strong>
+                <span className="tag-fraco">{tela.prontidao.detalhe}</span>
+              </span>
+            )}
+          </div>
           <CampoTime
             jogadores={tela.titulares}
             vagasAbertas={tela.vagas_abertas}
@@ -506,37 +531,37 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             </div>
           )}
         </aside>
-      </div>
 
-      {/* a barra da troca fica presa embaixo: a lista do banco e longa e o
-          botao nao pode sumir da vista depois de marcar alguem la no fim */}
-      <div className={`painel barra-acoes barra-fixa${validos.length > 0 ? ' com-marca' : ''}`} hidden={editando}>
-        <span className="resumo" aria-live="polite">
-          {troca.resumo}
-        </span>
-        {validos.length === 1 && (
-          <button type="button" className="bt-fantasma" onClick={() => aoAbrirFicha(validos[0])}>
-            Ver ficha
+        {/* a barra da troca fica presa: a lista do banco e longa e o botao nao
+            pode sumir da vista depois de marcar alguem la no fim */}
+        <div className={`painel barra-acoes barra-fixa${validos.length > 0 ? ' com-marca' : ''}`} hidden={editando}>
+          <span className="resumo" aria-live="polite">
+            {troca.resumo}
+          </span>
+          {validos.length === 1 && (
+            <button type="button" className="bt-fantasma" onClick={() => aoAbrirFicha(validos[0])}>
+              Ver ficha
+            </button>
+          )}
+          <button
+            type="button"
+            className="bt-fantasma"
+            title={porque([[validos.length === 0, 'Nada marcado para limpar']])}
+            disabled={validos.length === 0}
+            onClick={() => setMarcados([])}
+          >
+            Limpar
           </button>
-        )}
-        <button
-          type="button"
-          className="bt-fantasma"
-          title={porque([[validos.length === 0, 'Nada marcado para limpar']])}
-          disabled={validos.length === 0}
-          onClick={() => setMarcados([])}
-        >
-          Limpar
-        </button>
-        <button
-          type="button"
-          className="bt-acao bt-media"
-          title={porque([[!troca.acao, 'Marque dois jogadores para trocar'], [ocupado, AGUARDE]])}
-          disabled={!troca.acao || ocupado}
-          onClick={trocar}
-        >
-          Trocar
-        </button>
+          <button
+            type="button"
+            className="bt-acao bt-media"
+            title={porque([[!troca.acao, 'Marque dois jogadores para trocar'], [ocupado, AGUARDE]])}
+            disabled={!troca.acao || ocupado}
+            onClick={trocar}
+          >
+            Trocar
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -616,7 +641,7 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir }: PropsReservas) 
                   {j.situacao && <small>{j.situacao}</small>}
                 </span>
                 {seloOvr(j.ovr)}
-                {barraFisico(j.cond)}
+                {barraFisico(j.cond, LIMITE_CANSADO)}
               </button>
               <button type="button" className="esc-res-ficha" aria-label={`Abrir a ficha de ${j.nome}`} onClick={() => aoAbrir(j.id)}>
                 Ficha

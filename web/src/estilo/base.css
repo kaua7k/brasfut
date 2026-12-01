@@ -754,10 +754,6 @@ button:disabled { cursor: not-allowed; }
 .tablerow.eu { color: var(--txt); font-weight: 700; background: var(--acao-leve); }
 .tablerow.eu .pos { color: var(--acao-linha); }
 .tablerow .clube { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.marcador { width: 4px; height: 16px; border-radius: 2px; background: transparent; flex: none; }
-.tablerow.alta .marcador { background: var(--ok); }
-.tablerow.baixa .marcador { background: var(--critico); }
-.tablerow.eu .marcador { background: var(--acao); }
 
 /* ------------------------------------------------------------------ noticias */
 .noticias { min-height: 90px; }
@@ -821,10 +817,6 @@ button:disabled { cursor: not-allowed; }
 
 /* -------------------------------------------------------------------- avisos */
 .centro-tela { display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; height: 100%; padding: 40px; text-align: center; }
-.cartao-centro { max-width: 460px; text-align: center; }
-.cartao-centro h1 { font-size: var(--fs-gg); margin-bottom: 10px; }
-.cartao-centro p { color: var(--fraco); font-size: var(--fs-base); line-height: 1.6; margin: 0 0 20px; }
-.cartao-centro .modal-acoes { justify-content: center; }
 
 .erro { color: var(--critico); font-size: var(--fs-p); }
 
@@ -957,10 +949,6 @@ button:disabled { cursor: not-allowed; }
 .tag-fraco { color: var(--fraco); }
 .linha-critica { color: var(--critico); }
 
-.marcador-zona { width: 4px; height: 16px; border-radius: 2px; background: transparent; flex: none; }
-.grade-linha.alta .marcador-zona { background: var(--ok); }
-.grade-linha.baixa .marcador-zona { background: var(--critico); }
-.grade-linha.eu .marcador-zona { background: var(--acao); }
 
 /* caixa de selecao: no navegador ctrl+clique nao se ensina sozinho */
 .marca-caixa {
@@ -1164,9 +1152,6 @@ button:disabled { cursor: not-allowed; }
 }
 .tatica-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 
-.faixa.compacta { padding: 10px 16px; }
-.faixa.compacta .faixa-icone { width: 30px; height: 30px; }
-.faixa.compacta .faixa-titulo { font-size: var(--fs-base); }
 
 .plano-efeitos {
   display: flex;
@@ -1643,8 +1628,6 @@ button:disabled { cursor: not-allowed; }
 .trofeus { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .trofeu { display: grid; grid-template-columns: 44px 1fr; gap: 2px 10px; align-items: baseline; }
 .trofeu .tag-fraco { grid-column: 2; font-size: var(--fs-p); }
-.trofeu-qtd { font-family: var(--titulo); font-size: var(--fs-g); font-weight: 700; color: var(--conquista); grid-row: span 2; }
-.trofeu-nome { font-weight: 700; }
 .passagem { padding: 10px 0; border-top: 1px solid var(--divisor); }
 .passagem:first-of-type { border-top: 0; padding-top: 0; }
 .passagem.atual .passagem-cab strong { color: var(--conquista); }
@@ -1665,7 +1648,6 @@ button:disabled { cursor: not-allowed; }
 .manchete.mercado .manchete-rotulo { color: var(--ok); }
 
 /* ------------------------------------------------- grupos das continentais */
-.grade-linha.media .marcador-zona { background: var(--atencao); }
 .grade-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 10px 14px; }
 .grupo-copa { min-width: 0; }
 .jogos-grupo { list-style: none; margin: 6px 0 4px; padding: 0 16px; font-size: var(--fs-m); }
@@ -1675,7 +1657,6 @@ button:disabled { cursor: not-allowed; }
 .letra-res.E { background: var(--atencao-fundo); color: var(--atencao); }
 .letra-res.D { background: var(--critico-fundo); color: var(--critico); }
 
-.abas-ligas { flex-wrap: wrap; }
 
 /* ------------------------------------------------------------- base: peneira */
 .regioes-peneira { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -1838,7 +1819,6 @@ button.forma-badge { border: 0; padding: 0; cursor: pointer; }
 .modal-acoes.a-esquerda { justify-content: flex-start; }
 .barra-acoes.colada { padding-top: 0; }
 .bt-acao.medio { height: var(--bt-m-h); font-size: var(--bt-m-fs); padding: 0 16px; }
-.escudo.centralizado { margin: 0 auto 18px; }
 .ficha-numeros .cx .n.menor { font-size: var(--fs-m); }
 .barra > div.atencao { background: var(--atencao); }
 
