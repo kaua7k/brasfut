@@ -395,7 +395,7 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
           disabled={ocupado}
           onClick={() => aoAbrir(c.id)}
         >
-          <Pele chave={c.competicao_chave} titulo={c.nome} />
+          <Pele chave={c.competicao_chave} titulo={nomeParaPele(c.competicao_chave, c.nome)} />
           <span className="hub-corpo">
             <span className="hub-estado">{c.estado}</span>
             <span className={c.vivo ? 'tag-ok' : 'tag-fraco'}>{c.vivo ? 'em disputa' : 'encerrado para voce'}</span>
@@ -417,7 +417,7 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
           <div className="painel-titulo">Sem o seu clube</div>
           {outros.slice(0, 6).map((c) => (
             <button key={c.id} type="button" className="hub-linha hub-bloco" disabled={ocupado} onClick={() => aoAbrir(c.id)}>
-              <Chip chave={c.competicao_chave} rotulo={c.nome} />
+              <Chip chave={c.competicao_chave} rotulo={nomeParaPele(c.competicao_chave, c.nome)} />
               <span className="tag-fraco">{c.estado}</span>
             </button>
           ))}
