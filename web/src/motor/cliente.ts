@@ -39,6 +39,10 @@ function enviar(msg: DistribuirPedido<PedidoAoMotor>): Promise<RespostaDoMotor> 
       if (r.tipo === 'falha') p.falha(new Error(r.erro))
       else p.ok(r)
     }
+    // gravar menos (D1): ao esconder a aba (celular em segundo plano, aba fechada) o save sujo sai agora
+    const gravarAgora = () => void enviar({ tipo: 'gravar' }).catch(() => {})
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && gravarAgora())
+    window.addEventListener('pagehide', gravarAgora)
     worker.onerror = (ev) => {
       const erro = new Error(`o motor do jogo parou: ${ev.message || 'erro no worker'}`)
       pendentes.forEach((p) => p.falha(erro))

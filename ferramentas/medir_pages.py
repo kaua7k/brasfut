@@ -2,6 +2,7 @@
 
     cd web && npm run build:pages          # gera web/dist-pages
     python ferramentas/medir_pages.py [semanas]    # padrao: 10 semanas
+    python ferramentas/medir_pages.py --trocas [N] # N trocas de titulares seguidas (padrao 10), medidas na pagina
 
 Serve web/dist-pages numa porta livre, abre o Edge/Chrome headless, sobe o Worker do motor do mesmo
 jeito que o app (mensagens `iniciar` e `medir`) e imprime a medicao inteira: o que a tela mostra em
@@ -27,8 +28,56 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = os.path.join(RAIZ, "web", "dist-pages")
 
 
+# 10 cliques "leves" da Escalacao (inverter dois titulares) pelo mesmo caminho da tela: o tempo de cada
+# resposta, medido na pagina (ida e volta da mensagem ao worker), e o total. Depois espera o ocioso do
+# worker e manda `gravar` (se o adiamento esta ligado, o save do ocioso ja saiu e esse pedido e barato).
+JS_TROCAS = """(async () => {
+  const w = new Worker('%s%s', {type: 'module'});
+  const pend = new Map(); let n = 0;
+  w.onmessage = (e) => { const m = e.data; if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id) } };
+  const call = (msg) => new Promise((ok) => { const id = ++n; pend.set(id, ok); w.postMessage({...msg, id}) });
+  const rota = async (metodo, caminho, corpo) => { const t = performance.now(); const r = await call({tipo: 'pedido', metodo, caminho, corpo}); return [performance.now() - t, r] };
+  await call({tipo: 'iniciar', base: '%s'});
+  const [, novo] = await rota('POST', '/api/novo', {nome: 'Trocas', opcoes: {sem_demissao: true}, slot: 1});
+  const clube = novo.corpo.clubes.find((c) => c.divisao === 'A');
+  await rota('POST', '/api/clube', {id: clube.id});
+  const [, painel] = await rota('GET', '/api/painel');
+  const xi = painel.corpo.painel.escalacao.jogadores.map((j) => j.id);
+  const tempos = [];
+  const t0 = performance.now();
+  for (let i = 0; i < %d; i++) {
+    const [dt, r] = await rota('POST', '/api/escalacao/inverter', {a: xi[0], b: xi[1]});
+    tempos.push([dt, r.status]);
+  }
+  const total = performance.now() - t0;
+  const t1 = performance.now();
+  await Promise.race([call({tipo: 'gravar'}), new Promise((r) => setTimeout(r, 3000))]);   // build antigo ignora `gravar`
+  const gravar_final = performance.now() - t1;
+  // o ocioso: mais 3 trocas, 5,5 s de espera SEM pedir nada e entao `gravar`: se o temporizador de 4 s do worker
+  // ja gravou o save, esse pedido e quase de graca
+  for (let i = 0; i < 3; i++) await rota('POST', '/api/escalacao/inverter', {a: xi[0], b: xi[1]});
+  await new Promise((r) => setTimeout(r, 5500));
+  const t2 = performance.now();
+  await Promise.race([call({tipo: 'gravar'}), new Promise((r) => setTimeout(r, 3000))]);
+  window.__trocas = {tempos, total, gravar_final, gravar_apos_ocioso: performance.now() - t2};
+})()"""
+
+
+def trocas(cdp, raiz, worker, n):
+    cdp.ev(JS_TROCAS % (raiz, worker, raiz, n))
+    fim = time.time() + 300
+    while time.time() < fim:
+        r = cdp.ev("window.__trocas ? JSON.stringify(window.__trocas) : null")
+        if r:
+            return json.loads(r)
+        time.sleep(1)
+    sys.exit("as trocas nao terminaram")
+
+
 def main():
-    semanas = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+    modo_trocas = len(sys.argv) > 1 and sys.argv[1] == "--trocas"
+    n_trocas = int(sys.argv[2]) if modo_trocas and len(sys.argv) > 2 else 10
+    semanas = 10 if modo_trocas else (int(sys.argv[1]) if len(sys.argv) > 1 else 10)
     if not os.path.isdir(PAGES):
         sys.exit("falta web/dist-pages: rode 'cd web && npm run build:pages'")
     porta, porta_cdp = capturas.porta_livre(), capturas.porta_livre()
@@ -56,6 +105,17 @@ def main():
         cdp.call("Page.enable")
         cdp.call("Page.navigate", url=raiz)
         time.sleep(1.5)
+        if modo_trocas:
+            d = trocas(cdp, raiz, worker, n_trocas)
+            ts = [t for t, _ in d["tempos"]]
+            print("%d trocas de titulares seguidas (POST /api/escalacao/inverter), Pyodide no navegador, sem freio" % len(ts))
+            print("cada clique (s): " + " ".join("%.3f" % (t / 1000) for t in ts))
+            print("status: %s" % sorted({st for _, st in d["tempos"]}))
+            print("total %.2f s (media %.3f s por clique); `gravar` logo depois %.3f s" % (
+                d["total"] / 1000, sum(ts) / len(ts) / 1000, d["gravar_final"] / 1000))
+            print("`gravar` depois de 3 trocas e 5,5 s de ocioso: %.3f s (barato = o temporizador de 4 s ja gravou)" % (
+                d["gravar_apos_ocioso"] / 1000))
+            return
         cdp.ev("""(() => {
           window.__med = null;
           const w = new Worker('%s%s', {type: 'module'});
