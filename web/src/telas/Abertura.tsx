@@ -328,14 +328,21 @@ function ImportarSave({ slots, aoImportar }: { slots: SlotSave[]; aoImportar: Pr
   const [slot, setSlot] = useState<number>(() => slots.find((s) => s.vazio)?.slot ?? 1)
   const [pergunta, setPergunta] = useState<{ dados: string; r: RespostaImportar } | null>(null)
   const [lendo, setLendo] = useState(false)
+  const [falha, setFalha] = useState<string | null>(null)
+  // depois de importar num slot livre o seletor passa ao proximo livre (o ocupado pediria 'Substituir')
+  useEffect(() => {
+    setSlot(slots.find((s) => s.vazio)?.slot ?? 1)
+  }, [slots])
   const escolhido = async (f: File) => {
     setLendo(true)
+    setFalha(null)
     try {
       const dados = await lerSave(f)
       const r = await aoImportar(dados, slot, false)
       setPergunta(r?.confirmar ? { dados, r } : null)
-    } catch {
+    } catch (e) {
       setPergunta(null)
+      setFalha(e instanceof Error ? e.message : 'Nao deu para ler esse arquivo.')
     } finally {
       setLendo(false)
     }
@@ -377,6 +384,7 @@ function ImportarSave({ slots, aoImportar }: { slots: SlotSave[]; aoImportar: Pr
           }}
         />
       </div>
+      {falha && <p className="ab-erro">{falha}</p>}
       {c && (
         <div role="alert">
           <p className="ab-grupo-nota">

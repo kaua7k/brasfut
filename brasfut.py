@@ -16125,6 +16125,7 @@ def salvar(G, caminho=None):
     # SAVE resolvido na chamada, nao no import: como padrao de argumento ele
     # congelava o caminho e quem trocasse SAVE gravava no arquivo errado
     caminho = caminho or SAVE
+    G["versao_salva"] = VERSAO          # quem gravou: o importar recusa save de motor mais novo
     d = dict(G)
     d["clubes"] = {str(k): v for k, v in G["clubes"].items()}
     d["jogadores"] = {str(k): v for k, v in G["jogadores"].items()}
@@ -16194,7 +16195,15 @@ class SaveInvalido(ValueError):
 # o que todo save tem; o resto (ligas, copas, estaduais...) o migrar completa nos saves antigos
 CHAVES_DO_SAVE = ("clubes", "jogadores", "temporada", "semana", "clube")
 # um save de verdade tem ~10 MB; o teto evita que um gzip pequeno vire gigabytes na memoria
-LIMITE_SAVE_DESCOMPRIMIDO = 256 * 1024 * 1024
+LIMITE_SAVE_DESCOMPRIMIDO = 96 * 1024 * 1024
+
+
+def _versao_em_numeros(v):
+    """"2.5" -> (2, 5); o que nao der para ler vale 0 (save sem versao e save antigo)."""
+    try:
+        return tuple(int(p) for p in str(v).split("."))
+    except ValueError:
+        return (0,)
 
 
 def save_de_bytes(dados):
@@ -16209,6 +16218,8 @@ def save_de_bytes(dados):
             dados = leitor.decompress(dados, LIMITE_SAVE_DESCOMPRIMIDO)
             if not leitor.eof:                    # passou do teto ou o arquivo esta cortado
                 raise erro
+        if len(dados) > LIMITE_SAVE_DESCOMPRIMIDO:
+            raise erro
         d = json.loads(dados.decode("utf-8"))
     except (OSError, EOFError, ValueError, zlib.error):
         raise erro
@@ -16216,6 +16227,10 @@ def save_de_bytes(dados):
         raise erro
     if not (isinstance(d["clubes"], dict) and d["clubes"] and isinstance(d["jogadores"], dict)):
         raise erro
+    do_save = _versao_em_numeros(d.get("versao_salva") or d.get("versao"))
+    if do_save > _versao_em_numeros(VERSAO):
+        raise SaveInvalido("Esse save e de uma versao mais nova do BRASFUT (%s): atualize o jogo neste aparelho "
+                           "antes de importar." % (d.get("versao_salva") or d.get("versao")))
     try:
         d["clubes"] = {int(k): v for k, v in d["clubes"].items()}
         d["jogadores"] = {int(k): v for k, v in d["jogadores"].items()}

@@ -19,6 +19,8 @@ export function baixarSave(r: { arquivo: string; dados: string }) {
 /** O arquivo escolhido em base64, como /api/save/importar espera (gzip do save ou o JSON dele). */
 export function lerSave(arquivo: File): Promise<string> {
   return new Promise((ok, falha) => {
+    // um save de verdade tem ~10 MB: antes de ler, para nao estourar a memoria com um arquivo qualquer
+    if (arquivo.size > 64 * 1024 * 1024) return falha(new Error('Esse arquivo e grande demais para ser um save do BRASFUT.'))
     const leitor = new FileReader()
     leitor.onerror = () => falha(new Error('Nao deu para ler esse arquivo.'))
     leitor.onload = () => ok(String(leitor.result).split(',')[1] ?? '')

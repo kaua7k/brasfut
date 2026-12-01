@@ -137,6 +137,27 @@ def _quem(meta):
         meta.get("temporada"), meta.get("semana"))
 
 
+def _gravar_importado(G, caminho):
+    """Grava o save importado sem risco para o slot: escreve ao lado, confere que abre e so entao
+    troca o arquivo do slot. Se algo falha, o slot fica como estava."""
+    tmp = caminho + ".importado"
+    resumo, resumo_tmp = eng.caminho_resumo_save(caminho), eng.caminho_resumo_save(tmp)
+    try:
+        eng.salvar(G, tmp)
+        eng.carregar(tmp)
+        os.replace(tmp, caminho)
+        if os.path.exists(resumo_tmp):
+            os.replace(resumo_tmp, resumo)
+    except OSError as e:
+        raise ErroDeUso("Nao deu para gravar o save importado: %s." % e)
+    except Exception:
+        raise ErroDeUso("Esse save esta quebrado e nao deu para abrir.")
+    finally:
+        for arq in (tmp, tmp + ".tmp", resumo_tmp):
+            if os.path.exists(arq):
+                os.remove(arq)
+
+
 @rota("POST", "/api/save/importar")
 def importar_save(corpo):
     """Um save de arquivo (o `dados` do exportar, ou o JSON do save puro, em base64) no slot
@@ -166,10 +187,13 @@ def importar_save(corpo):
                     "confirmar": {"titulo": ("Substituir a carreira do slot %d?" if atual else "Importar para o slot %d?") % n,
                                   "texto": texto, "perigo": bool(atual)}}
         aberta = SESSAO.G is not None and n == SESSAO.slot
-        eng.salvar(G, caminho)
+        _gravar_importado(G, caminho)
         resposta = {"slots": _slots(), "slot": n, "importado": novo}
         if aberta:
-            SESSAO.carregar()
+            try:
+                SESSAO.carregar()
+            except Exception:
+                raise ErroDeUso("Esse save esta quebrado e nao deu para abrir.")
             resposta.update(jogo="pronto", cabecalho=dto.cabecalho(SESSAO.exigir()), pendencia=SESSAO.pendencia)
         return resposta
 

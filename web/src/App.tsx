@@ -784,7 +784,7 @@ export function App() {
             try {
               const feito = await api.importarSave(dados, { confirmar: true })
               if (feito.slots) setSlots(feito.slots)
-              if (feito.pendencia) setPendencia(feito.pendencia)
+              setPendencia(feito.pendencia ?? null)
               setRecado('Save importado: esta carreira agora e a do arquivo.')
             } finally {
               setOcupado(false)

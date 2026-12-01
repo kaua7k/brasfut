@@ -165,6 +165,37 @@ class TestSaveEmArquivo(unittest.TestCase):
         finally:
             eng.LIMITE_SAVE_DESCOMPRIMIDO = teto
 
+    def test_recusa_save_de_motor_mais_novo_e_aceita_o_antigo_sem_versao(self):
+        with open(SESSAO.caminho_slot(1), encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual(d["versao_salva"], eng.VERSAO, "o save nao diz que versao o gravou")
+        novo = dict(d, versao_salva="99.1")
+        self.assertIn("versao mais nova", self.recusa(_b64(json.dumps(novo).encode())))
+        # save antigo: sem versao_salva e com a versao da carreira de um motor anterior
+        antigo = dict(d, versao="2.0")
+        del antigo["versao_salva"]
+        apoio.chamar("POST", "/api/save/importar", {"dados": _b64(json.dumps(antigo).encode()), "slot": 3, "confirmar": True})
+
+    def test_json_puro_acima_do_teto_tambem_e_recusado(self):
+        teto = eng.LIMITE_SAVE_DESCOMPRIMIDO
+        eng.LIMITE_SAVE_DESCOMPRIMIDO = 1024
+        try:
+            with open(SESSAO.caminho_slot(1), "rb") as f:
+                self.assertIn("nao e um save", self.recusa(_b64(f.read())))
+        finally:
+            eng.LIMITE_SAVE_DESCOMPRIMIDO = teto
+
+    def test_importar_que_falha_ao_abrir_deixa_o_slot_como_estava(self):
+        from unittest import mock
+        r = self.exportar()
+        apoio.chamar("POST", "/api/save/importar", {"dados": r["dados"], "slot": 2, "confirmar": True})
+        antes = _hash(SESSAO.caminho_slot(2))
+        with mock.patch.object(eng, "carregar", side_effect=ValueError("quebrado")):
+            apoio.chamar("POST", "/api/save/importar", {"dados": r["dados"], "slot": 2, "confirmar": True}, status=400)
+        self.assertEqual(_hash(SESSAO.caminho_slot(2)), antes, "o slot mudou mesmo com a falha")
+        sobras = [n for n in os.listdir(os.path.dirname(SESSAO.caminho_slot(2))) if "importado" in n]
+        self.assertEqual(sobras, [], "sobrou arquivo temporario")
+
     def test_recusa_gzip_cortado_no_meio(self):
         r = self.exportar()
         cortado = base64.b64decode(r["dados"])[:200]
