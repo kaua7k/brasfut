@@ -35,6 +35,8 @@ import '../estilo/hub.css'
 
 interface Props {
   tela: TelaCompeticoes
+  /** chegou por um link para um torneio especifico: abre o detalhe, nao o mosaico */
+  comAlvo: boolean
   ocupado: boolean
   aoTrocar: (alvo: string) => void
   /** abre outra tela (Classificacao, Estatisticas) */
@@ -429,13 +431,16 @@ function Mosaico({ meus, outros, ocupado, aoAbrir, aoIrPara, aoVerTodos }: {
 }
 
 // ======================================================================= tela
-export function Competicoes({ tela, ocupado, aoTrocar, aoIrPara }: Props) {
+export function Competicoes({ tela, comAlvo, ocupado, aoTrocar, aoIrPara }: Props) {
   const atual = tela.lista.find((c) => c.id === tela.alvo)
   const meus = tela.lista.filter((c) => c.meu)
   const outros = tela.lista.filter((c) => !c.meu)
   const alvoEOutro = outros.some((c) => c.id === tela.alvo)
   // abre no mosaico; escolher um bloco leva ao detalhe de sempre
-  const [mosaico, setMosaico] = useState(true)
+  const [mosaico, setMosaico] = useState(!comAlvo)
+  useEffect(() => {
+    if (comAlvo) setMosaico(false)
+  }, [comAlvo, tela.alvo])
   const abrir = (id: string) => {
     setMosaico(false)
     if (id !== tela.alvo) aoTrocar(id)
