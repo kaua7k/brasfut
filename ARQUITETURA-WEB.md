@@ -801,6 +801,21 @@ no total); o `gravar` de 0,3-0,4 s sai uma vez (ocioso ou aba escondida). `ferra
 (nativo) e `medir_pages.py` (sem argumentos) medem o custo de gravar por partes (serializar, escrever,
 zlib, abrir). zlib no wasm: nível 1 leva 44 ms para 1,1 MB (14%): não compensa no tempo, só em espaço.
 
+**Save comprimido (D1b).** Só no navegador, `navegador.iniciar` liga `eng.COMPRIMIR_SAVE` e `eng.salvar` passa
+o JSON por `zlib.compress(nível 1)` antes de escrever (sempre ao lado, `.tmp` + `os.replace`, como antes):
+o save no IndexedDB cai de **7,8 para ~1,1 MB** (13% do JSON). **Ler aceita sempre os três formatos**, pelo
+cabeçalho (`eng.descomprimir_save`): JSON puro (o PC, o save antigo do celular, o `.json` copiado), zlib (o
+save comprimido do navegador) e gzip (a exportação). O arquivo continua se chamando `brasfut_save*.json`; o
+`.resumo` ao lado segue JSON puro. Save antigo cru abre e **passa a gravar comprimido** na primeira gravação.
+Arquivo cortado, corrompido ou acima do teto (96 MB descompactado) vira `SaveInvalido` sem mexer no
+slot (o importar da D6 recusa antes de gravar). **Não volte a uma versão anterior do jogo depois de jogar nesta**
+(PWA velha em cache): o motor antigo não lê o save comprimido; nada se perde, o arquivo fica e abre ao atualizar. `rotas.exportar_save` descomprime antes do gzip: o arquivo
+exportado é sempre o gzip do JSON puro, igual ao do PC. O PC (`server.py`) continua gravando JSON puro.
+Medido com `ferramentas/medir_pages.py` (Pyodide no navegador do PC, 3 rodadas alternadas, máquina com
+carga): no IndexedDB **7,8 → 1,08 MB**; `syncfs` do arquivo 0,021 → 0,006 s (fora do pedido); em troca,
+gravar **0,35 → 0,43 s** (+0,09 s, o `zlib.compress` do nível 1) e abrir ~+0,1 s (descompactar). Como a D1
+só grava nas rotas importantes (semana, mercado...), o custo cai nelas. `testes/test_save_comprimido.py`.
+
 **PWA.** `sw.js` (modelo em `pages/sw.js`) guarda os 38 arquivos (13,3 MB) no
 `install`, responde do cache (navegação devolve o `index`), e cada build tem
 cache novo (o nome leva o hash de todos os arquivos); o antigo é apagado no

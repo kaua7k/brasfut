@@ -16126,6 +16126,13 @@ def migrar(G):
     return G
 
 
+# Save comprimido por ESPACO (D1b): o navegador liga COMPRIMIR_SAVE (api/navegador.py) e o save vai ao
+# IndexedDB em zlib (7,8 -> ~1,1 MB); o PC grava JSON puro. LER aceita sempre os dois (e o gzip da
+# exportacao), pelo cabecalho: save antigo do celular, arquivo importado e .json do PC abrem igual.
+COMPRIMIR_SAVE = False
+NIVEL_ZLIB_SAVE = 1
+
+
 def salvar(G, caminho=None):
     # SAVE resolvido na chamada, nao no import: como padrao de argumento ele
     # congelava o caminho e quem trocasse SAVE gravava no arquivo errado
@@ -16139,9 +16146,12 @@ def salvar(G, caminho=None):
     # o save de 8 MB, cada clique que grava custava 600 ms. Grava num .tmp e
     # troca: fechar o jogo no meio nunca deixa um save pela metade.
     texto = json.dumps(d, separators=(",", ":"))
+    carga = texto.encode("utf-8")
+    if COMPRIMIR_SAVE:
+        carga = zlib.compress(carga, NIVEL_ZLIB_SAVE)
     tmp = caminho + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(texto)
+    with open(tmp, "wb") as f:
+        f.write(carga)
     os.replace(tmp, caminho)
     try:
         with open(caminho_resumo_save(caminho), "w", encoding="utf-8") as f:
@@ -16184,10 +16194,30 @@ def ler_resumo_save(caminho):
         return None
 
 
+def descomprimir_save(dados):
+    """Os bytes de JSON de um arquivo de save, em qualquer formato: JSON puro (PC, save antigo), zlib
+    (o save comprimido do navegador) ou gzip (a exportacao). Pelo cabecalho; o teto
+    LIMITE_SAVE_DESCOMPRIMIDO vale na descompactacao. Corrompido, cortado ou grande demais: SaveInvalido."""
+    if dados[:2] == bytes((0x1f, 0x8b)):
+        janela = 31
+    elif len(dados) > 1 and dados[0] == 0x78 and (dados[0] * 256 + dados[1]) % 31 == 0:
+        janela = 15
+    else:
+        return dados
+    try:
+        leitor = zlib.decompressobj(janela)
+        saida = leitor.decompress(dados, LIMITE_SAVE_DESCOMPRIMIDO)
+    except zlib.error:
+        raise SaveInvalido("Esse save esta corrompido: nao deu para descompactar.")
+    if not leitor.eof:
+        raise SaveInvalido("Esse save esta cortado ou e grande demais para ser um save do BRASFUT.")
+    return saida
+
+
 def carregar(caminho=None):
     caminho = caminho or SAVE
-    with open(caminho, encoding="utf-8") as f:
-        d = json.load(f)
+    with open(caminho, "rb") as f:
+        d = json.loads(descomprimir_save(f.read()).decode("utf-8"))
     d["clubes"] = {int(k): v for k, v in d["clubes"].items()}
     d["jogadores"] = {int(k): v for k, v in d["jogadores"].items()}
     return migrar(d)
@@ -16212,17 +16242,12 @@ def _versao_em_numeros(v):
 
 
 def save_de_bytes(dados):
-    """O mundo de um arquivo de save entregue pelo usuario: o JSON do save ou o gzip dele.
+    """O mundo de um arquivo de save entregue pelo usuario: o JSON do save, o gzip dele ou o zlib do navegador.
     Confere que e do BRASFUT, converte as chaves e roda a migracao de save antigo (a mesma de
     `carregar`). Qualquer coisa fora disso vira SaveInvalido, sem mexer em nada."""
-    import zlib
     erro = SaveInvalido("Esse arquivo nao e um save do BRASFUT.")
     try:
-        if dados[:2] == b"\x1f\x8b":
-            leitor = zlib.decompressobj(31)      # 31 = gzip; o teto vale na descompactacao
-            dados = leitor.decompress(dados, LIMITE_SAVE_DESCOMPRIMIDO)
-            if not leitor.eof:                    # passou do teto ou o arquivo esta cortado
-                raise erro
+        dados = descomprimir_save(dados)
         if len(dados) > LIMITE_SAVE_DESCOMPRIMIDO:
             raise erro
         d = json.loads(dados.decode("utf-8"))
