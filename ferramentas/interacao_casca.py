@@ -10,6 +10,8 @@ nova; nada toca o save de verdade) e confere:
             aberto e com Ctrl/Alt/Meta; Tab mostra foco visivel; Espaco com o
             foco numa ABA ou numa LINHA da grade NAO avanca a semana (ali ele
             ativa o controle); Espaco no corpo da pagina avanca
+            "Pular para o conteudo": 1a parada de Tab, so visivel com foco; Enter leva o foco ao <main>
+            (sem mudar o hash) e o Espaco seguinte continua avancando a semana
   mesa      Mercado -> Negociar abre a mesa; Elenco -> marcar 2 -> Renovar abre
             o dialogo em lote; os dois cabem na tela e o ultimo botao fica
             clicavel (nada atras da barra do pe) em 1280x720 e 390x844
@@ -531,6 +533,42 @@ def menu_de_tres_pontos(cdp, url):
     cdp.tecla("Escape", "Escape", 27)
 
 
+def pular_para_o_conteudo(cdp, url):
+    """O link 'Pular para o conteudo' e a 1a parada de Tab, so aparece com foco, leva o foco
+    ao <main> da tela (sem mexer na rota por hash) e o Espaco seguinte continua avancando a semana."""
+    abrir_tela(cdp, url, "painel")
+    cdp.ev("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    link = "a.pular"
+    info0 = cdp.ev("(()=>{const r=document.querySelector('%s').getBoundingClientRect(); return {w:r.width,h:r.height}})()" % link)
+    reg("pular: sem foco o link fica escondido (1 px de altura, recortado)", bool(info0 and info0["h"] <= 1), str(info0))
+    cdp.tecla("Tab", "Tab", 9)
+    info = cdp.ev("""(()=>{const a=document.activeElement; const r=a.getBoundingClientRect(); const cs=getComputedStyle(a);
+        return {ehLink:a.matches('%s'), texto:a.textContent.trim(), vis:a.matches(':focus-visible'),
+                x:r.left, y:r.top, w:r.width, h:r.height, contorno:cs.outlineStyle,
+                noTopo:a.compareDocumentPosition(document.querySelector('header.topo')) & Node.DOCUMENT_POSITION_FOLLOWING}})()""" % link)
+    reg("pular: o 1o Tab cai no link 'Pular para o conteudo', visivel e com contorno, antes do cabecalho",
+        bool(info and info["ehLink"] and info["vis"] and info["w"] > 100 and info["h"] > 20 and info["x"] >= 0
+             and info["y"] >= 0 and info["contorno"] != "none" and info["noTopo"]), json.dumps(info, ensure_ascii=True))
+    foto(cdp, "pular-conteudo")
+    h0, s0 = hash_atual(cdp), quando(url)
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    time.sleep(0.4)
+    foco = cdp.ev("""(()=>{const a=document.activeElement; return {id:a.id, tag:a.tagName, tab:a.getAttribute('tabindex')}})()""")
+    reg("pular: Enter leva o foco ao <main> do conteudo e a rota (hash) nao muda",
+        bool(foco and foco["id"] == "conteudo-tela" and foco["tag"] == "MAIN" and foco["tab"] == "-1") and hash_atual(cdp) == h0,
+        "%s hash %s -> %s" % (foco, h0, hash_atual(cdp)))
+    cdp.espaco()
+    time.sleep(1.5)
+    reg("pular: Espaco com o foco no conteudo continua avancando a semana",
+        quando(url) != s0, "antes=%s depois=%s" % (s0, quando(url)))
+    fechar_dialogos(cdp)
+    cdp.ev("document.querySelector('#conteudo-tela').focus()")
+    cdp.tecla("Tab", "Tab", 9)
+    dentro = cdp.ev("!!document.activeElement.closest('#conteudo-tela')")
+    reg("pular: o Tab seguinte entra na tela (nao volta ao cabecalho)", bool(dentro),
+        cdp.ev("document.activeElement.tagName + '.' + document.activeElement.className"))
+
+
 # ------------------------------------------------------------ mesa e renovar
 def checar_dialogo(cdp, nome, tag):
     cdp.esperar("!!document.querySelector('.fundo-modal .modal')", 15)
@@ -928,7 +966,7 @@ def main(args):
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas
-            for parte in (teclado_abas, teclado_campos, menu_de_tres_pontos, teclado_espaco, teclado_clique):
+            for parte in (teclado_abas, teclado_campos, menu_de_tres_pontos, pular_para_o_conteudo, teclado_espaco, teclado_clique):
                 com_navegador(parte, url)
     finally:
         servidor.terminate()

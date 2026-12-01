@@ -836,6 +836,17 @@ export function App() {
 
   return (
     <div className="app">
+      {/* 1a parada de Tab; o hash e a rota das telas, entao o link nao navega: so passa o foco */}
+      <a
+        href="#conteudo-tela"
+        className="so-leitor bt-acao pular"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('conteudo-tela')?.focus()
+        }}
+      >
+        Pular para o conteúdo
+      </a>
       <div className="conteudo">
         <BarraTopo
           cabecalho={cabecalho}
@@ -877,6 +888,7 @@ export function App() {
           </div>
         )}
 
+        <main id="conteudo-tela" className="conteudo" tabIndex={-1}>
         <Suspense fallback={null}>
         {conteudo.tipo === 'painel' && (
           <Painel
@@ -1042,6 +1054,7 @@ export function App() {
           <Estadio tela={conteudo.dados} ocupado={ocupado} aoAgir={agirEstadio} />
         )}
         </Suspense>
+        </main>
       </div>
 
       {ficha && (

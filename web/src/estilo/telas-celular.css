@@ -67,7 +67,7 @@ body {
 
     /* barra do pe: Simular, Avancar e Jogar na zona do polegar. O conteudo
      * reserva o espaco dela (mais a area segura) para nada ficar atras. */
-    .conteudo { padding-bottom: calc(var(--barra-pe-h) + env(safe-area-inset-bottom)); }
+    .app > .conteudo { padding-bottom: calc(var(--barra-pe-h) + env(safe-area-inset-bottom)); }
     .topo-acoes {
       position: fixed;
       inset: auto 0 0 0;
