@@ -9,7 +9,7 @@
 // Tudo vem do contrato que o Painel ja tem (jogos_semana, cansados,
 // competicao_chave e competicao_formato): nenhum campo novo.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { api } from '../api'
 import { CartaFut } from '../componentes/CartaFut'
 import { Chip, Pele, infoDaCompeticao, nomeParaPele } from '../componentes/Competicao'
@@ -17,7 +17,7 @@ import { Escudo } from '../componentes/Escudo'
 import { dinheiro, plural } from '../formato'
 import { MarcaZona } from '../componentes/Zona'
 import { EscudoRival } from '../icones'
-import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, SemanaCalendario } from '../tipos'
+import type { DadosPainel, EmJogo, Escalacao, JogoDaSemana, Proximo, SemanaCalendario } from '../tipos'
 
 const MANDO = { casa: 'em casa', fora: 'fora', neutro: 'campo neutro' } as const
 const FORMATO = { pontos: 'pontos corridos', 'mata-mata': 'mata-mata', grupos: 'fase de grupos' } as const
@@ -57,12 +57,70 @@ function MiniCampo({ escalacao }: { escalacao: Escalacao }) {
   )
 }
 
-function ressalva(escalacao: Escalacao): string | null {
+/** O que o XI tem a dizer: vaga aberta (critico) vem antes de improviso e desgaste (atencao). */
+function ressalva(escalacao: Escalacao): { texto: string; estado: 'critico' | 'atencao' } | null {
+  if (escalacao.vagas_abertas > 0) {
+    return { texto: `${plural(escalacao.vagas_abertas, 'vaga')} sem jogador apto: contrate`, estado: 'critico' }
+  }
   const j = escalacao.jogadores.find((x) => x.estado !== 'ok')
   if (!j) return null
   const mais = escalacao.jogadores.filter((x) => x.estado !== 'ok').length - 1
-  return `${j.curto}: ${j.obs || `${j.cond} de fisico`}${mais > 0 ? ` e mais ${mais}` : ''}`
+  return { texto: `${j.curto}: ${j.obs || `${j.cond} de fisico`}${mais > 0 ? ` e mais ${mais}` : ''}`, estado: 'atencao' }
 }
+
+function NotaXI({ escalacao }: { escalacao: Escalacao }) {
+  const r = ressalva(escalacao)
+  return <div className={`bloco-nota ${r ? r.estado : 'ok'}`}>{r ? r.texto : 'Ninguém improvisado ou desgastado.'}</div>
+}
+
+/** Automatico / Manual: mora no cabecalho do bloco do XI, fora do que abre a tela (mosaico). */
+function Alavanca({ escalacao, a }: { escalacao: Escalacao; a: AcoesCentral }) {
+  return (
+    <div className="alavanca">
+      <button type="button" className={escalacao.auto ? 'ativo' : ''} disabled={a.mudandoAuto} onClick={() => a.aoDefinirAuto(true)}>
+        Auto
+      </button>
+      <button type="button" className={!escalacao.auto ? 'ativo' : ''} disabled={a.mudandoAuto} onClick={() => a.aoDefinirAuto(false)}>
+        Manual
+      </button>
+    </div>
+  )
+}
+
+/** Ataque x defesa dos dois times: a prova do veredito, em duas barras finas. */
+function Forca({ nome, meu, dele }: { nome: string; meu: number; dele: number }) {
+  const fatia = (100 * meu) / Math.max(meu + dele, 0.1)
+  const razao = meu / Math.max(dele, 0.1)
+  const cor = razao >= 1.05 ? 'ok' : razao >= 0.92 ? '' : 'critico'
+  // o sinal repete o que a cor diz: quem nao ve cor continua lendo
+  const sinal = meu > dele ? '>' : meu < dele ? '<' : '='
+  return (
+    <div className="hero-forca">
+      <div className="hero-forca-topo">
+        <span>{nome}</span>
+        <span>
+          <strong>{meu.toFixed(1)}</strong> {sinal} {dele.toFixed(1)}
+        </span>
+      </div>
+      <div className="barra">
+        <div className={cor} style={{ width: `${fatia}%` }} />
+      </div>
+    </div>
+  )
+}
+
+function Forcas({ p }: { p: Proximo }) {
+  if (p.tipo !== 'jogo' || p.ataque.dele === null || p.defesa.dele === null) return null
+  return (
+    <div className="hero-forcas">
+      <Forca nome="Seu ataque x defesa dele" meu={p.ataque.meu} dele={p.ataque.dele} />
+      <Forca nome="Sua defesa x ataque dele" meu={p.defesa.meu} dele={p.defesa.dele} />
+    </div>
+  )
+}
+
+/** Como o dto escreve o nome do clube nas tabelas (_corta, 18 caracteres). */
+const corta = (t: string) => (t.length <= 18 ? t : `${t.slice(0, 17)}…`)
 
 function Cab({ titulo, ver, aoVer }: { titulo: string; ver?: string; aoVer?: () => void }) {
   return (
@@ -156,6 +214,7 @@ function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
               {jogo.espera && jogo.espera.length > 0 && <> · esperam: {jogo.espera.join(', ')}</>}
             </span>
           )}
+          <Forcas p={dados.proximo} />
         </>
       ) : (
         <>
@@ -166,6 +225,7 @@ function Centro({ dados, jogo }: { dados: DadosPainel; jogo: JogoDaSemana }) {
           </span>
           <Estilo dados={dados} />
           {jogo.em_jogo && <Cenarios e={jogo.em_jogo} />}
+          <Forcas p={dados.proximo} />
         </>
       )}
     </div>
@@ -181,8 +241,10 @@ function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: A
     : jogo.grupo?.linhas.find((l) => l.eu)
       ? `${jogo.grupo.linhas.find((l) => l.eu)!.pos}º do grupo · ${jogo.grupo.linhas.find((l) => l.eu)!.p} pts`
       : null
-  const dele = dados.tabela.linhas.find((l) => l.clube === jogo.adversario) ?? null
-  const deleGrupo = jogo.grupo?.linhas.find((l) => l.clube === jogo.adversario) ?? null
+  // a tabela e o grupo trazem o nome cortado em 18 caracteres e so a vizinhanca: sem achar, a linha some
+  const nomeDele = jogo.adversario ? corta(jogo.adversario) : null
+  const dele = nomeDele ? (dados.tabela.linhas.find((l) => l.clube === nomeDele) ?? null) : null
+  const deleGrupo = nomeDele ? (jogo.grupo?.linhas.find((l) => l.clube === nomeDele) ?? null) : null
   const linhaDele =
     jogo.competicao_formato === 'pontos' && dele
       ? `${dele.pos}º · ${dele.pts} pts`
@@ -224,31 +286,27 @@ function Hero({ dados, jogo, a }: { dados: DadosPainel; jogo: JogoDaSemana; a: A
 // ---------------------------------------------------------------------- blocos
 function BlocoXI({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
   const e = dados.escalacao
-  const nota = ressalva(e)
   return (
-    <section className="painel bloco foco">
+    <section className="painel bloco">
       <div className="bloco-cab">
-        <span className="painel-titulo">Seu XI · {e.formacao}</span>
-        <div className="alavanca">
-          <button type="button" className={e.auto ? 'ativo' : ''} disabled={a.mudandoAuto} onClick={() => a.aoDefinirAuto(true)}>
-            Auto
-          </button>
-          <button type="button" className={!e.auto ? 'ativo' : ''} disabled={a.mudandoAuto} onClick={() => a.aoDefinirAuto(false)}>
-            Manual
-          </button>
-        </div>
+        <span className="painel-titulo">Seu XI · {e.formacao} · {e.tatica}</span>
+        <Alavanca escalacao={e} a={a} />
       </div>
       <MiniCampo escalacao={e} />
-      <div className={`bloco-nota ${nota ? 'atencao' : 'ok'}`}>{nota ?? 'Ninguém improvisado ou desgastado.'}</div>
+      <NotaXI escalacao={e} />
     </section>
   )
 }
 
 function BlocoCansados({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
   const jogos = dados.jogos_semana.length
+  const e = dados.escalacao
   return (
     <section className="painel bloco atencao-bloco">
-      <Cab titulo={jogos > 1 ? `Semana com ${jogos} jogos` : 'Cansados'} />
+      <div className="bloco-cab">
+        <span className="painel-titulo">{jogos > 1 ? `Semana com ${jogos} jogos` : 'Cansados'}</span>
+        <Alavanca escalacao={e} a={a} />
+      </div>
       <div className="bloco-nota">
         {jogos > 1 ? 'Pense no rodízio: ' : ''}
         {plural(dados.cansados.length, 'titular', 'titulares')} abaixo de 70 de físico.
@@ -261,6 +319,7 @@ function BlocoCansados({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
           </li>
         ))}
       </ul>
+      {e.vagas_abertas > 0 && <NotaXI escalacao={e} />}
       <button type="button" className="bt-fantasma bloco-bt" onClick={() => a.aoIr('escalacao')}>
         Ver escalação
       </button>
@@ -345,19 +404,32 @@ function useProximas(quando: string): SemanaCalendario[] {
   const [semanas, setSemanas] = useState<SemanaCalendario[]>([])
   useEffect(() => {
     let vivo = true
-    api
-      .calendario()
-      .then((r) => {
-        const todas = r.tela.blocos.flatMap((b) => b.semanas)
-        const i = todas.findIndex((x) => x.atual)
-        if (vivo) setSemanas(i < 0 ? [] : todas.slice(i + 1).filter((x) => x.jogos[0]?.competicao_chave).slice(0, 3))
-      })
-      .catch(() => {})
+    // so quando a tela esta ociosa: no Pyodide o motor e um so, e o calendario nao pode atrasar o clique em Jogar
+    const buscar = () =>
+      api
+        .calendario()
+        .then((r) => {
+          const todas = r.tela.blocos.flatMap((b) => b.semanas)
+          const i = todas.findIndex((x) => x.atual)
+          if (vivo) setSemanas(i < 0 ? [] : todas.slice(i + 1).filter((x) => x.jogos[0]?.competicao_chave).slice(0, 3))
+        })
+        .catch(() => {})
+    const cancelar = quandoOcioso(buscar)
     return () => {
       vivo = false
+      cancelar()
     }
   }, [quando])
   return semanas
+}
+
+function quandoOcioso(f: () => void): () => void {
+  if ('requestIdleCallback' in window) {
+    const id = window.requestIdleCallback(f, { timeout: 3000 })
+    return () => window.cancelIdleCallback(id)
+  }
+  const id = setTimeout(f, 800)
+  return () => clearTimeout(id)
 }
 
 function BlocoSemana({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
@@ -412,28 +484,38 @@ interface PropsTile {
   classe: string
   titulo: string
   destino: string
+  /** posicao no mosaico e qual bloco esta na ordem do Tab (so um) */
+  indice: number
+  ativo: number
+  aoFocar: (indice: number) => void
   aoIr: (destino: string) => void
-  children: React.ReactNode
+  /** controles do bloco (a alavanca do XI): ficam fora do botao que abre a tela */
+  acoes?: ReactNode
+  children: ReactNode
 }
 
-function Tile({ classe, titulo, destino, aoIr, children, primeiro }: PropsTile & { primeiro?: boolean }) {
+/** O titulo e um botao de verdade (Enter e Espaco abrem) que se estica sobre o bloco todo; o conteudo e a descricao dele. */
+function Tile({ classe, titulo, destino, indice, ativo, aoFocar, aoIr, acoes, children }: PropsTile) {
+  const corpo = useId()
   return (
-    <div
-      className={`painel bloco tile ${classe}`}
-      role="button"
-      tabIndex={primeiro ? 0 : -1}
-      data-tile=""
-      aria-label={`${titulo}: abrir`}
-      onClick={() => aoIr(destino)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          aoIr(destino)
-        }
-      }}
-    >
-      <span className="painel-titulo">{titulo}</span>
-      {children}
+    <div className={`painel bloco tile ${classe}`}>
+      <div className="bloco-cab">
+        <button
+          type="button"
+          className="tile-abrir painel-titulo"
+          data-tile={indice}
+          tabIndex={indice === ativo ? 0 : -1}
+          aria-describedby={corpo}
+          onFocus={() => aoFocar(indice)}
+          onClick={() => aoIr(destino)}
+        >
+          {titulo}
+        </button>
+        {acoes}
+      </div>
+      <div className="tile-corpo" id={corpo}>
+        {children}
+      </div>
     </div>
   )
 }
@@ -466,24 +548,33 @@ function vizinho(atual: HTMLElement, todos: HTMLElement[], seta: string): HTMLEl
 
 export function Mosaico({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
   const raiz = useRef<HTMLDivElement>(null)
+  const [ativo, setAtivo] = useState(0)
   const p = dados.proximo
   const d = dados.destaques[0]
+
+  // o primeiro bloco recebe o foco ao abrir, se o teclado nao esta em outro lugar
+  useEffect(() => {
+    const em = document.activeElement
+    if (!em || em === document.body) raiz.current?.querySelector<HTMLElement>('[data-tile="0"]')?.focus({ preventScroll: true })
+  }, [])
+
   const aoTecla = (e: React.KeyboardEvent) => {
     if (!e.key.startsWith('Arrow')) return
-    const todos = [...(raiz.current?.querySelectorAll<HTMLElement>('[data-tile]') ?? [])]
-    const atual = (e.target as HTMLElement).closest<HTMLElement>('[data-tile]')
-    if (!atual) return
+    const alvo = e.target as HTMLElement
+    if (!alvo.matches('[data-tile]')) return
     e.preventDefault()
-    const prox = vizinho(atual, todos, e.key)
-    if (prox) {
-      todos.forEach((t) => (t.tabIndex = -1))
-      prox.tabIndex = 0
-      prox.focus()
+    const blocos = [...(raiz.current?.querySelectorAll<HTMLElement>('.tile') ?? [])]
+    const prox = vizinho(alvo.closest<HTMLElement>('.tile')!, blocos, e.key)
+    const botao = prox?.querySelector<HTMLElement>('[data-tile]')
+    if (botao) {
+      setAtivo(Number(botao.dataset.tile))
+      botao.focus()
     }
   }
+  const t = { ativo, aoFocar: setAtivo, aoIr: a.aoIr }
   return (
     <div className="mosaico" ref={raiz} onKeyDown={aoTecla}>
-      <Tile primeiro classe="mosaico-proximo foco" titulo="Próximo jogo" destino="calendario" aoIr={a.aoIr}>
+      <Tile {...t} indice={0} classe="mosaico-proximo" titulo="Próximo jogo" destino="calendario">
         <div className="hero-corpo mosaico-confronto">
           <Lado nome={dados.cabecalho.clube} linha={null} />
           <div className="hero-centro">
@@ -496,7 +587,7 @@ export function Mosaico({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
         </div>
         <span className="bloco-nota">{p.legenda}</span>
       </Tile>
-      <Tile classe="mosaico-destaque" titulo="Em alta" destino="elenco" aoIr={a.aoIr}>
+      <Tile {...t} indice={1} classe="mosaico-destaque" titulo="Em alta" destino="elenco">
         {d && (
           <>
             <CartaFut tamanho="media" nome={d.nome} overall={d.ovr} posicao={d.pos} idade={d.idade} pais={d.pais} potencial={d.teto} fisico={d.cond} clube={dados.cabecalho.clube} />
@@ -504,14 +595,14 @@ export function Mosaico({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
           </>
         )}
       </Tile>
-      <Tile classe="mosaico-tabela" titulo={dados.tabela.vazio ? dados.tabela.titulo : 'Perto de você'} destino="tabela" aoIr={a.aoIr}>
+      <Tile {...t} indice={2} classe="mosaico-tabela" titulo={dados.tabela.vazio ? dados.tabela.titulo : 'Perto de você'} destino="tabela">
         {dados.tabela.vazio ? (
           <div className="bloco-nota">{dados.tabela.vazio}</div>
         ) : (
           dados.tabela.linhas.map((l) => <LinhaMini key={l.pos} pos={l.pos} nome={l.clube} sg={l.sg} pts={l.pts} eu={l.eu} zona={l.zona} texto={l.zona_texto} />)
         )}
       </Tile>
-      <Tile classe="mosaico-noticias" titulo="Notícias" destino="noticias" aoIr={a.aoIr}>
+      <Tile {...t} indice={3} classe="mosaico-noticias" titulo="Notícias" destino="noticias">
         <ul className="manchetes">
           {dados.noticias.slice(0, 3).map((n, i) => (
             <li key={i} className={n.estado}>{n.texto}</li>
@@ -519,13 +610,18 @@ export function Mosaico({ dados, a }: { dados: DadosPainel; a: AcoesCentral }) {
           {dados.noticias.length === 0 && <li>Nada por aqui ainda.</li>}
         </ul>
       </Tile>
-      <Tile classe="mosaico-xi" titulo={`Seu XI · ${dados.escalacao.formacao}`} destino="escalacao" aoIr={a.aoIr}>
+      <Tile
+        {...t}
+        indice={4}
+        classe="mosaico-xi"
+        titulo={`Seu XI · ${dados.escalacao.formacao} · ${dados.escalacao.tatica}`}
+        destino="escalacao"
+        acoes={<Alavanca escalacao={dados.escalacao} a={a} />}
+      >
         <MiniCampo escalacao={dados.escalacao} />
-        <span className={`bloco-nota ${ressalva(dados.escalacao) ? 'atencao' : 'ok'}`}>
-          {ressalva(dados.escalacao) ?? 'Ninguém improvisado ou desgastado.'}
-        </span>
+        <NotaXI escalacao={dados.escalacao} />
       </Tile>
-      <Tile classe="mosaico-clube" titulo="Clube" destino="financas" aoIr={a.aoIr}>
+      <Tile {...t} indice={5} classe="mosaico-clube" titulo="Clube" destino="financas">
         <div className="mosaico-chips">
           {dados.cabecalho.chips.slice(0, 3).map((c) => (
             <div key={c.label}>
