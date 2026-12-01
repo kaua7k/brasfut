@@ -750,6 +750,54 @@ def clicar(cdp, seletor):
         b.scrollIntoView({block:'center'}); b.click(); return true})()""" % json.dumps(seletor))
 
 
+def central_dados_do_jogo(cdp, url):
+    """B2: selo Classico, estadio do mandante, forma do rival (forma_adversario) e a dica de poupar
+    vem do contrato de jogos_semana. O save de teste nao tem derbi nem semana mista no momento certo:
+    a resposta de /api/painel e ajustada no navegador, como nas outras secoes da Central."""
+    HEROI = """(()=>{const h=document.querySelector('.hero'); if(!h) return null;
+      const l=h.querySelectorAll('.hero-lado'); const r=h.getBoundingClientRect();
+      return {selos:[...h.querySelectorAll('.hero-etiquetas .selo')].map(x=>x.textContent.trim()),
+              linhas:[...h.querySelectorAll('.hero-centro .hero-linha')].map(x=>x.textContent.trim()),
+              rival:l.length==2 ? [...l[1].querySelectorAll('.forma-badge')].map(b=>b.textContent).join('') : null,
+              botoes:[...h.querySelectorAll('.hero-botoes button')].every(b=>{const q=b.getBoundingClientRect(); return q.top>=0 && q.bottom<=innerHeight}),
+              rolagem:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()"""
+    NOTA = "[...document.querySelectorAll('.blocos .bloco-nota')].map(x=>x.textContent.trim())"
+    # derbi, estadio de casa, forma de 5 jogos e semana mista, sem titulares cansados
+    ajustar_painel(cdp, "const j=p.jogos_semana[0]; if(j){ j.classico=true; j.mando='casa'; "
+                        "j.estadio={nome:'Estadio Teste', capacidade:78838, neutro:false}; "
+                        "j.forma_adversario=['V','E','D','D','V'].map(l=>({letra:l, descricao:'x'})); j.poupar=true; "
+                        "j.competicao_formato='pontos'; j.perna=null}; p.cansados=[]")
+    reg("central (B2): o painel abre", bool(abrir_tela(cdp, url, "painel")))
+    cdp.esperar("!!document.querySelector('.hero')", 15)
+    h = cdp.ev(HEROI)
+    foto(cdp, "central-b2-derbi-1280")
+    reg("central (B2): o selo 'Classico' aparece no hero quando classico", bool(h) and "Clássico" in h["selos"], str(h))
+    reg("central (B2): o estadio do mandante (nome e lugares) aparece no hero",
+        bool(h) and any(l == "Estadio Teste · 78.838 lugares" for l in h["linhas"]), str(h))
+    reg("central (B2): a forma do rival e a do contrato, na ordem (VEDDV)", bool(h) and h["rival"] == "VEDDV", str(h))
+    reg("central (B2): com o selo e o estadio o hero cabe em 1280x720 (botoes a vista, sem rolagem horizontal)",
+        bool(h) and h["botoes"] and h["rolagem"] <= 0, str(h))
+    notas = cdp.ev(NOTA)
+    reg("central (B2): semana com copa e liga traz a dica de poupar", any("pense em poupar" in n for n in notas), str(notas))
+    clicar(cdp, ".blocos .bloco-bt")
+    cdp.esperar("location.hash=='#escalacao'", 10)
+    reg("central (B2): o atalho da dica de poupar leva a Escalacao", hash_atual(cdp) == "escalacao", hash_atual(cdp))
+
+    # campo neutro, sem derbi, sem forma e sem poupar: nada disso aparece
+    ajustar_painel(cdp, "const j=p.jogos_semana[0]; if(j){ j.classico=false; j.mando='neutro'; "
+                        "j.estadio={nome:null, capacidade:null, neutro:true}; j.forma_adversario=[]}; p.jogos_semana.forEach(x=>{x.poupar=false})")
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("!!document.querySelector('.hero')", 15)
+    h = cdp.ev(HEROI)
+    foto(cdp, "central-b2-neutro-1280")
+    reg("central (B2): campo neutro: sem selo Classico, sem 'lugares' e o mando diz 'campo neutro'",
+        bool(h) and "Clássico" not in h["selos"] and not any("lugares" in l for l in h["linhas"])
+        and any("campo neutro" in l for l in h["linhas"]), str(h))
+    reg("central (B2): forma_adversario vazia = rival sem badges", bool(h) and h["rival"] == "", str(h))
+    notas = cdp.ev(NOTA)
+    reg("central (B2): sem semana mista nao ha dica de poupar", not any("poupar" in n for n in notas), str(notas))
+
+
 def central_dia_de_jogo(cdp, url):
     reg("central: o painel abre", bool(abrir_tela(cdp, url, "painel")))
     cdp.esperar("!!document.querySelector('.hero, .mosaico')", 15)
@@ -765,7 +813,7 @@ def central_dia_de_jogo(cdp, url):
         reg("central: o hero mostra ataque x defesa dos dois times e nenhum bloco tem o cursor azul fixo",
             cdp.ev("document.querySelectorAll('.hero-forca').length") == 2
             and cdp.ev("document.querySelectorAll('.blocos .foco, .tile.foco').length") == 0)
-        # a forma do rival vem das rodadas de /api/competicoes (sem campo novo), com o motor ocioso
+        # a forma do rival vem do contrato (jogos_semana[].forma_adversario)
         badges = "(()=>{const l=document.querySelectorAll('.hero-lado'); return l.length==2 ? l[1].querySelectorAll('.forma-badge').length : -1})()"
         cdp.esperar("%s >= 1" % badges, 10)
         n = cdp.ev(badges)
@@ -1010,6 +1058,7 @@ def main(args):
             com_navegador(mosaico_de_competicoes, url)
         if "central" in secoes:
             com_navegador(central_mosaico, url)
+            com_navegador(central_dados_do_jogo, url)
             com_navegador(central_dia_de_jogo, url)
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
