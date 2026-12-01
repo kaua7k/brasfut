@@ -796,6 +796,11 @@ def barra_do_pe(cdp, url):
         foto(cdp, "barra-de-acoes-%s-390" % tela)
         reg("barra de acoes do %s em 390: botoes visiveis, nenhum atras da barra do pe" % tela,
             bool(botoes) and all(b[1] == "visivel" for b in botoes), json.dumps(botoes))
+        # com alguem marcado a barra deixa de ser "vazia": o botao apagado fica (o porque nao some)
+        marcada = cdp.ev("""(()=>{const bp=document.querySelector('.barra-presa'); return {vazia:bp.hasAttribute('data-vazia'),
+            apagadosEscondidos:[...bp.querySelectorAll('button:disabled')].filter(b=>getComputedStyle(b).display==='none').length}})()""")
+        reg("%s em 390: com jogador marcado a barra nao esconde os botoes apagados" % tela,
+            bool(marcada) and not marcada["vazia"] and marcada["apagadosEscondidos"] == 0, str(marcada))
 
 
 # ------------------------------------------------------------------- central
