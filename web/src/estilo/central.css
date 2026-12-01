@@ -126,8 +126,8 @@
 /* ---------- abaixo da primeira tela ---------- */
 .central-baixo { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
 
-/* notebook de 720 de altura: o hero e os botoes de jogar cabem sem rolar */
-@media (max-height: 800px) {
+/* notebook de 720 de altura (e o celular): o hero e os botoes de jogar cabem sem rolar */
+@media (max-height: 800px), (max-width: 640px) {
   .hero .escudo-svg { width: 72px; height: 86px; }
   .hero-corpo { padding: 12px 20px; }
   .hero-vs, .hero-placar { font-size: var(--tela-fs); }
@@ -148,6 +148,11 @@
 
 @media (max-width: 640px) {
   .central { padding: 12px 12px 16px; }
-  .hero-etiquetas { display: none; }
-  .blocos { grid-template-columns: minmax(0, 1fr); }
+  .hero-etiquetas, .hero-botoes { display: none; }  /* Jogar e Avancar ja estao na barra do pe */
+  /* o aviso fica curto, mas o detalhe (quem, quanto) segue numa linha */
+  .avisos .faixa-titulo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .avisos .faixa-detalhe { -webkit-line-clamp: 1; }
+  /* a ata: os blocos do dia de jogo numa fileira que rola na horizontal, com encaixe */
+  .blocos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .blocos > * { flex: 0 0 76%; scroll-snap-align: start; }
 }
