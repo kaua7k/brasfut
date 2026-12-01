@@ -10,12 +10,13 @@ import { api, ErroDaApi, ouvirFalhaAoSalvar } from './api'
 import { MODO_NAVEGADOR } from './modo'
 import { BarraTopo } from './componentes/BarraTopo'
 import { Confirmacao } from './componentes/Confirmacao'
-import { DialogoAvanco } from './componentes/DialogoAvanco'
 import { DialogoCeder } from './componentes/DialogoCeder'
 import { DialogoVitrine } from './componentes/DialogoVitrine'
 import { DialogoRenovar } from './componentes/DialogoRenovar'
 // a ficha traz a carta FUT e o avatar: carrega so quando a primeira abre
 const Ficha = lazy(() => import('./componentes/Ficha').then((m) => ({ default: m.Ficha })))
+// o dialogo de Simular sai do pacote de entrada; o App o puxa em ocioso, entao o clique nao espera a rede
+const DialogoAvanco = lazy(() => import('./componentes/DialogoAvanco').then((m) => ({ default: m.DialogoAvanco })))
 import { JogoAoVivo, type ModoJogo } from './componentes/JogoAoVivo'
 import { CamadaMomentos } from './componentes/CamadaMomentos'
 import { anunciarTitulos, momentos } from './momentos'
@@ -298,6 +299,12 @@ export function App() {
     window.addEventListener('hashchange', aoMudarHash)
     return () => window.removeEventListener('hashchange', aoMudarHash)
   }, [irPara, situacao])
+
+  useEffect(() => {
+    if (situacao !== 'pronto') return
+    const id = window.setTimeout(() => void import('./componentes/DialogoAvanco'), 2500)
+    return () => window.clearTimeout(id)
+  }, [situacao])
 
   // ------------------------------------------------------------------ abertura
   const abrir = (slot: number) =>
@@ -1107,8 +1114,8 @@ export function App() {
         </main>
       </div>
 
+      <Suspense fallback={null}>
       {ficha && (
-        <Suspense fallback={null}>
         <Ficha
           ficha={ficha}
           aoFechar={() => setFicha(null)}
@@ -1135,7 +1142,6 @@ export function App() {
                   ]) ?? []),
           ]}
         />
-        </Suspense>
       )}
 
       {simulando && (
@@ -1298,6 +1304,7 @@ export function App() {
           }}
         />
       )}
+      </Suspense>
     </div>
   )
 }
