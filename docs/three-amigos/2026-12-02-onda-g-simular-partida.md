@@ -147,6 +147,16 @@ Princípios (todo o novo é `lazy`; o teto que aperta é o **total**, não a ent
 1. **Enxugar antes de crescer** (PR G3a, sem mudar nada que se veja): unificar relógio, velocidades,
    controles e lances de `AoVivo`/`JogoAoVivo` num módulo só, e tirar `JogoAoVivo` da entrada.
    Meta: JS líquido **≤ 0** na G3a, **medido** no corpo da PR.
+   **Medido na G3a** (mesmo ambiente, `main` reconstruída: 166,69 / 32,99 / 103,36):
+   - **unificar** (`partida.ts` + `PecasDoJogo.tsx`): −2,2 KB de JS **sem gzip**, mas **+0,03 KB** no
+     total gzip (166,72): o gzip já comprimia a duplicação. Entrada e CSS iguais. Vale pela
+     manutenção e pela G3b, **não** libera peso.
+   - **unificar + `lazy`**: a entrada cai 7,85 KB (95,51), mas o **total sobe 2,62 KB** (169,31, folga
+     0,69) e o CSS 0,47 (33,46): `Partida`, `Competicao`, `Celulas` e `pecas.css` só eram da entrada
+     por causa do `JogoAoVivo` e viram chunks próprios, e cada chunk comprime sozinho. Como o teto que
+     aperta é o **total** (a entrada tem 11,6 KB de folga), a G3a **não** tira o jogo da entrada.
+   A lição vale para a G3b: o que for novo e `lazy` custa, além do código, a perda de compressão
+   entre chunks.
 2. **CSS é o gargalo** (1,01 KB): ao virar tela, somem as regras de modal do jogo ao vivo
    (`campo2d.css:35-40`, `.modal.jogo-ao-vivo`); reaproveitar `.relato-*`, `.forma-badge`,
    `.painel-titulo`, `.segmento`, `Escudo`. Nada de biblioteca, ícone novo ou fonte nova.
@@ -217,7 +227,7 @@ base do replay do G1 e do resultado do G2. Cada PR: branch próprio, revisão do
 
 | PR | Conteúdo | Peso esperado | Dependência |
 |---|---|---|---|
-| **G3a** — enxugar | Unifica relógio/lances/velocidades de `AoVivo` e `JogoAoVivo` em um módulo; `JogoAoVivo` vira `lazy`. **Nada muda na tela.** | JS líquido ≤ 0; entrada **cai** | — |
+| **G3a** — enxugar | Unifica relógio/lances/velocidades e as peças de tela de `AoVivo` e `JogoAoVivo` (`partida.ts`, `PecasDoJogo.tsx`); cobertura do replay no `interacao_casca.py`. **Nada muda na tela** (único detalhe: o replay passa a correr no mesmo ritmo do ao vivo, 450/220/100 ms por minuto). `JogoAoVivo` **fica na entrada** (ver seção 5). | JS total +0,03 (neutro) | — |
 | **G3b** — partida em tela | Container não modal com **dois modos** (`ao vivo` e `resultado`, o segundo usado pelo replay e pela G2), layout PC (campo grande, lateral, linha do tempo) e 390, travas de aba/atalho, foco e `Esc`, reduced-motion, fallback sem campo; "Ver lance a lance" passa a usar a tela (ganha a 2D) | medido; novo é `lazy` | G3a |
 | **G1a** — Simular detalhado (só front) | Guarda as partidas **por semana**, jogo expansível (mestre-detalhe no PC, acordeão no 390), resumo do pulo, botão "Assistir" | medido | G3b |
 | **G1b** — posição e rodada | `semana.tabela` e `semana.rodada` na API (reuso de `posicao_na_liga` e dos `resultados` da liga/estadual), testes `unittest`, e a faixa no Simular | medido; **candidata a corte** | G1a |
@@ -242,7 +252,18 @@ partida em tela e o do replay entram na G3b), capturas em 1280, 1366, 1920, 2560
 
 ## 10. Decisões do Kauã
 
-Cada uma com a **opção recomendada** primeiro.
+Respondidas em 2026-12-02: **todas as recomendadas**. O quadro abaixo é o que vale; as perguntas
+originais ficam depois dele, com a opção recomendada primeiro.
+
+| # | Decisão | Vale para |
+|---|---|---|
+| 1 | **G2** = o ritmo "Jogo a jogo" do Simular abre a tela da partida em modo "resultado" | G2 (depende só da G3b) |
+| 2 | **G3** = tela própria dentro da casca; abas e atalhos travados durante o jogo | G3b |
+| 3 | **G1** = meus jogos + posição na tabela (só liga) + placares da rodada (liga e estadual) | G1a e G1b |
+| 4 | **G1 interativo** = clicar abre o detalhe ao lado (PC) ou embaixo (390) + botão "Assistir" | G1a |
+| 5 | **Peso**: se não couber, **cortar a G1b primeiro**; teto maior só com uma nova pergunta ao Kauã | todas as PRs |
+
+### Perguntas originais
 
 1. **G2 ("o mesmo para o jogo a jogo"): qual é o "jogo a jogo"?**
    - **(a) O ritmo "Jogo a jogo" do Simular**: ao meu clube jogar, abre a tela da partida em modo
@@ -278,7 +299,8 @@ clube, som, e qualquer mudança de regra, sorteio ou balanceamento (exigiriam me
 
 ## 12. Veredito
 
-Pronto para desenvolver **depois das respostas da seção 10**. O que o Kauã pediu se resolve com o
-dado que o motor já entrega: o Simular só precisa **parar de jogar fora** as partidas que recebe, e a
-partida em tela é uma questão de layout, com a unificação das duas telas ao vivo pagando o peso.
-Ordem de ataque: G3a, G3b, G1a, G1b, G2.
+Aprovado pelo Kauã em 2026-12-02 (seção 10). O que ele pediu se resolve com o dado que o motor já
+entrega: o Simular só precisa **parar de jogar fora** as partidas que recebe, e a partida em tela é
+uma questão de layout. A unificação das duas telas ao vivo (G3a) **não libera peso** (seção 5): a folga
+segue sendo 3,3 KB de JS e 1,0 KB de CSS, e é com ela que as próximas PRs têm que caber.
+Ordem de ataque: G3a, G3b, G1a, G1b (a primeira a cortar), G2.

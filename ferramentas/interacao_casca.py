@@ -35,6 +35,8 @@ nova; nada toca o save de verdade) e confere:
             pausa, intervalo e fim), a bola e o gol batem com as chances da API, a lista e o placar, a posse so no
             intervalo e no fim; cabe em 1280, 1366, 1920, 2560 e 390; a chave (menu do jogo) desliga e persiste;
             sem o pedaco lazy ou com movimento reduzido o jogo segue pela lista, sem trajetoria
+            e o replay 'Ver lance a lance' (AoVivo, que divide lances, relogio e pecas com o jogo ao vivo): abre em 0 x 0,
+            o intervalo entra na lista, o apito bate com o placar e com os gols, estatisticas e Fechar
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -1413,6 +1415,43 @@ def campo2d_chave(cdp, url):
     cdp.call("Emulation.setEmulatedMedia", features=[])
 
 
+def replay_lance_a_lance(cdp, url):
+    """O 'Ver lance a lance' do cartao da partida (AoVivo): o mesmo relogio, placar e lista do jogo ao vivo,
+    com a linha do intervalo, o apito e as estatisticas no fim. Cobre a refatoracao que as duas telas dividem."""
+    reg("replay: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
+    reg("replay: o jogo termina e volta ao painel", bool(terminar_jogo(cdp)))
+    achou = cdp.esperar("[...document.querySelectorAll('button')].some(b=>/Ver lance a lance/.test(b.textContent))", 20)
+    reg("replay: o cartao da partida tem 'Ver lance a lance'", bool(achou))
+    if not achou:
+        return
+    cdp.ev("[...document.querySelectorAll('button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
+    reg("replay: a tela abre em 0' com o placar 0 x 0", bool(cdp.esperar(
+        "(()=>{const m=document.querySelector('.modal.ao-vivo');return !!m&&!m.classList.contains('jogo-ao-vivo')"
+        "&&/^0'/.test(m.querySelector('.ao-vivo-relogio').textContent)&&/^0 x 0$/.test(m.querySelector('.detalhe-gols').textContent.trim())})()", 8)))
+    foto(cdp, "replay-0")
+    cdp.ev("[...document.querySelectorAll('.segmento button')].find(b=>b.textContent==='4x').click()")
+    reg("replay: 4x fica marcado (aria-pressed)", bool(cdp.ev("document.querySelector('.segmento button[aria-pressed=true]').textContent==='4x'")))
+    reg("replay: o intervalo entra na lista (linha 'Intervalo: ...')",
+        bool(cdp.esperar("[...document.querySelectorAll('.ao-vivo-lance.apito')].some(l=>/Intervalo:/.test(l.textContent))", 25)))
+    reg("replay: 'Pular para o fim' leva ao apito", bool(clicar_texto(cdp, ".ao-vivo-controles", "fim")))
+    fim = cdp.esperar("[...document.querySelectorAll('.ao-vivo-lance.apito')].some(l=>/Fim de jogo/.test(l.textContent))", 15)
+    reg("replay: apito com 'Fim de jogo' na lista", bool(fim))
+    r = cdp.ev("""(()=>{const m=document.querySelector('.modal.ao-vivo'); if(!m) return null;
+        const pl=m.querySelector('.detalhe-gols').textContent.trim();
+        const ap=[...m.querySelectorAll('.ao-vivo-lance.apito')].find(l=>/Fim de jogo/.test(l.textContent));
+        const gols=m.querySelectorAll('.ao-vivo-lance.gol').length;
+        const n=pl.split(' x ').reduce((a,b)=>a+Number(b),0);
+        return {pl, apito:/([0-9]+) x ([0-9]+)/.exec(ap?ap.textContent:'')?.slice(1,3).join(' x '), gols, n,
+                estat:!!m.querySelector('.partida-estat tr'), controles:!!m.querySelector('.ao-vivo-controles'),
+                notas:[...m.querySelectorAll('button')].some(b=>/Ver notas/.test(b.textContent)), barra:m.querySelector('.ao-vivo-barra').getAttribute('aria-valuenow')}})()""")
+    ok = bool(r) and r["pl"] == r["apito"] and r["gols"] == r["n"] and r["estat"] and not r["controles"] and r["notas"]
+    reg("replay: no apito o placar bate com a linha do fim e com os gols da lista; estatisticas e 'Ver notas' aparecem, sem controles",
+        ok, json.dumps(r))
+    foto(cdp, "replay-fim")
+    cdp.ev("[...document.querySelectorAll('.modal.ao-vivo .modal-acoes button')].find(b=>/Fechar/.test(b.textContent)).click()")
+    reg("replay: Fechar volta ao painel", bool(cdp.esperar("!document.querySelector('.modal.ao-vivo')", 5)))
+
+
 def campo2d_celular(cdp, url):
     cdp.call("Page.addScriptToEvaluateOnNewDocument", source=GUARDAR_CHANCES)
     reg("2D 390: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
@@ -1534,6 +1573,7 @@ def main(args):
             com_navegador(campo2d_ao_vivo, url)
             com_navegador(campo2d_chave, url)
             com_navegador(campo2d_celular, url, viewport=(390, 844, True))
+            com_navegador(replay_lance_a_lance, url)
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas
