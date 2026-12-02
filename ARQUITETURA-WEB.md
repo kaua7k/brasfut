@@ -1069,6 +1069,22 @@ semana as carrega, o save não); `registro_partida`/`historico_meus` nunca as ti
   ponto), soma por desfecho = `stats` (chutes, no gol, defesas, escanteios, gols), cada gol de `chances` com evento
   no mesmo minuto, nada com minuto > M, defesa/escanteio/fora não mexem no placar, e `chances` fora do save.
 
+**Partida 2D: o campo (PR 2, tela).** `componentes/Campo2D.tsx` (+ `estilo/campo2d.css`, `campo2d.ts`) é um
+pedaço **lazy dentro do `JogoAoVivo`** (`lazy(() => import('./Campo2D').catch(...))`: se o arquivo não vier, o
+componente vira `null` e fica a lista de lances de sempre). Só entra com `Config.campo_2d` ligado (padrão `True`,
+`api/config.py`; chave "Campo 2D" no menu do jogo e em Configurações, como a dos momentos) e quando há `chances`
+(`intervalo.chances` no 1º tempo, `partida.chances` do 2º em diante). `campo2d.ts#campoNoMinuto(chances, lances,
+minuto)` é o espelho em TS de `dto.campo_no_minuto` (mesma regra: bola da chance do minuto M, gol > defesa >
+escanteio > fora; pressão = chances dos últimos 12 min; "jogo truncado" sem chance; placar = gols até M; ícones de
+cartão/lesão/troca por 3 min). **Sem relógio próprio**: lê o `minuto` do `JogoAoVivo`, então pausa, 1x/2x/4x,
+intervalo e "Pular" valem sozinhos. Desenho: SVG 105x68 (o mandante ataca o gol da direita), bola em `transform`,
+barra de pressão em `scaleX`, ícones em `opacity`; sem jogadores (o motor não tem posição). Movimento: `transition`
+só no 1x (0,38 s) e no 2x (0,2 s); 4x, celular (<= 640 px) e `prefers-reduced-motion` só trocam de posição.
+`aria-hidden` (o texto é a lista). A posse do jogo todo aparece só no intervalo e no apito. PC (>= 1000 px): campo
+ao lado da lista (modal de 980 px); abaixo disso, campo em cima da lista. O `data-*` do `.campo2d` (minuto, placar,
+bola, pressão) existe para o roteiro `interacao_casca.py` (seção `campo2d`), que confere o que o campo desenhou
+contra as chances da API, o relógio, o placar e a lista, em 1x/2x/4x, pausa, intervalo e fim.
+
 **Painel `cansados`**: titulares do XI com físico (`cond`) abaixo de 70
 (`dto.LIMITE_CANSADO`), o mais cansado primeiro: `{id, nome, curto, iniciais,
 pos, vaga, cond}`.

@@ -10,7 +10,7 @@
 // O que aparece e sempre o que o motor ja decidiu ate aquele minuto: o segundo
 // tempo nao existe enquanto o tecnico nao decide o intervalo.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Escudo } from './Escudo'
 import { DetalhePartida } from './Partida'
 import { DecisoesIntervalo } from './Intervalo'
@@ -18,12 +18,19 @@ import { descreve, lancesDaPartida, type Lance } from './AoVivo'
 import { useGolDoJogo } from '../momentos'
 import type { Intervalo as DadosIntervalo, Lado, Partida, RespostaAvanco } from '../tipos'
 
+// O campo 2D (Campo2D.tsx) e um pedaco a parte: so baixa quando o jogo ao vivo o pede. Se o arquivo
+// nao vier (sem rede, jogo atualizado com a aba aberta), fica a lista de lances de sempre.
+const SEM_CAMPO = { default: (() => null) as unknown as typeof import('./Campo2D').default }
+const Campo2D = lazy(() => import('./Campo2D').catch(() => SEM_CAMPO))
+
 export type ModoJogo =
   | { tipo: 'intervalo'; dados: DadosIntervalo }
   | { tipo: 'inteiro'; resposta: RespostaAvanco }
 
 interface Props {
   modo: ModoJogo
+  /** o campo 2D esta ligado (Config.campo_2d) */
+  campo2d: boolean
   ocupado: boolean
   /** termina a partida parada no intervalo e a semana; devolve a resposta do avanco */
   aoSegundoTempo: (tatica: string, trocas: [number, number][], desligar: boolean) => Promise<RespostaAvanco | null>
@@ -73,7 +80,7 @@ function placarAte(lances: Lance[], minuto: number): [number, number] {
   return p
 }
 
-export function JogoAoVivo({ modo, ocupado, aoSegundoTempo, aoTerminar }: Props) {
+export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar }: Props) {
   // copa e estadual: as partidas do meu clube na semana, uma depois da outra
   const fila = useMemo(() => (modo.tipo === 'inteiro' ? modo.resposta.partidas ?? [] : []), [modo])
   const [indice, setIndice] = useState(0)
@@ -94,6 +101,8 @@ export function JogoAoVivo({ modo, ocupado, aoSegundoTempo, aoTerminar }: Props)
   )
   const times: [string, string] = p ? p.times : modo.tipo === 'intervalo' ? modo.dados.times : ['', '']
   const eu: Lado = p ? p.eu : modo.tipo === 'intervalo' ? modo.dados.eu : 0
+  // as chances do motor (so em memoria) para o campo 2D; posse do jogo inteiro so no intervalo e no apito
+  const chances = p ? p.chances : modo.tipo === 'intervalo' ? modo.dados.chances : undefined
   const comp = p ? `${p.comp} · ${p.rodada}` : modo.tipo === 'intervalo' ? modo.dados.comp : ''
   const fimJogo = p ? Math.max(90, ...lances.map((l) => l.minuto)) : 90
   // sem o resultado final, o relogio so anda ate o intervalo
@@ -219,6 +228,18 @@ export function JogoAoVivo({ modo, ocupado, aoSegundoTempo, aoTerminar }: Props)
           />
         )}
 
+        <div className="ao-vivo-corpo">
+        {campo2d && chances && (
+          <Suspense fallback={null}>
+            <Campo2D
+              chances={chances}
+              lances={lances}
+              minuto={minuto}
+              velocidade={vel}
+              posse={acabou && p ? p.posse : decidindo && modo.tipo === 'intervalo' ? modo.dados.posse : undefined}
+            />
+          </Suspense>
+        )}
         <ol className="ao-vivo-lances" aria-live="polite" aria-label="Lances">
           {acabou && p && (
             <li className="ao-vivo-lance apito">
@@ -249,6 +270,7 @@ export function JogoAoVivo({ modo, ocupado, aoSegundoTempo, aoTerminar }: Props)
             <li className="tag-fraco">{minuto === 0 ? 'A bola vai rolar.' : 'Jogo truncado no meio de campo.'}</li>
           )}
         </ol>
+        </div>
 
         {acabou && p && (
           <>

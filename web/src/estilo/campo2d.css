@@ -1,0 +1,53 @@
+/* Campo 2D da partida ao vivo (componentes/Campo2D.tsx). So transform e opacity se movem. */
+.campo2d { width: 100%; min-width: 0; }
+.campo2d-palco { position: relative; }
+.campo2d-gramado { display: block; width: 100%; height: auto; border-radius: var(--raio-p); }
+.campo2d-fundo { fill: var(--gramado); }
+.campo2d-cal { fill: none; stroke: var(--cal); stroke-width: 0.4; }
+.campo2d-bola { transition: transform 0.38s ease-out; }
+.campo2d-bolinha { fill: var(--branco); stroke: var(--preto); stroke-width: 0.3; transform-box: fill-box; transform-origin: center; }
+.campo2d-bolinha.gol { fill: var(--conquista); animation: campo2d-gol 0.6s ease-out; }
+.campo2d-bolinha.defesa { fill: var(--acao-linha); }
+.campo2d-bolinha.escanteio { fill: var(--atencao); }
+.campo2d-bolinha.fora { fill: var(--txt-3); }
+@keyframes campo2d-gol { from { transform: scale(2.4); } to { transform: scale(1); } }
+
+.campo2d-icones { position: absolute; inset: 4px 6px auto; display: flex; justify-content: space-between; pointer-events: none; }
+.campo2d-lado { display: flex; gap: 3px; }
+.campo2d-icone { width: 8px; height: 11px; border-radius: 1px; animation: campo2d-entra 0.25s ease-out; }
+.campo2d-icone.amarelo { background: var(--atencao); }
+.campo2d-icone.vermelho { background: var(--critico-forte); }
+.campo2d-icone.lesao { width: 10px; height: 10px; border-radius: 50%; background: var(--critico-claro); }
+.campo2d-icone.troca { width: 10px; height: 10px; background: none; border: 2px solid var(--txt); }
+@keyframes campo2d-entra { from { opacity: 0; } to { opacity: 1; } }
+
+.campo2d-rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; font-size: var(--fs-p); color: var(--fraco); }
+.campo2d-rotulo { min-width: 64px; font-weight: 700; color: var(--txt); animation: campo2d-entra 0.25s ease-out; }
+.campo2d-pressao { height: 4px; border-radius: 2px; background: var(--rival); overflow: hidden; }
+.campo2d-pressao.truncado { background: var(--neutro); }
+.campo2d-pressao-cheia { display: block; height: 100%; background: var(--acao); transform-origin: left; transition: transform 0.3s ease-out; }
+
+/* 2x: troca mais depressa; 4x: so troca de posicao, sem trajetoria */
+.campo2d[data-vel="1"] .campo2d-bola { transition-duration: 0.2s; }
+.campo2d[data-vel="2"] .campo2d-bola, .campo2d[data-vel="2"] .campo2d-pressao-cheia { transition: none; }
+
+/* PC: o campo ao lado da lista de lances (a lista continua sendo o texto e o plano B) */
+@media (min-width: 1000px) {
+  .modal.jogo-ao-vivo:has(.campo2d) { max-width: 980px; }
+  .ao-vivo-corpo:has(.campo2d) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .ao-vivo-corpo:has(.campo2d) .ao-vivo-lances { margin-top: 0; max-height: 340px; }
+}
+@media (max-width: 999px) {
+  .campo2d { width: min(100%, 360px); margin: 12px auto 0; }
+}
+
+/* celular: campo menor, sem trajetoria */
+@media (max-width: 640px) {
+  .campo2d { width: min(100%, 280px); }
+  .campo2d-bola, .campo2d-pressao-cheia { transition: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campo2d-bola, .campo2d-pressao-cheia { transition: none !important; }
+  .campo2d-bolinha.gol, .campo2d-icone, .campo2d-rotulo { animation: none; }
+}

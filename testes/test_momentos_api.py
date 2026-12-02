@@ -44,6 +44,22 @@ class TestMomentosApi(unittest.TestCase):
         self.assertIs(r["config"]["momentos"], True)
         os.remove(caminho)
 
+    def test_campo_2d_ligado_por_padrao_e_grava(self):
+        """A chave do campo 2D da partida ao vivo: Config.campo_2d, padrao ligado, fora do save."""
+        caminho = os.path.join(os.path.dirname(eng.SAVE), "brasfut_config.json")
+        if os.path.exists(caminho):
+            os.remove(caminho)
+        self.assertIs(apoio.chamar("GET", "/api/config")["config"]["campo_2d"], True)
+        r = apoio.chamar("POST", "/api/config", {"campo_2d": False})
+        self.assertIs(r["config"]["campo_2d"], False)
+        self.assertIs(apoio.chamar("GET", "/api/config")["config"]["campo_2d"], False)
+        self.assertIs(apoio.chamar("GET", "/api/config")["config"]["momentos"], True)   # uma chave nao mexe na outra
+        r = apoio.chamar("POST", "/api/config", {"campo_2d": 0})                        # so aceita o tipo certo (bool)
+        self.assertIs(r["config"]["campo_2d"], False)
+        r = apoio.chamar("POST", "/api/config", {"campo_2d": True})
+        self.assertIs(r["config"]["campo_2d"], True)
+        os.remove(caminho)
+
     # ----------------------------------------------------------------- reforco
     def test_agente_livre_fechado_devolve_a_carta_do_reforco(self):
         G, c = self.G, self.meu()

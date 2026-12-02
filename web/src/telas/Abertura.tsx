@@ -558,6 +558,12 @@ function Configuracoes({ config, aoConfig }: Props) {
             ligado={config.momentos}
             aoMudar={(v) => aoConfig({ momentos: v })}
           />
+          <LinhaChave
+            titulo="Campo 2D no jogo ao vivo"
+            desc="Mostra a bola e as chances do jogo ao lado da lista de lances. A lista continua igual."
+            ligado={config.campo_2d}
+            aoMudar={(v) => aoConfig({ campo_2d: v })}
+          />
         </div>
         <p className="ab-grupo-nota">
           Salvo na hora, vale para todos os slots. Dificuldade e modificadores sao escolhidos ao criar cada carreira.

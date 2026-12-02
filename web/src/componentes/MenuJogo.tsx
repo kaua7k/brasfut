@@ -19,13 +19,17 @@ interface Props {
   momentos: boolean
   /** liga ou desliga os momentos-chave: o mesmo Config.momentos das Configuracoes */
   aoMomentos: (ligado: boolean) => void
+  /** o campo 2D da partida ao vivo esta ligado */
+  campo2d: boolean
+  /** liga ou desliga o campo 2D: o mesmo Config.campo_2d das Configuracoes */
+  aoCampo2d: (ligado: boolean) => void
   /** baixa o save deste slot como arquivo (D6) */
   aoExportar: () => void
   /** o arquivo escolhido para substituir esta carreira (o App pergunta antes) */
   aoImportar: (arquivo: File) => void
 }
 
-export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos, aoExportar, aoImportar }: Props) {
+export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMomentos, campo2d, aoCampo2d, aoExportar, aoImportar }: Props) {
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
@@ -90,7 +94,7 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMome
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls="menu-jogo-lista"
-        title="Salvar, Ajuda, Momentos de destaque e Menu principal"
+        title="Salvar, Ajuda, Momentos de destaque, Campo 2D e Menu principal"
         onClick={() => setAberto(!aberto)}
       >
         <IconeMais />
@@ -116,6 +120,17 @@ export function MenuJogo({ aoSalvar, aoMenu, aoAjuda, salvando, momentos, aoMome
           >
             {momentos ? <IconeCerto /> : <IconeErro />}
             {`Momentos: ${momentos ? 'ligados' : 'desligados'}`}
+          </button>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={campo2d}
+            aria-label="Campo 2D"
+            title="Campo 2D: a bola e as chances do jogo ao vivo, ao lado da lista de lances"
+            onClick={() => aoCampo2d(!campo2d)}
+          >
+            {campo2d ? <IconeCerto /> : <IconeErro />}
+            {`Campo 2D: ${campo2d ? 'ligado' : 'desligado'}`}
           </button>
           <button type="button" role="menuitem" disabled={salvando} title="Baixa a carreira como arquivo, para abrir em outro aparelho" onClick={escolher(aoExportar)}>
             <IconeSalvar />

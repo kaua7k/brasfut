@@ -703,6 +703,8 @@ export interface Config {
   reduzir_animacoes: boolean
   /** contratacao, gol e titulo com animacao de destaque (padrao ligado) */
   momentos: boolean
+  /** o campo 2D da partida ao vivo (padrao ligado) */
+  campo_2d: boolean
   /** padroes que a tela de carreira nova ja traz marcados */
   dificuldade: Dificuldade
   sem_demissao: boolean
