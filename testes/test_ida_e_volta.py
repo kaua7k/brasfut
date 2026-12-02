@@ -27,6 +27,8 @@ def canonico(G):
     d = dict(G)
     d["clubes"] = {str(k): v for k, v in G["clubes"].items()}
     d["jogadores"] = {str(k): v for k, v in G["jogadores"].items()}
+    # as chances da partida 2D vivem so na semana em memoria: o save nao as leva (de proposito)
+    d["ultimos_meus"] = [{k: v for k, v in r.items() if k != "chances"} for r in G.get("ultimos_meus") or ()]
     return json.loads(json.dumps(d, sort_keys=True))
 
 
