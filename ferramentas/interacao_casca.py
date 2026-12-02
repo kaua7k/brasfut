@@ -1529,23 +1529,28 @@ def simular_detalhado(cdp, url, largo=True):
     """G1a: o Simular guarda as partidas de cada semana; cada jogo do relato abre o detalhe (ao lado no PC, embaixo no
     celular), o resumo do pulo bate com a lista e o ultimo jogo ja vem aberto. So dado do relato e das partidas."""
     tag = "simular %s" % ("PC" if largo else "390")
-    abrir_tela(cdp, url, "painel")
-    cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
-    clicar_texto(cdp, "header.topo", "^Simular")
-    cdp.esperar("!!document.querySelector('.ritmo')", 15)
-    cdp.ev("[...document.querySelectorAll('.ritmo')].find(l=>/1 mes/.test(l.textContent)&&!l.classList.contains('desligada')).querySelector('input').click()")
-    clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular$")
-    fim = cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
-    reg("%s: o pulo de um mes termina" % tag, bool(fim))
+    pronto = ("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))"
+              " && document.querySelectorAll('.relato-jogo').length>=3")
+    fim = False
+    # o pulo pode parar cedo (lesao, proposta) ou fechar o Simular (a janela de transferencias abriu): refaz ate haver 3 jogos
+    for _ in range(5):
+        if cdp.ev("!!document.querySelector('[aria-label=Simular]')"):
+            clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular mais")
+        else:
+            abrir_tela(cdp, url, "painel")
+            cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
+            clicar_texto(cdp, "header.topo", "^Simular")
+            cdp.esperar("!!document.querySelector('.ritmo')", 15)
+            cdp.ev("""(()=>{const r=[...document.querySelectorAll('.ritmo:not(.desligada)')]; const l=r.find(x=>/1 mes/.test(x.textContent))||r[0]; l.querySelector('input').click()})()""")
+            clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular$")
+        cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Parar/.test(b.textContent))", 10)
+        cdp.esperar("!document.querySelector('[aria-label=Simular]') || [...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
+        if cdp.ev(pronto):
+            fim = True
+            break
+    reg("%s: o pulo termina com pelo menos 3 jogos no relato" % tag, bool(fim))
     if not fim:
         return
-    # o pulo pode parar cedo (lesao, proposta, janela): completa com "Simular mais" ate haver 3 jogos no relato
-    for _ in range(4):
-        if cdp.ev("document.querySelectorAll('.relato-jogo').length") >= 3:
-            break
-        clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular mais")
-        cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Parar/.test(b.textContent))", 10)
-        cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
     est = cdp.ev("""(()=>{const linhas=[...document.querySelectorAll('.relato-jogo')];
         let v=0,e=0,d=0,pro=0,contra=0;
         for(const l of linhas){const r=l.querySelector('.forma-badge').textContent.trim(); if(r==='V')v++; else if(r==='E')e++; else d++;
@@ -1605,7 +1610,7 @@ def simular_detalhado(cdp, url, largo=True):
     cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
     n = cdp.ev("(()=>{const l=[...document.querySelectorAll('.relato-jogo')]; const a=document.querySelector('.relato-jogo.aberto'); return {n:l.length, ultimo:!!a&&l.indexOf(a)===l.length-1}})()")
     reg("%s: Simular mais acumula o relato e o ultimo jogo do novo pulo abre sozinho" % tag,
-        bool(n) and (n["n"] == antes or (n["n"] > antes and n["ultimo"])), json.dumps(n) + " antes=%s" % antes)
+        bool(n) and (n["n"] in (0, antes) or (n["n"] > antes and n["ultimo"])), json.dumps(n) + " antes=%s (0: a janela de transferencias abriu e fechou o Simular)" % antes)
 
 
 def campo2d_celular(cdp, url):
