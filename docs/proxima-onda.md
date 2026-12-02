@@ -157,7 +157,16 @@ amarelo).
   - **Forma do rival** na Central.
   - ~~**Fase 5 — partida 2D**~~ feita: pedaço lazy dentro do jogo ao vivo, só CSS e React (ata, seção 2).
 
-- ~~**Partida lance a lance na web**~~ — feito: "Ver lance a lance" no cartão da partida abre `componentes/AoVivo.tsx` (relógio, placar, lances no minuto, intervalo, 1x/2x/4x, estatísticas no apito).
+- ~~**Onda G — Simular e partida em tela**~~ — feita (ata `docs/three-amigos/2026-12-02-onda-g-simular-partida.md`, pedido do Kauã em 2026-12-02; decisões da seção 10 da ata: todas as recomendadas):
+  - ~~**G3a** — unificar `AoVivo` e `JogoAoVivo`~~ (#112): lances, ritmo do relógio e peças de tela em `partida.ts` e `PecasDoJogo.tsx`. Peso neutro: tirar o jogo da entrada (`lazy`) foi medido e **piora o total** (+2,6 KB), então ficou na entrada.
+  - ~~**G3b** — a partida é uma tela do jogo~~ (#113): `section.partida-tela` na área de conteúdo, topo e abas `inert`, Q/E/Espaço calados; modos `intervalo`, `inteiro` e `resultado`; o "Ver lance a lance" usa a mesma tela e ganha o campo 2D; campo na coluna da esquerda no PC.
+  - ~~**G1a** — Simular detalhado~~ (#114): partidas guardadas por semana, cada jogo abre o detalhe (ao lado no PC, embaixo no 390) e resumo do pulo.
+  - ~~**G1b** — posição na tabela e rodada inteira~~ (#115): `tabela_e_rodada` em `api/avanco.py`; posição só na liga, placares da rodada na liga e no estadual.
+  - ~~**G2** — "Jogo a jogo" abre a tela da partida em modo resultado~~ (#117).
+  - Peso no fim da onda: JS 167,21 / CSS 33,29 / entrada 103,11 KB (folga 2,79 / 0,71 / 11,9).
+  - **Ficou de fora de propósito**: uma parada nova "antes de cada jogo meu" no Simular (é regra, não tela); placares da rodada das copas; posição no estadual (grupos e mata-mata não têm posição única); rótulo "Assistir" (ficou "Ver lance a lance").
+
+- ~~**Partida lance a lance na web**~~ — feito (desde a G3b, a Onda G, é o modo `resultado` de `componentes/JogoAoVivo.tsx`; o `AoVivo.tsx` saiu): "Ver lance a lance" no cartão da partida abre a tela da partida (relógio, placar, lances no minuto, intervalo, 1x/2x/4x, estatísticas no apito).
 - ~~**Testes do React**~~ — feito (fumaça): `ferramentas/fumaca_telas.py` no job Web do CI abre as 17 telas no Chrome headless e reprova tela que não desenha ou chunk do `React.lazy` que não carrega. Falta teste de interação (clicar, formulário), que não está no escopo da fumaça.
 - **Onda 3 sem spike** (`docs/three-amigos/2026-09-24-rodada-de-melhorias.md`, item 18): ~~mercado disputado e pré-contrato~~ (feito: pré-contrato a partir da semana 19 nos dois sentidos, rival que cobre o lance), ~~olheiros e lista de observação~~ (feito: aba Observados no Mercado, leitura que aperta por mês, avisos do olheiro), ~~Copinha e convocações~~ (feito: Copinha de 32 academias nas rodadas 1 a 5 do estadual, com prêmio, taça do clube e vitrine aos destaques; três datas FIFA nas semanas 8, 24 e 33, 23 por seleção sul-americana, desfalque na semana e histórico na ficha). História do clube já saiu (tela Clube); falta conferir os números de `dados_clubes.py`. Economia com escolhas já andou (crédito, sete espaços de patrocínio, sócios e bicho por vitória: nenhum, normal, alto ou dobrado nas Finanças).
 - ~~**Atalho de patrocínio**~~ — feito: "Assinar as equilibradas de todos" nas Finanças (`assinar_equilibradas`).
