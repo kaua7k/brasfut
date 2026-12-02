@@ -3152,6 +3152,12 @@ def _fadigar(G, esc, minutos, dono, efeitos):
 # um jogo meu (liga e copa, ida e volta do mata-mata) e todos param.
 PARTIDA_PRONTA: Dict[Tuple[int, int, str, int], Dict[str, Any]] = {}
 
+# Partida 2D (ata 2026-12-01): a partida ANOTA as chances que ja sorteia (minuto, lado, desfecho) em
+# r["chances"], sem sortear nada a mais: o rng e consumido na mesma ordem, entao placar, stats e eventos saem
+# identicos. Fica so na partida: o G em memoria da semana as carrega (ultimos_meus), mas `salvar` as tira.
+# Desfecho: "gol", "defesa", "escanteio" ou "fora" (a chance que nao deu em nada). False = como antes (teste de ouro).
+REGISTRAR_CHANCES = True
+
 
 def intervalo_ligado(G: Mundo) -> bool:
     return G.get("intervalo_interativo", True) is not False
@@ -3283,6 +3289,7 @@ def partida(G, casa_id, fora_id, comp="liga", neutro=False, pausar_lado=None):
 
     posse = posse_de(G, casa, fora, esc_c, esc_f)
     eventos, subs = [], []
+    chances_reg = []     # (minuto, lado, desfecho) de cada chance; so anota, nunca sorteia
     stats = {"posse": [int(round(posse * 100)), 100 - int(round(posse * 100))],
              "chutes": [0, 0], "no_gol": [0, 0], "escanteios": [0, 0],
              "faltas": [0, 0], "defesas": [0, 0]}
@@ -3355,6 +3362,7 @@ def partida(G, casa_id, fora_id, comp="liga", neutro=False, pausar_lado=None):
                     minuto = rng.randint(ini, fim)
                     sorte = rng.random()
                     if sorte < conversao:
+                        chances_reg.append((minuto, lado, "gol"))
                         stats["no_gol"][lado] += 1
                         autor = sorteia_autor(G, esc, GOL_W, vagas)
                         assist = sorteia_autor(G, esc, ASS_W, vagas)
@@ -3377,13 +3385,17 @@ def partida(G, casa_id, fora_id, comp="liga", neutro=False, pausar_lado=None):
                         else:
                             gf += 1
                     elif sorte < conversao + 0.30:
+                        chances_reg.append((minuto, lado, "defesa"))
                         stats["no_gol"][lado] += 1
                         stats["defesas"][1 - lado] += 1
                         goleiro = next((p for p, v in adv_vagas.items() if v == "GOL"), None)
                         if goleiro:
                             notas[goleiro] = notas.get(goleiro, 6.0) + 0.10
                     elif sorte < conversao + 0.55:
+                        chances_reg.append((minuto, lado, "escanteio"))
                         stats["escanteios"][lado] += 1
+                    else:
+                        chances_reg.append((minuto, lado, "fora"))
 
             # cartoes, faltas e lesoes do periodo
             for lado, esc, dono, ef in ((0, esc_c, casa, ef_c), (1, esc_f, fora, ef_f)):
@@ -3495,6 +3507,7 @@ def partida(G, casa_id, fora_id, comp="liga", neutro=False, pausar_lado=None):
                     "esc": list(esc), "banco": list(banco), "vagas": dict(vagas),
                     "usadas": usadas_c if lado == 0 else usadas_f,
                     "tatica": dono["tatica"], "notas": dict(notas),
+                    "chances": sorted(chances_reg, key=lambda c: c[0]) if REGISTRAR_CHANCES else [],
                 }
                 decisao = decisao or {}
                 feitas = 0
@@ -3561,10 +3574,13 @@ def partida(G, casa_id, fora_id, comp="liga", neutro=False, pausar_lado=None):
         vencedor, jogaram_v = (casa, jogaram_c) if gc > gf else (fora, jogaram_f)
         pagar_bicho(G, vencedor, list(jogaram_v))
     eventos.sort(key=lambda e: e[0])
-    return {"casa": casa_id, "fora": fora_id, "gc": gc, "gf": gf,
-            "pub": pub, "renda": renda, "eventos": eventos, "comp": comp, "rigor": round(rigor, 2),
-            "stats": stats, "notas": notas, "subs": subs, "instrucoes": instrucoes,
-            "xi": {"casa": jogaram_c, "fora": jogaram_f}}
+    res = {"casa": casa_id, "fora": fora_id, "gc": gc, "gf": gf,
+           "pub": pub, "renda": renda, "eventos": eventos, "comp": comp, "rigor": round(rigor, 2),
+           "stats": stats, "notas": notas, "subs": subs, "instrucoes": instrucoes,
+           "xi": {"casa": jogaram_c, "fora": jogaram_f}}
+    if REGISTRAR_CHANCES:
+        res["chances"] = sorted(chances_reg, key=lambda c: c[0])
+    return res
 
 
 MORAL_HIST = 5          # causas de moral guardadas por jogador (so do meu clube)
@@ -16139,6 +16155,9 @@ def salvar(G, caminho=None):
     caminho = caminho or SAVE
     G["versao_salva"] = VERSAO          # quem gravou: o importar recusa save de motor mais novo
     d = dict(G)
+    if any("chances" in r for r in G.get("ultimos_meus") or ()):
+        # as chances da 2D vivem so na semana em memoria: o save sai igual ao de antes delas
+        d["ultimos_meus"] = [{k: v for k, v in r.items() if k != "chances"} for r in G["ultimos_meus"]]
     d["clubes"] = {str(k): v for k, v in G["clubes"].items()}
     d["jogadores"] = {str(k): v for k, v in G["jogadores"].items()}
     # json.dumps usa o codificador em C e escreve de uma vez; json.dump(d, f)

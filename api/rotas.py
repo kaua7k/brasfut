@@ -482,7 +482,7 @@ def segundo_tempo(corpo):
         # outro jogo meu na semana: o placar final deste e o intervalo do proximo
         if SESSAO.fila_ao_vivo and eng.intervalo_ligado(G):
             proximo = SESSAO.fila_ao_vivo.pop(0)
-            return {"partida": dto.partida(eng.registro_partida(G, r), G),
+            return {"partida": dto.partida(eng.registro_partida(G, r), G, r.get("chances")),
                     "intervalo": _abrir_intervalo(G, proximo, SESSAO.ultimo_corpo_intervalo or {})}
         return _avancar_agora(G, SESSAO.ultimo_corpo_intervalo or {})
 
@@ -538,8 +538,12 @@ def _avancar_agora(G, corpo):
         fora["semana"], fora["jogou"] = avanco.relato(G, antes)
         # as partidas desta semana, ja no formato do cartao: o fim do Simular
         # mostra o resumo sem pedir nada de novo
-        n = len(eng.resultados_da_semana(G)) if fora["jogou"] else 0
-        fora["partidas"] = [dto.partida(r, G) for r in eng.historico_do_clube(G)[-n:]] if n else []
+        resultados = eng.resultados_da_semana(G) if fora["jogou"] else []
+        n = len(resultados)
+        regs = eng.historico_do_clube(G)[-n:] if n else []
+        # as chances da 2D vivem so nos resultados da semana em memoria (o save as tira): mesma ordem do historico
+        fora["partidas"] = [dto.partida(reg, G, resultados[i].get("chances") if i < n else None)
+                            for i, reg in enumerate(regs)]
         fora["parar"] = avanco.motivo_de_parar(G, antes, corpo.get("paradas"),
                                               fora["encerrada"], SESSAO.pendencia)
         # a tela fecha o Simular e avisa: nao da para seguir janela adentro

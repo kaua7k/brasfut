@@ -1045,6 +1045,30 @@ resposta de `/api/competicoes` +0,7 a +1,1 KB. `web/src/tipos.ts`: `ResumoTornei
 (meio, topo, base, tabela curta), os dois tipos, o sorteio guardado, a Libertadores em grupos
 e que abrir o hub não mexe no `G`.
 
+**Partida 2D: as chances (PR 1, ata `docs/three-amigos/2026-12-01-partida-2d.md`).** O laço das chances de
+`eng.partida` já sorteava minuto, lado e desfecho de cada chance; agora também **anota** (`chances_reg`, sem
+sortear nada a mais: o `rng` é consumido na mesma ordem e placar, `stats`, `eventos` e save saem idênticos) e
+devolve `r["chances"] = [(minuto, lado, desfecho)]`, ordenada por minuto, `lado` 0 = mandante, `desfecho` em
+`gol | defesa | escanteio | fora` (`fora` = a chance que não deu em nada), minutos de 1 a **92** (três períodos:
+1-45, 46-70, 71-92). Ficam **só na partida**: `salvar` tira `chances` de `ultimos_meus` (o G em memória da
+semana as carrega, o save não); `registro_partida`/`historico_meus` nunca as tiveram; `eng.REGISTRAR_CHANCES`
+(padrão `True`) é o gancho do teste de ouro. A API entrega:
+
+- `dto.intervalo` (1º tempo): `chances: [{minuto, lado, desfecho}]` (todas com minuto <= 45; é prefixo das do jogo).
+- `dto.partida(reg, G, chances)` (fim): `chances` quando recebe as do `r` da sessão (`/api/avancar` em `partidas[]`
+  e o fim do intervalo); sem elas o campo não vai (partidas do histórico antigo, save recarregado). O `jogos`
+  bruto da resposta de avançar **não** leva as chances.
+- `web/src/tipos.ts`: `Chance`, `Intervalo.chances`, `Partida.chances?` (sem tela ainda: a PR 2 é a `Campo2D`).
+- `dto.campo_no_minuto(chances, eventos, minuto)`: o espelho, em Python, do que a tela calcula (função pura
+  de `(chances, eventos, minuto)`, sem timer): `bola` (a chance do minuto M: lado de quem atacou e desfecho; com duas no
+  minuto vale a de maior prioridade, gol > defesa > escanteio > fora, para o gol que o placar contou nunca ficar sem o
+  lance; senão `None`, a bola fica no meio), `pressao` (chances de cada lado nos últimos `JANELA_PRESSAO` = 12 min;
+  `truncado` se nenhuma), `placar` (gols até M), `icones` (cartão/lesão/troca dos últimos `JANELA_ICONE` = 3 min).
+  Só lê o que tem minuto <= M. `testes/test_partida_chances.py` cobre: teste de ouro (mesma semente, `gc`, `gf`,
+  `stats`, `eventos`, o mundo e o **save byte a byte** idênticos com e sem o registro, e o `rng` parado no mesmo
+  ponto), soma por desfecho = `stats` (chutes, no gol, defesas, escanteios, gols), cada gol de `chances` com evento
+  no mesmo minuto, nada com minuto > M, defesa/escanteio/fora não mexem no placar, e `chances` fora do save.
+
 **Painel `cansados`**: titulares do XI com físico (`cond`) abaixo de 70
 (`dto.LIMITE_CANSADO`), o mais cansado primeiro: `{id, nome, curto, iniciais,
 pos, vaga, cond}`.
