@@ -1424,6 +1424,11 @@ button:disabled { cursor: not-allowed; }
 .simular-mestre { display: flex; flex-direction: column; }
 .simular-detalhe { margin-top: 12px; min-width: 0; }
 .simular-detalhe .painel { margin: 0; }
+.simular-detalhe .simular-rodada { margin-top: 10px; }
+.simular-rodada ul { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--fs-p); font-variant-numeric: tabular-nums; }
+.simular-rodada li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0 10px; padding: 1px 0; color: var(--txt-2); }
+.simular-rodada li > :first-child { text-align: right; }
+.simular-rodada li.eu { color: var(--txt); font-weight: 700; }
 .relato-jogo.clicavel { cursor: pointer; border-radius: var(--raio-p); }
 .relato-jogo.clicavel:hover, .relato-jogo.aberto { background: var(--painel-alto); }
 .relato-jogo.clicavel:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: 1px; }

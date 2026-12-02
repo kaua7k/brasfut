@@ -115,6 +115,9 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   }, [semanas])
 
   const detalhe = aberto ? partidas[aberto[0]]?.[aberto[1]] : undefined
+  // a rodada inteira so vale para o jogo dessa mesma competicao (semana com liga e copa: o jogo da copa nao a mostra)
+  const rodadaDaSemana = aberto ? semanas[aberto[0]]?.rodada : null
+  const rodada = rodadaDaSemana && semanas[aberto![0]].jogos[aberto![1]]?.comp === rodadaDaSemana.comp ? rodadaDaSemana : null
   const detalheRef = useRef<HTMLElement>(null)
   const rolarAoAbrir = useRef(false)
   // clique do tecnico num jogo: abaixo de 1000 px o detalhe fica depois da lista inteira, entao a janela rola ate ele
@@ -320,7 +323,10 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
           <div className="relato" aria-live="polite">
             {semanas.map((sem, i) => (
               <section className="relato-semana" key={i} aria-label={sem.titulo}>
-                <h3 className="relato-titulo">{sem.titulo}</h3>
+                <h3 className="relato-titulo">
+                  {sem.titulo}
+                  {sem.tabela && ` · ${sem.tabela.posicao}º de ${sem.tabela.de} (${plural(sem.tabela.pontos, 'ponto')})`}
+                </h3>
                 {sem.jogos.length === 0 && <div className="relato-vazio">sem jogo · o elenco descansou</div>}
                 {sem.jogos.map((j, k) => {
                   const p = partidas[i]?.[k]
@@ -377,6 +383,22 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
           {detalhe && (
             <aside className="simular-detalhe" aria-label="Detalhe do jogo" ref={detalheRef}>
               <ResumoPartida key={detalhe.chave} partidas={[detalhe]} historico={0} rotulo="Jogo aberto" />
+              {rodada && (
+                <section className="painel simular-rodada" aria-label="Rodada inteira">
+                  <span className="painel-titulo">{rodada.comp} · a rodada inteira</span>
+                  <ul>
+                    {rodada.jogos.map((j, k) => (
+                      <li key={k} className={j.meu ? 'eu' : undefined}>
+                        <span>{j.times[0]}</span>
+                        <span>
+                          {j.placar[0]} x {j.placar[1]}
+                        </span>
+                        <span>{j.times[1]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </aside>
           )}
           </div>
