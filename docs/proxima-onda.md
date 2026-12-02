@@ -33,14 +33,15 @@ Medido (*Menu principal > Medir desempenho*, clique de Avançar inteiro, Série 
 O que falta para virar produto, em ordem de impacto:
 - **Gravar menos** — **feito no navegador (D1)**: as rotas leves só marcam o save como sujo e ele
   sai em 4 s, ao esconder a aba ou com a próxima rota importante (ver `ARQUITETURA-WEB.md`, "Gravar
-  menos"); 10 trocas de titulares: 4,32 s → 0,10 s. Falta (etapa 3, separada): gravar compactado
-  (zlib) só por **espaço** (7,8 → 1,1 MB no IndexedDB), lendo os dois formatos para não quebrar save
-  antigo nem o importar; e, mais adiante, save incremental (os jogadores são 95% do `json.dumps`).
+  menos"); 10 trocas de titulares: 4,32 s → 0,10 s. Etapa 3 **feita (D1b)**: save comprimido por **espaço** no navegador (7,8 → 1,1 MB no
+  IndexedDB, lendo os dois formatos). Mais adiante: save incremental (os jogadores são 95% do `json.dumps`).
 - **Motor mais leve no wasm**: o motor sozinho é ~1,8x o nativo; o `desempenho.py` aponta
   as semanas de Champions/Europa como as mais caras. Ligas de fora em segundo plano mais
   simples no celular seria a alavanca grande.
-- **Abrir mais rápido**: importar os `.py` a frio custa 1,8 s no 4x; mandar `.pyc`
-  pré-compilado (mesma versão do Pyodide) ou um snapshot do Pyodide.
+- **Abrir mais rápido** — **feito (D2)**: `.pyc` pré-compilado pelo Pyodide do pacote npm no `build:pages` + download
+  em paralelo (import dos `.py` 1,39 → 0,26 s no PC; +341 KB gz). **Ideia em aberto (decisão do Kauã):
+  snapshot da memória do Pyodide**: abre Pyodide + motor em ~0,3 s (hoje ~4,2 s no PC), mas custa **+16,7 MB gz de
+  download e ~61 MB no aparelho** e usa API privada (`_makeSnapshot`/`_loadSnapshot`) presa à versão do Pyodide.
 - **Medir num aparelho de verdade**: o 2x/4x é emulação (freio no Chromium inteiro, porque o
   throttling do DevTools não pega Web Worker). Abrir o Pages num Android intermediário e
   num iPhone e rodar *Medir desempenho*.

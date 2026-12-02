@@ -124,7 +124,10 @@ def exportar_save(corpo):
         if not os.path.exists(caminho):
             raise ErroDeUso("Esse slot esta vazio: nao ha save para exportar.")
         with open(caminho, "rb") as f:
-            bruto = f.read()
+            try:
+                bruto = eng.descomprimir_save(f.read())      # o arquivo exportado e sempre gzip do JSON puro
+            except eng.SaveInvalido as e:
+                raise ErroDeUso(str(e))
         meta = eng.ler_resumo_save(caminho)
         comprimido = gzip.compress(bruto, 6)
         return {"arquivo": _nome_do_arquivo(meta), "dados": base64.b64encode(comprimido).decode("ascii"),

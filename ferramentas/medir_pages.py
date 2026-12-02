@@ -144,7 +144,9 @@ def main():
         if "falha" in d:
             sys.exit("falha no worker: %s" % d["falha"])
         mb = d["tamanho_save"] / 1048576
-        print("Pyodide no navegador (headless, sem freio), %d semanas, save de %.2f MB" % (len(d["semanas"]), mb))
+        mb_json = d.get("tamanho_json", d["tamanho_save"]) / 1048576
+        mb_final = d.get("tamanho_save_final", d["tamanho_save"]) / 1048576
+        print("Pyodide no navegador (headless, sem freio), %d semanas, save no disco: %.2f MB ao criar, %.2f MB no fim (JSON puro: %.2f MB)" % (len(d["semanas"]), mb, mb_final, mb_json))
         print("subir o motor        %6.2f s  (Pyodide %.2f, save %.2f, .py %.2f, importar %.2f)" % (
             d["carga"]["total"] / 1000, d["carga"]["pyodide"] / 1000, d["carga"]["save"] / 1000,
             d["carga"]["arquivos"] / 1000, d["carga"]["importar"] / 1000))
@@ -155,8 +157,8 @@ def main():
         print("IndexedDB (%.1f MB)   %6.3f s   (syncfs do arquivo, fora do pedido: o worker responde antes)" % (mb, d["indexeddb_ms"] / 1000))
         print("abrir o save         %6.3f s   (carregar: loads + migrar)   so json.loads %.3f s" % (d["carregar_save"], d.get("abrir_json", 0)))
         for nivel, z in sorted((d.get("zlib") or {}).items()):
-            print("zlib nivel %s         comprimir %.3f s, %.2f MB (%.0f%%), abrir (decompress+loads) %.3f s" % (
-                nivel, z["comprimir"], z["tamanho"] / 1048576, 100.0 * z["tamanho"] / d["tamanho_save"], z["abrir"]))
+            print("zlib nivel %s         comprimir %.3f s, %.2f MB (%.0f%% do JSON), abrir (decompress+loads) %.3f s" % (
+                nivel, z["comprimir"], z["tamanho"] / 1048576, 100.0 * z["tamanho"] / (mb_json * 1048576), z["abrir"]))
         print("memoria do wasm      %d MB" % d["memoria_mb"])
         print("por semana (total/motor/gravar/serializar, s): " + " ".join(
             "%.2f/%.2f/%.2f/%.2f" % (s["total"], s["motor"], s["gravar"], s.get("serializar", 0)) for s in d["semanas"]))

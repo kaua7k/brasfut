@@ -768,6 +768,28 @@ de chegada: o mesmo efeito do `RLock` da sessão, que continua lá e funciona
 no Pyodide. O `print` do motor é descartado (a API já captura o que importa).
 A tela de "abrindo o jogo" mostra a etapa da carga (`aoProgresso`).
 
+**Abrir mais rápido (D2).** Medido com `ferramentas/medir_abertura.py` (Pyodide 0.29.5 = Python 3.13.2, PC no
+navegador, sem freio): `loadPyodide` 2,9-3,7 s (60-75% do tempo de abrir), import dos `.py` **a frio 1,0-1,4 s**
+(o `brasfut.py` de 770 KB sozinho leva 0,7 s só compilando). Duas mudanças, só no build de celular
+(`npm run build:pages`; o PC não passa por aqui): **(1) `.pyc` pré-compilado**: `pages/montar.mjs` carrega o
+**próprio Pyodide do pacote npm em Node** (a mesma versão do Python do app), compila cada `.py` do motor com
+`py_compile` em modo `CHECKED_HASH` (o Python confere o hash do fonte: `.pyc` velho vira recompilação, nunca
+código errado) e põe o `.pyc` em `motor/py/**/__pycache__/` ao lado do `.py`; `motor/arquivos.json` ganha
+`pyc: [...]`. O `.py` **continua indo** como fallback. `api/boot.py` abre o motor: se o import falhar por causa de
+um `.pyc` (corrompido, cortado no download...), apaga todos os `__pycache__`, esquece os módulos meio importados e
+abre só pelos `.py`; `boot.py` e `api/__init__.py` vão **sem** `.pyc` (precisam ler antes). `.pyc` de outra
+versão do Python, vazio ou ausente (404) o Python/worker já ignora. Custo: +341 KB gz de download na primeira
+abertura (405 → 746 KB) e ~5 s no build. **(2) download em paralelo**: o worker (`baixarMotor`) busca `.py` e
+`.pyc` enquanto o `loadPyodide` sobe, em vez de depois (esconde a rede da primeira visita; com o service
+worker já cacheado o ganho é ~0,1 s). Resultado (`medir_pages.py`, 3 rodadas alternadas, máquina com carga,
+"importar" = o import do motor): **1,39 s → 0,26 s (-1,1 s, -81%)**; baixar+gravar os `.py` 0,11 → 0,01 s.
+`testes/test_boot_pyc.py` cobre (subprocesso, cópia do motor): `.pyc` válidos ficam, corpo cortado e vazio abrem
+pelo `.py` e apagam os `.pyc`, outro formato é ignorado, fonte mais novo que o `.pyc` vale o `.py` de hoje, sem
+nenhum `.pyc` abre. Conferido no Pyodide: com o `.pyc` do `brasfut` truncado e o do `dto` ausente o motor abre e joga.
+**Não feito (snapshot da memória):** Pyodide + motor prontos em ~0,3 s (contra ~4,2 s), mas **+16,7 MB gz de
+download (3x os 5,4 MB de hoje) e ~61 MB guardados no aparelho**, e `makeMemorySnapshot`/`_loadSnapshot` são API privada
+presa à versão exata do Pyodide: contra "leve primeiro" (cota do iPhone). Fica como ideia para o Kauã decidir.
+
 **Save.** `api/navegador.pedido` tira um retrato (mtime e tamanho) da pasta
 do save antes e depois da rota; mudou, o worker roda `syncfs(false)` em fila
 depois de responder. Os três slots, o `.resumo` do menu e o config funcionam
@@ -800,6 +822,21 @@ antes, o servidor não adia e o cenário "aba morre". Medido com `ferramentas/me
 no total); o `gravar` de 0,3-0,4 s sai uma vez (ocioso ou aba escondida). `ferramentas/medir_gravacao.py`
 (nativo) e `medir_pages.py` (sem argumentos) medem o custo de gravar por partes (serializar, escrever,
 zlib, abrir). zlib no wasm: nível 1 leva 44 ms para 1,1 MB (14%): não compensa no tempo, só em espaço.
+
+**Save comprimido (D1b).** Só no navegador, `navegador.iniciar` liga `eng.COMPRIMIR_SAVE` e `eng.salvar` passa
+o JSON por `zlib.compress(nível 1)` antes de escrever (sempre ao lado, `.tmp` + `os.replace`, como antes):
+o save no IndexedDB cai de **7,8 para ~1,1 MB** (13% do JSON). **Ler aceita sempre os três formatos**, pelo
+cabeçalho (`eng.descomprimir_save`): JSON puro (o PC, o save antigo do celular, o `.json` copiado), zlib (o
+save comprimido do navegador) e gzip (a exportação). O arquivo continua se chamando `brasfut_save*.json`; o
+`.resumo` ao lado segue JSON puro. Save antigo cru abre e **passa a gravar comprimido** na primeira gravação.
+Arquivo cortado, corrompido ou acima do teto (96 MB descompactado) vira `SaveInvalido` sem mexer no
+slot (o importar da D6 recusa antes de gravar). **Não volte a uma versão anterior do jogo depois de jogar nesta**
+(PWA velha em cache): o motor antigo não lê o save comprimido; nada se perde, o arquivo fica e abre ao atualizar. `rotas.exportar_save` descomprime antes do gzip: o arquivo
+exportado é sempre o gzip do JSON puro, igual ao do PC. O PC (`server.py`) continua gravando JSON puro.
+Medido com `ferramentas/medir_pages.py` (Pyodide no navegador do PC, 3 rodadas alternadas, máquina com
+carga): no IndexedDB **7,8 → 1,08 MB**; `syncfs` do arquivo 0,021 → 0,006 s (fora do pedido); em troca,
+gravar **0,35 → 0,43 s** (+0,09 s, o `zlib.compress` do nível 1) e abrir ~+0,1 s (descompactar). Como a D1
+só grava nas rotas importantes (semana, mercado...), o custo cai nelas. `testes/test_save_comprimido.py`.
 
 **PWA.** `sw.js` (modelo em `pages/sw.js`) guarda os 38 arquivos (13,3 MB) no
 `install`, responde do cache (navegação devolve o `index`), e cada build tem
