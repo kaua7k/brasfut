@@ -38,7 +38,7 @@ nova; nada toca o save de verdade) e confere:
             e o replay 'Ver lance a lance' (a mesma tela, em modo resultado): abre em 0 x 0,
             o intervalo entra na lista, o apito bate com o placar e com os gols, estatisticas e Fechar.
             G3b: a partida e uma TELA (sem .fundo-modal), topo e abas travados (inert; Q/E/Espaco nao agem), o campo cabe
-            na janela em 1280x720, 1366x768, 1920 e 2560, e Simular > Jogo a jogo > Ver lance a lance abre o resultado com o 2D
+            na janela em 1280x720, 1366x768, 1920 e 2560, e Simular > Jogo a jogo abre a tela do jogo sozinha (resultado, com o 2D)
   simular   (G1a) Simular > 1 mes: o resumo do pulo bate com o relato, cada jogo e clicavel e abre o detalhe dele (ao lado no
             PC, embaixo no 390; Enter no teclado), o ultimo ja vem aberto e 'Ver lance a lance' abre a tela do jogo certo
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
@@ -1420,7 +1420,7 @@ def campo2d_chave(cdp, url):
 
 
 def replay_lance_a_lance(cdp, url):
-    """O 'Ver lance a lance' do cartao da partida (AoVivo): o mesmo relogio, placar e lista do jogo ao vivo,
+    """O 'Ver lance a lance' do cartao da partida (a tela da partida, modo resultado): o mesmo relogio, placar e lista do jogo ao vivo,
     com a linha do intervalo, o apito e as estatisticas no fim. Cobre a refatoracao que as duas telas dividem."""
     reg("replay: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
     reg("replay: o jogo termina e volta ao painel", bool(terminar_jogo(cdp)))
@@ -1498,7 +1498,7 @@ def partida_em_tela(cdp, url):
         "!document.querySelector('.partida-tela') && !document.getElementById('conteudo-tela').hidden "
         "&& !document.querySelector('header.topo').inert", 8)))
 
-    # Simular > Jogo a jogo > Ver lance a lance: a mesma tela, em modo resultado, com o 2D das chances da partida
+    # Simular > Jogo a jogo: a mesma tela, em modo resultado, com o 2D das chances da partida
     abrir_tela(cdp, url, "painel")
     cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
     clicar_texto(cdp, "header.topo", "^Simular")
@@ -1506,19 +1506,28 @@ def partida_em_tela(cdp, url):
     cdp.esperar("!!document.querySelector('.ritmo')", 10)
     cdp.ev("[...document.querySelectorAll('.ritmo')].find(l=>/Jogo a jogo/.test(l.textContent)).querySelector('input').click()")
     clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular")
-    cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] button')].some(b=>/Ver lance a lance/.test(b.textContent))", 60)
-    reg("simular: o jogo a jogo termina com o cartao da partida", bool(cdp.ev(
-        "[...document.querySelectorAll('[aria-label=Simular] button')].some(b=>/Ver lance a lance/.test(b.textContent))")))
-    cdp.ev("[...document.querySelectorAll('[aria-label=Simular] button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
-    reg("simular: Ver lance a lance abre a tela da partida (o Simular fica guardado por baixo)", bool(cdp.esperar(
-        "!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden", 8)))
-    reg("simular: a tela de resultado mostra o campo 2D com as chances da partida", bool(cdp.esperar(
+    # G2: o ritmo "Jogo a jogo" para quando meu clube joga e a tela da partida abre sozinha, em modo resultado
+    reg("G2 jogo a jogo: o pulo para no jogo do meu clube e a tela da partida abre sozinha (o Simular fica guardado por baixo)",
+        bool(cdp.esperar("!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden", 60)))
+    reg("G2 jogo a jogo: a tela de resultado mostra o campo 2D com as chances da partida", bool(cdp.esperar(
         "!!document.querySelector('.partida-tela .campo2d')", 15)))
     foto(cdp, "partida-resultado-2d")
-    cdp.tecla("Escape", "Escape", 27)
-    reg("simular: Esc fecha a tela e o Simular volta com o relato", bool(cdp.esperar(
+    reg("G2 jogo a jogo: e o jogo do meu clube, no modo resultado (sem decisoes de intervalo, com 'Pular para o fim')", bool(cdp.ev(
+        "!document.querySelector('.partida-tela .intervalo-nome, .partida-tela [aria-label*=Decisoes]') "
+        "&& [...document.querySelectorAll('.partida-tela .ao-vivo-controles button')].some(b=>/Pular para o fim/.test(b.textContent))")))
+    clicar_texto(cdp, ".partida-tela .ao-vivo-controles", "fim")
+    reg("G2 jogo a jogo: no apito aparecem as estatisticas e o botao Fechar", bool(cdp.esperar(
+        "!!document.querySelector('.partida-tela .partida-estat tr') && [...document.querySelectorAll('.partida-tela .modal-acoes button')].some(b=>/^Fechar/.test(b.textContent))", 15)))
+    clicar_texto(cdp, ".partida-tela .modal-acoes", "^Fechar")
+    reg("G2 jogo a jogo: Fechar volta ao Simular com o relato, o motivo 'seu clube jogou' e Simular mais", bool(cdp.esperar(
         "!document.querySelector('.partida-tela') && !document.querySelector('[aria-label=Simular]').hidden "
-        "&& !!document.querySelector('.relato-jogo')", 6)))
+        "&& !!document.querySelector('.relato-jogo') && /seu clube jogou/.test(document.querySelector('.relato-fim').textContent) "
+        "&& [...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 6)))
+    cdp.ev("[...document.querySelectorAll('[aria-label=Simular] button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
+    reg("simular: o Ver lance a lance do detalhe abre a tela de novo e o Esc a fecha, voltando ao Simular", bool(cdp.esperar(
+        "!!document.querySelector('.partida-tela')", 8)))
+    cdp.tecla("Escape", "Escape", 27)
+    cdp.esperar("!document.querySelector('.partida-tela') && !document.querySelector('[aria-label=Simular]').hidden", 6)
     reg("simular: o foco volta para o Simular (Esc seguinte o fecha, sem foco perdido atras dele)",
         bool(cdp.ev("!!document.activeElement.closest('[aria-label=Simular]')")))
     cdp.tecla("Escape", "Escape", 27)
@@ -1579,6 +1588,31 @@ def simular_detalhado(cdp, url, largo=True):
                 gols:!!d&&!!d.querySelector('.partida-lances'), posse:!!d&&/Posse/.test(d.textContent)}})()""")
     ok = bool(r) and r["times"] == r["dTimes"] and r["placar"] == r["dPlacar"] and r["marcados"] == 1 and r["gols"] and r["posse"]
     reg("%s: clicar no 1o jogo abre o detalhe dele (times, placar, lances e posse iguais) e so ele fica marcado" % tag, ok, json.dumps(r))
+    # G1b: a posicao na tabela (so liga) no titulo da semana e a rodada inteira no detalhe do jogo aberto
+    pos = cdp.ev("""(()=>{const sem=[...document.querySelectorAll('.relato-semana')]; let liga=0, certas=0;
+        for(const s of sem){const t=s.querySelector('.relato-titulo').textContent; const comps=[...s.querySelectorAll('.relato-comp')].map(x=>x.textContent);
+          const temLiga=comps.some(c=>/Brasileirao/.test(c)); const tem=/[0-9]+º de [0-9]+ [(][0-9]+ pontos?[)]/.test(t);
+          if(temLiga){liga++; if(tem) certas++;} else if(!tem) certas++; else certas--;}
+        return {semanas:sem.length, liga, certas, total:sem.length}})()""")
+    reg("%s: o titulo da semana traz a posicao na liga (so quando houve jogo do Brasileirao)" % tag,
+        bool(pos) and pos["certas"] == pos["total"], json.dumps(pos))
+    rd = cdp.ev("""(()=>{const d=document.querySelector('.simular-detalhe'); const r=d&&d.querySelector('.simular-rodada'); if(!r) return null;
+        const l=document.querySelector('.relato-jogo.clicavel'); const meu=[...r.querySelectorAll('li.eu')];
+        const t=[...l.querySelectorAll('.relato-time')].map(x=>x.textContent.trim()); const pl=l.querySelector('.relato-placar').textContent.trim();
+        const sp=meu[0]?[...meu[0].children].map(x=>x.textContent.trim()):[];
+        return {jogos:r.querySelectorAll('li').length, meus:meu.length, times:t, placar:pl, rodadaTimes:[sp[0],sp[2]], rodadaPlacar:sp[1]}})()""")
+    reg("%s: o detalhe mostra a rodada inteira (liga: 10 jogos) com o meu jogo igual ao do relato" % tag,
+        bool(rd) and rd["jogos"] >= 2 and rd["meus"] == 1 and rd["times"] == rd["rodadaTimes"] and rd["placar"] == rd["rodadaPlacar"], json.dumps(rd))
+    # semana com liga e copa: o jogo da copa nao mostra a rodada do Brasileirao
+    cdp.ev("""(()=>{const l=[...document.querySelectorAll('.relato-jogo.clicavel')].find(x=>!/Brasileirao/.test(x.querySelector('.relato-comp').textContent)); if(l) l.click()})()""")
+    time.sleep(0.3)
+    cp = cdp.ev("""(()=>{const a=document.querySelector('.relato-jogo.aberto'); if(!a) return null;
+        return {comp:a.querySelector('.relato-comp').textContent.trim(), rodada:!!document.querySelector('.simular-rodada'),
+                titulo:(document.querySelector('.simular-rodada .painel-titulo')||{}).textContent||''}})()""")
+    reg("%s: a rodada inteira so aparece no jogo da mesma competicao (jogo de copa nao a mostra)" % tag,
+        bool(cp) and (bool(re.search("Brasileirao", cp["comp"])) == cp["rodada"]), json.dumps(cp))
+    cdp.ev("document.querySelector('.relato-jogo.clicavel').click()")
+    time.sleep(0.3)
     # teclado: Enter no 2o jogo
     cdp.ev("document.querySelectorAll('.relato-jogo.clicavel')[1].focus()")
     cdp.tecla("Enter", "Enter", 13)

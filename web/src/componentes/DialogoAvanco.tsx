@@ -8,12 +8,15 @@
 // A ultima escolha e as paradas ficam guardadas no navegador: quem simula mes
 // a mes nao quer remarcar tudo toda vez.
 //
+// Onda G (G2): no ritmo "Jogo a jogo" o pulo para quando o meu clube joga e a tela da partida abre no modo resultado
+// (o jogo corre de 0 ao apito, com o campo 2D); ao fechar ela, o Simular volta com o relato e o jogo aberto.
+//
 // Onda G (G1a): cada jogo do relato abre o detalhe dele (gols com autor e assistencia, cartoes, posse, chutes,
 // melhor em campo, "Ver lance a lance"). O dado ja chegava em cada semana (`partidas`) e era jogado fora: agora
 // fica guardado por semana, alinhado ao relato. Acima da lista, o resumo do pulo (so conta o que o relato diz).
 
 import { porque } from '../motivo'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { api, ErroDaApi } from '../api'
 import { useFocoInicial } from '../foco'
 import { plural } from '../formato'
@@ -21,6 +24,7 @@ import { iconeDeEstado } from '../icones'
 import type { EventoCaos, OndaCaos, OpcaoAvanco, Paradas, Partida, Pendencia, RelatoSemana } from '../tipos'
 import { ResumoPartida } from './Partida'
 import { anunciarTitulos } from '../momentos'
+import { AbrirPartida } from '../partida'
 
 interface Props {
   /** houve = pelo menos uma semana andou; a tela de tras precisa se refazer. */
@@ -79,6 +83,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   const plantao = useRef<EventoCaos[]>([])
   const ondas = useRef<OndaCaos[]>([])
   const fimDoLog = useRef<HTMLDivElement>(null)
+  const abrirPartida = useContext(AbrirPartida)
 
   useEffect(() => {
     api
@@ -115,6 +120,9 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   }, [semanas])
 
   const detalhe = aberto ? partidas[aberto[0]]?.[aberto[1]] : undefined
+  // a rodada inteira so vale para o jogo dessa mesma competicao (semana com liga e copa: o jogo da copa nao a mostra)
+  const rodadaDaSemana = aberto ? semanas[aberto[0]]?.rodada : null
+  const rodada = rodadaDaSemana && semanas[aberto![0]].jogos[aberto![1]]?.comp === rodadaDaSemana.comp ? rodadaDaSemana : null
   const detalheRef = useRef<HTMLElement>(null)
   const rolarAoAbrir = useRef(false)
   // clique do tecnico num jogo: abaixo de 1000 px o detalhe fica depois da lista inteira, entao a janela rola ate ele
@@ -152,6 +160,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     let confirmar = confirmarQuebrado
     let fim = ''
     let janelaAbriu = ''
+    let paraAssistir: Partida | undefined
     try {
       for (let i = 0; i < opcao.semanas; i++) {
         if (pedirParada.current) {
@@ -197,6 +206,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
         }
         if (escolha === 'jogo' && r.jogou) {
           fim = 'seu clube jogou'
+          paraAssistir = r.partidas?.[0]
           break
         }
       }
@@ -207,6 +217,8 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
       setMotivo(fim || null)
       if (pendencia.current) aoFechar(true, pendencia.current, plantao.current, undefined, ondas.current)
       else if (janelaAbriu) aoFechar(true, null, plantao.current, janelaAbriu, ondas.current)
+      // o jogo do meu clube abre na tela da partida (so se o Simular segue aberto: pendencia e janela o fecham)
+      else if (paraAssistir && abrirPartida) abrirPartida(paraAssistir)
     }
   }
 
@@ -320,7 +332,10 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
           <div className="relato" aria-live="polite">
             {semanas.map((sem, i) => (
               <section className="relato-semana" key={i} aria-label={sem.titulo}>
-                <h3 className="relato-titulo">{sem.titulo}</h3>
+                <h3 className="relato-titulo">
+                  {sem.titulo}
+                  {sem.tabela && ` · ${sem.tabela.posicao}º de ${sem.tabela.de} (${plural(sem.tabela.pontos, 'ponto')})`}
+                </h3>
                 {sem.jogos.length === 0 && <div className="relato-vazio">sem jogo · o elenco descansou</div>}
                 {sem.jogos.map((j, k) => {
                   const p = partidas[i]?.[k]
@@ -377,6 +392,22 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
           {detalhe && (
             <aside className="simular-detalhe" aria-label="Detalhe do jogo" ref={detalheRef}>
               <ResumoPartida key={detalhe.chave} partidas={[detalhe]} historico={0} rotulo="Jogo aberto" />
+              {rodada && (
+                <section className="painel simular-rodada" aria-label="Rodada inteira">
+                  <span className="painel-titulo">{rodada.comp} · a rodada inteira</span>
+                  <ul>
+                    {rodada.jogos.map((j, k) => (
+                      <li key={k} className={j.meu ? 'eu' : undefined}>
+                        <span>{j.times[0]}</span>
+                        <span>
+                          {j.placar[0]} x {j.placar[1]}
+                        </span>
+                        <span>{j.times[1]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </aside>
           )}
           </div>

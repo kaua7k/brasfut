@@ -111,6 +111,37 @@ def decisao(G, r, meu):
     return {"texto": texto, "estado": "ok" if passou else "critico"}
 
 
+def tabela_e_rodada(G, c, meus):
+    """A competicao de pontos corridos do meu clube que andou nesta semana (Onda G, G1b).
+
+    - `rodada`: os placares da rodada inteira da liga ou do estadual (de `ultimos`, o que o motor ja guarda); copa
+      nao entra (cada eliminatoria tem o seu formato).
+    - `tabela`: a minha posicao, so na liga (o estadual tem grupos e mata-mata, sem posicao unica).
+    Semana sem jogo meu nessas competicoes: os dois voltam None.
+    """
+    comps = {r.get("comp") for r in meus}
+    tabela = fonte = None
+    comp = None
+    if "liga" in comps and c["divisao"] in G["ligas"]:
+        liga = G["ligas"][c["divisao"]]
+        comp, fonte = "liga", liga.get("ultimos")
+        tabela = {"posicao": eng.posicao_na_liga(G, c["id"]), "de": len(liga["times"]),
+                  "pontos": liga["tabela"][str(c["id"])]["p"]}
+    elif "estadual" in comps:
+        est = eng.meu_estadual(G)
+        if est:
+            comp, fonte = "estadual", est.get("ultimos")
+    if not fonte:
+        # nenhuma rodada registrada (ex.: liga nova logo depois da virada): nada a mostrar, nem a posicao
+        return None, None
+    nome = lambda cid: (G["clubes"].get(cid) or {}).get("nome", "-")
+    return tabela, {
+        "comp": eng.nome_competicao(G, comp, c),
+        "jogos": [{"times": [nome(casa), nome(fora)], "placar": [gc, gf], "meu": c["id"] in (casa, fora)}
+                  for casa, fora, gc, gf in fonte],
+    }
+
+
 def relato(G, antes):
     """A semana que acabou: os jogos do meu clube e o que mudou no elenco.
 
@@ -147,7 +178,8 @@ def relato(G, antes):
         if j["lesao"] > 0 and p not in antes["lesionados"]:
             avisos.append({"texto": "Lesao: %s, %s fora" % (j["nome"], eng.plural(j["lesao"], "semana")),
                            "estado": "critico"})
-    return {"titulo": titulo, "jogos": jogos, "avisos": avisos}, bool(jogos)
+    tabela, rodada = tabela_e_rodada(G, c, eng.resultados_da_semana(G))
+    return {"titulo": titulo, "jogos": jogos, "avisos": avisos, "tabela": tabela, "rodada": rodada}, bool(jogos)
 
 
 def motivo_de_parar(G, antes, paradas, encerrada, pendencia):
