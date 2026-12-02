@@ -275,6 +275,21 @@ R$ 57 mi para R$ 115 mi), o da B também, e o da Premier League ficou perto do d
 passa de 75 cai na mesma proporção da curva nova, e contrato de patrocínio abaixo do valor
 novo sobe para o da proposta equilibrada de hoje.
 
+**Economia de longo prazo (2026-12-02).** Duas regras só para o Brasil, medidas em 12 e 20 temporadas
+(`testes/variantes_economia.py`):
+- **Garoto brasileiro nasce com teto menor.** Quem surge numa academia ou peneira de clube das Séries A a
+  D, e o elenco brasileiro de uma carreira nova, sai com 12 pontos a menos de potencial (nunca abaixo do
+  overall que já tem). Jogador que já existe e save antigo não mudam; Europa e demais ligas também não.
+  Sem isso o overall médio das séries brasileiras subia uns 9 pontos em 12 anos; agora sobe uns 4.
+- **Teto de salário por clube da máquina.** Nenhum clube brasileiro da máquina paga um salário acima de
+  2,2 x (folha que a série sustenta) x receita do mês / 28, com a folha-alvo em 35% da receita na Série A e
+  50% nas B, C e D. Vale ao contratar, renovar e receber um jogador por transferência. Seu clube negocia
+  como antes, e a Europa não tem teto. Em 12 anos a folha da Série A fica em torno de 30% da receita (era
+  50%) e a das B, C e D em 33% a 38% (era 74% a 80%), sem ninguém no vermelho e com os gols por jogo onde
+  estavam (2,6 a 2,8). Efeito colateral (medido no simulador): a máquina compra uns 40% menos em valor.
+- Limite conhecido: por volta do 20º ano o overall volta a subir, porque os clubes brasileiros passam a
+  comprar mais jogadores de fora para repor a base mais fraca.
+
 **Público e momento.** A lotação acompanha a fase do time: os pontos nos últimos 5 jogos de
 liga e a posição na tabela mexem no público de 20% a menos até 20% a mais. No começo do
 ano o efeito é neutro. A tela do Estádio mostra o momento atual.

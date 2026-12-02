@@ -43,6 +43,7 @@ class TestSalarioContrato(unittest.TestCase):
         eng.fechar_renovacao(G, prop)
         acertado = j["salario"]
         j["ovr_frac"] = 2.5                 # dois pontos de overall na proxima evolucao
+        j["pot"] = j["ovr"] + 10            # (E4: o potencial dos clubes brasileiros nasce descontado; aqui ha folga)
         ovr = j["ovr"]
         eng.aplicar_evolucao(G, j, meses=0.0)
         self.assertGreater(j["ovr"], ovr)
@@ -101,7 +102,8 @@ class TestSalarioContrato(unittest.TestCase):
         renovados = [j for j in cands if j["contrato"] > 0]
         self.assertTrue(renovados)
         for j in renovados:
-            self.assertEqual(j["salario"], eng.salario_de(j["ovr"]))
+            # salario de mercado, limitado pelo teto do clube brasileiro da IA (E4)
+            self.assertEqual(j["salario"], eng.limitar_salario(G, G["clubes"][j["clube"]], eng.salario_de(j["ovr"])))
 
 
 if __name__ == "__main__":

@@ -188,6 +188,17 @@ amarelo).
     decisão do Kauã, arredonda (meio para cima, 50,5 vira 51) e avisa no `recado`
     (`api/numeros.py`; preço, mensalidade, obra, crédito, contraproposta e a mesa do mercado).
     Texto, NaN e Infinity seguem recusados.
+- **Economia longa (E4, decisão do Kauã em 2026-12-02)** — **feito**: carreira longa mostrou o overall médio
+  das séries brasileiras subindo +9,5 (A) e +6,4 (B–D) em 12 anos e a folha/receita da B–D saturando em
+  0,74–0,80 (`testes/economia_longa.py`, `testes/deriva_overall.py`, `testes/variantes_economia.py`).
+  A fonte é o potencial das novas gerações, não a folga do mundo inicial. Regra: desconto de 12 no
+  potencial só de quem nasce em clube/base A–D (`POT_DESCONTO_BR`) + teto de salário por clube da IA
+  brasileira, 2,2 x alvo x receita do mês / 28, alvo 0,35 na A e 0,50 na B–D (`TETO_SALARIO_*`). Meta nova:
+  alta do overall **≤ +4 em 12 anos** (a de +2 não fecha em nenhuma variante). Medido com a regra codada
+  (seed 77, ano 12): alta +3,9 (A) e +4,5 (B–D), folha/receita A 0,29 e B/C/D 0,33–0,38, salário médio A BR/EU
+  0,43, gols 2,67, ninguém no vermelho, Europa dentro do ruído (overall 78,2 contra 79,0). **Pendente**: no ano 20 o overall volta a subir (+8 a
+  +10) porque a base mais fraca é reposta com compras do exterior; a trava de importação foi medida só no
+  simulador e aguarda decisão. O bot que gasta e o jogador rico ficaram de fora de propósito.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
 ## 5. Como verificar uma mudança (antes de abrir a PR)
