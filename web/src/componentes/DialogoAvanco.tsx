@@ -115,7 +115,9 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   }, [semanas])
 
   const detalhe = aberto ? partidas[aberto[0]]?.[aberto[1]] : undefined
-  const rodada = aberto ? semanas[aberto[0]]?.rodada : null
+  // a rodada inteira so vale para o jogo dessa mesma competicao (semana com liga e copa: o jogo da copa nao a mostra)
+  const rodadaDaSemana = aberto ? semanas[aberto[0]]?.rodada : null
+  const rodada = rodadaDaSemana && semanas[aberto![0]].jogos[aberto![1]]?.comp === rodadaDaSemana.comp ? rodadaDaSemana : null
   const detalheRef = useRef<HTMLElement>(null)
   const rolarAoAbrir = useRef(false)
   // clique do tecnico num jogo: abaixo de 1000 px o detalhe fica depois da lista inteira, entao a janela rola ate ele

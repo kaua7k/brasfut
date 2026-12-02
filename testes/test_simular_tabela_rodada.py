@@ -33,9 +33,12 @@ class TestTabelaERodada(unittest.TestCase):
             apoio.avancar({"leve": True})
         apoio.avancar()                                             # a virada: o ano novo abre no estadual
         apoio.SESSAO.pendencia = None
+        cls.apos_a_virada = None
         for _ in range(6):                                          # as primeiras rodadas do estadual
             r = apoio.chamar("POST", "/api/avancar", passo)
             if r.get("semana"):
+                if cls.apos_a_virada is None:
+                    cls.apos_a_virada = r["semana"]                 # a 1a semana do ano: `ultimos_meus` ainda e do ano velho
                 cls.semanas.append((r["semana"], r.get("partidas") or [], r))
 
     @classmethod
@@ -67,6 +70,15 @@ class TestTabelaERodada(unittest.TestCase):
 
     def test_posicao_da_5a_semana_da_liga_bate_com_a_tabela_do_motor(self):
         self.assertEqual(self.semanas[4][0]["tabela"]["posicao"], self.posicao_do_motor)
+
+    def test_semana_logo_depois_da_virada_nao_traz_posicao_nem_rodada_velhas(self):
+        """`resultados_da_semana` ainda guarda o jogo do ano velho no 1o avanco do ano novo; a liga nova nao tem
+        rodada registrada, entao nada de posicao 'do ano velho' nem de rodada: None e None."""
+        self.assertIsNotNone(self.apos_a_virada)
+        if self.apos_a_virada["rodada"] is None:
+            self.assertIsNone(self.apos_a_virada["tabela"])
+        else:
+            self.assertEqual(self.apos_a_virada["rodada"]["comp"], self.apos_a_virada["jogos"][0]["comp"])
 
     def test_estadual_traz_so_a_rodada_sem_posicao(self):
         for s, _p, _r in self.semanas:
