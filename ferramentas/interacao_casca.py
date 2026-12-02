@@ -1517,6 +1517,10 @@ def partida_em_tela(cdp, url):
     reg("simular: Esc fecha a tela e o Simular volta com o relato", bool(cdp.esperar(
         "!document.querySelector('.partida-tela') && !document.querySelector('[aria-label=Simular]').hidden "
         "&& !!document.querySelector('.relato-jogo')", 6)))
+    reg("simular: o foco volta para o Simular (Esc seguinte o fecha, sem foco perdido atras dele)",
+        bool(cdp.ev("!!document.activeElement.closest('[aria-label=Simular]')")))
+    cdp.tecla("Escape", "Escape", 27)
+    reg("simular: o Esc fecha o Simular", bool(cdp.esperar("!document.querySelector('[aria-label=Simular]')", 5)))
 
 
 def campo2d_celular(cdp, url):

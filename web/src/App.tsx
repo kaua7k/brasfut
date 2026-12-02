@@ -129,12 +129,14 @@ export function App() {
   const jogoAberto = useRef(false)
   useEffect(() => {
     const travar = (travado: boolean) =>
-      document.querySelectorAll<HTMLElement>('header.topo, .navtopo').forEach((el) => (el.inert = travado))
+      document.querySelectorAll<HTMLElement>('header.topo, .navtopo, a.pular').forEach((el) => (el.inert = travado))
     travar(!!jogo)
     if (jogo) jogoAberto.current = true
     else if (jogoAberto.current) {
       jogoAberto.current = false
-      document.getElementById('conteudo-tela')?.focus({ preventScroll: true })
+      // com o Simular guardado por baixo, o foco volta para ele (o Esc dele so vale com o foco dentro); senao, para a tela
+      const simular = document.querySelector<HTMLElement>('[aria-label="Simular"] .modal')
+      ;(simular ?? document.getElementById('conteudo-tela'))?.focus({ preventScroll: true })
     }
   }, [jogo])
   const [config, setConfig] = useState<Config | null>(null)

@@ -38,7 +38,8 @@
   .partida-tela-miolo:has(.campo2d) { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); column-gap: 16px; align-content: start; }
   .partida-tela-miolo:has(.campo2d) > * { grid-column: 2; }
   .partida-tela-miolo:has(.campo2d) > .campo2d { grid-column: 1; grid-row: 1 / span 20; align-self: start; margin: 0; }
-  /* o campo nunca passa da altura da janela (topo e abas + respiro + rodape): sem rolar para ver a bola (gramado 105 x 68) */
+  /* o campo nunca passa da altura da janela (gramado 105 x 68): 215px = topo e abas (144) + respiro (32) + rodape e barra de
+     pressao (~30) + folga; a secao `tela` do interacao_casca.py confere em 1280x720, 1366x768, 1920 e 2560 */
   .campo2d { max-width: max(360px, calc((100dvh - 215px) * 1.54)); }
   .partida-tela-miolo:has(.campo2d) .ao-vivo-lances { max-height: max(160px, calc(100dvh - 470px)); }
 }
