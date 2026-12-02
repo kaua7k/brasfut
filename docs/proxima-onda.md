@@ -206,7 +206,7 @@ amarelo).
   `partida_leve`: XI barato, gols por binômio da mesma conta de força (`JOGO_LEVE_XG = 1,11` calibra os gols do jogo
   completo) e os efeitos que importam (jogos, gols, cartões, lesões, moral, fadiga, bilheteria). RNG próprio por
   (mundo, temporada, semana, liga): o rng do jogo não é consumido por esses jogos. Seguem completos: o clube do jogador,
-  quem pode cruzar com ele numa copa naquela semana, as seis grandes (ENG, ESP, GER, ITA, FRA, POR), as séries
+  a liga inteira do clube dele (a nota de cada jogador só existe no jogo completo), quem pode cruzar com ele numa copa naquela semana, as seis grandes (ENG, ESP, GER, ITA, FRA, POR), as séries
   brasileiras e toda copa. Não há mais saída bit a bit igual à de antes: o gate é `testes/liga_leve.py` +
   `balanceamento.py`. Fora desta rodada: reaproveitar a escalação da IA e gravar o save a cada 2 avanços.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.

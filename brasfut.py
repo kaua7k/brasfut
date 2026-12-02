@@ -5591,7 +5591,10 @@ def jogar_rodada_liga(G, div):
         return []
     res = []
     liga["ultimos"] = []
-    leve = div in LIGAS_LEVES
+    # a liga do PROPRIO clube do jogador joga completa, todos os jogos: a nota de cada jogador (Nota media em
+    # Estatisticas, premios do ano) so e gravada pelo jogo completo
+    meu = G["clubes"].get(G.get("clube"))
+    leve = div in LIGAS_LEVES and not (meu and meu["divisao"] == div)
     protegidos: set = set()
     rng_leve = None
     if leve:

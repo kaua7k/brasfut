@@ -102,11 +102,11 @@ class TestLigasLeves(unittest.TestCase):
     def test_meu_clube_e_quem_cruza_comigo_em_copa_jogam_completo(self):
         G = copy.deepcopy(self.G)
         usa = G["ligas"]["USA"]["times"]
-        G["clube"] = usa[0]                          # treinando uma liga leve: o jogo dele e completo
+        G["clube"] = usa[0]                          # treinando uma liga leve: a liga inteira dele e completa
         G["semente_leve"] = 1
         res, n = self._rodada(G, "USA")
-        self.assertGreaterEqual(n["completa"], 1)
-        self.assertEqual(n["leve"] + n["completa"], len(res))
+        self.assertEqual(n["leve"], 0)
+        self.assertEqual(n["completa"], len(res))
         # copa: o grupo do meu clube nesta semana fica completo
         G = copy.deepcopy(self.G)
         lib = G["copas"]["lib"]
@@ -116,6 +116,26 @@ class TestLigasLeves(unittest.TestCase):
         self.assertTrue(set(lib["grupos"][0]["times"]) <= protegidos)
         G["clube"] = None
         self.assertEqual(eng.clubes_em_copa_comigo(G), set())
+
+    def test_liga_do_meu_clube_joga_completa_e_grava_nota_as_outras_ligas_leves_seguem_leves(self):
+        """Treinando um clube de liga leve: os outros jogos da propria liga dele tambem sao completos (a nota de cada
+        jogador, usada em Nota media e nos premios do ano, so existe no jogo completo); as outras ligas seguem leves."""
+        G = copy.deepcopy(self.G)
+        G["semente_leve"] = 3
+        arg = G["ligas"]["ARG"]["times"]
+        G["clube"] = arg[0]
+        for _ in range(3):
+            res, n = self._rodada(G, "ARG")
+            self.assertEqual((n["leve"], n["completa"]), (0, len(res)))
+        elenco = [p for c in arg for p in G["clubes"][c]["elenco"]]
+        sem_nota = [p for p in elenco if G["jogadores"][p]["j"] > 0 and not G["jogadores"][p].get("nota_j")]
+        com_jogo = [p for p in elenco if G["jogadores"][p]["j"] > 0]
+        self.assertGreater(len(com_jogo), 100)
+        self.assertEqual(sem_nota, [], "jogador da liga do meu clube jogou sem nota")
+        res, n = self._rodada(G, "NED")
+        self.assertEqual((n["leve"], n["completa"]), (len(res), 0))
+        res, n = self._rodada(G, "USA")
+        self.assertEqual((n["leve"], n["completa"]), (len(res), 0))
 
     def test_tabela_caixa_minutagem_gols_e_lesoes_continuam(self):
         G = copy.deepcopy(self.G)
