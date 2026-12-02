@@ -47,6 +47,8 @@ campeonato estadual (contagem e lista de anos conferem entre si).
   Supercopa do Brasil, Copa Conmebol, Copa Mercosul, Copa dos Campeoes, Supercopa Libertadores, Serie B/C/D e Copa do Nordeste:
   todos conferem com a tabela de campeoes (so os acrescimos acima faltavam).
 - Estadual do Rio (Flamengo 39, Fluminense 33, Vasco 24, Botafogo 21): batem (Flamengo 40 na fonte com 2026 = 39 ate 2025).
+- Estadual mineiro do Cruzeiro: 39 na fonte, a lista termina em 2026 (o titulo de 2026 e do Cruzeiro); ate 2025 sao **38**, como ja estava. Resolve a duvida 38 x 39.
+- Cearense do Ceara (47): a fonte conta os torneios da Liga Metropolitana de 1915 a 1919 (ato da FCF citado na pagina); so a era da federacao seriam 42. Mantido o criterio da fonte.
 
 ## Armadilhas evitadas (nome parecido, clube diferente)
 - **Serie B 1971, "Villa Nova"**: e o Villa Nova de Nova Lima (MG), nao o Vila Nova de Goiania. Nao entrou.
@@ -55,7 +57,7 @@ campeonato estadual (contagem e lista de anos conferem entre si).
   do clube anterior. Nao entrou (na duvida, nao muda).
 
 ## Nao mudado por duvida / nao conferido
-- Estadual com criterio ou ano: Palmeiras 26 x 27, Cruzeiro 38 x 39, Gremio 43 x 44, Inter 46 x 45 (Paulista e Gaucho nao foram
+- Estadual com criterio ou ano: Palmeiras 26 x 27, Gremio 43 x 44, Inter 46 x 45 (Paulista e Gaucho nao foram
   relidos nesta rodada).
 - Atletico-MG Brasileirao 1937 (Torneio dos Campeoes da FBF, reconhecido pela CBF em 2023): a pagina o lista como titulo; mantido.
 - Mundial de Clubes: nao relido linha a linha. Apelidos: nao conferidos.
