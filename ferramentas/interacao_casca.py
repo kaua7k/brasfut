@@ -1574,14 +1574,14 @@ def simular_detalhado(cdp, url, largo=True):
         "document.querySelectorAll('.relato-jogo.clicavel')[1].getAttribute('aria-pressed')==='true'")))
     lay = cdp.ev("""(()=>{const r=document.querySelector('.relato').getBoundingClientRect(), d=document.querySelector('.simular-detalhe').getBoundingClientRect();
         const m=document.querySelector('[aria-label=Simular] .modal').getBoundingClientRect();
-        return {aoLado:r.right<=d.left+2, embaixo:r.bottom<=d.top+2, modalDentro:m.left>=0&&m.right<=innerWidth&&m.top>=0&&m.bottom<=innerHeight+1,
+        return {aoLado:r.right<=d.left+2, embaixo:r.bottom<=d.top+2, visivel:d.top<innerHeight&&d.bottom>0, modalDentro:m.left>=0&&m.right<=innerWidth&&m.top>=0&&m.bottom<=innerHeight+1,
                 horizontal:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()""")
     if largo:
         reg("simular PC: o detalhe fica ao lado da lista e a janela cabe, sem rolagem horizontal",
             bool(lay) and lay["aoLado"] and lay["modalDentro"] and lay["horizontal"] <= 0, json.dumps(lay))
     else:
-        reg("simular 390: o detalhe fica embaixo da lista e a janela cabe, sem rolagem horizontal",
-            bool(lay) and lay["embaixo"] and not lay["aoLado"] and lay["modalDentro"] and lay["horizontal"] <= 0, json.dumps(lay))
+        reg("simular 390: o detalhe fica embaixo da lista, a janela rola ate ele ao clicar e cabe, sem rolagem horizontal",
+            bool(lay) and lay["embaixo"] and not lay["aoLado"] and lay["visivel"] and lay["modalDentro"] and lay["horizontal"] <= 0, json.dumps(lay))
     foto(cdp, "simular-detalhe-%s" % ("pc" if largo else "390"))
     # assistir: o "Ver lance a lance" do detalhe abre a tela da partida daquele jogo
     cdp.ev("[...document.querySelectorAll('.simular-detalhe button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
@@ -1591,6 +1591,14 @@ def simular_detalhado(cdp, url, largo=True):
     cdp.tecla("Escape", "Escape", 27)
     reg("%s: Esc volta ao Simular, com o relato e o mesmo jogo aberto" % tag, bool(cdp.esperar(
         "!document.querySelector('.partida-tela') && !!document.querySelector('.relato-jogo.aberto')", 6)))
+    # Simular mais: o ultimo jogo do novo pulo tambem abre sozinho
+    antes = cdp.ev("document.querySelectorAll('.relato-jogo').length")
+    clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular mais")
+    cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Parar/.test(b.textContent))", 10)
+    cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
+    n = cdp.ev("(()=>{const l=[...document.querySelectorAll('.relato-jogo')]; const a=document.querySelector('.relato-jogo.aberto'); return {n:l.length, ultimo:!!a&&l.indexOf(a)===l.length-1}})()")
+    reg("%s: Simular mais acumula o relato e o ultimo jogo do novo pulo abre sozinho" % tag,
+        bool(n) and (n["n"] == antes or (n["n"] > antes and n["ultimo"])), json.dumps(n) + " antes=%s" % antes)
 
 
 def campo2d_celular(cdp, url):

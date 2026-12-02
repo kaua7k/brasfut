@@ -122,7 +122,7 @@ minuto, xG nem "próximo lance".
 | Resumo do pulo (V/E/D, gols pró e contra) | soma de `RelatoSemana.jogos` | conta, não inventa |
 | Posição na tabela por semana | campo novo `semana.tabela` (G1b), de `posicao_na_liga` | **só liga (Brasileirão)**; estadual, mata-mata e copas: "—" (sem posição única) |
 | Placares da rodada inteira | campo novo `semana.rodada` (G1b), de `liga["resultados"][-1]`/`est["resultados"][-1]` | só liga e estadual; copas ficam como estão |
-| Assistir de novo | tela da partida em modo "replay" com as `chances` da própria partida | só quando a partida foi jogada nesta sessão; senão o botão some |
+| Assistir de novo | tela da partida em modo "replay" com as `chances` da própria partida | o campo 2D só aparece quando a partida foi jogada nesta sessão (tem `chances`); o replay em lista vale sempre |
 
 ### 4.3 Jogo a jogo (G2)
 

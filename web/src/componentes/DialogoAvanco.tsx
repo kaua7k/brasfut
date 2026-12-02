@@ -115,6 +115,19 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   }, [semanas])
 
   const detalhe = aberto ? partidas[aberto[0]]?.[aberto[1]] : undefined
+  const detalheRef = useRef<HTMLElement>(null)
+  const rolarAoAbrir = useRef(false)
+  // clique do tecnico num jogo: abaixo de 1000 px o detalhe fica depois da lista inteira, entao a janela rola ate ele
+  const abrirJogo = (i: number, k: number) => {
+    if (aberto?.[0] === i && aberto[1] === k) return
+    rolarAoAbrir.current = true
+    setAberto([i, k])
+  }
+  useEffect(() => {
+    if (!rolarAoAbrir.current) return
+    rolarAoAbrir.current = false
+    if (window.matchMedia('(max-width: 999px)').matches) detalheRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [aberto])
 
   // terminou: o ultimo jogo ja vem aberto (era o cartao de baixo), a menos que o tecnico tenha escolhido outro
   useEffect(() => {
@@ -135,6 +148,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     pedirParada.current = false
     setTotal(opcao.semanas)
     setFeitas(0)
+    setAberto(null) // cada pulo termina com o ultimo jogo dele aberto (a escolha durante o pulo vale)
     let confirmar = confirmarQuebrado
     let fim = ''
     let janelaAbriu = ''
@@ -320,11 +334,11 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
                       tabIndex: 0,
                       'aria-pressed': sel,
                       'aria-label': `Detalhe: ${j.times[0]} ${j.placar[0]} x ${j.placar[1]} ${j.times[1]}`,
-                      onClick: () => setAberto([i, k]),
+                      onClick: () => abrirJogo(i, k),
                       onKeyDown: (e: KeyboardEvent) => {
                         if (e.key !== 'Enter' && e.key !== ' ') return
                         e.preventDefault()
-                        setAberto([i, k])
+                        abrirJogo(i, k)
                       },
                     })}
                   >
@@ -361,7 +375,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
             <div ref={fimDoLog} />
           </div>
           {detalhe && (
-            <aside className="simular-detalhe" aria-label="Detalhe do jogo">
+            <aside className="simular-detalhe" aria-label="Detalhe do jogo" ref={detalheRef}>
               <ResumoPartida key={detalhe.chave} partidas={[detalhe]} historico={0} rotulo="Jogo aberto" />
             </aside>
           )}
