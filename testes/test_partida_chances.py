@@ -205,6 +205,31 @@ class TestChancesDaPartida(unittest.TestCase):
             zero = dto.campo_no_minuto(chances, eventos, 0)
             self.assertEqual((zero["bola"], zero["pressao"], zero["icones"], zero["placar"]), (None, [0, 0], [], [0, 0]))
 
+    def test_bola_no_minuto_com_duas_chances_mostra_a_mais_importante(self):
+        # gol do mandante e chute fora do visitante no mesmo minuto: o placar sobe e a bola tem que mostrar o gol
+        # (a lista do motor anota as do mandante primeiro: a ultima seria sempre a do visitante)
+        chances = [{"minuto": 30, "lado": 0, "desfecho": "gol"}, {"minuto": 30, "lado": 1, "desfecho": "fora"}]
+        c = dto.campo_no_minuto(chances, [], 30)
+        self.assertEqual(c["placar"], [1, 0])
+        self.assertEqual(c["bola"], {"lado": 0, "desfecho": "gol"})
+        # e a ordem das chances na lista nao decide
+        c = dto.campo_no_minuto(list(reversed(chances)), [], 30)
+        self.assertEqual(c["bola"], {"lado": 0, "desfecho": "gol"})
+        # sem gol: defesa > escanteio > fora; empate de prioridade fica com a ultima
+        so = [{"minuto": 5, "lado": 0, "desfecho": "escanteio"}, {"minuto": 5, "lado": 1, "desfecho": "defesa"}]
+        self.assertEqual(dto.campo_no_minuto(so, [], 5)["bola"], {"lado": 1, "desfecho": "defesa"})
+        igual = [{"minuto": 7, "lado": 0, "desfecho": "fora"}, {"minuto": 7, "lado": 1, "desfecho": "fora"}]
+        self.assertEqual(dto.campo_no_minuto(igual, [], 7)["bola"], {"lado": 1, "desfecho": "fora"})
+
+    def test_em_todo_gol_do_jogo_a_bola_mostra_o_gol_no_minuto_dele(self):
+        for semente in (3, 4, 5, 6):
+            _G, r = self.jogar(True, semente, self.pares[semente % len(self.pares)])
+            chances, eventos = self.campo(r)
+            for x in chances:
+                if x["desfecho"] == "gol":
+                    bola = dto.campo_no_minuto(chances, eventos, x["minuto"])["bola"]
+                    self.assertEqual(bola["desfecho"], "gol", "gol sem lance no minuto dele")
+
     def test_campo_sem_chance_e_jogo_truncado(self):
         c = dto.campo_no_minuto([], [], 30)
         self.assertEqual((c["bola"], c["pressao"], c["truncado"], c["placar"]), (None, [0, 0], True, [0, 0]))

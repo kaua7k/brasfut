@@ -1060,8 +1060,9 @@ semana as carrega, o save não); `registro_partida`/`historico_meus` nunca as ti
   bruto da resposta de avançar **não** leva as chances.
 - `web/src/tipos.ts`: `Chance`, `Intervalo.chances`, `Partida.chances?` (sem tela ainda: a PR 2 é a `Campo2D`).
 - `dto.campo_no_minuto(chances, eventos, minuto)`: o espelho, em Python, do que a tela calcula (função pura
-  de `(chances, eventos, minuto)`, sem timer): `bola` (a chance do minuto M: lado de quem atacou e desfecho; senão
-  `None`, a bola fica no meio), `pressao` (chances de cada lado nos últimos `JANELA_PRESSAO` = 12 min;
+  de `(chances, eventos, minuto)`, sem timer): `bola` (a chance do minuto M: lado de quem atacou e desfecho; com duas no
+  minuto vale a de maior prioridade, gol > defesa > escanteio > fora, para o gol que o placar contou nunca ficar sem o
+  lance; senão `None`, a bola fica no meio), `pressao` (chances de cada lado nos últimos `JANELA_PRESSAO` = 12 min;
   `truncado` se nenhuma), `placar` (gols até M), `icones` (cartão/lesão/troca dos últimos `JANELA_ICONE` = 3 min).
   Só lê o que tem minuto <= M. `testes/test_partida_chances.py` cobre: teste de ouro (mesma semente, `gc`, `gf`,
   `stats`, `eventos`, o mundo e o **save byte a byte** idênticos com e sem o registro, e o `rng` parado no mesmo

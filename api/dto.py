@@ -643,6 +643,7 @@ ESTATISTICAS = (("chutes", "Chutes"), ("no_gol", "No gol"), ("posse", "Posse (%)
 # espelho, em Python, do que a tela calcula a partir de (chances, eventos, minuto), para o unittest
 # provar que nunca aparece nada com minuto > M.
 DESFECHOS_CHANCE = ("gol", "defesa", "escanteio", "fora")
+PRIORIDADE_DESFECHO = {"gol": 3, "defesa": 2, "escanteio": 1, "fora": 0}
 MINUTO_FINAL = 92          # o motor joga 3 periodos: 1-45, 46-70 e 71-92 (com os acrescimos)
 JANELA_PRESSAO = 12     # minutos para tras que contam como "pressao recente"
 JANELA_ICONE = 3        # minutos que um cartao, lesao ou troca fica no campo
@@ -656,13 +657,17 @@ def chances_json(chances):
 def campo_no_minuto(chances, eventos, minuto, janela=JANELA_PRESSAO, janela_icone=JANELA_ICONE):
     """O que o campo mostra no `minuto` M. `chances`: [{minuto, lado, desfecho}]; `eventos`: [{minuto, lado,
     tipo}] (cartao, lesao, troca; o gol ja esta nas chances). So entra o que tem minuto <= M: o futuro nao vaza.
-    - bola: a chance do minuto M (lado = quem atacou, desfecho) ou None: fora de uma chance a bola fica no meio
+    - bola: a chance do minuto M (lado = quem atacou, desfecho; com duas no minuto vale a de maior prioridade:
+      gol > defesa > escanteio > fora) ou None: fora de uma chance a bola fica no meio
     - pressao: chances de cada lado nos ultimos `janela` minutos; truncado = nenhuma de ninguem
     - placar: gols (desfecho gol) ate M, por lado: o mesmo placar da lista de lances
     - icones: cartoes, lesoes e trocas dos ultimos `janela_icone` minutos"""
     ate = [c for c in chances if c["minuto"] <= minuto]
     agora = [c for c in ate if c["minuto"] == minuto]
-    bola = {"lado": agora[-1]["lado"], "desfecho": agora[-1]["desfecho"]} if agora else None
+    # duas chances no mesmo minuto (uma de cada time): a bola mostra a mais importante (gol > defesa > escanteio
+    # > fora; empatou, a ultima): o gol que o placar ja contou nunca fica sem o lance
+    escolhida = max(enumerate(agora), key=lambda ic: (PRIORIDADE_DESFECHO[ic[1]["desfecho"]], ic[0]))[1] if agora else None
+    bola = {"lado": escolhida["lado"], "desfecho": escolhida["desfecho"]} if escolhida else None
     recentes = [c for c in ate if c["minuto"] > minuto - janela]
     pressao = [sum(1 for c in recentes if c["lado"] == lado) for lado in (0, 1)]
     return {"minuto": minuto, "bola": bola, "pressao": pressao, "truncado": not any(pressao),
