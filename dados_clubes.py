@@ -26,6 +26,8 @@ HISTORIA = {
             ("Mundial de Clubes", [1981]),
             ("Libertadores", [1981, 2019, 2022, 2025]),
             ("Recopa Sul-Americana", [2020]),
+            ("Copa Mercosul", [1999]),
+            ("Copa dos Campeoes", [2001]),
             ("Brasileirao Serie A", [1980, 1982, 1983, 1992, 2009, 2019, 2020, 2025]),
             ("Copa do Brasil", [1990, 2006, 2013, 2022, 2024]),
             ("Supercopa do Brasil", [2020, 2021, 2025]),
@@ -38,6 +40,7 @@ HISTORIA = {
             ("Libertadores", [1999, 2020, 2021]),
             ("Recopa Sul-Americana", [2022]),
             ("Copa Mercosul", [1998]),
+            ("Copa dos Campeoes", [2000]),
             ("Brasileirao Serie A", [1960, 1967, 1967, 1969, 1972, 1973, 1993, 1994, 2016, 2018, 2022, 2023]),
             ("Copa do Brasil", [1998, 2012, 2015, 2020]),
             ("Supercopa do Brasil", [2023]),
@@ -60,8 +63,10 @@ HISTORIA = {
         "titulos": [
             ("Mundial de Clubes", [1992, 1993, 2005]),
             ("Libertadores", [1992, 1993, 2005]),
+            ("Supercopa Libertadores", [1993]),
             ("Recopa Sul-Americana", [1993, 1994]),
             ("Sul-Americana", [2012]),
+            ("Copa Conmebol", [1994]),
             ("Brasileirao Serie A", [1977, 1986, 1991, 2006, 2007, 2008]),
             ("Copa do Brasil", [2023]),
             ("Supercopa do Brasil", [2024]),
@@ -92,6 +97,7 @@ HISTORIA = {
             ("Supercopa do Brasil", [2022]),
             ("Brasileirao Serie B", [2006]),
         ],
+        "estadual": ("Mineiro", 50),
     },
     "Internacional": {
         "fundacao": 1909, "apelido": "Colorado", "cidade": "Porto Alegre",
@@ -147,6 +153,7 @@ HISTORIA = {
             ("Brasileirao Serie A", [1959, 1988]),
             ("Copa do Nordeste", [2001, 2002, 2017, 2021, 2025]),
         ],
+        "estadual": ("Baiano", 51),
     },
     "Vasco da Gama": {
         "fundacao": 1898, "apelido": "Gigante da Colina", "cidade": "Rio de Janeiro",
@@ -178,27 +185,32 @@ HISTORIA = {
             ("Copa do Nordeste", [2019, 2022, 2024]),
             ("Brasileirao Serie B", [2018]),
         ],
+        "estadual": ("Cearense", 46),
     },
     "Red Bull Bragantino": {
         "fundacao": 1928, "apelido": "Massa Bruta", "cidade": "Braganca Paulista",
         "titulos": [
             ("Brasileirao Serie B", [1989, 2019]),
+            ("Brasileirao Serie C", [2007]),
         ],
         "estadual": ("Paulista", 1),
     },
     "Ceara": {
         "fundacao": 1914, "apelido": "Vozao", "cidade": "Fortaleza",
         "titulos": [
-            ("Copa do Nordeste", [2015, 2020]),
+            ("Copa do Nordeste", [2015, 2020, 2023]),
         ],
+        "estadual": ("Cearense", 47),
     },
     "Sport": {
         "fundacao": 1905, "apelido": "Leao da Ilha", "cidade": "Recife",
         "titulos": [
             ("Brasileirao Serie A", [1987]),
             ("Copa do Brasil", [2008]),
+            ("Copa do Nordeste", [1994, 2000, 2014]),
             ("Brasileirao Serie B", [1990]),
         ],
+        "estadual": ("Pernambucano", 45),
     },
     "Vitoria": {
         "fundacao": 1899, "apelido": "Leao da Barra", "cidade": "Salvador",
@@ -206,6 +218,7 @@ HISTORIA = {
             ("Copa do Nordeste", [1997, 1999, 2003, 2010]),
             ("Brasileirao Serie B", [2023]),
         ],
+        "estadual": ("Baiano", 30),
     },
     "Juventude": {
         "fundacao": 1913, "apelido": "Papo", "cidade": "Caxias do Sul",
@@ -215,7 +228,13 @@ HISTORIA = {
         ],
         "estadual": ("Gaucho", 1),
     },
-    "Mirassol": {"fundacao": 1925, "apelido": "Leao", "cidade": "Mirassol"},
+    "Mirassol": {
+        "fundacao": 1925, "apelido": "Leao", "cidade": "Mirassol",
+        "titulos": [
+            ("Brasileirao Serie C", [2022]),
+            ("Brasileirao Serie D", [2020]),
+        ],
+    },
     "Athletico-PR": {
         "fundacao": 1924, "apelido": "Furacao", "cidade": "Curitiba",
         "titulos": [
@@ -238,50 +257,169 @@ HISTORIA = {
     },
     "America-MG": {
         "fundacao": 1912, "apelido": "Coelho", "cidade": "Belo Horizonte",
-        "titulos": [("Brasileirao Serie B", [1997, 2017])],
+        "titulos": [
+            ("Brasileirao Serie B", [1997, 2017]),
+            ("Brasileirao Serie C", [2009]),
+        ],
     },
-    "Atletico-GO": {"fundacao": 1937, "apelido": "Dragao", "cidade": "Goiania"},
+    "Atletico-GO": {
+        "fundacao": 1937, "apelido": "Dragao", "cidade": "Goiania",
+        "titulos": [
+            ("Brasileirao Serie B", [2016]),
+            ("Brasileirao Serie C", [1990, 2008]),
+        ],
+    },
     "Cuiaba": {"fundacao": 2001, "apelido": "Dourado", "cidade": "Cuiaba"},
     "Criciuma": {
         "fundacao": 1947, "apelido": "Tigre", "cidade": "Criciuma",
-        "titulos": [("Copa do Brasil", [1991]), ("Brasileirao Serie B", [2002])],
+        "titulos": [
+            ("Copa do Brasil", [1991]),
+            ("Brasileirao Serie B", [2002]),
+            ("Brasileirao Serie C", [2006]),
+        ],
     },
     "Chapecoense": {
         "fundacao": 1973, "apelido": "Chape", "cidade": "Chapeco",
-        "titulos": [("Sul-Americana", [2016])],
+        "titulos": [
+            ("Sul-Americana", [2016]),
+            ("Brasileirao Serie B", [2020]),
+        ],
     },
-    "Avai": {"fundacao": 1923, "apelido": "Leao da Ilha", "cidade": "Florianopolis"},
+    "Avai": {
+        "fundacao": 1923, "apelido": "Leao da Ilha", "cidade": "Florianopolis",
+        "titulos": [
+            ("Brasileirao Serie C", [1998]),
+        ],
+    },
     "Paysandu": {
         "fundacao": 1914, "apelido": "Papao", "cidade": "Belem",
         "titulos": [("Copa dos Campeoes", [2002]), ("Brasileirao Serie B", [1991, 2001])],
     },
-    "Remo": {"fundacao": 1905, "apelido": "Leao Azul", "cidade": "Belem"},
-    "Vila Nova": {"fundacao": 1943, "apelido": "Tigre", "cidade": "Goiania"},
+    "Remo": {
+        "fundacao": 1905, "apelido": "Leao Azul", "cidade": "Belem",
+        "titulos": [
+            ("Brasileirao Serie C", [2005]),
+        ],
+    },
+    "Vila Nova": {
+        "fundacao": 1943, "apelido": "Tigre", "cidade": "Goiania",
+        "titulos": [
+            ("Brasileirao Serie C", [1996, 2015, 2020]),
+        ],
+    },
     "CRB": {"fundacao": 1912, "apelido": "Galo da Praia", "cidade": "Maceio"},
     "Novorizontino": {"fundacao": 2010, "apelido": "Tigre do Vale", "cidade": "Novo Horizonte"},
-    "Operario-PR": {"fundacao": 1912, "apelido": "Fantasma", "cidade": "Ponta Grossa"},
-    "Amazonas": {"fundacao": 2019, "apelido": "Onca-Pintada", "cidade": "Manaus"},
+    "Operario-PR": {
+        "fundacao": 1912, "apelido": "Fantasma", "cidade": "Ponta Grossa",
+        "titulos": [
+            ("Brasileirao Serie C", [2018]),
+            ("Brasileirao Serie D", [2017]),
+        ],
+    },
+    "Amazonas": {
+        "fundacao": 2019, "apelido": "Onca-Pintada", "cidade": "Manaus",
+        "titulos": [
+            ("Brasileirao Serie C", [2023]),
+        ],
+    },
     "Ferroviaria": {"fundacao": 1950, "apelido": "Locomotiva", "cidade": "Araraquara"},
-    "Botafogo-SP": {"fundacao": 1918, "apelido": "Pantera", "cidade": "Ribeirao Preto"},
-    "Volta Redonda": {"fundacao": 1976, "apelido": "Voltaco", "cidade": "Volta Redonda"},
+    "Botafogo-SP": {
+        "fundacao": 1918, "apelido": "Pantera", "cidade": "Ribeirao Preto",
+        "titulos": [
+            ("Brasileirao Serie D", [2015]),
+        ],
+    },
+    "Volta Redonda": {
+        "fundacao": 1976, "apelido": "Voltaco", "cidade": "Volta Redonda",
+        "titulos": [
+            ("Brasileirao Serie C", [2024]),
+            ("Brasileirao Serie D", [2016]),
+        ],
+    },
     "Athletic": {"fundacao": 1909, "cidade": "Sao Joao del-Rei"},
-    "Nautico": {"fundacao": 1901, "apelido": "Timbu", "cidade": "Recife"},
-    "Ponte Preta": {"fundacao": 1900, "apelido": "Macaca", "cidade": "Campinas"},
+    "Nautico": {
+        "fundacao": 1901, "apelido": "Timbu", "cidade": "Recife",
+        "titulos": [
+            ("Brasileirao Serie C", [2019]),
+        ],
+    },
+    "Ponte Preta": {
+        "fundacao": 1900, "apelido": "Macaca", "cidade": "Campinas",
+        "titulos": [
+            ("Brasileirao Serie C", [2025]),
+        ],
+    },
     "Guarani": {
         "fundacao": 1911, "apelido": "Bugre", "cidade": "Campinas",
         "titulos": [("Brasileirao Serie A", [1978]), ("Brasileirao Serie B", [1981])],
     },
-    "ABC": {"fundacao": 1915, "apelido": "Mais Querido", "cidade": "Natal"},
+    "ABC": {
+        "fundacao": 1915, "apelido": "Mais Querido", "cidade": "Natal",
+        "titulos": [
+            ("Brasileirao Serie C", [2010]),
+        ],
+    },
     "Figueirense": {"fundacao": 1921, "apelido": "Furacao do Estreito", "cidade": "Florianopolis"},
-    "Londrina": {"fundacao": 1956, "apelido": "Tubarao", "cidade": "Londrina"},
-    "CSA": {"fundacao": 1913, "apelido": "Azulao", "cidade": "Maceio"},
-    "Sampaio Correa": {"fundacao": 1923, "apelido": "Bolivia Querida", "cidade": "Sao Luis"},
-    "Ituano": {"fundacao": 1947, "apelido": "Galo de Itu", "cidade": "Itu"},
-    "Botafogo-PB": {"fundacao": 1931, "apelido": "Belo", "cidade": "Joao Pessoa"},
-    "Portuguesa": {"fundacao": 1920, "apelido": "Lusa", "cidade": "Sao Paulo"},
-    "Santa Cruz": {"fundacao": 1914, "apelido": "Cobra Coral", "cidade": "Recife"},
-    "America-RN": {"fundacao": 1915, "apelido": "Mecao", "cidade": "Natal"},
-    "Joinville": {"fundacao": 1976, "apelido": "Coelho", "cidade": "Joinville"},
+    "Londrina": {
+        "fundacao": 1956, "apelido": "Tubarao", "cidade": "Londrina",
+        "titulos": [
+            ("Brasileirao Serie B", [1980]),
+        ],
+    },
+    "CSA": {
+        "fundacao": 1913, "apelido": "Azulao", "cidade": "Maceio",
+        "titulos": [
+            ("Brasileirao Serie C", [2017]),
+        ],
+    },
+    "Sampaio Correa": {
+        "fundacao": 1923, "apelido": "Bolivia Querida", "cidade": "Sao Luis",
+        "titulos": [
+            ("Copa do Nordeste", [2018]),
+            ("Brasileirao Serie B", [1972]),
+            ("Brasileirao Serie C", [1997]),
+            ("Brasileirao Serie D", [2012]),
+        ],
+    },
+    "Ituano": {
+        "fundacao": 1947, "apelido": "Galo de Itu", "cidade": "Itu",
+        "titulos": [
+            ("Brasileirao Serie C", [2003, 2021]),
+        ],
+    },
+    "Botafogo-PB": {
+        "fundacao": 1931, "apelido": "Belo", "cidade": "Joao Pessoa",
+        "titulos": [
+            ("Brasileirao Serie D", [2013]),
+        ],
+    },
+    "Portuguesa": {
+        "fundacao": 1920, "apelido": "Lusa", "cidade": "Sao Paulo",
+        "titulos": [
+            ("Brasileirao Serie B", [2011]),
+        ],
+    },
+    "Santa Cruz": {
+        "fundacao": 1914, "apelido": "Cobra Coral", "cidade": "Recife",
+        "titulos": [
+            ("Copa do Nordeste", [2016]),
+            ("Brasileirao Serie C", [2013]),
+        ],
+    },
+    "America-RN": {
+        "fundacao": 1915, "apelido": "Mecao", "cidade": "Natal",
+        "titulos": [
+            ("Copa do Nordeste", [1998]),
+            ("Brasileirao Serie D", [2022]),
+        ],
+    },
+    "Joinville": {
+        "fundacao": 1976, "apelido": "Coelho", "cidade": "Joinville",
+        "titulos": [
+            ("Brasileirao Serie B", [2014]),
+            ("Brasileirao Serie C", [2011]),
+        ],
+    },
     "Caxias": {"fundacao": 1935, "apelido": "Grena", "cidade": "Caxias do Sul"},
     "Brasil de Pelotas": {"fundacao": 1911, "apelido": "Xavante", "cidade": "Pelotas"},
     "Treze": {"fundacao": 1925, "apelido": "Galo da Borborema", "cidade": "Campina Grande"},

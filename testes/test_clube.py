@@ -77,6 +77,34 @@ class TestClube(unittest.TestCase):
         self.assertEqual(t["qtd"], antes + 1)
         self.assertEqual(t["anos"], "22 ate 2025, 2030")
 
+    def test_numeros_conferidos_na_e5(self):
+        """Numeros conferidos com fonte na E5 (PR com a tabela antes/depois e os links): o arquivo nao volta atras.
+        Tudo ate 2025; titulos de 2026 ficam de fora."""
+        H = dados_clubes.HISTORIA
+
+        def anos(nome, comp):
+            return dict(H[nome].get("titulos", [])).get(comp)
+        self.assertEqual(anos("Ceara", "Copa do Nordeste"), [2015, 2020, 2023])
+        self.assertEqual(anos("Sport", "Copa do Nordeste"), [1994, 2000, 2014])
+        self.assertEqual(anos("Mirassol", "Brasileirao Serie C"), [2022])
+        self.assertEqual(anos("Mirassol", "Brasileirao Serie D"), [2020])
+        self.assertEqual(anos("Vila Nova", "Brasileirao Serie C"), [1996, 2015, 2020])
+        self.assertEqual(anos("Sao Paulo", "Copa Conmebol"), [1994])
+        self.assertEqual(anos("Flamengo", "Copa Mercosul"), [1999])
+        self.assertEqual(anos("Palmeiras", "Copa dos Campeoes"), [2000])
+        # o Ferroviario campeao da Serie D (2018 e 2023) e o do Ceara, nao a Ferroviaria de Araraquara
+        self.assertIsNone(anos("Ferroviaria", "Brasileirao Serie D"))
+        # o Novorizontino de hoje foi fundado em 2010: o titulo da Serie C de 1994 e do clube anterior
+        self.assertIsNone(anos("Novorizontino", "Brasileirao Serie C"))
+        # o Villa Nova campeao da Serie B de 1971 e o de Nova Lima (MG), nao o Vila Nova de Goiania
+        self.assertIsNone(anos("Vila Nova", "Brasileirao Serie B"))
+        self.assertEqual(H["Atletico-MG"]["estadual"], ("Mineiro", 50))
+        self.assertEqual(H["Bahia"]["estadual"], ("Baiano", 51))        # 52 na fonte, o 52o e de 2026
+        self.assertEqual(H["Fortaleza"]["estadual"], ("Cearense", 46))  # 47 na fonte, o 47o e de 2026
+        self.assertEqual(H["Ceara"]["estadual"], ("Cearense", 47))
+        self.assertEqual(H["Sport"]["estadual"], ("Pernambucano", 45))  # 46 na fonte, o 46o e de 2026
+        self.assertEqual(H["Vitoria"]["estadual"], ("Baiano", 30))
+
     def test_clube_inexistente_e_400(self):
         with self.assertRaises(Exception):
             apoio.chamar("POST", "/api/clube/ficha", {"id": 999999})
