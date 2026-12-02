@@ -1,8 +1,12 @@
-// O que o replay (AoVivo) e o jogo ao vivo (JogoAoVivo) tem em comum, sem tela: os lances da partida na
+// O que a partida em tela (JogoAoVivo, ao vivo e resultado) usa, sem tela: os lances da partida na
 // ordem em que o motor os registrou, o texto de cada um, o placar num minuto e o ritmo do relogio.
 // Funcoes puras do minuto: quem manda no relogio e a tela, e so entra o que tem minuto <= M.
 
+import { createContext } from 'react'
 import type { Intervalo, Lado, Partida } from './tipos'
+
+/** abre a tela da partida (modo resultado) para uma partida ja jogada; o App prove, quem nao tem o provedor esconde o botao */
+export const AbrirPartida = createContext<((p: Partida) => void) | null>(null)
 
 export type TipoLance = 'gol' | 'amarelo' | 'vermelho' | 'segundo_amarelo' | 'substituicao' | 'lesao' | 'instrucao'
 

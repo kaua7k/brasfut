@@ -237,6 +237,13 @@ Em toda PR: tabela de peso antes/depois no corpo, fumaça e `interacao_casca.py`
 partida em tela e o do replay entram na G3b), capturas em 1280, 1366, 1920, 2560 e 390, e
 `MAPA-DO-PROJETO.md` e `proxima-onda.md` atualizados.
 
+### Andamento
+
+| PR | Estado |
+|---|---|
+| G3a | #112, mergeada (peso neutro, `JogoAoVivo` fica na entrada) |
+| G3b | feita: a partida é uma tela (`JogoAoVivo`, modos `intervalo`, `inteiro` e `resultado`), `AoVivo.tsx` saiu (o replay usa a mesma tela), topo e abas `inert`, Simular guardado por baixo. No PC o campo ocupa a coluna da esquerda (a altura da janela manda no tamanho) e placar, controles e lances a da direita. Medida: JS 166,72 → 166,43, CSS 32,99 → 33,10, entrada 103,36 → 103,07. F5 no meio de uma partida: a tela some e o servidor mantém o jogo; "Jogar" abre o intervalo de novo (comportamento de antes, sem estado preso) |
+
 ## 9. Riscos
 
 | Risco | Severidade | Mitigação |

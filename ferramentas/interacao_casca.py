@@ -35,8 +35,10 @@ nova; nada toca o save de verdade) e confere:
             pausa, intervalo e fim), a bola e o gol batem com as chances da API, a lista e o placar, a posse so no
             intervalo e no fim; cabe em 1280, 1366, 1920, 2560 e 390; a chave (menu do jogo) desliga e persiste;
             sem o pedaco lazy ou com movimento reduzido o jogo segue pela lista, sem trajetoria
-            e o replay 'Ver lance a lance' (AoVivo, que divide lances, relogio e pecas com o jogo ao vivo): abre em 0 x 0,
-            o intervalo entra na lista, o apito bate com o placar e com os gols, estatisticas e Fechar
+            e o replay 'Ver lance a lance' (a mesma tela, em modo resultado): abre em 0 x 0,
+            o intervalo entra na lista, o apito bate com o placar e com os gols, estatisticas e Fechar.
+            G3b: a partida e uma TELA (sem .fundo-modal), topo e abas travados (inert; Q/E/Espaco nao agem), o campo cabe
+            na janela em 1280x720, 1366x768, 1920 e 2560, e Simular > Jogo a jogo > Ver lance a lance abre o resultado com o 2D
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -67,7 +69,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "campo2d", "teclado"]  # a central e o teclado avancam semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "campo2d", "tela", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -1426,7 +1428,7 @@ def replay_lance_a_lance(cdp, url):
         return
     cdp.ev("[...document.querySelectorAll('button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
     reg("replay: a tela abre em 0' com o placar 0 x 0", bool(cdp.esperar(
-        "(()=>{const m=document.querySelector('.modal.ao-vivo');return !!m&&!m.classList.contains('jogo-ao-vivo')"
+        "(()=>{const m=document.querySelector('.partida-tela');return !!m"
         "&&/^0'/.test(m.querySelector('.ao-vivo-relogio').textContent)&&/^0 x 0$/.test(m.querySelector('.detalhe-gols').textContent.trim())})()", 8)))
     foto(cdp, "replay-0")
     cdp.ev("[...document.querySelectorAll('.segmento button')].find(b=>b.textContent==='4x').click()")
@@ -1436,7 +1438,7 @@ def replay_lance_a_lance(cdp, url):
     reg("replay: 'Pular para o fim' leva ao apito", bool(clicar_texto(cdp, ".ao-vivo-controles", "fim")))
     fim = cdp.esperar("[...document.querySelectorAll('.ao-vivo-lance.apito')].some(l=>/Fim de jogo/.test(l.textContent))", 15)
     reg("replay: apito com 'Fim de jogo' na lista", bool(fim))
-    r = cdp.ev("""(()=>{const m=document.querySelector('.modal.ao-vivo'); if(!m) return null;
+    r = cdp.ev("""(()=>{const m=document.querySelector('.partida-tela'); if(!m) return null;
         const pl=m.querySelector('.detalhe-gols').textContent.trim();
         const ap=[...m.querySelectorAll('.ao-vivo-lance.apito')].find(l=>/Fim de jogo/.test(l.textContent));
         const gols=m.querySelectorAll('.ao-vivo-lance.gol').length;
@@ -1448,8 +1450,77 @@ def replay_lance_a_lance(cdp, url):
     reg("replay: no apito o placar bate com a linha do fim e com os gols da lista; estatisticas e 'Ver notas' aparecem, sem controles",
         ok, json.dumps(r))
     foto(cdp, "replay-fim")
-    cdp.ev("[...document.querySelectorAll('.modal.ao-vivo .modal-acoes button')].find(b=>/Fechar/.test(b.textContent)).click()")
-    reg("replay: Fechar volta ao painel", bool(cdp.esperar("!document.querySelector('.modal.ao-vivo')", 5)))
+    cdp.ev("[...document.querySelectorAll('.partida-tela .modal-acoes button')].find(b=>/Fechar/.test(b.textContent)).click()")
+    reg("replay: Fechar volta ao painel (a tela de baixo volta e o topo destrava)", bool(cdp.esperar(
+        "!document.querySelector('.partida-tela') && !document.getElementById('conteudo-tela').hidden "
+        "&& !document.querySelector('header.topo').inert && !document.querySelector('.navtopo').inert", 5)))
+
+
+def partida_em_tela(cdp, url):
+    """G3b: a partida e uma tela do jogo (nao uma janela), com o topo e as abas travados enquanto ela esta aberta, o
+    campo 2D grande dentro da janela do PC e o 'Ver lance a lance' do Simular na mesma tela (modo resultado)."""
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source=GUARDAR_CHANCES)
+    reg("tela: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
+    cdp.esperar("!!document.querySelector('.partida-tela .campo2d')", 20)
+    est = cdp.ev("""(()=>{const t=document.querySelector('.partida-tela'); if(!t) return null; const r=t.getBoundingClientRect();
+        const aba=document.querySelector('.aba-topo'); const ra=aba&&aba.getBoundingClientRect();
+        const alvo=ra&&document.elementFromPoint(ra.left+ra.width/2, ra.top+ra.height/2);
+        return {modal:!!document.querySelector('.fundo-modal'), tela:r.width>=innerWidth*0.9&&r.height>200,
+                principal:document.getElementById('conteudo-tela').hidden, topo:document.querySelector('header.topo').inert,
+                abas:document.querySelector('.navtopo').inert, jogarTravado:!!document.querySelector('.bt-jogo').closest('[inert]'), cliqueNaAba:!!(alvo&&alvo.closest('.aba-topo')),
+                visivel:document.querySelector('header.topo').getBoundingClientRect().height>0}})()""")
+    reg("tela: o jogo ocupa a area de conteudo, sem janela por cima (nenhum .fundo-modal) e a tela de baixo some",
+        bool(est) and est["tela"] and not est["modal"] and est["principal"], json.dumps(est))
+    reg("tela: o topo (com Simular, Avancar e Jogar) e as abas seguem visiveis, mas travados (inert) e a aba nao recebe o clique",
+        bool(est) and est["visivel"] and est["topo"] and est["abas"] and est["jogarTravado"] and not est["cliqueNaAba"], json.dumps(est))
+    hash0 = hash_atual(cdp)
+    for tecla in ("e", "q"):
+        cdp.letra(tecla)
+    cdp.espaco()
+    reg("tela: Q, E e Espaco nao trocam de aba nem avancam a semana com a partida aberta",
+        hash_atual(cdp) == hash0 and bool(cdp.ev("!!document.querySelector('.partida-tela')")), hash0)
+    # o campo cabe na janela do PC: o gramado inteiro, o rodape e a barra de pressao sem rolar a tela da partida
+    for w, h in ((1280, 720), (1366, 768), (1920, 1080), (2560, 1440)):
+        cdp.viewport(w, h, False)
+        time.sleep(0.4)
+        lay = cdp.ev("""(()=>{const c=document.querySelector('.partida-tela .campo2d'); const t=document.querySelector('.partida-tela');
+            if(!c) return null; const r=c.getBoundingClientRect();
+            return {dentro:r.top>=0&&r.bottom<=innerHeight+1, largura:Math.round(r.width), altura:Math.round(r.height), fundo:Math.round(r.bottom),
+                    janela:innerHeight, rolagem:t.scrollHeight-t.clientHeight}})()""")
+        reg("tela %dx%d: o campo 2D inteiro cabe na janela, sem rolar a partida" % (w, h),
+            bool(lay) and lay["dentro"] and lay["rolagem"] <= 1, json.dumps(lay))
+        foto(cdp, "partida-tela-%d" % w)
+    cdp.viewport(1280, 720, False)
+    terminar_jogo(cdp)
+    reg("tela: ao terminar, a tela de baixo volta e o topo destrava", bool(cdp.esperar(
+        "!document.querySelector('.partida-tela') && !document.getElementById('conteudo-tela').hidden "
+        "&& !document.querySelector('header.topo').inert", 8)))
+
+    # Simular > Jogo a jogo > Ver lance a lance: a mesma tela, em modo resultado, com o 2D das chances da partida
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
+    clicar_texto(cdp, "header.topo", "^Simular")
+    reg("simular: o dialogo abre", bool(cdp.esperar("!!document.querySelector('[aria-label=Simular]')", 15)))
+    cdp.esperar("!!document.querySelector('.ritmo')", 10)
+    cdp.ev("[...document.querySelectorAll('.ritmo')].find(l=>/Jogo a jogo/.test(l.textContent)).querySelector('input').click()")
+    clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular")
+    cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] button')].some(b=>/Ver lance a lance/.test(b.textContent))", 60)
+    reg("simular: o jogo a jogo termina com o cartao da partida", bool(cdp.ev(
+        "[...document.querySelectorAll('[aria-label=Simular] button')].some(b=>/Ver lance a lance/.test(b.textContent))")))
+    cdp.ev("[...document.querySelectorAll('[aria-label=Simular] button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
+    reg("simular: Ver lance a lance abre a tela da partida (o Simular fica guardado por baixo)", bool(cdp.esperar(
+        "!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden", 8)))
+    reg("simular: a tela de resultado mostra o campo 2D com as chances da partida", bool(cdp.esperar(
+        "!!document.querySelector('.partida-tela .campo2d')", 15)))
+    foto(cdp, "partida-resultado-2d")
+    cdp.tecla("Escape", "Escape", 27)
+    reg("simular: Esc fecha a tela e o Simular volta com o relato", bool(cdp.esperar(
+        "!document.querySelector('.partida-tela') && !document.querySelector('[aria-label=Simular]').hidden "
+        "&& !!document.querySelector('.relato-jogo')", 6)))
+    reg("simular: o foco volta para o Simular (Esc seguinte o fecha, sem foco perdido atras dele)",
+        bool(cdp.ev("!!document.activeElement.closest('[aria-label=Simular]')")))
+    cdp.tecla("Escape", "Escape", 27)
+    reg("simular: o Esc fecha o Simular", bool(cdp.esperar("!document.querySelector('[aria-label=Simular]')", 5)))
 
 
 def campo2d_celular(cdp, url):
@@ -1464,6 +1535,8 @@ def campo2d_celular(cdp, url):
     reg("2D 390: campo inteiro na tela, em cima da lista, sem rolagem horizontal, aria-hidden e sem foco",
         bool(lay) and lay["dentro"] and lay["abaixo"] and lay["horizontal"] <= 0 and lay["aria"] == "true" and not lay["foco"], json.dumps(lay))
     foto(cdp, "campo2d-390")
+    reg("2D 390: Simular, Avancar e Jogar (barra do pe) ficam travados enquanto a partida esta aberta",
+        bool(cdp.ev("!!document.querySelector('.bt-jogo').closest('[inert]') && !!document.querySelector('.partida-tela')")))
     durs = [escolher_velocidade(cdp, v) for v in ("1x", "2x", "4x")]
     reg("2D 390: sem trajetoria em nenhuma velocidade (so troca de posicao)", all(d == "0s" for d in durs), str(durs))
     amostras = amostrar(cdp, ate_js="!document.querySelector('.ao-vivo-controles')", limite=40, passo=0.03)
@@ -1574,6 +1647,8 @@ def main(args):
             com_navegador(campo2d_chave, url)
             com_navegador(campo2d_celular, url, viewport=(390, 844, True))
             com_navegador(replay_lance_a_lance, url)
+        if "tela" in secoes:
+            com_navegador(partida_em_tela, url)
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas

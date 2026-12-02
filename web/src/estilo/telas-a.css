@@ -157,6 +157,10 @@ body .partida-lista .lance-marca.gol { background: var(--txt); box-shadow: 0 0 0
 .detalhe-time.eu h2 { color: var(--branco); }
 .detalhe-gols { font-size: var(--fs-gg); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .detalhe-sub { text-align: center; margin: 0 0 14px; }
+/* a partida em tela (JogoAoVivo): a area de conteudo toda; o topo e as abas ficam travados enquanto ela esta aberta */
+.partida-tela { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px; outline: 0; }
+.partida-tela-miolo { max-width: 1400px; margin: 0 auto; }
+@media (max-width: 640px) { .partida-tela { padding: 12px; } }
 body .partida-notas tbody tr:hover { background: var(--painel-alto); }
 body .partida-notas td.a-direita { font-variant-numeric: tabular-nums; }
 body .partida-estat td { font-variant-numeric: tabular-nums; }

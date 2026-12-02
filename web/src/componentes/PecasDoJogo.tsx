@@ -1,4 +1,4 @@
-// As pecas de tela que o replay (AoVivo) e o jogo ao vivo (JogoAoVivo) dividem: o placar com o relogio, a barra
+// As pecas de tela da partida em tela (JogoAoVivo, ao vivo e resultado): o placar com o relogio, a barra
 // do tempo, a escolha de velocidade, a lista de lances e a tabela de estatisticas do apito. Sem estado e sem
 // relogio proprio: quem manda no minuto e a tela que as usa.
 
