@@ -1431,7 +1431,7 @@ def replay_lance_a_lance(cdp, url):
     foto(cdp, "replay-0")
     cdp.ev("[...document.querySelectorAll('.segmento button')].find(b=>b.textContent==='4x').click()")
     reg("replay: 4x fica marcado (aria-pressed)", bool(cdp.ev("document.querySelector('.segmento button[aria-pressed=true]').textContent==='4x'")))
-    reg("replay: o intervalo entra na lista (linha 'Intervalo: ...') e a fase diz Intervalo ou 2o tempo",
+    reg("replay: o intervalo entra na lista (linha 'Intervalo: ...')",
         bool(cdp.esperar("[...document.querySelectorAll('.ao-vivo-lance.apito')].some(l=>/Intervalo:/.test(l.textContent))", 25)))
     reg("replay: 'Pular para o fim' leva ao apito", bool(clicar_texto(cdp, ".ao-vivo-controles", "fim")))
     fim = cdp.esperar("[...document.querySelectorAll('.ao-vivo-lance.apito')].some(l=>/Fim de jogo/.test(l.textContent))", 15)

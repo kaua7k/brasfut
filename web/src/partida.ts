@@ -14,7 +14,7 @@ export interface Lance {
   extra: string
 }
 
-/** milissegundos por minuto de jogo em cada velocidade (1x: ~40 s por tempo de 90') */
+/** milissegundos por minuto de jogo em cada velocidade (1x: ~40 s por partida de 90') */
 export const VELOCIDADES = [
   { rotulo: '1x', ms: 450 },
   { rotulo: '2x', ms: 220 },
