@@ -9,8 +9,13 @@
 //
 // O que aparece e sempre o que o motor ja decidiu ate aquele minuto: o segundo
 // tempo nao existe enquanto o tecnico nao decide o intervalo.
+//
+// E uma tela do jogo (Onda G, G3b), nao uma janela: ocupa a area de conteudo e o App trava o topo e as abas
+// enquanto ela esta aberta. O modo 'resultado' e a mesma tela para uma partida que ja foi jogada ("Ver lance
+// a lance"): o relogio corre de 0 ao apito, com o campo 2D quando as chances da partida existem.
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useFocoInicial } from '../foco'
 import { DetalhePartida } from './Partida'
 import { DecisoesIntervalo } from './Intervalo'
 import { BarraDoTempo, ListaDeLances, PlacarDoJogo, TabelaEstat, Velocidades } from './PecasDoJogo'
@@ -26,6 +31,7 @@ const Campo2D = lazy(() => import('./Campo2D').catch(() => SEM_CAMPO))
 export type ModoJogo =
   | { tipo: 'intervalo'; dados: DadosIntervalo }
   | { tipo: 'inteiro'; resposta: RespostaAvanco }
+  | { tipo: 'resultado'; partida: Partida }
 
 interface Props {
   modo: ModoJogo
@@ -35,6 +41,8 @@ interface Props {
   /** termina a partida parada no intervalo e a semana; devolve a resposta do avanco */
   aoSegundoTempo: (tatica: string, trocas: [number, number][], desligar: boolean) => Promise<RespostaAvanco | null>
   aoTerminar: (r: RespostaAvanco) => void
+  /** so no modo 'resultado': voltar para a tela de onde a partida foi aberta */
+  aoFechar: () => void
 }
 
 const MEMORIA_VEL = 'jogo:velocidade'
@@ -57,12 +65,16 @@ function gravarVel(v: number) {
   }
 }
 
-export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar }: Props) {
+export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar, aoFechar }: Props) {
   // copa e estadual: as partidas do meu clube na semana, uma depois da outra
   const fila = useMemo(() => (modo.tipo === 'inteiro' ? modo.resposta.partidas ?? [] : []), [modo])
   const [indice, setIndice] = useState(0)
-  const [final, setFinal] = useState<{ p: Partida; r: RespostaAvanco } | null>(
-    modo.tipo === 'inteiro' && fila.length ? { p: fila[0], r: modo.resposta } : null,
+  const [final, setFinal] = useState<{ p: Partida; r: RespostaAvanco | null } | null>(
+    modo.tipo === 'inteiro' && fila.length
+      ? { p: fila[0], r: modo.resposta }
+      : modo.tipo === 'resultado'
+        ? { p: modo.partida, r: null }
+        : null,
   )
   const [minuto, setMinuto] = useState(0)
   const [rodando, setRodando] = useState(true)
@@ -70,6 +82,7 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
   const [noIntervalo, setNoIntervalo] = useState(false)
   const [detalhe, setDetalhe] = useState(false)
   const pausaFeita = useRef(false)
+  const tela = useFocoInicial<HTMLElement>()
 
   const p = final?.p ?? null
   const lances = useMemo(
@@ -89,8 +102,8 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
 
   useEffect(() => {
     if (!rodando || acabou || decidindo) return
-    // jogo inteiro (copa): respira no intervalo e segue sozinho
-    if (p && minuto === 45 && !pausaFeita.current && modo.tipo === 'inteiro') {
+    // jogo inteiro (copa) e resultado: respira no intervalo e segue sozinho
+    if (p && minuto === 45 && !pausaFeita.current && modo.tipo !== 'intervalo') {
       pausaFeita.current = true
       setNoIntervalo(true)
       const t = window.setTimeout(() => {
@@ -138,14 +151,21 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
     setRodando(true)
   }
 
-  if (detalhe && p) return <DetalhePartida p={p} aoFechar={() => setDetalhe(false)} />
-
   const fase = acabou ? 'Fim de jogo' : decidindo || noIntervalo ? 'Intervalo' : minuto === 0 ? 'Bola rolando' : minuto <= 45 ? '1o tempo' : '2o tempo'
 
   return (
-    <div className="fundo-modal" role="dialog" aria-modal="true" aria-label={`Jogo: ${times[0]} x ${times[1]}`}>
-      <div className="modal modal-largo ao-vivo jogo-ao-vivo">
-        <p className="tag-fraco detalhe-sub">{comp}</p>
+    <section
+      className="partida-tela jogo-ao-vivo"
+      aria-label={`Jogo: ${times[0]} x ${times[1]}`}
+      ref={tela}
+      tabIndex={-1}
+      onKeyDown={(e) => e.key === 'Escape' && modo.tipo === 'resultado' && aoFechar()}
+    >
+      <div className="partida-tela-miolo">
+        <p className="tag-fraco detalhe-sub">
+          {comp}
+          {p?.detalhes.publico && ` · ${p.detalhes.publico}`}
+        </p>
         <PlacarDoJogo
           times={times}
           eu={eu}
@@ -186,7 +206,6 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
           />
         )}
 
-        <div className="ao-vivo-corpo">
         {campo2d && chances && decidindo && modo.tipo === 'intervalo' && (
           // a posse do 1o tempo: o campo e aria-hidden, entao o leitor de tela a recebe por aqui
           <p className="so-leitor">{`Posse de bola no 1o tempo: ${modo.dados.posse[0]}% x ${modo.dados.posse[1]}%`}</p>
@@ -202,8 +221,8 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
             />
           </Suspense>
         )}
-        <ListaDeLances vistos={vistos} times={times} eu={eu} minuto={minuto} p={p} fim={fimJogo} />
-        </div>
+        <ListaDeLances vistos={vistos} times={times} eu={eu} minuto={minuto} p={p} fim={fimJogo}
+          meioTempo={modo.tipo === 'resultado' ? placarAte(lances, 45) : undefined} />
 
         {acabou && p && (
           <>
@@ -212,16 +231,20 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
               <button type="button" className="bt-fantasma" onClick={() => setDetalhe(true)}>
                 Ver notas
               </button>
-              {indice + 1 < fila.length ? (
+              {modo.tipo === 'resultado' ? (
+                <button type="button" className="bt-acao" onClick={aoFechar}>
+                  Fechar
+                </button>
+              ) : indice + 1 < fila.length ? (
                 <button type="button" className="bt-acao" onClick={proximo}>
                   Proximo jogo da semana
                 </button>
-              ) : final?.r.intervalo ? (
-                <button type="button" className="bt-acao" onClick={() => aoTerminar(final.r)}>
+              ) : final?.r?.intervalo ? (
+                <button type="button" className="bt-acao" onClick={() => aoTerminar(final.r!)}>
                   Proximo jogo da semana
                 </button>
               ) : (
-                <button type="button" className="bt-acao" onClick={() => final && aoTerminar(final.r)}>
+                <button type="button" className="bt-acao" onClick={() => final?.r && aoTerminar(final.r)}>
                   Continuar
                 </button>
               )}
@@ -229,6 +252,7 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
           </>
         )}
       </div>
-    </div>
+      {detalhe && p && <DetalhePartida p={p} aoFechar={() => setDetalhe(false)} />}
+    </section>
   )
 }

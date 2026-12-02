@@ -8,6 +8,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { api, ErroDaApi, ouvirFalhaAoSalvar } from './api'
 import { MODO_NAVEGADOR } from './modo'
+import { AbrirPartida } from './partida'
 import { BarraTopo } from './componentes/BarraTopo'
 import { Confirmacao } from './componentes/Confirmacao'
 import { DialogoCeder } from './componentes/DialogoCeder'
@@ -60,6 +61,7 @@ import type {
   RespostaAcao,
   ResumoTemporada,
   SituacaoJogo,
+  Partida,
   TelaBase,
   TelaCarreira,
   TelaClube,
@@ -117,6 +119,24 @@ export function App() {
   const [jogo, setJogo] = useState<ModoJogo | null>(null)
   // muda a cada jogo da semana: a tela do jogo ao vivo recomeca do zero no proximo
   const [jogoN, setJogoN] = useState(0)
+  // "Ver lance a lance": a partida ja jogada abre na mesma tela do jogo ao vivo, em modo resultado
+  const abrirResultado = useCallback((p: Partida) => {
+    setJogoN((n) => n + 1)
+    setJogo({ tipo: 'resultado', partida: p })
+  }, [])
+  // a partida e uma tela: enquanto ela esta aberta o topo e as abas ficam travados (nada de sair no meio do jogo
+  // parado no intervalo); ao fechar o foco volta para a tela de baixo
+  const jogoAberto = useRef(false)
+  useEffect(() => {
+    const travar = (travado: boolean) =>
+      document.querySelectorAll<HTMLElement>('header.topo, .navtopo').forEach((el) => (el.inert = travado))
+    travar(!!jogo)
+    if (jogo) jogoAberto.current = true
+    else if (jogoAberto.current) {
+      jogoAberto.current = false
+      document.getElementById('conteudo-tela')?.focus({ preventScroll: true })
+    }
+  }, [jogo])
   const [config, setConfig] = useState<Config | null>(null)
   // modo navegador: a primeira abertura espera o Python subir no aparelho
   const [etapaMotor, setEtapaMotor] = useState('')
@@ -891,6 +911,7 @@ export function App() {
   const cabecalho: Cabecalho = conteudo.dados.cabecalho
 
   return (
+    <AbrirPartida.Provider value={abrirResultado}>
     <div className="app">
       {/* 1a parada de Tab; o hash e a rota das telas, entao o link nao navega: so passa o foco */}
       <a
@@ -953,7 +974,7 @@ export function App() {
           </div>
         )}
 
-        <main id="conteudo-tela" className="conteudo" tabIndex={-1}>
+        <main id="conteudo-tela" className="conteudo" tabIndex={-1} hidden={!!jogo}>
         <Suspense fallback={null}>
         {conteudo.tipo === 'painel' && (
           <Painel
@@ -1120,6 +1141,25 @@ export function App() {
         )}
         </Suspense>
         </main>
+        {jogo && (
+          <JogoAoVivo
+            modo={jogo}
+            campo2d={config?.campo_2d ?? true}
+            ocupado={ocupado}
+            aoSegundoTempo={segundoTempo}
+            key={jogoN}
+            aoFechar={() => setJogo(null)}
+            aoTerminar={(r) => {
+              // outro jogo meu na semana: a tela recomeca no intervalo dele
+              if (r.intervalo) {
+                setJogo({ tipo: 'intervalo', dados: r.intervalo })
+                setJogoN((n) => n + 1)
+                return
+              }
+              tratarAvanco(r)
+            }}
+          />
+        )}
       </div>
 
       {ficha && (
@@ -1156,6 +1196,7 @@ export function App() {
       {simulando && (
         <Suspense fallback={null}>
         <DialogoAvanco
+          oculto={!!jogo}
           aoAbrirEscalacao={() => {
             setSimulando(false)
             irPara('escalacao')
@@ -1259,24 +1300,6 @@ export function App() {
       {plantao.length > 0 && !resumo && (
         <Plantao eventos={plantao} ondas={ondasCaos} aoFechar={() => setPlantao([])} />
       )}
-      {jogo && (
-        <JogoAoVivo
-          modo={jogo}
-          campo2d={config?.campo_2d ?? true}
-          ocupado={ocupado}
-          aoSegundoTempo={segundoTempo}
-          key={jogoN}
-          aoTerminar={(r) => {
-            // outro jogo meu na semana: a tela recomeca no intervalo dele
-            if (r.intervalo) {
-              setJogo({ tipo: 'intervalo', dados: r.intervalo })
-              setJogoN((n) => n + 1)
-              return
-            }
-            tratarAvanco(r)
-          }}
-        />
-      )}
 
       {boasVindas && (
         <BoasVindas
@@ -1317,5 +1340,6 @@ export function App() {
         />
       )}
     </div>
+    </AbrirPartida.Provider>
   )
 }

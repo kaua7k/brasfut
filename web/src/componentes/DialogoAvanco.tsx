@@ -25,6 +25,8 @@ interface Props {
   aoFechar: (houve: boolean, pendencia: Pendencia | null, eventos: EventoCaos[], recado?: string,
              ondas?: OndaCaos[]) => void
   aoAbrirEscalacao: () => void
+  /** a tela da partida (Ver lance a lance) esta aberta por cima: o Simular fica guardado, com o relato, ate ela fechar */
+  oculto?: boolean
 }
 
 const TEXTO_PARADA: Record<keyof Paradas, string> = {
@@ -51,7 +53,7 @@ function guardar(chave: string, valor: unknown) {
   }
 }
 
-export function DialogoAvanco({ aoFechar, aoAbrirEscalacao }: Props) {
+export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   const caixa = useFocoInicial()
   const [opcoes, setOpcoes] = useState<OpcaoAvanco[]>([])
   const [escolha, setEscolha] = useState<string>(() => lembrar('brasfut.avanco.escolha', 'semana'))
@@ -172,6 +174,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Simular"
+      hidden={oculto}
       onKeyDown={(e) => e.key === 'Escape' && fechar()}
     >
       <div className="modal modal-largo simular dlg" ref={caixa} tabIndex={-1}>
