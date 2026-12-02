@@ -1194,6 +1194,13 @@ def criar_mundo(nome_tecnico):
         for _ in range(rng.randint(4, 7)):
             if len(c["base_elenco"]) < vagas_base(c):
                 gerar_cria(G, c, usados, idade=rng.randint(IDADE_BASE_MIN, IDADE_BASE_MAX - 1))
+    for c in G["clubes"].values():
+        if not brasileiro(c):
+            continue
+        for p in c["elenco"]:
+            j = G["jogadores"][p]
+            if not da_base(j):
+                j["pot"] = potencial_br(c, j["ovr"], j["pot"])
     montar_copas(G, primeira=True)
     fixar_nacionalidades(G)
     return G
@@ -4740,6 +4747,38 @@ def reserva_custos(G: Mundo, c: Clube, salario_novo: int = 0) -> int:
 TETO_FOLHA_RECEITA = 0.85   # folha que um clube da IA aceita, em fracao da receita do mes
 TETO_UM_SALARIO = 0.25      # e um contrato sozinho, no maximo (craque nao cai na Serie D)
 
+# E4 (economia longa, decisao de 2026-12-02). Medido em testes/variantes_economia.py (L3BR d=12 + L2a):
+# em 12 anos a alta do overall medio das series brasileiras cai de +9,5 para +3,4 a +4,0, a folha/receita da B-D
+# sai de 0,75-0,80 para 0,32-0,39 e a Europa e os gols nao mudam.
+# (1) POTENCIAL: quem nasce em clube ou base das series A-D sai com este desconto no potencial (nunca abaixo do
+#     overall). So jogador novo: save antigo e jogador que ja existe nao mudam.
+POT_DESCONTO_BR = 12
+# (2) TETO DE SALARIO por clube brasileiro da IA: teto = TETO_SALARIO_MULT x alvo da serie x receita do mes / 28
+#     (alvo = folha/receita que a serie deve sustentar). Vale em contratacao, renovacao e transferencia; o clube do
+#     usuario negocia como antes. Europa e demais ligas ficam sem teto.
+TETO_SALARIO_ALVO = {"A": 0.35, "B": 0.50, "C": 0.50, "D": 0.50}
+TETO_SALARIO_MULT = 2.2
+
+
+def potencial_br(c: Clube, ovr: int, pot: int) -> int:
+    """Potencial de quem nasce neste clube: desconto so nas series brasileiras."""
+    if not brasileiro(c):
+        return int(pot)
+    return int(max(ovr, pot - POT_DESCONTO_BR))
+
+
+def teto_salario_clube(G: Mundo, c: Clube) -> Optional[int]:
+    """Maior salario mensal que a IA paga neste clube (None: sem teto, fora das series A-D ou clube do usuario)."""
+    alvo = TETO_SALARIO_ALVO.get(c["divisao"])
+    if alvo is None or c["id"] == G.get("clube"):
+        return None
+    return int(TETO_SALARIO_MULT * alvo * receita_mensal(G, c) / 28.0)
+
+
+def limitar_salario(G: Mundo, c: Clube, salario: int) -> int:
+    teto = teto_salario_clube(G, c)
+    return int(salario) if teto is None else int(min(salario, teto))
+
 
 def cabe_na_folha(G: Mundo, c: Clube, salario_mes: int) -> bool:
     """Este salario cabe na folha do clube? A mesma conta de sob_pressao: sem
@@ -5563,7 +5602,7 @@ def transferir(G, pid, destino_id, valor):
         j["categoria"] = "pro"
     # contrato novo: salario de mercado do overall de hoje. A mesa do usuario
     # (fechar_compra) grava o negociado logo depois
-    j["salario"] = salario_de(j["ovr"])
+    j["salario"] = limitar_salario(G, destino, salario_de(j["ovr"]))
     if origem:
         if pid in origem["elenco"]:
             origem["elenco"].remove(pid)
@@ -5944,7 +5983,7 @@ def exigencia_salarial(G: Mundo, j: Jogador, destino: Clube, anos: int = 3) -> i
     elif anos >= 4:
         base *= 0.96
     base *= _ruido("sal-%d-%d-%s" % (j["id"], destino["id"], _janela(G)), 0.96, 1.08)
-    return int(base / 100.0) * 100
+    return limitar_salario(G, destino, int(base / 100.0) * 100)
 
 
 def avaliar_clube(G: Mundo, prop: Proposta) -> Resposta:
@@ -7517,7 +7556,7 @@ def gerar_cria(G: Mundo, c: Clube, usados: set, idade: Optional[int] = None) -> 
         idade = rng.randint(IDADE_BASE_MIN, 17)
     j = novo_jogador(G, rng.choice(POS), nivel, usados, idade=idade)
     qualidade = clamp(c["base"] / 10.0 * 0.75 + c["reputacao"] / 100.0 * 0.25, 0.0, 1.0)
-    j["pot"] = sortear_potencial(j["ovr"], j["idade"], qualidade)
+    j["pot"] = potencial_br(c, j["ovr"], sortear_potencial(j["ovr"], j["idade"], qualidade))
     j["categoria"] = "base"
     j["clube"] = c["id"]
     j["contrato"] = 3
@@ -7662,7 +7701,7 @@ def _novo_candidato(G: Mundo, c: Clube, regiao: str, foco: Optional[str]) -> Dic
     qualidade = clamp((c["base"] / 10.0 * 0.6 + c["reputacao"] / 100.0 * 0.4) * r["talento"], 0.0, 1.0)
     G["seq_cand"] = int(G.get("seq_cand", 0)) + 1
     return {"cid": G["seq_cand"], "nome": gerar_nome({j["nome"] for j in G["jogadores"].values()}), "pos": pos, "idade": idade,
-            "ovr": ovr, "pot": sortear_potencial(ovr, idade, qualidade),
+            "ovr": ovr, "pot": potencial_br(c, ovr, sortear_potencial(ovr, idade, qualidade)),
             "regiao": r["nome"], "temporada": int(G["temporada"]),
             "vence": semana_absoluta(G) + CANDIDATO_VALE}
 
@@ -8530,7 +8569,7 @@ def fim_de_contrato(G):
             j["contrato"] = rng.randint(1, 3)
             j["salario"] = salario_de(j["ovr"])
             continue
-        novo = salario_de(j["ovr"])
+        novo = limitar_salario(G, c, salario_de(j["ovr"]))
         # renova so se o aumento cabe na folha: sem isto quem evoluiu era
         # renovado mais caro todo ano e a folha das ligas de fora passava da receita
         if rng.random() < 0.88 and (novo <= j["salario"] or cabe_na_folha(G, c, novo - j["salario"])):
