@@ -1218,8 +1218,8 @@ confere que cada uma desenhou. O visual segue conferido à mão, com
 
 - **Diálogos que só existiam no tkinter**: todos migraram. A partida
   (`Partida`, brasfut_app.py) virou o resumo e o detalhe
-  (`componentes/Partida.tsx`) e o lance a lance (`componentes/AoVivo.tsx`:
-  assiste de novo o jogo já simulado, com relógio, sem outra chamada à API;
+  (`componentes/Partida.tsx`) e o lance a lance (a tela da partida,
+  `componentes/JogoAoVivo.tsx` em modo `resultado`: assiste de novo o jogo já simulado, com relógio, sem outra chamada à API;
   estatísticas só no apito, porque o motor guarda o total e não a curva).
   Boas-vindas e ajuda em `componentes/Ajuda.tsx`, resumo da temporada em
   `componentes/Resumo.tsx`.

@@ -1420,7 +1420,7 @@ def campo2d_chave(cdp, url):
 
 
 def replay_lance_a_lance(cdp, url):
-    """O 'Ver lance a lance' do cartao da partida (AoVivo): o mesmo relogio, placar e lista do jogo ao vivo,
+    """O 'Ver lance a lance' do cartao da partida (a tela da partida, modo resultado): o mesmo relogio, placar e lista do jogo ao vivo,
     com a linha do intervalo, o apito e as estatisticas no fim. Cobre a refatoracao que as duas telas dividem."""
     reg("replay: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
     reg("replay: o jogo termina e volta ao painel", bool(terminar_jogo(cdp)))
