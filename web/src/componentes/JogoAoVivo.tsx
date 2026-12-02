@@ -11,10 +11,10 @@
 // tempo nao existe enquanto o tecnico nao decide o intervalo.
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Escudo } from './Escudo'
 import { DetalhePartida } from './Partida'
 import { DecisoesIntervalo } from './Intervalo'
-import { descreve, lancesDaPartida, type Lance } from './AoVivo'
+import { BarraDoTempo, ListaDeLances, PlacarDoJogo, TabelaEstat, Velocidades } from './PecasDoJogo'
+import { lancesDaPartida, lancesDoIntervalo, placarAte, VELOCIDADES } from '../partida'
 import { useGolDoJogo } from '../momentos'
 import type { Intervalo as DadosIntervalo, Lado, Partida, RespostaAvanco } from '../tipos'
 
@@ -37,11 +37,6 @@ interface Props {
   aoTerminar: (r: RespostaAvanco) => void
 }
 
-const VELOCIDADES = [
-  { rotulo: '1x', ms: 450 },
-  { rotulo: '2x', ms: 220 },
-  { rotulo: '4x', ms: 100 },
-]
 const MEMORIA_VEL = 'jogo:velocidade'
 const PAUSA_INTERVALO_MS = 1500
 
@@ -60,24 +55,6 @@ function gravarVel(v: number) {
   } catch {
     // sem armazenamento: a velocidade volta ao padrao no proximo jogo
   }
-}
-
-// o formato do intervalo (dto.intervalo) no formato do lance a lance
-function lancesDoIntervalo(d: DadosIntervalo): Lance[] {
-  return d.lances.map((l) => {
-    const tipo = (['gol', 'amarelo', 'vermelho', 'lesao', 'substituicao'].includes(l.tipo)
-      ? l.tipo
-      : 'instrucao') as Lance['tipo']
-    if (tipo === 'gol') return { minuto: l.minuto, lado: l.lado, tipo, texto: l.texto, extra: l.extra.replace(/^assist\. /, '') }
-    if (tipo === 'substituicao') return { minuto: l.minuto, lado: l.lado, tipo, texto: l.texto, extra: l.extra }
-    return { minuto: l.minuto, lado: l.lado, tipo, texto: l.texto, extra: '' }
-  })
-}
-
-function placarAte(lances: Lance[], minuto: number): [number, number] {
-  const p: [number, number] = [0, 0]
-  for (const l of lances) if (l.tipo === 'gol' && l.minuto <= minuto) p[l.lado] += 1
-  return p
 }
 
 export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar }: Props) {
@@ -169,50 +146,31 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
     <div className="fundo-modal" role="dialog" aria-modal="true" aria-label={`Jogo: ${times[0]} x ${times[1]}`}>
       <div className="modal modal-largo ao-vivo jogo-ao-vivo">
         <p className="tag-fraco detalhe-sub">{comp}</p>
-        <div className="detalhe-placar">
-          <div className={`detalhe-time${eu === 0 ? ' eu' : ''}`}>
-            <Escudo nome={times[0]} tamanho={44} />
-            <h2>{times[0]}</h2>
-          </div>
-          <div className="ao-vivo-centro">
-            <div className={`placar-numero detalhe-gols${acabou ? ` ${estado}` : ''}${golAgora ? ' gol-agora' : ''}`}>
-              {placar[0]} x {placar[1]}
-            </div>
-            <div className="ao-vivo-relogio">{decidindo ? "45'" : `${minuto}'`}</div>
-            <div className="ao-vivo-fase">{fase}</div>
-          </div>
-          <div className={`detalhe-time${eu === 1 ? ' eu' : ''}`}>
-            <Escudo nome={times[1]} tamanho={44} />
-            <h2>{times[1]}</h2>
-          </div>
-        </div>
+        <PlacarDoJogo
+          times={times}
+          eu={eu}
+          placar={placar}
+          relogio={decidindo ? "45'" : `${minuto}'`}
+          fase={fase}
+          estado={acabou ? estado : undefined}
+          golAgora={golAgora}
+          tamanho={44}
+        />
 
-        <div className="ao-vivo-barra" role="progressbar" aria-label="Tempo de jogo" aria-valuemin={0} aria-valuemax={90} aria-valuenow={minuto}>
-          <div className="ao-vivo-barra-cheia" style={{ width: `${(Math.min(minuto, 90) / 90) * 100}%` }} />
-          <div className="ao-vivo-barra-meio" />
-        </div>
+        <BarraDoTempo minuto={minuto} fim={90} />
 
         {!acabou && !decidindo && (
           <div className="ao-vivo-controles">
             <button type="button" className="bt-fantasma" onClick={() => setRodando((r) => !r)}>
               {rodando ? 'Pausar' : 'Continuar'}
             </button>
-            <div className="segmento" role="group" aria-label="Velocidade">
-              {VELOCIDADES.map((v, i) => (
-                <button
-                  type="button"
-                  key={v.rotulo}
-                  className={`bt-fantasma bt-mini${i === vel ? ' ativa' : ''}`}
-                  aria-pressed={i === vel}
-                  onClick={() => {
-                    setVel(i)
-                    gravarVel(i)
-                  }}
-                >
-                  {v.rotulo}
-                </button>
-              ))}
-            </div>
+            <Velocidades
+              vel={vel}
+              aoMudar={(i) => {
+                setVel(i)
+                gravarVel(i)
+              }}
+            />
             <button type="button" className="bt-fantasma empurra" onClick={pular}>
               {p ? 'Pular para o fim' : 'Pular para o intervalo'}
             </button>
@@ -244,51 +202,12 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
             />
           </Suspense>
         )}
-        <ol className="ao-vivo-lances" aria-live="polite" aria-label="Lances">
-          {acabou && p && (
-            <li className="ao-vivo-lance apito">
-              <span className="lance-minuto">{fimJogo}'</span>
-              <span className="lance-texto">
-                <strong>
-                  Fim de jogo: {times[0]} {p.placar[0]} x {p.placar[1]} {times[1]}
-                </strong>
-                {p.detalhes.decisao && <span className="txt-atencao"> · {p.detalhes.decisao}</span>}
-              </span>
-            </li>
-          )}
-          {[...vistos].reverse().map((l, i) => {
-            const d = descreve(l)
-            return (
-              <li key={`${l.minuto}-${l.tipo}-${i}`} className={`ao-vivo-lance ${l.tipo}${l.lado === eu ? ' meu' : ''}`}>
-                <span className="lance-minuto">{l.minuto}'</span>
-                <span className={`lance-marca ${l.tipo}`} aria-hidden="true" />
-                <span className="lance-texto">
-                  <strong>{d.titulo}</strong>
-                  <span className="tag-fraco"> · {times[l.lado]}</span>
-                  {d.sub && <span className="tag-fraco"> · {d.sub}</span>}
-                </span>
-              </li>
-            )
-          })}
-          {vistos.length === 0 && !acabou && (
-            <li className="tag-fraco">{minuto === 0 ? 'A bola vai rolar.' : 'Jogo truncado no meio de campo.'}</li>
-          )}
-        </ol>
+        <ListaDeLances vistos={vistos} times={times} eu={eu} minuto={minuto} p={p} fim={fimJogo} />
         </div>
 
         {acabou && p && (
           <>
-            <table className="partida-estat mt-3">
-              <tbody>
-                {p.detalhes.estatisticas.map((e) => (
-                  <tr key={e.rotulo}>
-                    <td className="a-direita negrito">{e.valores[0]}</td>
-                    <th scope="row">{e.rotulo}</th>
-                    <td className="negrito">{e.valores[1]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <TabelaEstat p={p} />
             <div className="modal-acoes mt-4">
               <button type="button" className="bt-fantasma" onClick={() => setDetalhe(true)}>
                 Ver notas

@@ -11,7 +11,7 @@
 // aparece se nao ha momento maior aberto e cede o lugar a eles.
 
 import { useRef, useEffect, useSyncExternalStore } from 'react'
-import type { Lance } from './componentes/AoVivo'
+import type { Lance } from './partida'
 import type { Lado, RespostaAvanco, TituloNovo, Reforco } from './tipos'
 // o CSS vai no pacote de entrada (e nao no pedaco lazy dos momentos): junto do resto o gzip rende mais
 import './estilo/momentos.css'
