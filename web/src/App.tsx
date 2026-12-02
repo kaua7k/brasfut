@@ -922,6 +922,8 @@ export function App() {
           salvando={salvando}
           momentos={config?.momentos ?? true}
           aoMomentos={(ligado) => gravarConfig({ momentos: ligado })}
+          campo2d={config?.campo_2d ?? true}
+          aoCampo2d={(ligado) => gravarConfig({ campo_2d: ligado })}
           aoExportar={() => exportarSave()}
           aoImportar={importarSave}
         />
@@ -1260,6 +1262,7 @@ export function App() {
       {jogo && (
         <JogoAoVivo
           modo={jogo}
+          campo2d={config?.campo_2d ?? true}
           ocupado={ocupado}
           aoSegundoTempo={segundoTempo}
           key={jogoN}

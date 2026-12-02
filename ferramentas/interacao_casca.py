@@ -31,6 +31,10 @@ nova; nada toca o save de verdade) e confere:
             do botao que abre a tela e funciona. Os casos que o save
             de teste nao tem (mais de um jogo + cansados, semana sem jogo) vem de uma resposta de
             /api/painel ajustada no navegador (fetch); o resto e o servidor de verdade
+  campo2d   a Partida 2D no jogo ao vivo: o campo so mostra o que tem minuto <= M do relogio (1x, 2x, 4x,
+            pausa, intervalo e fim), a bola e o gol batem com as chances da API, a lista e o placar, a posse so no
+            intervalo e no fim; cabe em 1280, 1366, 1920, 2560 e 390; a chave (menu do jogo) desliga e persiste;
+            sem o pedaco lazy ou com movimento reduzido o jogo segue pela lista, sem trajetoria
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -47,6 +51,7 @@ BRASFUT_PORTA_CDP (navegador); sem elas, uma livre de cada vez. So stdlib.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -60,7 +65,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "teclado"]  # a central e o teclado avancam semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "campo2d", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -582,8 +587,8 @@ def menu_de_tres_pontos(cdp, url):
         return {haspopup:b.getAttribute('aria-haspopup'), expandido:b.getAttribute('aria-expanded'),
                 itens:[...document.querySelectorAll('[role=menu] [role^=menuitem]')].map(i=>i.textContent.trim()),
                 foco:a.getAttribute('role'), focoTexto:a.textContent.trim()}})()""" % botao)
-    reg("menu: aria-haspopup=menu, aria-expanded=true, 6 itens e o foco entra no primeiro",
-        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 6
+    reg("menu: aria-haspopup=menu, aria-expanded=true, 7 itens e o foco entra no primeiro",
+        info["haspopup"] == "menu" and info["expandido"] == "true" and len(info["itens"]) == 7
         and info["foco"] == "menuitem" and info["focoTexto"] == info["itens"][0],
         json.dumps(info, ensure_ascii=True))
     texto = "document.activeElement.textContent.trim()"
@@ -1138,6 +1143,298 @@ def central_mosaico(cdp, url):
 
 
 # ------------------------------------------------------------------- motor
+# ----------------------------------------------------------------- campo 2D
+# A partida 2D (ata 2026-12-01): o campo so mostra o que o motor decidiu ate o minuto M do relogio.
+# O roteiro guarda as chances que a API entregou (fetch) e confere, a cada amostra, o que o campo
+# desenhou contra elas, contra o relogio, o placar e a lista de lances.
+
+GUARDAR_CHANCES = """(()=>{
+  const f = window.fetch;
+  const achar = (o) => { if (!o || typeof o !== 'object') return null; if (Array.isArray(o.chances)) return o.chances;
+    for (const k of Object.keys(o)) { const r = achar(o[k]); if (r) return r } return null };
+  window.fetch = async function () {
+    const r = await f.apply(this, arguments);
+    try { if (String(arguments[0]).includes('/api/')) { const c = achar(await r.clone().json()); if (c && c.length) window.__chances = c } } catch (e) {}
+    return r;
+  };
+})()"""
+
+ESTADO_2D = """(()=>{
+  const c = document.querySelector('.jogo-ao-vivo .campo2d'); const rel = document.querySelector('.ao-vivo-relogio');
+  const pl = document.querySelector('.jogo-ao-vivo .detalhe-gols');
+  if (!c || !rel || !pl) return null;
+  const m = parseInt(rel.textContent);
+  const lances = [...document.querySelectorAll('.ao-vivo-lances .lance-minuto')].map(e => parseInt(e.textContent));
+  const golsLista = [...document.querySelectorAll('.ao-vivo-lance.gol .lance-minuto')].map(e => parseInt(e.textContent));
+  const ch = window.__chances || [];
+  const ate = ch.filter(x => x.minuto <= m);
+  const gols = [0, 1].map(l => ate.filter(x => x.desfecho == 'gol' && x.lado == l).length);
+  const peso = {gol: 3, defesa: 2, escanteio: 1, fora: 0};
+  let esp = '';
+  ate.filter(x => x.minuto == m).forEach(x => { if (esp === '' || peso[x.desfecho] >= peso[esp]) esp = x.desfecho });
+  return {m, campoMin: +c.dataset.minuto, placarCampo: c.dataset.placar, placarTela: pl.textContent.replace(/\\s/g, ''),
+          placarChances: gols.join('-'), bola: c.dataset.bola, bolaEsperada: esp, maxLance: Math.max(0, ...lances),
+          golNaLista: golsLista.includes(m), posse: !!document.querySelector('.campo2d-posse'), n: ch.length}
+})()"""
+
+
+def clicar_texto(cdp, escopo, padrao):
+    """Clica o primeiro botao habilitado de `escopo` cujo texto casa com a regex `padrao`."""
+    return cdp.ev("""(()=>{const b=[...document.querySelectorAll(%s)].find(x=>new RegExp(%s).test(x.textContent)&&!x.disabled);
+        if(!b) return false; b.click(); return true})()""" % (json.dumps(escopo + " button"), json.dumps(padrao)))
+
+
+def abrir_jogo(cdp, url, tentativas=8):
+    """Abre o jogo ao vivo da semana ('Jogar'); sem jogo na semana, 'Ir para o jogo' pula ate ele."""
+    for _ in range(tentativas):
+        abrir_tela(cdp, url, "painel")
+        cdp.esperar("!!document.querySelector('header.topo .bt-jogo')", 15)
+        clicar(cdp, "header.topo .bt-jogo:not([disabled])")
+        if cdp.esperar("!!document.querySelector('.jogo-ao-vivo')", 20):
+            return True
+    return False
+
+
+def terminar_jogo(cdp):
+    """Leva o(s) jogo(s) abertos ate o fim: pula para o intervalo, segue o 2o tempo, pula para o fim, continua."""
+    for _ in range(4):
+        if not cdp.esperar("!!document.querySelector('.jogo-ao-vivo')", 5):
+            return True
+        if cdp.esperar("[...document.querySelectorAll('.ao-vivo-controles button')].some(b=>/intervalo/.test(b.textContent))", 4):
+            clicar_texto(cdp, ".ao-vivo-controles", "intervalo")
+        if cdp.esperar("[...document.querySelectorAll('.modal-acoes button')].some(b=>/2o tempo/.test(b.textContent)&&!b.disabled)", 15):
+            clicar_texto(cdp, ".modal-acoes", "2o tempo")
+        if cdp.esperar("[...document.querySelectorAll('.ao-vivo-controles button')].some(b=>/fim/.test(b.textContent))", 25):
+            clicar_texto(cdp, ".ao-vivo-controles", "fim")
+        if cdp.esperar("!!document.querySelector('.ao-vivo-lance.apito')", 10):
+            clicar_texto(cdp, ".modal-acoes", "Continuar|Proximo")
+            time.sleep(0.8)
+    return not cdp.ev("!!document.querySelector('.jogo-ao-vivo')")
+
+
+def amostrar(cdp, ate_js=None, limite=40.0, passo=0.04):
+    """Le o estado da 2D repetidas vezes (cada leitura e atomica) ate `ate_js` ficar verdadeiro ou o limite."""
+    amostras, fim = [], time.time() + limite
+    while time.time() < fim:
+        e = cdp.ev(ESTADO_2D)
+        if e:
+            amostras.append(e)
+        if ate_js and cdp.ev(ate_js):
+            break
+        time.sleep(passo)
+    return amostras
+
+
+def conferir_amostras(amostras):
+    """A 2D so mostra o que tem minuto <= M, no mesmo minuto da lista, do placar e do relogio: devolve a 1a falha."""
+    for e in amostras:
+        if e["campoMin"] != e["m"]:
+            return "campo no minuto %s com o relogio em %s" % (e["campoMin"], e["m"])
+        if e["placarCampo"] != e["placarChances"]:
+            return "placar do campo %s x gols das chances ate %s' %s" % (e["placarCampo"], e["m"], e["placarChances"])
+        if e["placarTela"] != e["placarChances"].replace("-", "x"):
+            return "placar da tela %s x gols das chances %s (min %s)" % (e["placarTela"], e["placarChances"], e["m"])
+        if e["maxLance"] > e["m"]:
+            return "lista com lance do minuto %s com o relogio em %s" % (e["maxLance"], e["m"])
+        if e["bola"] != e["bolaEsperada"]:
+            return "bola %r no minuto %s (as chances dizem %r)" % (e["bola"], e["m"], e["bolaEsperada"])
+        if e["bola"] == "gol" and not e["golNaLista"]:
+            return "gol da 2D no minuto %s sem o gol na lista" % e["m"]
+    return None
+
+
+def escolher_velocidade(cdp, rotulo):
+    clicar_texto(cdp, ".ao-vivo-controles .segmento", "^%s$" % rotulo)
+    time.sleep(0.2)
+    return cdp.ev("document.querySelector('.campo2d-bola') && getComputedStyle(document.querySelector('.campo2d-bola')).transitionDuration")
+
+
+def layout_do_campo(cdp):
+    return cdp.ev("""(()=>{const c=document.querySelector('.campo2d'); const l=document.querySelector('.ao-vivo-lances');
+        if(!c||!l) return null; const rc=c.getBoundingClientRect(), rl=l.getBoundingClientRect();
+        return {aria:c.getAttribute('aria-hidden'), foco:!!c.querySelector('a,button,input,[tabindex]'),
+                dentro:rc.left>=0&&rc.right<=innerWidth&&rc.width>0&&rc.height>0, lista:rl.width>0&&rl.height>0,
+                ladoALado:rc.right<=rl.left+1, abaixo:rc.bottom<=rl.top+1,
+                horizontal:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()""")
+
+
+def campo2d_ao_vivo(cdp, url):
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source=GUARDAR_CHANCES)
+    reg("2D: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
+    achou = cdp.esperar("!!document.querySelector('.jogo-ao-vivo .campo2d')", 20)
+    reg("2D: o campo aparece no jogo ao vivo (pedaco lazy)", bool(achou))
+    if not achou:
+        return
+    cdp.esperar("(window.__chances||[]).length>0", 10)
+    reg("2D: a API entregou as chances do 1o tempo (minutos de 1 a 45)",
+        bool(cdp.ev("(window.__chances||[]).length>0 && window.__chances.every(c=>c.minuto>=1&&c.minuto<=45)")))
+    cdp.esperar("document.querySelector('.campo2d') && true", 5)
+    # os quatro tamanhos de PC: o campo cabe, a lista continua ao lado, nada rola de lado
+    for w, h in ((1280, 720), (1366, 768), (1920, 1080), (2560, 1440)):
+        cdp.viewport(w, h, False)
+        time.sleep(0.4)
+        lay = layout_do_campo(cdp)
+        reg("2D %d: campo e lista aparecem, lado a lado, aria-hidden, sem foco e sem rolagem horizontal" % w,
+            bool(lay) and lay["aria"] == "true" and not lay["foco"] and lay["dentro"] and lay["lista"]
+            and lay["ladoALado"] and lay["horizontal"] <= 0, json.dumps(lay))
+        foto(cdp, "campo2d-%d" % w)
+    cdp.viewport(1280, 720, False)
+
+    # 1x: a bola troca de posicao com trajetoria (transition de transform); pausa congela o campo
+    dur1 = escolher_velocidade(cdp, "1x")
+    amostras = amostrar(cdp, limite=3.5, passo=0.05)
+    falha = conferir_amostras(amostras)
+    reg("2D 1x: o campo sempre no minuto do relogio, so com o que tem minuto <= M (%d leituras)" % len(amostras),
+        len(amostras) > 10 and falha is None, str(falha))
+    reg("2D 1x: a bola anda por transition (duracao %s)" % dur1, bool(dur1) and float(dur1.rstrip("s")) >= 0.3, str(dur1))
+    clicar_texto(cdp, ".ao-vivo-controles", "Pausar")
+    time.sleep(0.3)
+    antes = cdp.ev(ESTADO_2D)
+    time.sleep(1.6)
+    depois = cdp.ev(ESTADO_2D)
+    reg("2D pausa: o minuto, a bola e o placar ficam parados", bool(antes) and antes == depois, "%s -> %s" % (antes, depois))
+    clicar_texto(cdp, ".ao-vivo-controles", "Continuar")
+    dur2 = escolher_velocidade(cdp, "2x")
+    amostras = amostrar(cdp, limite=2.5, passo=0.04)
+    falha = conferir_amostras(amostras)
+    reg("2D 2x: o campo segue o relogio sem mostrar o futuro (%d leituras)" % len(amostras),
+        len(amostras) > 10 and falha is None, str(falha))
+    reg("2D 2x: a trajetoria e mais curta que no 1x (%s)" % dur2, bool(dur2) and 0 < float(dur2.rstrip("s")) < float(dur1.rstrip("s")), str(dur2))
+    dur4 = escolher_velocidade(cdp, "4x")
+    reg("2D 4x: so troca de posicao, sem trajetoria (duracao %s)" % dur4, dur4 == "0s", str(dur4))
+    amostras = amostrar(cdp, ate_js="!document.querySelector('.ao-vivo-controles')", limite=40, passo=0.03)
+    falha = conferir_amostras(amostras)
+    bolas = {e["bola"] for e in amostras if e["bola"]}
+    reg("2D 4x ate o intervalo: sem o futuro, gol no minuto da lista e do placar (%d leituras, bolas %s)" % (len(amostras), sorted(bolas)),
+        len(amostras) > 20 and falha is None and bool(bolas), str(falha))
+    # intervalo: o campo fica em 45', com a posse do 1o tempo (so aqui e no fim)
+    time.sleep(0.4)
+    e = cdp.ev(ESTADO_2D)
+    reg("2D: nenhuma chance depois do minuto M chega ao campo: o 1o tempo nunca passa de 45'",
+        all(x["m"] <= 45 for x in amostras) and bool(e) and e["m"] == 45)
+    posse = cdp.ev("document.querySelector('.campo2d-posse')?.textContent || ''")
+    reg("2D intervalo: o campo fica em 45' com as decisoes na tela e mostra a posse", bool(e) and e["m"] == 45
+        and conferir_amostras([e]) is None and bool(re.search(r"Posse \d+% x \d+%", posse)), "%s / %s" % (posse, e))
+    reg("2D: a posse so aparece no intervalo e no fim, nunca com o jogo correndo",
+        not any(x["posse"] for x in amostras if x["m"] < 45))
+    foto(cdp, "campo2d-intervalo")
+
+    # 2o tempo: o jogo todo (as chances do fim da partida vem inteiras, de 1 a 92)
+    clicar_texto(cdp, ".modal-acoes", "2o tempo")
+    cdp.esperar("parseInt(document.querySelector('.ao-vivo-relogio').textContent)>=46", 20)
+    amostras2 = amostrar(cdp, ate_js="!!document.querySelector('.ao-vivo-lance.apito')", limite=60, passo=0.03)
+    falha = conferir_amostras(amostras2)
+    reg("2D 2o tempo: sem o futuro, gol no minuto da lista e do placar (%d leituras)" % len(amostras2),
+        len(amostras2) > 20 and falha is None, str(falha))
+    time.sleep(0.4)
+    fim = cdp.ev(ESTADO_2D)
+    posse_fim = cdp.ev("document.querySelector('.campo2d-posse')?.textContent || ''")
+    reg("2D fim de jogo: o campo fecha no minuto do apito, placar igual ao da tela, e mostra a posse do jogo",
+        bool(fim) and conferir_amostras([fim]) is None and "Posse" in posse_fim, "%s / %s" % (posse_fim, fim))
+    foto(cdp, "campo2d-fim")
+    terminar_jogo(cdp)
+
+
+def campo2d_chave(cdp, url):
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source=GUARDAR_CHANCES)
+    botao = "header.topo .menu-jogo > button"
+    chave = "[role=menu] [role=menuitemcheckbox][aria-label='Campo 2D']"
+    estado = "document.querySelector(%s)?.getAttribute('aria-checked')" % json.dumps(chave)
+
+    def no_servidor():
+        return json.loads(urllib.request.urlopen(url + "api/config", timeout=30).read())["config"]["campo_2d"]
+
+    def abrir_menu():
+        cdp.ev("document.querySelector('%s').focus()" % botao)
+        cdp.tecla("Enter", "Enter", 13, texto="\r")
+        return cdp.esperar("!!document.querySelector(%s)" % json.dumps(chave), 8)
+
+    abrir_tela(cdp, url, "painel")
+    reg("2D menu: a chave do campo 2D e um menuitemcheckbox, ligada por padrao",
+        bool(abrir_menu()) and cdp.ev(estado) == "true" and no_servidor() is True, "aria-checked=%s servidor=%s" % (cdp.ev(estado), no_servidor()))
+    cdp.ev("document.querySelector(%s).focus()" % json.dumps(chave))
+    cdp.tecla("Enter", "Enter", 13, texto="\r")
+    cdp.esperar("%s == 'false'" % estado, 8)
+    reg("2D menu: Enter desliga o campo 2D (aria-checked=false, servidor false) e o menu fica aberto",
+        cdp.ev(estado) == "false" and no_servidor() is False and bool(cdp.ev("!!document.querySelector('[role=menu]')")),
+        "aria-checked=%s servidor=%s" % (cdp.ev(estado), no_servidor()))
+    abrir_tela(cdp, url, "painel")
+    abrir_menu()
+    reg("2D menu: o campo desligado persiste ao recarregar a pagina", cdp.ev(estado) == "false", "aria-checked=%s" % cdp.ev(estado))
+
+    # desligado: so a lista e o placar, certos
+    reg("2D desligado: o jogo abre", bool(abrir_jogo(cdp, url)))
+    time.sleep(2.0)
+    sem = cdp.ev("""(()=>({campo:document.querySelectorAll('.campo2d').length, lista:!!document.querySelector('.ao-vivo-lances'),
+        relogio:parseInt(document.querySelector('.ao-vivo-relogio').textContent),
+        placar:document.querySelector('.jogo-ao-vivo .detalhe-gols').textContent.replace(/\\s/g,''),
+        gols:document.querySelectorAll('.ao-vivo-lance.gol').length}))()""")
+    reg("2D desligado: sem campo, com a lista de lances e o relogio andando", sem["campo"] == 0 and sem["lista"] and sem["relogio"] > 0, json.dumps(sem))
+    terminar_jogo(cdp)
+
+    # falha do chunk: cai na lista de hoje, sem erro na tela
+    urllib.request.urlopen(urllib.request.Request(url + "api/config", data=json.dumps({"campo_2d": True}).encode(),
+                                                  headers={"Content-Type": "application/json"}), timeout=30).read()
+    cdp.call("Network.enable")
+    cdp.call("Network.setCacheDisabled", cacheDisabled=True)
+    try:
+        cdp.call("Network.setBlockedURLs", urls=["*Campo2D*"])
+    except RuntimeError:
+        cdp.call("Network.setBlockedURLs", urlPatterns=[{"urlPattern": "*Campo2D*", "block": True}])
+    reg("2D chunk que falha: o jogo abre", bool(abrir_jogo(cdp, url)))
+    time.sleep(3.0)
+    sem = cdp.ev("""(()=>({campo:document.querySelectorAll('.campo2d').length, lista:!!document.querySelector('.ao-vivo-lances'),
+        relogio:parseInt(document.querySelector('.ao-vivo-relogio').textContent),
+        erro:/Nao deu para|Algo deu errado/.test(document.body.innerText),
+        chances:(window.__chances||[]).length>0,
+        placar:document.querySelector('.jogo-ao-vivo .detalhe-gols').textContent.replace(/\\s/g,''),
+        gols:document.querySelectorAll('.ao-vivo-lance.gol').length}))()""")
+    reg("2D chunk que falha: sem campo, a lista de lances e o relogio seguem e a tela nao quebra",
+        sem["campo"] == 0 and sem["lista"] and sem["relogio"] > 0 and not sem["erro"], json.dumps(sem))
+    # sem isto o teste passaria em falso: o campo so some por causa do bloqueio (a chave esta ligada, as chances vieram)
+    reg("2D chunk que falha: o campo faltou por causa do bloqueio (chave ligada e chances entregues pela API)",
+        sem["chances"] and no_servidor() is True, json.dumps(sem))
+    terminar_jogo(cdp)
+    cdp.call("Network.setBlockedURLs", urls=[])
+
+    # movimento reduzido do sistema: o campo aparece e a bola so troca de posicao, sem trajetoria
+    cdp.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+    reg("2D movimento reduzido: o jogo abre", bool(abrir_jogo(cdp, url)))
+    reg("2D movimento reduzido: o campo aparece", bool(cdp.esperar("!!document.querySelector('.jogo-ao-vivo .campo2d')", 20)))
+    time.sleep(1.0)
+    mov = cdp.ev("""(()=>{const b=document.querySelector('.campo2d-bola'); const r=document.querySelector('.campo2d-rotulo');
+        const p=document.querySelector('.campo2d-pressao-cheia');
+        const seg=v=>parseFloat(v||'0')*(/ms$/.test(v||'')?0.001:1);
+        return {bola:seg(getComputedStyle(b).transitionDuration), pressao:seg(getComputedStyle(p).transitionDuration),
+                animacao:getComputedStyle(r).animationName}})()""")
+    reg("2D movimento reduzido: sem trajetoria (transicoes ~0 e sem animacao)",
+        mov["bola"] < 0.001 and mov["pressao"] < 0.001 and mov["animacao"] == "none", json.dumps(mov))
+    terminar_jogo(cdp)
+    cdp.call("Emulation.setEmulatedMedia", features=[])
+
+
+def campo2d_celular(cdp, url):
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source=GUARDAR_CHANCES)
+    reg("2D 390: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
+    achou = cdp.esperar("!!document.querySelector('.jogo-ao-vivo .campo2d')", 20)
+    reg("2D 390: o campo aparece (versao simplificada)", bool(achou))
+    if not achou:
+        return
+    time.sleep(0.5)
+    lay = layout_do_campo(cdp)
+    reg("2D 390: campo inteiro na tela, em cima da lista, sem rolagem horizontal, aria-hidden e sem foco",
+        bool(lay) and lay["dentro"] and lay["abaixo"] and lay["horizontal"] <= 0 and lay["aria"] == "true" and not lay["foco"], json.dumps(lay))
+    foto(cdp, "campo2d-390")
+    durs = [escolher_velocidade(cdp, v) for v in ("1x", "2x", "4x")]
+    reg("2D 390: sem trajetoria em nenhuma velocidade (so troca de posicao)", all(d == "0s" for d in durs), str(durs))
+    amostras = amostrar(cdp, ate_js="!document.querySelector('.ao-vivo-controles')", limite=40, passo=0.03)
+    falha = conferir_amostras(amostras)
+    reg("2D 390: sem o futuro e com o gol no minuto da lista e do placar (%d leituras)" % len(amostras),
+        len(amostras) > 20 and falha is None, str(falha))
+    foto(cdp, "campo2d-390-intervalo")
+    terminar_jogo(cdp)
+
+
 def _esperar_porta_livre(limite=20.0):
     """O navegador da secao anterior ainda pode estar fechando e segurando a porta
     do CDP: ligar nele derrubaria a conexao no meio da secao."""
@@ -1232,6 +1529,11 @@ def main(args):
             com_navegador(central_mosaico, url)
             com_navegador(central_dados_do_jogo, url)
             com_navegador(central_dia_de_jogo, url)
+        if "campo2d" in secoes:
+            # joga partidas de verdade (a semana avanca): depois da central, antes do teclado
+            com_navegador(campo2d_ao_vivo, url)
+            com_navegador(campo2d_chave, url)
+            com_navegador(campo2d_celular, url, viewport=(390, 844, True))
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas
