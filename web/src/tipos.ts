@@ -532,6 +532,10 @@ export interface RelatoSemana {
   titulo: string
   jogos: JogoRelato[]
   avisos: LinhaRelato[]
+  /** minha posicao na liga depois da semana (so liga: estadual e copas nao tem posicao unica) */
+  tabela?: { posicao: number; de: number; pontos: number } | null
+  /** os placares da rodada inteira da liga ou do estadual (o meu jogo marcado) */
+  rodada?: { comp: string; jogos: { times: [string, string]; placar: [number, number]; meu: boolean }[] } | null
 }
 
 export interface RespostaAvanco {

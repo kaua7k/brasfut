@@ -1579,6 +1579,21 @@ def simular_detalhado(cdp, url, largo=True):
                 gols:!!d&&!!d.querySelector('.partida-lances'), posse:!!d&&/Posse/.test(d.textContent)}})()""")
     ok = bool(r) and r["times"] == r["dTimes"] and r["placar"] == r["dPlacar"] and r["marcados"] == 1 and r["gols"] and r["posse"]
     reg("%s: clicar no 1o jogo abre o detalhe dele (times, placar, lances e posse iguais) e so ele fica marcado" % tag, ok, json.dumps(r))
+    # G1b: a posicao na tabela (so liga) no titulo da semana e a rodada inteira no detalhe do jogo aberto
+    pos = cdp.ev("""(()=>{const sem=[...document.querySelectorAll('.relato-semana')]; let liga=0, certas=0;
+        for(const s of sem){const t=s.querySelector('.relato-titulo').textContent; const comps=[...s.querySelectorAll('.relato-comp')].map(x=>x.textContent);
+          const temLiga=comps.some(c=>/Brasileirao/.test(c)); const tem=/[0-9]+º de [0-9]+ [(][0-9]+ pontos?[)]/.test(t);
+          if(temLiga){liga++; if(tem) certas++;} else if(!tem) certas++; else certas--;}
+        return {semanas:sem.length, liga, certas, total:sem.length}})()""")
+    reg("%s: o titulo da semana traz a posicao na liga (so quando houve jogo do Brasileirao)" % tag,
+        bool(pos) and pos["certas"] == pos["total"], json.dumps(pos))
+    rd = cdp.ev("""(()=>{const d=document.querySelector('.simular-detalhe'); const r=d&&d.querySelector('.simular-rodada'); if(!r) return null;
+        const l=document.querySelector('.relato-jogo.clicavel'); const meu=[...r.querySelectorAll('li.eu')];
+        const t=[...l.querySelectorAll('.relato-time')].map(x=>x.textContent.trim()); const pl=l.querySelector('.relato-placar').textContent.trim();
+        const sp=meu[0]?[...meu[0].children].map(x=>x.textContent.trim()):[];
+        return {jogos:r.querySelectorAll('li').length, meus:meu.length, times:t, placar:pl, rodadaTimes:[sp[0],sp[2]], rodadaPlacar:sp[1]}})()""")
+    reg("%s: o detalhe mostra a rodada inteira (liga: 10 jogos) com o meu jogo igual ao do relato" % tag,
+        bool(rd) and rd["jogos"] >= 2 and rd["meus"] == 1 and rd["times"] == rd["rodadaTimes"] and rd["placar"] == rd["rodadaPlacar"], json.dumps(rd))
     # teclado: Enter no 2o jogo
     cdp.ev("document.querySelectorAll('.relato-jogo.clicavel')[1].focus()")
     cdp.tecla("Enter", "Enter", 13)
