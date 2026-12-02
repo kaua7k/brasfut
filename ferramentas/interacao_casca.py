@@ -38,7 +38,7 @@ nova; nada toca o save de verdade) e confere:
             e o replay 'Ver lance a lance' (a mesma tela, em modo resultado): abre em 0 x 0,
             o intervalo entra na lista, o apito bate com o placar e com os gols, estatisticas e Fechar.
             G3b: a partida e uma TELA (sem .fundo-modal), topo e abas travados (inert; Q/E/Espaco nao agem), o campo cabe
-            na janela em 1280x720, 1366x768, 1920 e 2560, e Simular > Jogo a jogo > Ver lance a lance abre o resultado com o 2D
+            na janela em 1280x720, 1366x768, 1920 e 2560, e Simular > Jogo a jogo abre a tela do jogo sozinha (resultado, com o 2D)
   simular   (G1a) Simular > 1 mes: o resumo do pulo bate com o relato, cada jogo e clicavel e abre o detalhe dele (ao lado no
             PC, embaixo no 390; Enter no teclado), o ultimo ja vem aberto e 'Ver lance a lance' abre a tela do jogo certo
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
@@ -1498,7 +1498,7 @@ def partida_em_tela(cdp, url):
         "!document.querySelector('.partida-tela') && !document.getElementById('conteudo-tela').hidden "
         "&& !document.querySelector('header.topo').inert", 8)))
 
-    # Simular > Jogo a jogo > Ver lance a lance: a mesma tela, em modo resultado, com o 2D das chances da partida
+    # Simular > Jogo a jogo: a mesma tela, em modo resultado, com o 2D das chances da partida
     abrir_tela(cdp, url, "painel")
     cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
     clicar_texto(cdp, "header.topo", "^Simular")
@@ -1506,19 +1506,28 @@ def partida_em_tela(cdp, url):
     cdp.esperar("!!document.querySelector('.ritmo')", 10)
     cdp.ev("[...document.querySelectorAll('.ritmo')].find(l=>/Jogo a jogo/.test(l.textContent)).querySelector('input').click()")
     clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular")
-    cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] button')].some(b=>/Ver lance a lance/.test(b.textContent))", 60)
-    reg("simular: o jogo a jogo termina com o cartao da partida", bool(cdp.ev(
-        "[...document.querySelectorAll('[aria-label=Simular] button')].some(b=>/Ver lance a lance/.test(b.textContent))")))
-    cdp.ev("[...document.querySelectorAll('[aria-label=Simular] button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
-    reg("simular: Ver lance a lance abre a tela da partida (o Simular fica guardado por baixo)", bool(cdp.esperar(
-        "!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden", 8)))
-    reg("simular: a tela de resultado mostra o campo 2D com as chances da partida", bool(cdp.esperar(
+    # G2: o ritmo "Jogo a jogo" para quando meu clube joga e a tela da partida abre sozinha, em modo resultado
+    reg("G2 jogo a jogo: o pulo para no jogo do meu clube e a tela da partida abre sozinha (o Simular fica guardado por baixo)",
+        bool(cdp.esperar("!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden", 60)))
+    reg("G2 jogo a jogo: a tela de resultado mostra o campo 2D com as chances da partida", bool(cdp.esperar(
         "!!document.querySelector('.partida-tela .campo2d')", 15)))
     foto(cdp, "partida-resultado-2d")
-    cdp.tecla("Escape", "Escape", 27)
-    reg("simular: Esc fecha a tela e o Simular volta com o relato", bool(cdp.esperar(
+    reg("G2 jogo a jogo: e o jogo do meu clube, no modo resultado (sem decisoes de intervalo, com 'Pular para o fim')", bool(cdp.ev(
+        "!document.querySelector('.partida-tela .intervalo-nome, .partida-tela [aria-label*=Decisoes]') "
+        "&& [...document.querySelectorAll('.partida-tela .ao-vivo-controles button')].some(b=>/Pular para o fim/.test(b.textContent))")))
+    clicar_texto(cdp, ".partida-tela .ao-vivo-controles", "fim")
+    reg("G2 jogo a jogo: no apito aparecem as estatisticas e o botao Fechar", bool(cdp.esperar(
+        "!!document.querySelector('.partida-tela .partida-estat tr') && [...document.querySelectorAll('.partida-tela .modal-acoes button')].some(b=>/^Fechar/.test(b.textContent))", 15)))
+    clicar_texto(cdp, ".partida-tela .modal-acoes", "^Fechar")
+    reg("G2 jogo a jogo: Fechar volta ao Simular com o relato, o motivo 'seu clube jogou' e Simular mais", bool(cdp.esperar(
         "!document.querySelector('.partida-tela') && !document.querySelector('[aria-label=Simular]').hidden "
-        "&& !!document.querySelector('.relato-jogo')", 6)))
+        "&& !!document.querySelector('.relato-jogo') && /seu clube jogou/.test(document.querySelector('.relato-fim').textContent) "
+        "&& [...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 6)))
+    cdp.ev("[...document.querySelectorAll('[aria-label=Simular] button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
+    reg("simular: o Ver lance a lance do detalhe abre a tela de novo e o Esc a fecha, voltando ao Simular", bool(cdp.esperar(
+        "!!document.querySelector('.partida-tela')", 8)))
+    cdp.tecla("Escape", "Escape", 27)
+    cdp.esperar("!document.querySelector('.partida-tela') && !document.querySelector('[aria-label=Simular]').hidden", 6)
     reg("simular: o foco volta para o Simular (Esc seguinte o fecha, sem foco perdido atras dele)",
         bool(cdp.ev("!!document.activeElement.closest('[aria-label=Simular]')")))
     cdp.tecla("Escape", "Escape", 27)

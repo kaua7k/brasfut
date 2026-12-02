@@ -8,12 +8,15 @@
 // A ultima escolha e as paradas ficam guardadas no navegador: quem simula mes
 // a mes nao quer remarcar tudo toda vez.
 //
+// Onda G (G2): no ritmo "Jogo a jogo" o pulo para quando o meu clube joga e a tela da partida abre no modo resultado
+// (o jogo corre de 0 ao apito, com o campo 2D); ao fechar ela, o Simular volta com o relato e o jogo aberto.
+//
 // Onda G (G1a): cada jogo do relato abre o detalhe dele (gols com autor e assistencia, cartoes, posse, chutes,
 // melhor em campo, "Ver lance a lance"). O dado ja chegava em cada semana (`partidas`) e era jogado fora: agora
 // fica guardado por semana, alinhado ao relato. Acima da lista, o resumo do pulo (so conta o que o relato diz).
 
 import { porque } from '../motivo'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { api, ErroDaApi } from '../api'
 import { useFocoInicial } from '../foco'
 import { plural } from '../formato'
@@ -21,6 +24,7 @@ import { iconeDeEstado } from '../icones'
 import type { EventoCaos, OndaCaos, OpcaoAvanco, Paradas, Partida, Pendencia, RelatoSemana } from '../tipos'
 import { ResumoPartida } from './Partida'
 import { anunciarTitulos } from '../momentos'
+import { AbrirPartida } from '../partida'
 
 interface Props {
   /** houve = pelo menos uma semana andou; a tela de tras precisa se refazer. */
@@ -79,6 +83,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   const plantao = useRef<EventoCaos[]>([])
   const ondas = useRef<OndaCaos[]>([])
   const fimDoLog = useRef<HTMLDivElement>(null)
+  const abrirPartida = useContext(AbrirPartida)
 
   useEffect(() => {
     api
@@ -155,6 +160,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     let confirmar = confirmarQuebrado
     let fim = ''
     let janelaAbriu = ''
+    let paraAssistir: Partida | undefined
     try {
       for (let i = 0; i < opcao.semanas; i++) {
         if (pedirParada.current) {
@@ -200,6 +206,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
         }
         if (escolha === 'jogo' && r.jogou) {
           fim = 'seu clube jogou'
+          paraAssistir = r.partidas?.[0]
           break
         }
       }
@@ -210,6 +217,8 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
       setMotivo(fim || null)
       if (pendencia.current) aoFechar(true, pendencia.current, plantao.current, undefined, ondas.current)
       else if (janelaAbriu) aoFechar(true, null, plantao.current, janelaAbriu, ondas.current)
+      // o jogo do meu clube abre na tela da partida (so se o Simular segue aberto: pendencia e janela o fecham)
+      else if (paraAssistir && abrirPartida) abrirPartida(paraAssistir)
     }
   }
 
