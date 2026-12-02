@@ -1539,6 +1539,13 @@ def simular_detalhado(cdp, url, largo=True):
     reg("%s: o pulo de um mes termina" % tag, bool(fim))
     if not fim:
         return
+    # o pulo pode parar cedo (lesao, proposta, janela): completa com "Simular mais" ate haver 3 jogos no relato
+    for _ in range(4):
+        if cdp.ev("document.querySelectorAll('.relato-jogo').length") >= 3:
+            break
+        clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular mais")
+        cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Parar/.test(b.textContent))", 10)
+        cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
     est = cdp.ev("""(()=>{const linhas=[...document.querySelectorAll('.relato-jogo')];
         let v=0,e=0,d=0,pro=0,contra=0;
         for(const l of linhas){const r=l.querySelector('.forma-badge').textContent.trim(); if(r==='V')v++; else if(r==='E')e++; else d++;
