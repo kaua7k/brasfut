@@ -1420,6 +1420,18 @@ button:disabled { cursor: not-allowed; }
 .relato-aviso { display: flex; align-items: center; gap: 6px; padding: 2px 0 2px 36px; }
 .relato-aviso.atencao { color: var(--atencao); }
 .relato-aviso.critico { color: var(--critico); }
+.simular-pulo { margin-top: 12px; font-size: var(--fs-p); color: var(--txt-2); font-variant-numeric: tabular-nums; }
+.simular-mestre { display: flex; flex-direction: column; }
+.simular-detalhe { margin-top: 12px; min-width: 0; }
+.simular-detalhe .painel { margin: 0; }
+.relato-jogo.clicavel { cursor: pointer; border-radius: var(--raio-p); }
+.relato-jogo.clicavel:hover, .relato-jogo.aberto { background: var(--painel-alto); }
+.relato-jogo.clicavel:focus-visible { outline: 2px solid var(--acao-linha); outline-offset: 1px; }
+@media (min-width: 1000px) {
+  .modal.simular:has(.simular-detalhe) { max-width: 1080px; }
+  .simular-mestre:has(.simular-detalhe) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; }
+  .simular-mestre .relato, .simular-mestre .simular-detalhe { margin-top: 12px; }
+}
 .relato-fim { padding: 8px 14px; border-top: 1px solid var(--divisor); color: var(--txt-2); font-weight: 600; }
 .avanco-quebrado { border-color: var(--critico-borda); }
 

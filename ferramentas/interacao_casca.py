@@ -39,6 +39,8 @@ nova; nada toca o save de verdade) e confere:
             o intervalo entra na lista, o apito bate com o placar e com os gols, estatisticas e Fechar.
             G3b: a partida e uma TELA (sem .fundo-modal), topo e abas travados (inert; Q/E/Espaco nao agem), o campo cabe
             na janela em 1280x720, 1366x768, 1920 e 2560, e Simular > Jogo a jogo > Ver lance a lance abre o resultado com o 2D
+  simular   (G1a) Simular > 1 mes: o resumo do pulo bate com o relato, cada jogo e clicavel e abre o detalhe dele (ao lado no
+            PC, embaixo no 390; Enter no teclado), o ultimo ja vem aberto e 'Ver lance a lance' abre a tela do jogo certo
   pe        em 390x844, nas 16 telas, o ultimo conteudo termina acima da barra
             fixa do pe; os botoes da barra de acoes do Elenco e do Mercado
             ficam visiveis
@@ -69,7 +71,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "campo2d", "tela", "teclado"]  # a central e o teclado avancam semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "campo2d", "tela", "simular", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -1523,6 +1525,74 @@ def partida_em_tela(cdp, url):
     reg("simular: o Esc fecha o Simular", bool(cdp.esperar("!document.querySelector('[aria-label=Simular]')", 5)))
 
 
+def simular_detalhado(cdp, url, largo=True):
+    """G1a: o Simular guarda as partidas de cada semana; cada jogo do relato abre o detalhe (ao lado no PC, embaixo no
+    celular), o resumo do pulo bate com a lista e o ultimo jogo ja vem aberto. So dado do relato e das partidas."""
+    tag = "simular %s" % ("PC" if largo else "390")
+    abrir_tela(cdp, url, "painel")
+    cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
+    clicar_texto(cdp, "header.topo", "^Simular")
+    cdp.esperar("!!document.querySelector('.ritmo')", 15)
+    cdp.ev("[...document.querySelectorAll('.ritmo')].find(l=>/1 mes/.test(l.textContent)&&!l.classList.contains('desligada')).querySelector('input').click()")
+    clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular$")
+    fim = cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
+    reg("%s: o pulo de um mes termina" % tag, bool(fim))
+    if not fim:
+        return
+    est = cdp.ev("""(()=>{const linhas=[...document.querySelectorAll('.relato-jogo')];
+        let v=0,e=0,d=0,pro=0,contra=0;
+        for(const l of linhas){const r=l.querySelector('.forma-badge').textContent.trim(); if(r==='V')v++; else if(r==='E')e++; else d++;
+          const t=l.querySelector('.relato-placar').textContent.trim().split(' x ').map(Number); const eu=l.querySelector('.relato-time.eu');
+          const meuLado=eu&&eu.classList.contains('fora')?1:0; pro+=t[meuLado]; contra+=t[1-meuLado];}
+        const p=document.querySelector('.simular-pulo'); const m=p&&/(\\d+) jogos?.*?(\\d+)V (\\d+)E (\\d+)D.*?gols (\\d+) x (\\d+)/.exec(p.textContent);
+        return {linhas:linhas.length, lista:[linhas.length,v,e,d,pro,contra], pulo:m?m.slice(1,7).map(Number):null,
+                clicaveis:document.querySelectorAll('.relato-jogo.clicavel').length}})()""")
+    reg("%s: o resumo do pulo (jogos, V/E/D e gols) bate com as linhas do relato" % tag,
+        bool(est) and est["linhas"] > 1 and est["pulo"] == est["lista"], json.dumps(est))
+    reg("%s: cada jogo do relato e clicavel (as partidas ficaram guardadas por semana, nao so as 5 ultimas)" % tag,
+        bool(est) and est["clicaveis"] == est["linhas"], json.dumps(est))
+    ult = cdp.ev("""(()=>{const l=[...document.querySelectorAll('.relato-jogo')]; const a=document.querySelector('.relato-jogo.aberto');
+        const d=document.querySelector('.simular-detalhe');
+        return {aberto: !!a && l.indexOf(a)===l.length-1, detalhe: !!d, resumoDeBaixo: document.querySelectorAll('[aria-label=Simular] [aria-label="Ultima partida"]').length}})()""")
+    reg("%s: o ultimo jogo ja vem aberto no detalhe (e o cartao antigo de baixo sumiu)" % tag,
+        bool(ult) and ult["aberto"] and ult["detalhe"] and ult["resumoDeBaixo"] == 0, json.dumps(ult))
+    # clicar no primeiro jogo: o detalhe passa a ser dele, so um fica marcado
+    cdp.ev("document.querySelector('.relato-jogo.clicavel').click()")
+    time.sleep(0.4)
+    r = cdp.ev("""(()=>{const l=document.querySelector('.relato-jogo.clicavel'); const d=document.querySelector('.simular-detalhe');
+        const t=[...l.querySelectorAll('.relato-time')].map(x=>x.textContent.trim()); const pl=l.querySelector('.relato-placar').textContent.trim();
+        const dt=d?[...d.querySelectorAll('.partida-time-nome')].map(x=>x.textContent.trim()):[];
+        const dp=d&&d.querySelector('.partida-placar .placar-numero')&&d.querySelector('.partida-placar .placar-numero').textContent.trim();
+        return {times:t, placar:pl, dTimes:dt, dPlacar:dp, marcados:document.querySelectorAll('.relato-jogo[aria-pressed=true]').length,
+                gols:!!d&&!!d.querySelector('.partida-lances'), posse:!!d&&/Posse/.test(d.textContent)}})()""")
+    ok = bool(r) and r["times"] == r["dTimes"] and r["placar"] == r["dPlacar"] and r["marcados"] == 1 and r["gols"] and r["posse"]
+    reg("%s: clicar no 1o jogo abre o detalhe dele (times, placar, lances e posse iguais) e so ele fica marcado" % tag, ok, json.dumps(r))
+    # teclado: Enter no 2o jogo
+    cdp.ev("document.querySelectorAll('.relato-jogo.clicavel')[1].focus()")
+    cdp.tecla("Enter", "Enter", 13)
+    reg("%s: Enter num jogo (foco no teclado) abre o detalhe dele" % tag, bool(cdp.ev(
+        "document.querySelectorAll('.relato-jogo.clicavel')[1].getAttribute('aria-pressed')==='true'")))
+    lay = cdp.ev("""(()=>{const r=document.querySelector('.relato').getBoundingClientRect(), d=document.querySelector('.simular-detalhe').getBoundingClientRect();
+        const m=document.querySelector('[aria-label=Simular] .modal').getBoundingClientRect();
+        return {aoLado:r.right<=d.left+2, embaixo:r.bottom<=d.top+2, modalDentro:m.left>=0&&m.right<=innerWidth&&m.top>=0&&m.bottom<=innerHeight+1,
+                horizontal:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth}})()""")
+    if largo:
+        reg("simular PC: o detalhe fica ao lado da lista e a janela cabe, sem rolagem horizontal",
+            bool(lay) and lay["aoLado"] and lay["modalDentro"] and lay["horizontal"] <= 0, json.dumps(lay))
+    else:
+        reg("simular 390: o detalhe fica embaixo da lista e a janela cabe, sem rolagem horizontal",
+            bool(lay) and lay["embaixo"] and not lay["aoLado"] and lay["modalDentro"] and lay["horizontal"] <= 0, json.dumps(lay))
+    foto(cdp, "simular-detalhe-%s" % ("pc" if largo else "390"))
+    # assistir: o "Ver lance a lance" do detalhe abre a tela da partida daquele jogo
+    cdp.ev("[...document.querySelectorAll('.simular-detalhe button')].find(b=>/Ver lance a lance/.test(b.textContent)).click()")
+    reg("%s: Ver lance a lance (no detalhe do jogo aberto) abre a tela da partida desse jogo" % tag, bool(cdp.esperar(
+        "(()=>{const t=document.querySelector('.partida-tela'); const l=document.querySelectorAll('.relato-jogo')[1]; "
+        "return !!t&&!!l&&[...l.querySelectorAll('.relato-time')].every(x=>t.textContent.includes(x.textContent.trim()))})()", 8)))
+    cdp.tecla("Escape", "Escape", 27)
+    reg("%s: Esc volta ao Simular, com o relato e o mesmo jogo aberto" % tag, bool(cdp.esperar(
+        "!document.querySelector('.partida-tela') && !!document.querySelector('.relato-jogo.aberto')", 6)))
+
+
 def campo2d_celular(cdp, url):
     cdp.call("Page.addScriptToEvaluateOnNewDocument", source=GUARDAR_CHANCES)
     reg("2D 390: o jogo ao vivo abre", bool(abrir_jogo(cdp, url)))
@@ -1649,6 +1719,10 @@ def main(args):
             com_navegador(replay_lance_a_lance, url)
         if "tela" in secoes:
             com_navegador(partida_em_tela, url)
+        if "simular" in secoes:
+            # joga um mes de verdade (a semana avanca): antes do teclado
+            com_navegador(simular_detalhado, url, True)
+            com_navegador(simular_detalhado, url, False, viewport=(390, 844, True))
         if "teclado" in secoes:
             # secoes curtas, cada uma com navegador proprio (o Edge desta maquina cai
             # depois de muita atividade); as duas ultimas avancam semanas
