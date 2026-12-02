@@ -292,7 +292,8 @@ class Sessao(object):
         return {
             "encerrada": ok is False,
             "log": texto.strip(),
-            "jogos": eng.resultados_da_semana(G),
+            # as chances da 2D seguem por dto.partida (partidas[].chances): aqui ficam so os dados de sempre
+            "jogos": [{k: v for k, v in r.items() if k != "chances"} for r in eng.resultados_da_semana(G)],
             "virou_o_ano": G["temporada"] != temp_antes,
             "fim_do_estadual": fase_antes == "estadual" and G["fase"] == "liga",
         }

@@ -637,10 +637,44 @@ ESTATISTICAS = (("chutes", "Chutes"), ("no_gol", "No gol"), ("posse", "Posse (%)
                 ("escanteios", "Escanteios"), ("faltas", "Faltas"), ("defesas", "Defesas"))
 
 
-def partida(reg, G=None):
+# ------------------------------------------------------------------- partida 2D
+# O campo 2D mostra o que o motor decidiu, minuto a minuto, e nada alem (ata 2026-12-01). As chances
+# vem de eng.partida (r["chances"]: minuto, lado, desfecho) e a tela so as le: esta funcao pura e o
+# espelho, em Python, do que a tela calcula a partir de (chances, eventos, minuto), para o unittest
+# provar que nunca aparece nada com minuto > M.
+DESFECHOS_CHANCE = ("gol", "defesa", "escanteio", "fora")
+MINUTO_FINAL = 92          # o motor joga 3 periodos: 1-45, 46-70 e 71-92 (com os acrescimos)
+JANELA_PRESSAO = 12     # minutos para tras que contam como "pressao recente"
+JANELA_ICONE = 3        # minutos que um cartao, lesao ou troca fica no campo
+
+
+def chances_json(chances):
+    """[(minuto, lado, desfecho)] do motor -> [{minuto, lado, desfecho}] (lado 0 = mandante)."""
+    return [{"minuto": m, "lado": l, "desfecho": d} for m, l, d in chances or []]
+
+
+def campo_no_minuto(chances, eventos, minuto, janela=JANELA_PRESSAO, janela_icone=JANELA_ICONE):
+    """O que o campo mostra no `minuto` M. `chances`: [{minuto, lado, desfecho}]; `eventos`: [{minuto, lado,
+    tipo}] (cartao, lesao, troca; o gol ja esta nas chances). So entra o que tem minuto <= M: o futuro nao vaza.
+    - bola: a chance do minuto M (lado = quem atacou, desfecho) ou None: fora de uma chance a bola fica no meio
+    - pressao: chances de cada lado nos ultimos `janela` minutos; truncado = nenhuma de ninguem
+    - placar: gols (desfecho gol) ate M, por lado: o mesmo placar da lista de lances
+    - icones: cartoes, lesoes e trocas dos ultimos `janela_icone` minutos"""
+    ate = [c for c in chances if c["minuto"] <= minuto]
+    agora = [c for c in ate if c["minuto"] == minuto]
+    bola = {"lado": agora[-1]["lado"], "desfecho": agora[-1]["desfecho"]} if agora else None
+    recentes = [c for c in ate if c["minuto"] > minuto - janela]
+    pressao = [sum(1 for c in recentes if c["lado"] == lado) for lado in (0, 1)]
+    return {"minuto": minuto, "bola": bola, "pressao": pressao, "truncado": not any(pressao),
+            "placar": [sum(1 for c in ate if c["desfecho"] == "gol" and c["lado"] == lado) for lado in (0, 1)],
+            "icones": [e for e in eventos if minuto - janela_icone < e["minuto"] <= minuto and e["tipo"] != "gol"]}
+
+
+def partida(reg, G=None, chances=None):
     """Um registro de eng.historico_meus no formato do cartao e do detalhe.
 
     Mandante sempre primeiro (lado 0); `eu` diz de que lado o meu clube esta.
+    `chances` (r["chances"] do motor, so em memoria): vira o campo `chances` para a 2D; sem elas o campo nao vai.
     """
     G = G or SESSAO.exigir()
     eu = reg["eu"]
@@ -661,7 +695,8 @@ def partida(reg, G=None):
         decisao = "Agregado: %s %d x %d %s" % (a, ga, gb, b)
     if reg.get("penaltis"):
         decisao = (decisao + " · " if decisao else "") + "nos penaltis avanca o %s" % reg["penaltis"]
-    return dict(_competicao_do_registro(G, reg), **{
+    extra = {"chances": chances_json(chances)} if chances is not None else {}
+    return dict(_competicao_do_registro(G, reg), **extra, **{
         "chave": "%d-%s-%d-%d" % (reg["semana_abs"], reg["comp"], reg["casa"], reg["fora"]),
         "comp": reg["comp_nome"], "rodada": reg["rodada"],
         "resultado": resultado,
@@ -738,6 +773,7 @@ def intervalo(G, casa, fora, foto, comp="liga", perna=None):
         "placar": foto["placar"], "lances": lances,
         "posse": st.get("posse", [50, 50]), "chutes": st.get("chutes", [0, 0]),
         "no_gol": st.get("no_gol", [0, 0]),
+        "chances": chances_json(foto.get("chances")),
         "titulares": titulares, "banco": banco,
         "trocas_restantes": max(0, eng.MAX_SUBS - int(foto["usadas"])),
         "tatica": foto["tatica"], "taticas": list(eng.ESCADA_TATICA),

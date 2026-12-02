@@ -280,6 +280,13 @@ export interface LinhaNota {
   nota: number
 }
 
+/** Uma chance da partida (so em memoria no motor): o que a 2D mostra. `lado` 0 = mandante. */
+export interface Chance {
+  minuto: number
+  lado: Lado
+  desfecho: 'gol' | 'defesa' | 'escanteio' | 'fora'
+}
+
 export interface Partida extends DeCompeticao {
   chave: string
   comp: string
@@ -305,6 +312,8 @@ export interface Partida extends DeCompeticao {
     publico: string | null
     decisao: string | null
   }
+  /** as chances do jogo, para a 2D (so quando a partida acabou de ser jogada nesta sessao) */
+  chances?: Chance[]
 }
 
 export interface Noticia extends ComChaveOpcional {
@@ -597,6 +606,8 @@ export interface Intervalo {
   trocas_restantes: number
   tatica: string
   taticas: string[]
+  /** as chances do 1o tempo, para a 2D */
+  chances: Chance[]
 }
 
 export interface EventoCaos {
