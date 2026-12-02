@@ -19,7 +19,10 @@ de overall e de potencial de quem sobrevive, por faixa de idade, e quantos entra
     python deriva_overall.py --anos 12 --seed 77 --saida deriva_77.json
     python deriva_overall.py --resumir deriva_77.json deriva_1127.json
 
-Grupos: BRA (Serie A), BRBD (B, C e D), EU (ENG e ESP), OUT (POR, USA, ARG, COL e BOL). Usa um save proprio
+Grupos: BRA (Serie A), BRBD (B, C e D), EU (ENG e ESP), OUT (POR, USA, ARG, COL e BOL). Leitura das saidas:
+"aposentados" e todo jogador que sumiu de G["jogadores"] (hoje so a aposentadoria e a limpeza da base removem);
+"saiu_vivo" existe mas fora do grupo (transferencia, rebaixamento ou acesso do clube, virou livre ou foi para a
+base). Quem fica no grupo mas passa a "da base" no fim do ano sai do conjunto e cai em "saiu_vivo". Usa um save proprio
 em testes/_tmp. Nao e teste da suite (leva ~40 s por temporada).
 """
 

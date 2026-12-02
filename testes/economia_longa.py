@@ -14,7 +14,7 @@ de docs/proxima-onda.md secao 4:
     cd testes
     python economia_longa.py --anos 12 --seed 77 --saida longa_77.json
     python economia_longa.py --anos 12 --seed 77 --div A     # o jogador comeca num clube da Serie A
-    python economia_longa.py --resumir longa_77.json longa_1127.json   # junta varias seeds
+    python economia_longa.py --resumir longa_77.json longa_1127.json   # reimprime os relatorios (um apos o outro)
 
 Usa um save proprio em testes/_tmp; uma carreira por vez.
 """
@@ -49,7 +49,7 @@ def _contar(G, pid, destino_id, valor):
     if destino_id != G.get("clube"):
         origem = G["clubes"].get(j["clube"]) if j["clube"] else None
         t = COMPRAS.setdefault(int(G["temporada"]), {}).setdefault(dest["divisao"], {
-            "pagas": 0, "valor": 0, "salario": 0, "livres": 0, "fora": 0, "valor_fora": 0, "dentro": 0})
+            "pagas": 0, "valor": 0, "salario": 0, "livres": 0, "gratis": 0, "fora": 0, "valor_fora": 0, "dentro": 0})
         if valor and origem is not None:
             t["pagas"] += 1
             t["valor"] += int(valor)
@@ -61,8 +61,10 @@ def _contar(G, pid, destino_id, valor):
                 t["valor_fora"] += int(valor)
             else:
                 t["dentro"] += 1
+        elif origem is None:
+            t["livres"] += 1                  # agente livre
         else:
-            t["livres"] += 1
+            t["gratis"] += 1                  # entre clubes por valor zero (devolucao, troca)
     return _transferir(G, pid, destino_id, valor)
 
 
@@ -170,13 +172,13 @@ def imprimir(r):
                 print("  %-5s " % d + "".join(fmt(f["ligas"][d][chave]) for f in fotos[::2]))
     print("\n(c) compras pagas da IA por ano: n / valor (mi) / salario medio da contratada (mil) / % para fora do pais")
     anos_c = sorted(r["compras"])
-    print("  liga  " + "".join("%24s" % a for a in anos_c[::2]))
+    print("  liga  " + "".join("%29s" % a for a in anos_c[::2]))
     for d in LIGAS:
         linha = []
         for a in anos_c[::2]:
             t = r["compras"][a].get(d)
             if not t or not t["pagas"]:
-                linha.append("%24s" % "-")
+                linha.append("%29s" % "-")
             else:
                 linha.append("%5d %7.0f %6.0f %5.0f%%  " % (t["pagas"], t["valor"] / 1e6, t["salario"] / t["pagas"] / 1e3,
                                                           100.0 * t["fora"] / t["pagas"]))
