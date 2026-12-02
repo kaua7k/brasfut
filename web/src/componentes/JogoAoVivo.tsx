@@ -229,6 +229,10 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar 
         )}
 
         <div className="ao-vivo-corpo">
+        {campo2d && chances && decidindo && modo.tipo === 'intervalo' && (
+          // a posse do 1o tempo: o campo e aria-hidden, entao o leitor de tela a recebe por aqui
+          <p className="so-leitor">{`Posse de bola no 1o tempo: ${modo.dados.posse[0]}% x ${modo.dados.posse[1]}%`}</p>
+        )}
         {campo2d && chances && (
           <Suspense fallback={null}>
             <Campo2D

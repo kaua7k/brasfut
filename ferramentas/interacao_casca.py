@@ -1386,10 +1386,14 @@ def campo2d_chave(cdp, url):
     sem = cdp.ev("""(()=>({campo:document.querySelectorAll('.campo2d').length, lista:!!document.querySelector('.ao-vivo-lances'),
         relogio:parseInt(document.querySelector('.ao-vivo-relogio').textContent),
         erro:/Nao deu para|Algo deu errado/.test(document.body.innerText),
+        chances:(window.__chances||[]).length>0,
         placar:document.querySelector('.jogo-ao-vivo .detalhe-gols').textContent.replace(/\\s/g,''),
         gols:document.querySelectorAll('.ao-vivo-lance.gol').length}))()""")
     reg("2D chunk que falha: sem campo, a lista de lances e o relogio seguem e a tela nao quebra",
         sem["campo"] == 0 and sem["lista"] and sem["relogio"] > 0 and not sem["erro"], json.dumps(sem))
+    # sem isto o teste passaria em falso: o campo so some por causa do bloqueio (a chave esta ligada, as chances vieram)
+    reg("2D chunk que falha: o campo faltou por causa do bloqueio (chave ligada e chances entregues pela API)",
+        sem["chances"] and no_servidor() is True, json.dumps(sem))
     terminar_jogo(cdp)
     cdp.call("Network.setBlockedURLs", urls=[])
 

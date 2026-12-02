@@ -30,6 +30,7 @@
 /* 2x: troca mais depressa; 4x: so troca de posicao, sem trajetoria */
 .campo2d[data-vel="1"] .campo2d-bola { transition-duration: 0.2s; }
 .campo2d[data-vel="2"] .campo2d-bola, .campo2d[data-vel="2"] .campo2d-pressao-cheia { transition: none; }
+.campo2d[data-vel="2"] .campo2d-rotulo { animation: none; }   /* 4x: o rotulo nao pisca a cada minuto */
 
 /* PC: o campo ao lado da lista de lances (a lista continua sendo o texto e o plano B) */
 @media (min-width: 1000px) {

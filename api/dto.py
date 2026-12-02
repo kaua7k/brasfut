@@ -647,6 +647,9 @@ PRIORIDADE_DESFECHO = {"gol": 3, "defesa": 2, "escanteio": 1, "fora": 0}
 MINUTO_FINAL = 92          # o motor joga 3 periodos: 1-45, 46-70 e 71-92 (com os acrescimos)
 JANELA_PRESSAO = 12     # minutos para tras que contam como "pressao recente"
 JANELA_ICONE = 3        # minutos que um cartao, lesao ou troca fica no campo
+# o icone de cada tipo de lance da lista (o mesmo mapa de web/src/campo2d.ts); instrucao e gol nao viram icone
+ICONE_DO_LANCE = {"amarelo": "amarelo", "vermelho": "vermelho", "segundo_amarelo": "vermelho",
+                  "lesao": "lesao", "substituicao": "troca"}
 
 
 def chances_json(chances):
@@ -661,7 +664,8 @@ def campo_no_minuto(chances, eventos, minuto, janela=JANELA_PRESSAO, janela_icon
       gol > defesa > escanteio > fora) ou None: fora de uma chance a bola fica no meio
     - pressao: chances de cada lado nos ultimos `janela` minutos; truncado = nenhuma de ninguem
     - placar: gols (desfecho gol) ate M, por lado: o mesmo placar da lista de lances
-    - icones: cartoes, lesoes e trocas dos ultimos `janela_icone` minutos"""
+    - icones: cartoes (o segundo amarelo e vermelho), lesoes e trocas dos ultimos `janela_icone` minutos, em
+      {minuto, lado, tipo: amarelo|vermelho|lesao|troca}; gol e instrucao nao viram icone"""
     ate = [c for c in chances if c["minuto"] <= minuto]
     agora = [c for c in ate if c["minuto"] == minuto]
     # duas chances no mesmo minuto (uma de cada time): a bola mostra a mais importante (gol > defesa > escanteio
@@ -672,7 +676,8 @@ def campo_no_minuto(chances, eventos, minuto, janela=JANELA_PRESSAO, janela_icon
     pressao = [sum(1 for c in recentes if c["lado"] == lado) for lado in (0, 1)]
     return {"minuto": minuto, "bola": bola, "pressao": pressao, "truncado": not any(pressao),
             "placar": [sum(1 for c in ate if c["desfecho"] == "gol" and c["lado"] == lado) for lado in (0, 1)],
-            "icones": [e for e in eventos if minuto - janela_icone < e["minuto"] <= minuto and e["tipo"] != "gol"]}
+            "icones": [{"minuto": e["minuto"], "lado": e["lado"], "tipo": ICONE_DO_LANCE[e["tipo"]]} for e in eventos
+                       if e["tipo"] in ICONE_DO_LANCE and minuto - janela_icone < e["minuto"] <= minuto]}
 
 
 def partida(reg, G=None, chances=None):

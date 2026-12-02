@@ -190,6 +190,7 @@ class TestChancesDaPartida(unittest.TestCase):
                 else:
                     self.assertFalse(any(x["minuto"] == M for x in chances), "chance do minuto sem bola")
                 self.assertTrue(all(M - dto.JANELA_ICONE < e["minuto"] <= M for e in c["icones"]))
+                self.assertTrue(all(e["tipo"] in ("amarelo", "vermelho", "lesao", "troca") for e in c["icones"]))
                 for lado in (0, 1):
                     esperado = sum(1 for x in chances if M - dto.JANELA_PRESSAO < x["minuto"] <= M and x["lado"] == lado)
                     self.assertEqual(c["pressao"][lado], esperado)
