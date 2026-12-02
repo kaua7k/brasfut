@@ -122,7 +122,7 @@ minuto, xG nem "próximo lance".
 | Resumo do pulo (V/E/D, gols pró e contra) | soma de `RelatoSemana.jogos` | conta, não inventa |
 | Posição na tabela por semana | campo novo `semana.tabela` (G1b), de `posicao_na_liga` | **só liga (Brasileirão)**; estadual, mata-mata e copas: "—" (sem posição única) |
 | Placares da rodada inteira | campo novo `semana.rodada` (G1b), de `liga["resultados"][-1]`/`est["resultados"][-1]` | só liga e estadual; copas ficam como estão |
-| Assistir de novo | tela da partida em modo "replay" com as `chances` da própria partida | só quando a partida foi jogada nesta sessão; senão o botão some |
+| Assistir de novo | tela da partida em modo "replay" com as `chances` da própria partida | o campo 2D só aparece quando a partida foi jogada nesta sessão (tem `chances`); o replay em lista vale sempre |
 
 ### 4.3 Jogo a jogo (G2)
 
@@ -203,7 +203,9 @@ Princípios (todo o novo é `lazy`; o teto que aperta é o **total**, não a ent
 10. **Dado** o Simular rodando, **quando** uma semana chega, **então** a lista rola até ela e o
     "Parar" continua valendo no fim da semana em curso (comportamento de hoje).
 11. **Dado** um jogo cuja partida não tem `chances` (carreira recarregada do save), **quando**
-    abro o detalhe, **então** o botão "Assistir" não aparece e o resto do detalhe funciona.
+    abro o detalhe, **então** o resto do detalhe funciona e o replay abre sem o campo 2D.
+    *(Ajustado na G1a: o botão "Assistir" é o "Ver lance a lance" do cartão da partida e continua
+    aparecendo sem chances, porque o replay em lista vale por si; o que some é só o campo.)*
 12. **Dado** a liga (G1b), **quando** a semana chega, **então** a posição na tabela e os placares da
     rodada vêm do motor e batem com a tela Competições; **dado** o estadual, **então** vêm só os
     placares da rodada, e a posição mostra "—" no mata-mata e nos grupos.
@@ -242,6 +244,7 @@ partida em tela e o do replay entram na G3b), capturas em 1280, 1366, 1920, 2560
 | PR | Estado |
 |---|---|
 | G3a | #112, mergeada (peso neutro, `JogoAoVivo` fica na entrada) |
+| G1a | feita: cada jogo do relato do Simular abre o detalhe dele (reusa o cartão da partida: gols com autor e assistência, cartões, posse, chutes, melhor em campo, "Ver lance a lance" e "Ver detalhes"), ao lado da lista no PC e embaixo no 390; as partidas ficam guardadas **por semana** (antes só as 5 últimas e só a última aparecia, embaixo); resumo do pulo acima da lista (jogos, V/E/D e gols, somados do relato); o último jogo já vem aberto. Só front; peso JS 166,43 → 166,90, CSS 33,10 → 33,24 (folga 3,10 / 0,76) |
 | G3b | feita: a partida é uma tela (`JogoAoVivo`, modos `intervalo`, `inteiro` e `resultado`), `AoVivo.tsx` saiu (o replay usa a mesma tela), topo e abas `inert`, Simular guardado por baixo. No PC o campo ocupa a coluna da esquerda (a altura da janela manda no tamanho) e placar, controles e lances a da direita. Medida: JS 166,72 → 166,43, CSS 32,99 → 33,10, entrada 103,36 → 103,07. F5 no meio de uma partida: a tela some e o servidor mantém o jogo; "Jogar" abre o intervalo de novo (comportamento de antes, sem estado preso) |
 
 ## 9. Riscos

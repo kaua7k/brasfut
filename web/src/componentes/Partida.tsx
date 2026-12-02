@@ -21,11 +21,13 @@ interface PropsResumo {
   /** quantas bolinhas de historico mostrar (0 esconde) */
   historico?: number
   alerta?: { texto: string; estado: Estado } | null
+  /** o nome do cartao para o leitor de tela (padrao: a ultima partida) */
+  rotulo?: string
 }
 
 const LETRA: Record<Partida['resultado'], string> = { V: 'vitoria', E: 'empate', D: 'derrota' }
 
-export function ResumoPartida({ partidas, historico = 5, alerta }: PropsResumo) {
+export function ResumoPartida({ partidas, historico = 5, alerta, rotulo = 'Ultima partida' }: PropsResumo) {
   const [escolhida, setEscolhida] = useState<string | null>(null)
   const [detalhe, setDetalhe] = useState(false)
   const abrirPartida = useContext(AbrirPartida)
@@ -39,7 +41,7 @@ export function ResumoPartida({ partidas, historico = 5, alerta }: PropsResumo) 
   const daSemana = partidas.filter((x) => semanaDe(x) === semanaDe(ultima))
 
   return (
-    <section className="painel partida" aria-label="Ultima partida">
+    <section className="painel partida" aria-label={rotulo}>
       <div className="partida-topo">
         <Chip chave={p.competicao_chave} rotulo={`${p.comp} · ${p.rodada}`} />
         {recentes.length > 1 && (
