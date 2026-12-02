@@ -30,9 +30,9 @@ das respostas da seção 10.
 |---|---|
 | Cada semana do Simular já devolve **as partidas do meu clube completas** (`dto.partida`): gols com autor e assistência, cartões, trocas, lesões, posse, chutes, no gol, melhor em campo, notas, público e renda, e as **chances** da 2D | `api/rotas.py:540-546`, `api/dto.py:683-740` |
 | O front **joga fora** quase tudo isso: guarda só as 5 últimas (`.slice(-5)`) e só as mostra depois que o laço termina | `DialogoAvanco.tsx:134,307` |
-| O relato da semana (`RelatoSemana`) é só placar, resultado, competição, decisão de mata-mata e avisos (proposta, lesão) | `api/avanco.py:114-153` |
+| O relato da semana (`RelatoSemana`) é só placar, resultado, competição, decisão de mata-mata e avisos (proposta, lesão) | `api/avanco.py:114-150` |
 | O motor guarda o **placar de todas as partidas de cada rodada** da liga e do estadual (`liga["resultados"]`, `est["resultados"]`) e a tela Competições já monta isso em `rodadas` | `brasfut.py:5347`, `4201`; `api/competicoes.py:205-237` |
-| Posição na tabela já é calculada (`posicao_na_liga`) | `brasfut.py:3726` |
+| Posição na tabela existe **só para a liga** (`posicao_na_liga` devolve 0 fora de `G["ligas"]`); o estadual e a Copa do Nordeste têm grupos e mata-mata, sem posição única | `brasfut.py:3699,3726` |
 | O jogo ao vivo só existe para **o meu clube**; o motor não guarda detalhe de jogo de outro clube | `brasfut.py:10852-10856` |
 | O "Ver lance a lance" (`AoVivo.tsx`) repete a partida pronta, mas **não tem o campo 2D**; só o `JogoAoVivo` tem | `AoVivo.tsx`, `JogoAoVivo.tsx:236-246` |
 | `AoVivo` e `JogoAoVivo` **duplicam** relógio, velocidades, controles e lista de lances (285 + 315 linhas) | `AoVivo.tsx:27-31`, `JogoAoVivo.tsx:40-45` |
@@ -69,7 +69,7 @@ das respostas da seção 10.
 
 - **Quase tudo é front**: o dado do G1 e do G2 já chega na resposta do `/api/avancar`
   (seção 2). Só a posição na tabela e o placar da rodada inteira pedem um campo novo e pequeno
-  na API (PR G1b), lido de funções que já existem.
+  na API (PR G1b), lido de funções que já existem: a posição vale só para a liga (Brasileirão A-D); no estadual e nas copas o campo vem vazio e a tela mostra "—" (ou a fase, no mata-mata).
 - **Uma tela só para ao vivo e replay**: unificar `AoVivo` e `JogoAoVivo` (hook de relógio e lances
   compartilhado) é, ao mesmo tempo, o que dá o 2D ao "Ver lance a lance" e o que **enxuga** o
   JS. Ela vira um chunk `lazy` e sai da entrada.
@@ -120,7 +120,7 @@ minuto, xG nem "próximo lance".
 | Lista de semanas e jogos | `RelatoSemana` (como hoje) | continua |
 | Detalhe do jogo (gols com autor e assistência, cartões, trocas, lesões, posse, chutes, no gol, melhor, público) | `partidas[]` da resposta, guardadas **por semana** | hoje cai no `.slice(-5)`; **sem API nova** |
 | Resumo do pulo (V/E/D, gols pró e contra) | soma de `RelatoSemana.jogos` | conta, não inventa |
-| Posição na tabela por semana | campo novo `semana.tabela` (G1b), de `posicao_na_liga` e da classificação do estadual | só liga e estadual |
+| Posição na tabela por semana | campo novo `semana.tabela` (G1b), de `posicao_na_liga` | **só liga (Brasileirão)**; estadual, mata-mata e copas: "—" (sem posição única) |
 | Placares da rodada inteira | campo novo `semana.rodada` (G1b), de `liga["resultados"][-1]`/`est["resultados"][-1]` | só liga e estadual; copas ficam como estão |
 | Assistir de novo | tela da partida em modo "replay" com as `chances` da própria partida | só quando a partida foi jogada nesta sessão; senão o botão some |
 
@@ -194,8 +194,9 @@ Princípios (todo o novo é `lazy`; o teto que aperta é o **total**, não a ent
     "Parar" continua valendo no fim da semana em curso (comportamento de hoje).
 11. **Dado** um jogo cuja partida não tem `chances` (carreira recarregada do save), **quando**
     abro o detalhe, **então** o botão "Assistir" não aparece e o resto do detalhe funciona.
-12. **Dado** liga ou estadual (G1b), **quando** a semana chega, **então** a posição na tabela e os
-    placares da rodada vêm do motor e batem com a tela Competições.
+12. **Dado** a liga (G1b), **quando** a semana chega, **então** a posição na tabela e os placares da
+    rodada vêm do motor e batem com a tela Competições; **dado** o estadual, **então** vêm só os
+    placares da rodada, e a posição mostra "—" no mata-mata e nos grupos.
 
 **Jogo a jogo (G2)**
 13. **Dado** o ritmo "Jogo a jogo", **quando** meu clube joga, **então** o laço para e a tela da
@@ -217,10 +218,10 @@ base do replay do G1 e do resultado do G2. Cada PR: branch próprio, revisão do
 | PR | Conteúdo | Peso esperado | Dependência |
 |---|---|---|---|
 | **G3a** — enxugar | Unifica relógio/lances/velocidades de `AoVivo` e `JogoAoVivo` em um módulo; `JogoAoVivo` vira `lazy`. **Nada muda na tela.** | JS líquido ≤ 0; entrada **cai** | — |
-| **G3b** — partida em tela | Container não modal, layout PC (campo grande, lateral, linha do tempo) e 390, travas de aba/atalho, foco e `Esc`, reduced-motion, fallback sem campo; "Ver lance a lance" passa a usar a tela (ganha a 2D) | medido; novo é `lazy` | G3a |
+| **G3b** — partida em tela | Container não modal com **dois modos** (`ao vivo` e `resultado`, o segundo usado pelo replay e pela G2), layout PC (campo grande, lateral, linha do tempo) e 390, travas de aba/atalho, foco e `Esc`, reduced-motion, fallback sem campo; "Ver lance a lance" passa a usar a tela (ganha a 2D) | medido; novo é `lazy` | G3a |
 | **G1a** — Simular detalhado (só front) | Guarda as partidas **por semana**, jogo expansível (mestre-detalhe no PC, acordeão no 390), resumo do pulo, botão "Assistir" | medido | G3b |
 | **G1b** — posição e rodada | `semana.tabela` e `semana.rodada` na API (reuso de `posicao_na_liga` e dos `resultados` da liga/estadual), testes `unittest`, e a faixa no Simular | medido; **candidata a corte** | G1a |
-| **G2** — jogo a jogo | O ritmo "Jogo a jogo" abre a tela da partida em modo "resultado"; o cartão compacto continua no Painel | pequeno | G3b, G1a |
+| **G2** — jogo a jogo | O ritmo "Jogo a jogo" abre a tela da partida em modo "resultado"; o cartão compacto continua no Painel | pequeno | G3b |
 
 Em toda PR: tabela de peso antes/depois no corpo, fumaça e `interacao_casca.py` (o caso da
 partida em tela e o do replay entram na G3b), capturas em 1280, 1366, 1920, 2560 e 390, e
@@ -254,10 +255,10 @@ Cada uma com a **opção recomendada** primeiro.
    - (b) Cobre a janela inteira (sem barra do topo), saída por botão ou `Esc`.
    - (c) Como (a), mais um botão de **tela cheia do navegador** (F11 pelo jogo).
 3. **G1: quanto detalhe no Simular?**
-   - (a) Só os meus jogos: detalhe de cada um e resumo do pulo (sem API nova).
-   - **(b) (a) + posição na tabela e placares da rodada inteira** (liga e estadual; uma API
-     pequena, a PR G1b) **(recomendado)**.
-   - (c) (b) + os placares da rodada também para as copas (exige mexer em mais lugares da API).
+   - **(a) Meus jogos + posição na tabela e placares da rodada inteira** (posição só na
+     liga; placares na liga e no estadual; uma API pequena, a PR G1b) **(recomendado)**.
+   - (b) Só os meus jogos: detalhe de cada um e resumo do pulo (sem API nova).
+   - (c) (a) + os placares da rodada também para as copas (exige mexer em mais lugares da API).
 4. **G1: o que significa "interativo"?**
    - **(a) Clicar num jogo abre o detalhe ao lado (no PC) ou embaixo (no 390), e um botão
      "Assistir" abre a partida de novo na tela nova** **(recomendado)**.
