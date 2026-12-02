@@ -5371,14 +5371,244 @@ def lideres(G: Mundo) -> Dict[str, Optional[int]]:
     return fora
 
 
+# D3 (desempenho, decisao de 2026-12-02): o jogo de liga entre dois clubes das 12 ligas de fora MENORES nao precisa dos
+# 90 minutos lance a lance: ninguem do Brasil o enfrenta e ele so alimenta tabela, caixa, minutagem e mercado. Joga a
+# versao leve (partida_leve): um XI barato, os gols por binomio da mesma conta de forca, e os efeitos que importam
+# (jogos, gols, cartoes, lesoes, moral, fadiga, bilheteria). As seis grandes (ENG, ESP, GER, ITA, FRA, POR), as series
+# brasileiras e toda copa seguem completas. O sorteio vem de um RNG proprio por (mundo, temporada, semana, liga): o
+# rng do jogo nao e consumido por esses jogos.
+LIGAS_LEVES = ("USA", "ARG", "SAU", "NED", "URU", "PAR", "CHI", "COL", "EQU", "PER", "BOL", "VEN")
+JOGO_LEVE_BANCO = 3        # reservas que entram em campo (contam jogo e minutagem)
+JOGO_LEVE_XG = 1.11        # calibragem: a leve nao tem a tatica por jogo nem as trocas, que acrescentam gols ao completo
+
+
+def clubes_em_copa_comigo(G) -> set:
+    """Clubes que podem cruzar com o meu numa copa NESTA semana: ficam no jogo completo."""
+    meu = G.get("clube")
+    quem: set = set()
+    if meu is None:
+        return quem
+    sem = G["semana"]
+    for chave, cp in G["copas"].items():
+        if cp["campeao"] or not vivo_na_copa(cp, meu):
+            continue
+        if em_grupos(cp):
+            if cp["semanas_grupos"][cp["rodada_grupo"]] != sem:
+                continue
+            for g in cp["grupos"]:
+                if meu in g["times"]:
+                    quem.update(g["times"])
+        elif ((cp["fase"] < len(cp["semanas"]) and cp["semanas"][cp["fase"]] == sem)
+              or (cp.get("semanas_est") and cp["fase"] < len(cp["semanas_est"]))):
+            quem.update(cp["vivos"])
+            quem.update(cp.get("espera", []))
+    return quem
+
+
+def _xi_leve(G, c, comp):
+    """XI e banco sem a atribuicao otima: o melhor de cada posicao pelo criterio de escolha, e o que faltar pelo overall."""
+    jogs = G["jogadores"]
+    por_pos: Dict[str, List[int]] = {}
+    for p in c["elenco"]:
+        if disponivel(G, p, comp):
+            por_pos.setdefault(jogs[p]["pos"], []).append(p)
+    form = formacao_de(c)
+    esc: List[int] = []
+    resto: List[int] = []
+    for pos, qtd in form.items():
+        lista = sorted(por_pos.get(pos, ()), key=lambda p: -nota_escalacao(jogs[p], pos))
+        esc.extend(lista[:qtd])
+        resto.extend(lista[qtd:])
+    for pos, lista in por_pos.items():
+        if pos not in form:
+            resto.extend(lista)
+    if len(esc) < 11:
+        resto.sort(key=lambda p: -jogs[p]["ovr"])
+        falta = 11 - len(esc)
+        esc.extend(resto[:falta])
+        resto = resto[falta:]
+    return esc[:11], resto
+
+
+def _forcas_leves(G, c, esc):
+    """Ataque e defesa do XI com cada um na sua posicao natural (o que a atribuicao otima quase sempre devolve)."""
+    if not esc:
+        return 30.0, 30.0
+    ataque = defesa = peso_at = peso_de = 0.0
+    tem_goleiro = False
+    for pid in esc:
+        j = G["jogadores"][pid]
+        pos = j["pos"]
+        tem_goleiro = tem_goleiro or pos == "GOL"
+        r = rendimento(j)
+        ataque += r * ATT_W[pos]
+        peso_at += ATT_W[pos]
+        defesa += r * DEF_W[pos]
+        peso_de += DEF_W[pos]
+    if peso_at <= 0 or peso_de <= 0:
+        return 30.0, 30.0
+    ataque /= peso_at
+    defesa /= peso_de
+    if not tem_goleiro:
+        defesa *= 0.62
+    if len(esc) < 11:
+        fator = 0.74 + 0.024 * len(esc)
+        ataque *= fator
+        defesa *= fator
+    mult_at, mult_de = TATICAS.get(c["tatica"], (1.0, 1.0))
+    return ataque * mult_at, defesa * mult_de
+
+
+def partida_leve(G, casa_id, fora_id, comp="liga"):
+    """A versao leve do jogo de liga de uma liga de fora menor. Mesma conta de forca (xG por expoente), um unico
+    sorteio de chances em vez de tres periodos com banco e plano; devolve o mesmo dicionario que simular()."""
+    casa, fora = G["clubes"][casa_id], G["clubes"][fora_id]
+    cumprir_suspensao(G, casa, comp)
+    cumprir_suspensao(G, fora, comp)
+    esc_c, resto_c = _xi_leve(G, casa, comp)
+    esc_f, resto_f = _xi_leve(G, fora, comp)
+    for clube in (casa, fora):
+        estilo_de(G, clube)
+    pub, renda = publico_e_renda(G, casa, fora, comp)
+    fator_casa = 1.10 + 0.10 * (pub / max(1, casa["capacidade"]))
+    lancar(G, casa, renda, "bilheteria")
+    lancar(G, casa, -int(renda * CUSTO_JOGO_CASA), "operacao_jogo")
+    at_c, de_c = _forcas_leves(G, casa, esc_c)
+    at_f, de_f = _forcas_leves(G, fora, esc_f)
+    # o jogo completo sorteia a "noite" de cada time uma vez por periodo (45', 25', 20'): a media ponderada dos tres
+    # sorteios tem a mesma media e menos espalhamento que um so, e e isso que mantem os empates no lugar
+    noite_c = (45 * rng.uniform(0.82, 1.20) + 25 * rng.uniform(0.82, 1.20) + 20 * rng.uniform(0.82, 1.20)) / 90.0
+    noite_f = (45 * rng.uniform(0.82, 1.20) + 25 * rng.uniform(0.82, 1.20) + 20 * rng.uniform(0.82, 1.20)) / 90.0
+    xg_c = 1.22 * ((at_c / max(25.0, de_f)) ** EXP_FORCA_EUROPA) * fator_casa * noite_c * JOGO_LEVE_XG
+    xg_f = 1.10 * ((at_f / max(25.0, de_c)) ** EXP_FORCA_EUROPA) * noite_f * JOGO_LEVE_XG
+    jogs = G["jogadores"]
+    eventos: List[Tuple[int, int, str, Any, Any]] = []
+    stats = {"posse": [50, 50], "chutes": [0, 0], "no_gol": [0, 0], "escanteios": [0, 0],
+             "faltas": [0, 0], "defesas": [0, 0]}
+    gols = [0, 0]
+    for lado, xg, esc in ((0, xg_c, esc_c), (1, xg_f, esc_f)):
+        if not esc:
+            continue
+        chances = max(1, int(round(CHANCES_BASE * rng.uniform(0.8, 1.2))))
+        conversao = clamp(xg / chances, 0.005, 0.60)
+        naturais = {p: jogs[p]["pos"] for p in esc}
+        stats["chutes"][lado] = chances
+        for _ in range(chances):
+            if rng.random() >= conversao:
+                continue
+            gols[lado] += 1
+            stats["no_gol"][lado] += 1
+            autor = sorteia_autor(G, esc, GOL_W, naturais)
+            assist = sorteia_autor(G, esc, ASS_W, naturais)
+            if assist == autor:
+                assist = None
+            if autor:
+                ja = jogs[autor]
+                ja["g"] += 1
+                ja["car_g"] += 1
+                ja["g_mes"] = ja.get("g_mes", 0) + 1
+            if assist:
+                js = jogs[assist]
+                js["a"] += 1
+                js["a_mes"] = js.get("a_mes", 0) + 1
+            eventos.append((rng.randint(1, 92), lado, "gol", autor, assist))
+    gc, gf = gols
+    # cartoes e lesoes nos mesmos tres periodos e com as mesmas taxas do jogo completo (sem banco e sem trocas)
+    rigor = min(RIGOR_ARBITRO_MAX, rng.gammavariate(RIGOR_ARBITRO_FORMA, 1.0 / RIGOR_ARBITRO_FORMA))
+    fora_de_campo: set = set()
+    amarelados: set = set()
+    for ini, fim, minutos in ((1, 45, 45), (46, 70, 25), (71, 92, 20)):
+        for lado, esc, dono in ((0, esc_c, casa), (1, esc_f, fora)):
+            _, _, mult_cartao = CUSTO_TATICA.get(dono["tatica"], (9, 20, 1.0))
+            mult_cartao *= rigor
+            risco_clube = RISCO_LESAO_JOGO * (1.0 - 0.05 * dono["medico"]) * (minutos / 90.0) * risco_lesao_treino(G, dono)
+            for pid in esc:
+                if pid in fora_de_campo:
+                    continue
+                j = jogs[pid]
+                peso = RISCO_CARTAO[j["pos"]] * mult_cartao * (minutos / 90.0)
+                if rng.random() < 0.55 * peso:
+                    stats["faltas"][lado] += 1
+                if rng.random() < TAXA_AMARELO * peso:
+                    j["ca"] += 1
+                    minuto_cartao = rng.randint(ini, fim)
+                    eventos.append((minuto_cartao, lado, "amarelo", pid, None))
+                    if pid in amarelados:
+                        j["cv"] += 1
+                        j["susp"][comp] = j["susp"].get(comp, 0) + 1
+                        sincronizar_suspensao(j)
+                        eventos.append((minuto_cartao, lado, "vermelho", pid, None))
+                        fora_de_campo.add(pid)
+                        continue
+                    amarelados.add(pid)
+                    j["amar"][comp] = j["amar"].get(comp, 0) + 1
+                    if j["amar"][comp] >= 3:
+                        j["amar"][comp] = 0
+                        j["susp"][comp] = j["susp"].get(comp, 0) + 1
+                        sincronizar_suspensao(j)
+                if rng.random() < TAXA_VERMELHO_DIRETO * peso:
+                    j["cv"] += 1
+                    j["susp"][comp] = j["susp"].get(comp, 0) + 1 + rng.randint(0, 2)
+                    sincronizar_suspensao(j)
+                    eventos.append((rng.randint(ini, fim), lado, "vermelho", pid, None))
+                    fora_de_campo.add(pid)
+                    continue
+                if rng.random() < risco_clube * (1.0 + 1.6 * max(0.0, (55 - j["cond"]) / 55.0)):
+                    j["lesao"] = rng.choice(SEMANAS_LESAO) + 1
+                    eventos.append((rng.randint(ini, fim), lado, "lesao", pid, None))
+                    fora_de_campo.add(pid)
+    for lado, esc, resto, dono in ((0, esc_c, resto_c, casa), (1, esc_f, resto_f, fora)):
+        _fadigar(G, esc, 90, dono, {"fadiga": 0})
+    jogaram_c = {p: jogs[p]["pos"] for p in esc_c}
+    jogaram_f = {p: jogs[p]["pos"] for p in esc_f}
+    for jogaram, resto in ((jogaram_c, resto_c), (jogaram_f, resto_f)):
+        banco = [p for p in resto if jogs[p]["lesao"] <= 0]
+        for p in rng.sample(banco, min(JOGO_LEVE_BANCO, len(banco))):
+            jogaram[p] = jogs[p]["pos"]
+        for pid in jogaram:
+            j = jogs[pid]
+            j["j"] += 1
+            j["car_j"] += 1
+            j["j_mes"] = j.get("j_mes", 0) + 1
+            if entrosamento(j) < 100:
+                j["entros"] = min(100, entrosamento(j) + ENTROS_POR_JOGO)
+    classico = eh_classico(G, casa_id, fora_id)
+    aplicar_moral(G, list(jogaram_c), gc, gf, fora["nome"], classico)
+    aplicar_moral(G, list(jogaram_f), gf, gc, casa["nome"], classico)
+    if gc != gf:
+        vencedor, jogaram_v = (casa, jogaram_c) if gc > gf else (fora, jogaram_f)
+        pagar_bicho(G, vencedor, list(jogaram_v))
+    eventos.sort(key=lambda e: e[0])
+    return {"casa": casa_id, "fora": fora_id, "gc": gc, "gf": gf, "pub": pub, "renda": renda, "eventos": eventos,
+            "comp": comp, "rigor": round(rigor, 2), "stats": stats, "notas": {}, "subs": [], "instrucoes": [],
+            "xi": {"casa": jogaram_c, "fora": jogaram_f}}
+
+
 def jogar_rodada_liga(G, div):
+    global rng
     liga = G["ligas"][div]
     if liga["rodada"] >= len(liga["rodadas"]):
         return []
     res = []
     liga["ultimos"] = []
+    leve = div in LIGAS_LEVES
+    protegidos: set = set()
+    rng_leve = None
+    if leve:
+        protegidos = clubes_em_copa_comigo(G)
+        if "semente_leve" not in G:
+            G["semente_leve"] = rng.getrandbits(32)      # uma vez por mundo; o resto sai dela
+        rng_leve = random.Random("%s|%s|%s|%s" % (G["semente_leve"], G["temporada"], semana_absoluta(G), div))
     for casa, fora in liga["rodadas"][liga["rodada"]]:
-        r = simular(G, casa, fora, "liga")
+        if (leve and G.get("clube") not in (casa, fora) and casa not in protegidos and fora not in protegidos
+                and (casa, fora, "liga", semana_absoluta(G)) not in PARTIDA_PRONTA):
+            principal, rng = rng, rng_leve
+            try:
+                r = partida_leve(G, casa, fora)
+            finally:
+                rng = principal
+        else:
+            r = simular(G, casa, fora, "liga")
         registrar(liga, casa, fora, r["gc"], r["gf"])
         liga["ultimos"].append([casa, fora, r["gc"], r["gf"]])
         res.append(r)
