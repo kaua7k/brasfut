@@ -65,7 +65,7 @@ São **três slots**, cada um com a sua carreira: `brasfut_save.json` (o slot 1,
 sempre), `brasfut_save_2.json` e `brasfut_save_3.json`, na pasta do jogo. Em **Jogar**, o
 menu mostra os três: clube, técnico, temporada e quando foi salvo. Slot cheio tem
 **Continuar** e **Apagar** (com um segundo clique para confirmar); slot vazio começa uma
-carreira nova ali. Grava sozinho ao fim de cada semana; o botão **Salvar** força a gravação,
+carreira nova ali. Grava sozinho a cada 2 semanas avançadas (e sempre ao sair, ao voltar ao menu e ao fim do Simular; no máximo uma semana fica só na memória); o botão **Salvar** força a gravação,
 e **Menu principal** (no botão de três pontos do canto do topo, junto de Salvar e Ajuda) salva e
 volta aos slots.
 
