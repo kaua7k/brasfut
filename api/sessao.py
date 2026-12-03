@@ -23,6 +23,25 @@ eng.VIRADA_MANUAL = True
 # a rota de avancar grava depois da semana: o motor nao precisa gravar tambem
 eng.SALVAR_NA_SEMANA = False
 
+# Gravar menos (E3): serializar o mundo inteiro custa ~0,14 s por semana avancada (um quarto do tempo da semana). A semana
+# agora grava a cada AVANCOS_POR_GRAVACAO avancos: no maximo 1 avanco fica so na memoria. Tudo o que nao e o avanco
+# comum (outra rota que grava, Salvar, voltar ao menu, abrir/novo/importar/exportar, virada do ano, demissao, o fim do
+# Simular e sair do programa) continua gravando na hora; ver Sessao.gravar_apos_avanco e gravar_pendente.
+AVANCOS_POR_GRAVACAO = 2
+
+
+_salvar_do_motor = eng.salvar
+
+
+def _salvar_zerando(G, caminho=None):
+    """eng.salvar + a conta dos avancos sem gravar: qualquer gravacao do slot aberto poe o mundo em dia."""
+    resultado = _salvar_do_motor(G, caminho)
+    if (caminho is None or os.path.abspath(caminho) == os.path.abspath(eng.SAVE)) and G is SESSAO.G:
+        SESSAO.avancos_sem_gravar = 0
+    return resultado
+
+
+eng.salvar = _salvar_zerando
 
 def capturar(func, *a, **kw):
     """Roda uma funcao do motor e devolve (retorno, texto impresso).
@@ -66,6 +85,8 @@ class Sessao(object):
         self._save_base = None
         self.slot = 1
         self.slot_novo = None     # slot pedido na carreira nova, ate o clube sair
+        # avancos de semana ja feitos e ainda nao gravados no disco (0 ou 1: ver AVANCOS_POR_GRAVACAO)
+        self.avancos_sem_gravar = 0
 
     # ------------------------------------------------------------------ estado
     def exigir(self):
@@ -112,6 +133,8 @@ class Sessao(object):
         n = int(n)
         if n not in SLOTS:
             raise ValueError("slot %r nao existe" % (n,))
+        # o avanco que so esta na memoria vai para o slot de ONDE se sai, nao para o de destino (nem se perde ao reabrir)
+        self.gravar_pendente()
         eng.SAVE = self.caminho_slot(n)
         self.slot = n
 
@@ -128,8 +151,30 @@ class Sessao(object):
             out.append(dict(meta or {}, slot=n, vazio=False))
         return out
 
+    def gravar_apos_avanco(self, G, forcar=False):
+        """Depois de uma semana avancada: grava a cada AVANCOS_POR_GRAVACAO avancos (ou ja, se `forcar`: virada do
+        ano, demissao pendente, carreira encerrada). Falha ao gravar nao zera a conta: o proximo avanco tenta de novo."""
+        self.avancos_sem_gravar += 1
+        if forcar or self.avancos_sem_gravar >= AVANCOS_POR_GRAVACAO:
+            return eng.salvar_auto(G, forcar=True)
+        return False
+
+    def gravar_pendente(self, espera=None):
+        """Grava se ha avanco so na memoria. Chamada ao sair, ao voltar ao menu, antes de abrir/trocar carreira e antes
+        de ler o arquivo. `espera`: segundos para pegar o cadeado (ao sair o programa nao pode travar). True se gravou."""
+        if not self.cadeado.acquire(timeout=-1 if espera is None else espera):
+            return False
+        try:
+            if self.G is None or not self.avancos_sem_gravar or getattr(self, "_pendente_novo", None):
+                return False
+            return eng.salvar_auto(self.G, forcar=True)
+        finally:
+            self.cadeado.release()
+
     def fechar(self):
         """Solta a carreira aberta (o menu principal volta)."""
+        self.gravar_pendente()
+        self.avancos_sem_gravar = 0
         self.G = None
         self._pendente_novo = None
         self.pendencia = None
@@ -161,6 +206,7 @@ class Sessao(object):
     def mundo_novo(self, nome="Tecnico", opcoes=None):
         """Cria o mundo mas ainda sem clube: quem escolhe e a tela."""
         nome = " ".join(str(nome or "").split())[:40] or "Tecnico"
+        self.gravar_pendente()
         G, texto = capturar(eng.criar_mundo, nome)
         eng.definir_opcoes_carreira(G, opcoes or {})
         self.anotar(texto)
@@ -214,6 +260,7 @@ class Sessao(object):
         G["auto"] = True
         eng.trocar_de_clube = self._demitido
         self.G = G
+        self.avancos_sem_gravar = 0
         self.intervalo = None
         self.fila_ao_vivo = []
         self.pendencia = G.get("pendencia_web")
@@ -308,3 +355,49 @@ class Sessao(object):
 
 
 SESSAO = Sessao()
+
+
+# ------------------------------------------------------------------- sair
+_MANIPULADORES = []      # as referencias do manipulador do console (o ctypes nao as guarda)
+
+
+def gravar_ao_sair(*_args):
+    """Grava o avanco que so esta na memoria (E3). Nunca levanta: sair nao pode travar nem falhar por causa disso."""
+    try:
+        return SESSAO.gravar_pendente(espera=4)
+    except Exception:
+        return False
+
+
+def instalar_saida():
+    """Garante a gravacao ao sair do servidor: fim normal (atexit), Ctrl+C, SIGTERM/SIGBREAK e, no Windows, fechar a
+    janela do console (o "feche esta janela para encerrar o jogo" do server.py), que mata o processo sem atexit."""
+    import atexit
+    import signal
+    atexit.register(gravar_ao_sair)
+
+    def _encerrar(_sinal, _quadro):
+        sys.exit(0)      # SystemExit na thread principal: o atexit roda e grava
+
+    for nome in ("SIGTERM", "SIGBREAK"):
+        sinal = getattr(signal, nome, None)
+        if sinal is not None:
+            try:
+                signal.signal(sinal, _encerrar)
+            except (ValueError, OSError):
+                pass
+    if os.name == "nt":
+        try:
+            import ctypes
+            rotina = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)
+
+            def _console(evento):
+                if evento in (2, 5, 6):          # CTRL_CLOSE, LOGOFF e SHUTDOWN
+                    gravar_ao_sair()
+                return 0                         # o Windows segue o fluxo normal (encerrar o processo)
+
+            _MANIPULADORES.append(rotina(_console))
+            ctypes.windll.kernel32.SetConsoleCtrlHandler(_MANIPULADORES[-1], True)
+        except Exception:
+            pass
+    return True

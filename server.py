@@ -24,6 +24,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 
 from api import rotas
+from api.sessao import instalar_saida
 import brasfut as eng
 
 WEB = os.path.join(BASE, "web", "dist")
@@ -137,6 +138,7 @@ def main():
         print(eng.AVISO_TRAVA)
         sys.exit(1)
     servidor =ThreadingHTTPServer(("127.0.0.1", PORTA), Manipulador)
+    instalar_saida()          # o save grava a cada 2 avancos: ao sair, o que sobrou sai junto
     url = "http://127.0.0.1:%d/" % PORTA
     print("BRASFUT %s no ar em %s" % (eng.VERSAO, url))
     print("save: %s" % eng.SAVE)

@@ -215,6 +215,8 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     } finally {
       setRodando(false)
       setMotivo(fim || null)
+      // o servidor grava a cada 2 avancos (E3): ao fim do pulo o que sobrou sai agora
+      if (houve.current) void api.salvar().catch(() => {})
       if (pendencia.current) aoFechar(true, pendencia.current, plantao.current, undefined, ondas.current)
       else if (janelaAbriu) aoFechar(true, null, plantao.current, janelaAbriu, ondas.current)
       // o jogo do meu clube abre na tela da partida (so se o Simular segue aberto: pendencia e janela o fecham)

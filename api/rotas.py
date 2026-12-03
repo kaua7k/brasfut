@@ -527,7 +527,8 @@ def _avancar_agora(G, corpo):
             eng.noticia(G, "Um jogo parado no intervalo nao bateu com o calendario da semana "
                            "e foi simulado de novo.")
         eng.PARTIDA_PRONTA.clear()
-        eng.salvar_auto(G, forcar=True)
+        # a cada 2 avancos (E3); a virada do ano, a demissao e a carreira encerrada gravam na hora
+        SESSAO.gravar_apos_avanco(G, forcar=bool(virada or SESSAO.pendencia or fora.get("encerrada")))
         # a virada acabou de acontecer: o resumo vem junto, para a tela abrir
         # antes de qualquer outra coisa (inclusive da escolha de clube novo)
         if virada and G.get("ultimo_resumo"):

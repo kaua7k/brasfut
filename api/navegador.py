@@ -48,6 +48,9 @@ ROTAS_LEVES = frozenset((
     "/api/treino/regime", "/api/treino/foco", "/api/treino/limpar",
     "/api/estadio/preco", "/api/financas/mensalidade", "/api/observar", "/api/intervalo/preferencia",
 ))
+# o avanco de semana grava a cada 2 avancos (sessao.AVANCOS_POR_GRAVACAO, E3): o que ficou sem gravar conta como sujo
+# (o worker grava 4 s depois, ao esconder a aba ou na proxima rota importante), mas a rota NAO forca o flush aqui
+ROTAS_AVANCO = frozenset(("/api/avancar", "/api/partida/segundo-tempo"))
 # POSTs que so LEEM (a tela pergunta de novo a cada mexida): nao gravam e nao forcam o flush do sujo
 ROTAS_LEITURA = frozenset((
     "/api/estatisticas", "/api/tabela", "/api/competicoes", "/api/clube/ficha", "/api/ficha",
@@ -74,8 +77,8 @@ def _salvar_adiavel(G, caminho=None):
 
 
 def sujo():
-    """Ha mexida leve ainda nao gravada?"""
-    return bool(_estado["sujo"] and SESSAO.G is not None)
+    """Ha mexida leve ou avanco de semana ainda nao gravado?"""
+    return bool((_estado["sujo"] or SESSAO.avancos_sem_gravar > 0) and SESSAO.G is not None)
 
 
 def _gravar_sujo():
@@ -167,7 +170,7 @@ def pedido(metodo, caminho, corpo_json=None):
     if leve and sujo():
         # salvar_auto zera o aviso de falha de save como se tivesse gravado; o save segue sujo
         eng.FALHA_AO_SALVAR = falha_antes
-    if escreve and not leve and caminho not in ROTAS_LEITURA:
+    if escreve and not leve and caminho not in ROTAS_LEITURA and caminho not in ROTAS_AVANCO:
         # rota importante: antes de responder o save esta em dia (se ela nao gravou, grava o sujo agora)
         with SESSAO.cadeado:
             _gravar_sujo()
