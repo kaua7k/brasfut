@@ -2289,8 +2289,27 @@ def herdar_preferencias(G: Mundo, antigo: Clube) -> None:
     novo["esc_stamp"] = ""
 
 
+# P2 (desempenho, decisao de 2026-12-03): o XI de liga de um clube da MAQUINA (series brasileiras e ligas de fora; nunca
+# o do usuario) vale ate o elenco ou as baixas (lesao, suspensao, convocacao) mudarem, e no maximo esta quantidade de semanas.
+# So a liga: o XI e o carimbo vao no save (clube["escalacao"] e ["esc_stamp"]), entao o jogo reaberto decide igual ao que
+# seguiu; um cache so de memoria nas copas desfazia o ida e volta (test_ida_e_volta). Antes era refeito toda semana:
+# montar_escalacao (a atribuicao otima) era refeita toda semana para os ~300 clubes. A janela de cada clube comeca em
+# semanas diferentes (soma do id), para a recontagem nao cair toda na mesma semana.
+ESCALACAO_IA_SEMANAS = 4
+
+
 def _assinatura(G: Mundo, c: Clube, comp: str = "liga") -> str:
-    """Muda quando algo que invalida a escalacao muda: semana, elenco ou baixas."""
+    """Muda quando algo que invalida a escalacao muda: semana, elenco ou baixas.
+
+    Clube da maquina: sem a semana, mas com o elenco e as baixas exatos (quem esta fora, nao so quantos) e a janela
+    de ESCALACAO_IA_SEMANAS semanas."""
+    if comp == "liga" and c["id"] != G.get("clube"):
+        elenco = tuple(c["elenco"])
+        baixas = tuple(p for p in elenco if not disponivel(G, p, comp))
+        form = formacao_de(c)
+        return "ia-%x-%x-%d-%s-%s" % (hash(elenco) & 0xffffffff, hash(baixas) & 0xffffffff,
+                                      (semana_absoluta(G) + c["id"]) // ESCALACAO_IA_SEMANAS,
+                                      nome_da_contagem(form) + str(form.get("LAT", 0)), c["tatica"])
     baixas = sum(1 for p in c["elenco"] if not disponivel(G, p, comp))
     return "%d-%d-%d-%d-%s-%s-%s-%s" % (G["temporada"], G["semana"], len(c["elenco"]),
                                         baixas, nome_da_contagem(formacao_de(c)) + str(

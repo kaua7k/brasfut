@@ -202,7 +202,7 @@ amarelo).
   perfil). Dentro do motor, pelo `cProfile` (12 semanas, seed 11; o perfil infla o código Python, então só valem as proporções
   entre as funções Python): `simular` é 55% do tempo perfilado (1679 jogos completos contra 993 leves; a fase de grupos das copas, 11%),
   **a atribuição de vagas/escalação da IA** (`atribuir_vagas`, `forcas_de`, `montar_escalacao`) ~18% e a `recuperacao` semanal ~8%.
-  **Propostas (sem codar)**: (1) **gravar o save a cada 2 avanços** (e ao sair/fim do Simular): corta ~0,07 s da média (a metade dos
+  **Propostas (a 2 foi feita na P2; ver acima; a 1 segue sem codar)**: (1) **gravar o save a cada 2 avanços** (e ao sair/fim do Simular): corta ~0,07 s da média (a metade dos
   0,149 s de save + DTO) e é o que mais derruba a cauda; custo: um avanço a menos de proteção se o jogo fechar na pancada;
   (2) **reaproveitar a escalação da IA** dentro da semana (só refazer quando o elenco, uma lesão ou uma suspensão mudam): corta
   ~0,04 a 0,09 s do motor (estimativa pela fatia de 18% do perfil). As duas juntas põem a média perto de 0,45 a 0,50 s. Qualquer
@@ -245,7 +245,15 @@ amarelo).
   (mundo, temporada, semana, liga): o rng do jogo não é consumido por esses jogos. Seguem completos: o clube do jogador,
   a liga inteira do clube dele (a nota de cada jogador só existe no jogo completo), quem pode cruzar com ele numa copa naquela semana, as seis grandes (ENG, ESP, GER, ITA, FRA, POR), as séries
   brasileiras e toda copa. Não há mais saída bit a bit igual à de antes: o gate é `testes/liga_leve.py` +
-  `balanceamento.py`. Fora desta rodada: reaproveitar a escalação da IA e gravar o save a cada 2 avanços.
+  `balanceamento.py`. Fora desta rodada: gravar o save a cada 2 avanços.
+- **Escalação da IA reaproveitada (P2, decisão do Kauã em 2026-12-03)** — **feito, ganho pequeno**: o XI de **liga** de um clube da
+  máquina (séries brasileiras e ligas de fora; nunca o do jogador) vale até o elenco ou as baixas (lesão, suspensão, convocação)
+  mudarem e no máximo 4 semanas (`ESCALACAO_IA_SEMANAS`; a janela de cada clube começa numa semana diferente). Só a liga: o XI e o
+  carimbo vão no save, então o jogo reaberto decide igual ao que seguiu; um cache só de memória nas copas desfez o ida e volta
+  (`test_ida_e_volta`) e foi descartado. Medido (3 seeds): `montar_escalacao` 31% menos chamadas (a baixa muda em metade das semanas
+  e a janela já força 25%); trocas de titular por semana 1,59 → 1,08 (−32%); lesões, condição do XI, jogos de titulares e reservas
+  e gols iguais (balanceamento: 2,839 → 2,830 gols). O tempo da semana caiu 1 a 5%, **dentro do ruído** entre repetições: a
+  estimativa de 0,04 a 0,09 s da E3 estava alta.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
 ## 5. Como verificar uma mudança (antes de abrir a PR)

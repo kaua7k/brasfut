@@ -16,7 +16,7 @@ class TestContinentais(unittest.TestCase):
         if os.path.exists(apoio.SAVE_TESTE):
             os.remove(apoio.SAVE_TESTE)
         eng.rng.seed(5)
-        clubes = apoio.chamar("POST", "/api/novo", {"nome": "Teste"})["clubes"]
+        clubes = apoio.chamar("POST", "/api/novo", {"nome": "Teste", "opcoes": {"sem_demissao": True}})["clubes"]   # o teste e de copa: demissao no meio dependia da semente
         apoio.chamar("POST", "/api/clube", {"id": [c for c in clubes if c["divisao"] == "A"][0]["id"]})
         cls.G = apoio.SESSAO.G
 
