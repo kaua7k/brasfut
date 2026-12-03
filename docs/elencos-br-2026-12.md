@@ -9,10 +9,10 @@ Os elencos dos **20 clubes da Série A do jogo** (`ELENCOS_EMBUTIDOS`, em `brasf
 clube** e de um modelo que transforma valor de mercado, idade e posição em overall, calibrado com as **notas oficiais do EA SPORTS FC 27**.
 Quem saiu sai, quem chegou entra (de 0 a 28 entradas por clube; o Santos perdeu 5 e ganhou 8), e o overall de quem ficou foi recalculado.
 
-- **Bontempo**: 58 (potencial 72) → **69 (potencial 78 no elenco embutido; 69 no jogo, ver nota abaixo)**; 21 anos, valor de €12 mi, 3.780 minutos e 53 jogos em 2026
-  (titular absoluto), 4 jogos pela seleção principal ([Wikipédia](https://pt.wikipedia.org/wiki/Gabriel_Bontempo), atualizada em 2 de dezembro de 2026).
-- **Santos**, "realista, com carinho": o XI sobe de 73,4 para 74,0 (4º da liga, atrás de Flamengo, Palmeiras e Cruzeiro; o plantel é o 9º em valor: €115 mi).
-  Neymar de 86 para 78 (34 anos, €8 mi, 2.457 minutos); a base sobe (Ananias 48 → 62, Vinicius Lira 45 → 61).
+- **Bontempo**: 58 (potencial 72) → **76 (potencial 82 na carreira nova; 94 no elenco embutido por causa do desconto da E4, ver seção 5)**: 21 anos, valor de €12 mi, 3.780 minutos e 53 jogos em 2026
+  (28 titularidades em 33 jogos da A, nota 7,16 no FotMob), convocado à seleção ([ogol](https://www.ogol.com.br/jogador/gabriel-bontempo/872695): 3 amistosos; [Wikipédia](https://pt.wikipedia.org/wiki/Gabriel_Bontempo): 4 jogos). Na primeira passada (só valor de mercado) ele tinha ficado em 69; a fórmula do desempenho dá 73 e a decisão do Kauã é 76.
+- **Santos**, "realista, com carinho": o XI vai de 73,4 para 74,4 (4º da liga, atrás de Flamengo, Palmeiras e Cruzeiro; Neymar 84, o melhor da liga; o plantel é o 9º em valor: €115 mi); a seção 5 refaz o elenco jogador a jogador pelo desempenho em 2026.
+  Neymar de 86 para **84** por decisão do Kauã (a fórmula do desempenho dá 79: 2ª maior nota da Série A, 7,80; €8 mi e 34 anos seguravam a escala de mercado em 78); a base sobe (Ananias 48 → 62, Vinicius Lira 45 → 61).
 - **A média da liga não infla**: o XI médio da Série A vai de **72,76 para 72,84**. O que muda é a distribuição: os clubes grandes perdem ~2
   pontos de XI (o topo do jogo passa a ser 80, não 86) e os pequenos ganham 2 a 4.
 - **Balanceamento** (`testes/balanceamento.py`, 3 seeds x 45 semanas, antes → depois): gols por jogo **2,839 → 2,828** (faixa 2,4 a 2,9),
@@ -42,7 +42,7 @@ quadrático médio de 3,5 pontos** (média do EA na amostra: 67,9).
   **Atenção:** o `pot` do elenco embutido é o "de mercado"; ao criar o mundo, `potencial_br` (E4, `POT_DESCONTO_BR` = 12) desconta 12 pontos do potencial de todo jovem de clube brasileiro (sem ficar abaixo do overall). Por isso, na carreira nova, Bontempo sai com potencial 69 (= overall) e não 78; o desconto vale para todos os jovens e não faz parte deste PR.
 - **Veteranos**: o valor cai com a idade mais do que a nota, então ganham até 6 pontos (limitado: sem teto, um jogador de 39 anos e €0,15 mi virava 74).
 - **Minutos não entram na nota.** Testado nos 294 argentinos com minutos: depois do valor e da idade, os minutos não explicam a nota
-  (coeficiente −0,50 ponto por 1.000 minutos, ou −1,5 por 3.000; titulares jovens têm resíduo de −3,6). Por isso o Bontempo, titular, fica em 69 e não em 75. Os minutos servem só para escolher
+  (coeficiente −0,50 ponto por 1.000 minutos, ou −1,5 por 3.000; titulares jovens têm resíduo de −3,6). Por isso, na escala geral, o Bontempo (titular) ficaria em 69. **Só o Santos foi refeito com o desempenho individual (seção 5)**; nos outros clubes os minutos servem só para escolher
   quem fica no elenco (quem jogou em 2026, valor de pelo menos €0,3 mi ou até 20 anos; teto de 34; ao menos 3 goleiros).
 - **Posição**: a do Transfermarkt (lateral e ala → LAT, volante → VOL, meia → MEI, ponta, segundo atacante e centroavante → ATA); quem já estava no
   jogo como volante ou atacante e o Transfermarkt chama de meia **fica com a posição do jogo** (Neymar continua atacante). **Nome**: o do jogo para quem já estava, o do Transfermarkt sem acento para quem chegou.
@@ -59,7 +59,7 @@ Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_es
 | [Flamengo](https://www.transfermarkt.com.br/flamengo-rio-de-janeiro/kader/verein/614/saison_id/2025) | 211 | 72,5 → 73,1 | 79,5 → **77,3** (-2,2) | 71,4 / 70,7 |
 | [Palmeiras](https://www.transfermarkt.com.br/se-palmeiras-sao-paulo/kader/verein/1023/saison_id/2025) | 219 | 72,8 → 70,8 | 77,5 → **75,5** (-1,9) | 69,9 / 68,7 |
 | [Cruzeiro](https://www.transfermarkt.com.br/ec-cruzeiro-belo-horizonte/kader/verein/609/saison_id/2025) | 186 | 67,1 → 70,0 | 76,0 → **74,9** (-1,1) | 69,8 / 67,8 |
-| [Santos](https://www.transfermarkt.com.br/fc-santos/kader/verein/221/saison_id/2025) | 115 | 64,5 → 69,3 | 73,4 → **74,0** (+0,6) | 68,9 / 67,1 |
+| [Santos](https://www.transfermarkt.com.br/fc-santos/kader/verein/221/saison_id/2025) | 115 | 64,5 → 68,7 | 73,4 → **74,4** (+1,0) | 70,1 / 67,0 |
 | [Vasco da Gama](https://www.transfermarkt.com.br/vasco-da-gama-rio-de-janeiro/kader/verein/978/saison_id/2025) | 150 | 70,8 → 69,8 | 73,5 → **73,7** (+0,2) | 67,2 / 67,9 |
 | [Atletico-MG](https://www.transfermarkt.com.br/clube-atletico-mineiro/kader/verein/330/saison_id/2025) | 112 | 65,9 → 68,7 | 74,8 → **73,6** (-1,2) | 67,9 / 67,1 |
 | [Fluminense](https://www.transfermarkt.com.br/fluminense-rio-de-janeiro/kader/verein/2462/saison_id/2025) | 121 | 69,7 → 69,2 | 75,9 → **73,6** (-2,4) | 68,4 / 67,2 |
@@ -78,46 +78,91 @@ Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_es
 | [Sport](https://www.transfermarkt.com.br/sport-club-do-recife/kader/verein/8718/saison_id/2025) | 21 | 64,0 → 66,5 | 67,7 → **69,7** (+2,0) | 65,7 / 62,7 |
 | **Liga A (média)** | | 66,84 → 68,77 | **72,76 → 72,84** | 67,31 / 66,49 |
 
-## 5. Santos (primeiro), jogador a jogador
+## 5. Santos (primeiro), jogador a jogador, pelo desempenho em 2026
 
-| Jogador | Pos | Idade | Valor (€ mi) | Overall antes → depois | Minutos 2026 | |
-|---|---|---|---|---|---|---|
-| [Neymar Jr](https://www.transfermarkt.com.br/x/profil/spieler/68290) | ATA | 34 | 8,0 | 86 → **78** | 2457' |  |
-| [Everton](https://www.transfermarkt.com.br/x/profil/spieler/321239) | ATA | 30 | 6,0 | 71 → **77** | 859' |  |
-| [Gabriel Barbosa](https://www.transfermarkt.com.br/x/profil/spieler/244275) | ATA | 30 | 4,0 | 76 → **76** | 4048' |  |
-| [Lucas Verissimo](https://www.transfermarkt.com.br/x/profil/spieler/411662) | ZAG | 31 | 4,0 | 72 → **76** | 2616' |  |
-| [Rony](https://www.transfermarkt.com.br/x/profil/spieler/371009) | ATA | 31 | 3,0 | 73 → **75** | 2143' |  |
-| [Arthur](https://www.transfermarkt.com.br/x/profil/spieler/362842) | MEI | 30 | 3,5 | 73 → **75** | 621' |  |
-| [Philippe Coutinho](https://www.transfermarkt.com.br/x/profil/spieler/80444) | MEI | 34 | 2,5 | 76 → **75** | 551' |  |
-| [Moises](https://www.transfermarkt.com.br/x/profil/spieler/788361) | ATA | 30 | 2,0 | 70 → **74** | 692' |  |
-| [Lima](https://www.transfermarkt.com.br/x/profil/spieler/387611) | MEI | 30 | 2,0 | 70 → **74** | 100' |  |
-| [Joao Paulo](https://www.transfermarkt.com.br/x/profil/spieler/275412) | GOL | 31 | 2,0 | 72 → **74** | – |  |
-| [Christian Oliva](https://www.transfermarkt.com.br/x/profil/spieler/563812) | VOL | 30 | 1,4 | 70 → **73** | 2932' |  |
-| [Rollheiser](https://www.transfermarkt.com.br/x/profil/spieler/491704) | ATA | 26 | 11,0 | 74 → **73** | 2388' |  |
-| [Thaciano](https://www.transfermarkt.com.br/x/profil/spieler/392487) | MEI | 31 | 1,0 | 72 → **73** | 1291' |  |
-| [Gabriel Brazao](https://www.transfermarkt.com.br/x/profil/spieler/371247) | GOL | 26 | 12,0 | 73 → **72** | 4500' |  |
-| [Luan Peres](https://www.transfermarkt.com.br/x/profil/spieler/347913) | ZAG | 32 | 0,7 | 71 → **72** | 3908' |  |
-| [Willian Arao](https://www.transfermarkt.com.br/x/profil/spieler/210747) | ZAG | 34 | 0,8 | 69 → **72** | 3553' |  |
-| [Igor Vinicius](https://www.transfermarkt.com.br/x/profil/spieler/552240) | LAT | 29 | 2,0 | 70 → **72** | 3025' |  |
-| [Joao Schmidt](https://www.transfermarkt.com.br/x/profil/spieler/198859) | VOL | 33 | 0,7 | 70 → **72** | 1976' |  |
-| [Rodinei](https://www.transfermarkt.com.br/x/profil/spieler/185966) | LAT | 34 | 0,8 | 70 → **72** | 1267' |  |
-| [Barreal](https://www.transfermarkt.com.br/x/profil/spieler/613873) | ATA | 26 | 7,0 | 71 → **71** | 3177' |  |
-| [Gabriel Menino](https://www.transfermarkt.com.br/x/profil/spieler/608216) | LAT | 26 | 7,0 | 72 → **71** | 1276' |  |
-| [Escobar](https://www.transfermarkt.com.br/x/profil/spieler/440377) | LAT | 29 | 0,8 | 68 → **70** | 3945' |  |
-| [Gabriel Bontempo](https://www.transfermarkt.com.br/x/profil/spieler/1089958) | MEI | 21 | 12,0 | 58 → **69** (pot 78; no jogo 69) | 3780' |  |
-| [Miguelito](https://www.transfermarkt.com.br/x/profil/spieler/1063811) | MEI | 22 | 5,0 | 62 → **68** (pot 74) | 1086' |  |
-| [Alexis Duarte](https://www.transfermarkt.com.br/x/profil/spieler/491587) | ZAG | 26 | 1,8 | – → **68** | 90' | chegou |
-| [Caballero](https://www.transfermarkt.com.br/x/profil/spieler/891672) | ATA | 25 | 1,0 | 68 → **66** | 552' |  |
-| [Gustavinho](https://www.transfermarkt.com.br/x/profil/spieler/1101124) | VOL | 21 | 2,0 | – → **64** (pot 71) | 2468' | chegou |
-| [Diogenes](https://www.transfermarkt.com.br/x/profil/spieler/907359) | GOL | 25 | 0,2 | 58 → **63** | 1350' |  |
-| [Joao Ananias](https://www.transfermarkt.com.br/x/profil/spieler/1256755) | ZAG | 19 | 5,0 | 48 → **62** (pot 73) | 924' |  |
-| [Vinicius Lira](https://www.transfermarkt.com.br/x/profil/spieler/1253844) | LAT | 19 | 4,0 | 45 → **61** (pot 71) | 703' |  |
-| [Mateus Xavier](https://www.transfermarkt.com.br/x/profil/spieler/1220141) | ATA | 19 | 0,4 | – → **57** (pot 67) | 41' | chegou |
-| [Joao Alencar](https://www.transfermarkt.com.br/x/profil/spieler/1117807) | ZAG | 19 | 0,0 | 47 → **54** (pot 64) | 416' |  |
-| [Nadson](https://www.transfermarkt.com.br/x/profil/spieler/1355386) | ATA | 17 | 1,0 | 44 → **54** (pot 66) | 29' |  |
-| [Pepe Fermino](https://www.transfermarkt.com.br/x/profil/spieler/1005585) | MEI | 19 | 0,0 | – → **54** (pot 64) | – | chegou |
+Refeito numa segunda passada (`fix/dados-santos-desempenho`) depois que o Kauã apontou incoerências no resultado da primeira: o overall por valor de
+mercado deixava o Bontempo (titular, convocado) em 69 e o Lima (98 minutos) em 74. **Agora, para cada jogador do Santos, o overall mistura o mercado
+com o que ele fez em campo em 2026**, sem extrapolar: só entram números que estão nas fontes.
 
-Saíram do elenco (não estão mais no plantel do Transfermarkt): Gustavo Henrique (58), Rafael Gonzaga (45), Samuel Pierri (48), Davi Fernandes (45), Joao Pedro (44).
+### 5.1 Fontes e o que cada uma dá
+
+| Fonte | O que usei | Observação |
+|---|---|---|
+| [FotMob](https://www.fotmob.com/teams/8514/squad/santos), página de cada jogador | Série A: titularidades, jogos, minutos, **nota média** (FotMob/Opta); por competição: jogos, gols, assistências e nota; lesões | A **nota é do FotMob** (o Sofascore bloqueia acesso automático, HTTP 403, e não foi usado). A titularidade/minutos da Série A somam todos os clubes de 2026 (quem veio no meio do ano está marcado com `*`) |
+| [ogol](https://www.ogol.com.br/equipe/santos), página de cada jogador | Jogos, minutos, gols e assistências **por competição**; jogos de seleção; resultado dos 38 jogos do Santos na Série A (datas) | Soma os clubes do ano; não traz titularidade nem nota por temporada |
+| [Transfermarkt](https://www.transfermarkt.com.br/fc-santos/kader/verein/221/saison_id/2025) | Jogos, gols, assistências e minutos **só pelo Santos** (todas as competições) | Usado para os totais do clube; falta para alguns da base |
+
+Colunas da tabela: **Série A** = titularidades/jogos · minutos (`*` = jogos só pelo Santos, titularidades do FotMob incluem o clube anterior; `~` = minutos estimados
+pela média de minutos por jogo no Santos; `n/d` = o FotMob não informa titularidade de goleiro); **Santos 2026** = totais do Transfermarkt em todas as competições;
+**Nota** = FotMob na Série A / no ano; **Overall** = jogo original → resultado da primeira passada (#124) → agora.
+
+### 5.2 A conta (por jogador, sem sorteio)
+
+1. **Base** = o overall da primeira passada (valor de mercado e idade, calibrado no EA FC 27).
+2. **Desempenho** = `73 + 9 × (nota − 7,00)` (nota do FotMob na Série A se jogou 8 jogos ou mais pelo Santos; senão a do ano). Nota 7,00 equivale a 73; Neymar (7,79) a 80.
+3. **Peso do desempenho** = `0,65 × min(1, minutos pelo Santos / 2.000)`: quem jogou 2.000' ou mais pesa 65% desempenho e 35% mercado/nome; quem jogou pouco continua perto do mercado.
+4. **Participação** (só quem tem 21 anos ou mais e overall 62 ou mais): `p` = minutos na Série A pelo Santos / (90 × jogos da Série A que o Santos disputou **depois que o jogador chegou, ou antes de se lesionar**).
+   Ajuste de **−8 × (1 − p/0,5)** se `p < 0,5` (quem não joga cai até 8) e **+2 × (p − 0,5)/0,5** se `p > 0,5`. Lesão e período fora entram aqui: o Brazão tem 26 jogos possíveis (até 17/09), o Diógenes
+   12 (depois da lesão do titular), Arthur, Everton, Coutinho, Lima e Rodinei contam só a partir da chegada.
+5. **Potencial** (menos de 24 anos) = o anterior + metade da variação do overall, nunca abaixo do overall. A E4 ainda desconta 12 do potencial na criação do mundo (`potencial_br`: `max(overall, pot − 12)`).
+   **Decisões do Kauã**: Neymar **84** (a fórmula dava 79 e a comparação com a liga 80; ele quis um craque acima do teto de 80 da Série A) e Bontempo **76 com potencial 82 na carreira nova**: como a E4 desconta 12 (`max(overall, pot − 12)`), o dado dele no elenco embutido leva pot **94** (94 − 12 = 82); só o dado dele muda, a regra e os outros jogadores não.
+6. Quem o FotMob e o ogol não põem mais no Santos sai do elenco (**Alexis Duarte**: 1 jogo e 90' em 2026 no Transfermarkt; o ogol o dá no Libertad e o FotMob não o lista).
+
+### 5.3 Tabela
+
+| Jogador | Pos | Idade | Série A: tit/jogos · min | Santos 2026 (Transfermarkt): jogos · min · G+A | Nota FotMob (A / ano) | Seleção (ogol) | Fora / lesão | Overall: original → #124 → agora | Por quê | Fontes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Neymar Jr | ATA | 34 | 18/19 · 1563' | 31 j · 2457' · 12G+9A | 7,79 / 7,69 | – | – | 86 → 78 → **84** | 12G+9A em 31 jogos (2.457'): melhor nota do time (7,79 na A, 18 titularidades em 19 jogos); jogou só 19 dos 38 jogos da A (o FotMob não registra lesão atual, o motivo não está nas fontes). Nota alta com minutos médios: a fórmula dava 79, a comparação com a liga 80 (a 2ª nota da Série A); **decisão do Kauã: 84** (craque, acima do teto de 80 da liga). 78 → 84. | [ogol](https://www.ogol.com.br/jogador/neymar/54814) · [FotMob](https://www.fotmob.com/players/19533/neymar) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/68290) |
+| Everton | ATA | 30 | 15/11* · 859'~ | 11 j · 859' · 3G+1A | 7,08 / 7,08 | – | – | 71 → 77 → **77** | Chegou do Flamengo em 09/09: 11 jogos da A em 13 possíveis (15 titularidades combinadas), 3G+1A em 859', nota 7,08. Mantém 77 (o rendimento confirma o nome). | [ogol](https://www.ogol.com.br/jogador/everton-cebolinha/392484) · [FotMob](https://www.fotmob.com/players/528348/everton) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/321239) |
+| Gabriel Barbosa | ATA | 30 | 27/30 · 2353' | 53 j · 4048' · 26G+12A | 7,46 / 7,31 | – | – | 76 → 76 → **77** | Artilheiro: 16G+5A na A (26G+12A em 53 jogos, 4.048'), 27 titularidades em 30 jogos, nota 7,46. 76 → 77. | [ogol](https://www.ogol.com.br/jogador/gabriel-barbosa/75171) · [FotMob](https://www.fotmob.com/players/450848/gabriel-barbosa) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/244275) |
+| Gabriel Bontempo | MEI | 21 | 28/33 · 2320' | 53 j · 3780' · 6G+5A | 7,16 / 7,25 | 3 amist. · 136' (0G 1A) | – | 58 → 69 → **76** | Titular absoluto: 28 titularidades em 33 jogos da A, 53 jogos e 3.780' no ano, 6G+5A, nota 7,16 na A (a melhor entre os meias do time); convocado à seleção em nov/2026. O valor de mercado (€ 12 mi, 21 anos) o segurava em 69; a fórmula dá 73 e a comparação com a liga 73–74; **decisão do Kauã: 76, potencial 82 na carreira nova** (pot 94 no embutido: a E4 desconta 12). 69 → 76. | [ogol](https://www.ogol.com.br/jogador/gabriel-bontempo/872695) · [FotMob](https://www.fotmob.com/players/1712138/gabriel-bontempo) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1089958) |
+| Philippe Coutinho | MEI | 34 | 10/11* · 551'~ | 11 j · 551' · 2G+1A | 7,09 / 7,09 | – | – | 76 → 75 → **75** | Chegou em 14/09: 11 jogos da A em 12 possíveis, mas só 551' no total (50' por jogo, 10 titularidades combinadas), 2G+1A, nota 7,09. Fica em 75: rende, mas entra pouco tempo. | [ogol](https://www.ogol.com.br/jogador/philippe-coutinho/74412) · [FotMob](https://www.fotmob.com/players/184536/philippe-coutinho) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/80444) |
+| Rodinei | LAT | 34 | 13/13 · 1049' | 15 j · 1267' · 0G+1A | 7,02 / 6,97 | – | – | 70 → 72 → **74** | Chegou em 02/09: 13 jogos da A em 14 possíveis, todos titular (1.049'), nota 7,02. 72 → 74. | [ogol](https://www.ogol.com.br/jogador/rodinei/199960) · [FotMob](https://www.fotmob.com/players/400256/rodinei) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/185966) |
+| Gabriel Brazao | GOL | 26 | n/d/24 · 2160' | 50 j · 4500' · 0G+0A | 6,80 / 6,94 | – | Dislocated shoulder (Out for season) | 73 → 72 → **73** | Titular do gol em 50 de ~56 jogos (4.500'), 24 dos 26 jogos da A até lesionar o ombro (17/09, fora a temporada). Nota 6,80 na A, 63 gols sofridos: regular, não excepcional. Sobe 1 pela regularidade; o período fora não pesa contra, mas não há jogo recente a favor. | [ogol](https://www.ogol.com.br/jogador/gabriel-brazao/547789) · [FotMob](https://www.fotmob.com/players/982426/gabriel-brazao) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/371247) |
+| Lucas Verissimo | ZAG | 31 | 19/19 · 1703' | 31 j · 2616' · 0G+1A | 6,76 / 6,80 | – | – | 72 → 76 → **73** | Chegou em março: 19 jogos da A em 34 possíveis (19 titular, 1.703'), nota 6,76 (abaixo da média do zagueiro do time). 76 → 73. | [ogol](https://www.ogol.com.br/jogador/lucas-verissimo/491981) · [FotMob](https://www.fotmob.com/players/699694/lucas-verissimo) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/411662) |
+| Luan Peres | ZAG | 32 | 28/32 · 2586' | 49 j · 3908' · 2G+0A | 6,92 / 6,97 | – | – | 71 → 72 → **73** | Zagueiro mais utilizado: 32 jogos na A (28 titular, 2.586'), 49 no ano (3.908'), 2 gols, nota 6,92. 72 → 73. | [ogol](https://www.ogol.com.br/jogador/luan-peres/362994) · [FotMob](https://www.fotmob.com/players/763386/luan-peres) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/347913) |
+| Escobar | LAT | 29 | 23/25 · 2148' | 47 j · 3945' · 0G+2A | 7,05 / 7,11 | – | – | 68 → 70 → **73** | 25 jogos na A (23 titular, 2.148'), 47 no ano (3.945'), 2 assistências, nota 7,05. 70 → 73. | [ogol](https://www.ogol.com.br/jogador/gonzalo-escobar/513361) · [FotMob](https://www.fotmob.com/players/751010/gonzalo-escobar) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/440377) |
+| Arthur | MEI | 30 | 14/9* · 508'~ | 11 j · 621' · 0G+1A | 7,00 / 7,01 | – | – | 73 → 75 → **73** | Chegou do Grêmio em 31/08: 9 jogos pelo Santos na A (≈510' de ~1.260'), nota 7,00. Participação de 40% e nota na média: 75 → 73. | [ogol](https://www.ogol.com.br/jogador/arthur-melo/434526) · [FotMob](https://www.fotmob.com/players/654044/arthur) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/362842) |
+| Willian Arao | ZAG | 34 | 22/28 · 1865' | 50 j · 3553' · 4G+0A | 6,95 / 6,89 | – | – | 69 → 72 → **73** | 28 jogos na A (22 titular), 50 no ano (3.553'), 4G, nota 6,95; 34 anos. 72 → 73. | [ogol](https://www.ogol.com.br/jogador/willian-arao/137652) · [FotMob](https://www.fotmob.com/players/305713/willian-arao) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/210747) |
+| Barreal | ATA | 26 | 22/29 · 1827' | 50 j · 3177' · 6G+2A | 7,06 / 7,05 | – | Thigh injury (Doubtful) | 71 → 71 → **73** | 29 jogos na A (22 titular, 1.827'), 6G+2A no ano (3.177'), nota 7,06; lesão na coxa registrada em 03/11, retorno incerto. 71 → 73. | [ogol](https://www.ogol.com.br/jogador/alvaro-barreal/658089) · [FotMob](https://www.fotmob.com/players/959915/alvaro-barreal) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/613873) |
+| Igor Vinicius | LAT | 29 | 20/23 · 1805' | 42 j · 3025' · 0G+5A | 6,95 / 7,03 | – | – | 70 → 72 → **72** | 23 jogos na A (20 titular, 1.805'), 42 no ano, 5 assistências, nota 6,95. Mantém 72. | [ogol](https://www.ogol.com.br/jogador/igor-vinicius/511072) · [FotMob](https://www.fotmob.com/players/916348/igor-vinicius) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/552240) |
+| Christian Oliva | VOL | 30 | 18/29 · 1721' | 45 j · 2932' · 3G+3A | 6,74 / 6,91 | – | – | 70 → 73 → **72** | 29 jogos na A (18 titular, 1.721'), 45 no ano; 3G+3A, nota 6,74. 73 → 72. | [ogol](https://www.ogol.com.br/jogador/christian-oliva/624471) · [FotMob](https://www.fotmob.com/players/925841/christian-oliva) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/563812) |
+| Diogenes | GOL | 25 | n/d/14 · 1260' | 15 j · 1350' · 0G+0A | 7,28 / 7,30 | – | – | 58 → 63 → **70** | Assumiu o gol quando o Brazão se lesionou: 14 jogos da A (1.260'; 12 jogos da A depois da lesão do Brazão em 17/09), nota 7,28 (melhor entre os goleiros do elenco). Sobe 7, mas continua abaixo do Brazão: só 15 jogos no ano. | [ogol](https://www.ogol.com.br/jogador/diogenes/679227) · [FotMob](https://www.fotmob.com/players/1272356/diogenes) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/907359) |
+| Rony | ATA | 31 | 13/31 · 1422' | 49 j · 2143' · 5G+1A | 6,58 / 6,69 | – | – | 73 → 75 → **70** | 31 jogos na A, mas só 13 como titular (1.425'), 1G na A (5G+1A no ano), nota 6,58, a pior entre os atacantes que mais jogaram. 75 → 70. | [ogol](https://www.ogol.com.br/jogador/rony/414844) · [FotMob](https://www.fotmob.com/players/796732/rony) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/371009) |
+| Joao Schmidt | VOL | 33 | 11/18 · 1024' | 34 j · 1976' · 0G+0A | 6,99 / 6,85 | – | – | 70 → 72 → **69** | 18 jogos na A (11 titular, 1.024'), nota 6,99, 33 anos: 30% do possível. 72 → 69. | [ogol](https://www.ogol.com.br/jogador/joao-schmidt/137350) · [FotMob](https://www.fotmob.com/players/345905/joao-schmidt) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/198859) |
+| Rollheiser | ATA | 26 | 9/32 · 1019' | 56 j · 2388' · 6G+6A | 6,95 / 6,95 | – | – | 74 → 73 → **69** | Entra bastante (32 jogos na A, 56 no ano) mas começou só 9 (1.019' na A, 30% do possível); 6G+6A, nota 6,95. 73 → 69. | [ogol](https://www.ogol.com.br/jogador/benjamin-rollheiser/556004) · [FotMob](https://www.fotmob.com/players/1073365/benjamin-rollheiser) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/491704) |
+| Gustavinho | VOL | 21 | 23/25 · 1801' | 36 j · 2468' · 0G+0A | 6,87 / 6,86 | – | – | 58 → 64 → **69** | 21 anos, 25 jogos e 1.800' na A (23 titularidades), 36 jogos / 2.468' no ano, nota 6,87. Sobe 5 (64 → 69): é titular do meio (23 titularidades em 25 jogos da A) e o valor de mercado o deixava em 64. | [ogol](https://www.ogol.com.br/jogador/gustavo-henrique/865390) · [FotMob](https://www.fotmob.com/players/1744831/gustavo-henrique) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1101124) |
+| Lima | MEI | 30 | 1/5* · 83'~ | 6 j · 100' · 0G+0A | 6,18 / 6,18 | – | – | 70 → 74 → **67** | Chegou em 04/09 e jogou 5 jogos da A, 98' de ~1.260' possíveis (8%), nota 6,18. Quem não joga cai: 74 → 67. | [ogol](https://www.ogol.com.br/jogador/lima/444125) · [FotMob](https://www.fotmob.com/players/671606/lima) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/387611) |
+| Moises | ATA | 30 | 4/13 · 369' | 21 j · 692' · 3G+1A | 6,56 / 6,46 | – | – | 70 → 74 → **67** | 13 jogos na A, 4 titularidades, 369' (11% do possível), nota 6,56. 74 → 67. | [ogol](https://www.ogol.com.br/jogador/moises/695780) · [FotMob](https://www.fotmob.com/players/1172406/moises) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/788361) |
+| Joao Paulo | GOL | 31 | n/d/2 · 92' | 0 j · 0' · 0G+0A | 5,16 / 5,16 | – | – | 72 → 74 → **66** | Perdeu o lugar: 2 jogos da A (90'), nota 5,16, 8 jogos no ano (6 deles de outro clube, Baiano). Cai 8. | [ogol](https://www.ogol.com.br/jogador/joao-paulo/374184) · [FotMob](https://www.fotmob.com/players/535896/joao-paulo) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/275412) |
+| Gabriel Menino | LAT | 26 | 5/14 · 600' | 26 j · 1276' · 4G+1A | 6,76 / 6,92 | – | – | 72 → 71 → **66** | 14 jogos na A (5 titular, 600'), 26 no ano; 4G no ano (3 fora da A), nota 6,76. 71 → 66. | [ogol](https://www.ogol.com.br/jogador/gabriel-menino/648804) · [FotMob](https://www.fotmob.com/players/1137671/gabriel-menino) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/608216) |
+| Thaciano | MEI | 31 | 7/21 · 684' | 38 j · 1291' · 5G+1A | 6,44 / 6,46 | – | – | 72 → 73 → **66** | 21 jogos na A, 7 titularidades, 684': 20% do possível, nota 6,44, a pior entre quem jogou mais de 500'. 73 → 66. | [ogol](https://www.ogol.com.br/jogador/thaciano/357989) · [FotMob](https://www.fotmob.com/players/687496/thaciano) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/392487) |
+| Miguelito | MEI | 22 | 6/11 · 482' | 26 j · 1086' · 2G+3A | 6,84 / 6,80 | 6 amist. · 518' (0G 0A) | – | 62 → 68 → **64** | 22 anos, 11 jogos na A (482'), 26 no ano; 2G+4A, nota 6,84; seleção da Bolívia (6 amistosos). Participação de 14%: 68 → 64. | [ogol](https://www.ogol.com.br/jogador/miguelito/999773) · [FotMob](https://www.fotmob.com/players/1312459/miguelito) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1063811) |
+| Vinicius Lira | LAT | 19 | 4/5 · 353' | 11 j · 703' · 0G+0A | 6,36 / 6,70 | – | Cruciate ligament injury (Out for season) | 45 → 61 → **63** | Lesão de ligamento cruzado (março): jogou 5 jogos da A até lá (353', nota 6,36), 11 no ano; fora o resto da temporada. A lesão não derruba o nível; 61 → 63. | [ogol](https://www.ogol.com.br/jogador/vinicius-lira/941516) · [FotMob](https://www.fotmob.com/players/1733364/vinicius-lira) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1253844) |
+| Joao Ananias | ZAG | 19 | 4/7 · 425' | 0 j · 0' · 0G+0A | 6,62 / 6,84 | – | – | 48 → 62 → **62** | 19 anos, 7 jogos na A (4 titular, 425'), 14 no ano, nota 6,84; também joga o Sub-20 (8 jogos). Mantém 62. | [ogol](https://www.ogol.com.br/jogador/pepe-fermino/941505) · [FotMob](https://www.fotmob.com/players/1797982/joao-ananias) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1005585) |
+| Caballero | ATA | 25 | 4/9 · 256' | 15 j · 552' · 0G+0A | – / 6,59 | 5 amist. · 139' (3G 0A) | – | 68 → 66 → **60** | Voltou do empréstimo (Portsmouth) em jul/26: 15 jogos pelo Santos no ano, 552', 0 gol; só entra do banco. Seleção do Paraguai (5 amistosos, 3 gols). 66 → 60. | [ogol](https://www.ogol.com.br/jogador/gustavo-caballero/729670) · [FotMob](https://www.fotmob.com/players/1347933/gustavo-caballero) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/891672) |
+| Mateus Xavier | ATA | 19 | 0/1 · 4' | 5 j · 41' · 0G+0A | – / 6,16 | – | – | – → 57 → **57** | 19 anos, quase só Sub-20 (17 jogos, 5G no Brasileiro Sub-20, 1.264') e 1 jogo / 4' na A. Mantém 57. | [ogol](https://www.ogol.com.br/jogador/mateus-xavier/1042221) · [FotMob](https://www.fotmob.com/players/1657067/mateus-xavier) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1220141) |
+| Joao Alencar | ZAG | 19 | 6/7 · 416' | 7 j · 416' · 0G+0A | 6,88 / 6,88 | – | Cruciate ligament injury (Early August 2027) | 47 → 54 → **56** | 19 anos, 7 jogos na A (6 titular, 416'), nota 6,88; lesão de ligamento cruzado (retorno ago/2027). 54 → 56. | [ogol](https://www.ogol.com.br/jogador/joao-alencar/914308) · [FotMob](https://www.fotmob.com/players/1763623/joao-alencar) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1117807) |
+| Pepe Fermino | MEI | 19 | n/d/None · 0' | 0 j · 0' · 0G+0A | – / – | – | – | – → 54 → **54** | 19 anos, sem jogo profissional em 2026 (Sub-20: 7 jogos, 420'). Mantém 54. | [ogol](https://www.ogol.com.br/jogador/pepe-fermino/941505) · [FotMob](https://www.fotmob.com/players/1927463/pepe-fermino) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1005585) |
+| Nadson | ATA | 17 | 0/1 · 26' | 2 j · 29' · 0G+0A | 6,97 / 6,97 | – | – | 44 → 54 → **54** | 17 anos, na base: 10G em 32 jogos (Sub-17 e Sub-20), 1 jogo / 26' na A. Mantém 54. | [ogol](https://www.ogol.com.br/jogador/nadson/1047757) · [FotMob](https://www.fotmob.com/players/1931723/nadson) · [TM](https://www.transfermarkt.com.br/x/profil/spieler/1355386) |
+
+### 5.4 Onde as fontes divergem, e qual usei
+
+- **Bontempo**: jogos no ano **53** nas três fontes (FotMob 53, ogol 53 + 3 de seleção, Transfermarkt 53); minutos 3.780' (TM) e 3.781' (ogol); assistências **5** nas três; gols **6** (Transfermarkt e FotMob) contra **5** (ogol: 0 na Série A, o FotMob põe 1). Usei 6, que dois de três
+  dão e que o FotMob detalha por competição; a diferença é de um gol e não muda o overall. Os "40 a 51 jogos" e "4 a 5 gols" que circularam não aparecem em nenhuma dessas páginas (o ogol e o FotMob contam 53 no clube; a Wikipédia dá 90 jogos pelo Santos na **carreira**).
+  **Seleção**: o ogol registra 3 amistosos pela seleção (136', 1 assistência, novembro/2026) e a Wikipédia diz 4 jogos; usei só o fato da convocação, não a contagem.
+- **Caballero**: o FotMob conta 5 jogos pelo Santos em 2026 (só depois de voltar do Portsmouth em julho); Transfermarkt e ogol contam **15** (552'), somando o início do ano. Usei 15/552'.
+- **Barbosa**: assistências 12 (Transfermarkt e ogol) contra 11 (FotMob). Usei 12 (sem efeito na nota).
+- **Escobar** (gols: TM 0, FotMob e ogol 1), **Miguelito** (assistências: TM 3, FotMob e ogol 4): usei o valor que duas fontes dão.
+- **Brazão**: "50 jogos, 4.500', todos titular" bate nas três fontes (Transfermarkt, FotMob, ogol), mas **na Série A foram 24 dos 38** (2.160'): ficou fora por lesão no ombro (registrada em 17/09; "fora a temporada") e o Diógenes assumiu o gol (14 jogos da A, nota 7,28).
+- **João Paulo e Ananias**: o Transfermarkt não traz jogos pelo Santos (0); usei ogol (2 jogos, 90' na Série A) e FotMob (14 jogos do Ananias, nota 6,84).
+- **Rodinei e Lucas Veríssimo**: a página do ogol não traz o resumo de 2026; usei Transfermarkt e FotMob, que coincidem.
+
+### 5.5 Resultado e limites
+
+- Os 33 jogadores: **sobem** Neymar (+6, decisão do Kauã), Bontempo (+7, decisão do Kauã), Gustavinho (+5), Escobar (+3), Diógenes (+7), Barreal (+2); **caem** Lima (−7), Thaciano (−7), Moisés (−7), Rony (−5), João Paulo (−8), Gabriel Menino (−5), Caballero (−6), Rollheiser (−4), Miguelito (−4).
+- **Santos continua "realista, com carinho"**: XI médio **74,0 → 74,4** (4º da liga, atrás de Flamengo 77,3, Palmeiras 75,5 e Cruzeiro 74,9; foi 7º na tabela real). Melhor jogador da liga: Neymar 84 (os demais topos ficam em 80); a média da liga A quase não muda (XI 72,84 → 72,87).
+- Limites: a nota do FotMob não é normalizada por posição (goleiros e zagueiros tendem a nota menor); titularidade de goleiros não existe no FotMob; para quem veio no meio de 2026 os minutos na Série A pelo Santos são estimados (marcados com `~`); só o Santos foi refeito assim, os outros 19 clubes seguem pela escala de valor de mercado da primeira passada.
 
 ## 6. Maiores movimentos por clube
 
