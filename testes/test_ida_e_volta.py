@@ -68,6 +68,9 @@ def mundo(semente, opcoes=None):
 
 def reabrir():
     """O caminho de verdade: o save vai para o lugar dele e a API o abre."""
+    # o jogo aberto simula um processo novo: nada pendente na memoria (E3: o avanco grava a cada 2; senao o /api/abrir
+    # gravaria o mundo vivo por cima da copia que acabou de ser posta no lugar do save)
+    SESSAO.avancos_sem_gravar = 0
     shutil.copyfile(COPIA, apoio.SAVE_TESTE)
     apoio.chamar("POST", "/api/abrir")
     return SESSAO.G
