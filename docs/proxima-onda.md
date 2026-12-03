@@ -206,7 +206,10 @@ amarelo).
   0,149 s de save + DTO) e é o que mais derruba a cauda; custo: um avanço a menos de proteção se o jogo fechar na pancada;
   (2) **reaproveitar a escalação da IA** dentro da semana (só refazer quando o elenco, uma lesão ou uma suspensão mudam): corta
   ~0,04 a 0,09 s do motor (estimativa pela fatia de 18% do perfil). As duas juntas põem a média perto de 0,45 a 0,50 s. Qualquer
-  competição nova precisa medir de novo.
+  competição nova precisa medir de novo. **A (2) foi codada, medida e descartada pelo Kauã em 2026-12-03 (PR #121, fechada)**: só o
+  XI de liga (o de copa em memória quebrava o ida e volta) e 31% menos `montar_escalacao`, trocas de titular da IA 1,59 → 1,08 por
+  semana (lesões, condição e gols iguais), mas o tempo da semana caiu só 1 a 5%, dentro do ruído; a baixa muda em metade das
+  semanas e a janela de 4 semanas já força 25% de recálculo. A estimativa de 0,04 a 0,09 s estava alta.
 - **Sócios e mensalidade (2026-11-30)** — três pontos:
   - *Cauda acima de 10% da receita na C e na D* — **feito (E2)**: o teto novo (C 2,5 e D 3,0)
     já valia, mas o número inicial de sócios nascia de `capacidade x sorteio`, solto da faixa
