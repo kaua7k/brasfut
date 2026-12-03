@@ -35,6 +35,7 @@ class TestSantosDesempenho(unittest.TestCase):
         for G in self.mundos:
             barbosa, rollheiser = _jogador(G, "Gabriel Barbosa"), _jogador(G, "Rollheiser")
             self.assertEqual(barbosa["ovr"], 79)                      # artilheiro (26G+12A), 4a nota da liga
+            self.assertEqual(rollheiser["ovr"], 75)                   # decisao do Kaua (a conta dava 73; 3o do time em G+A, EUR 11 mi)
             for barato in ("Escobar", "Willian Arao", "Luan Peres"):
                 self.assertGreaterEqual(rollheiser["ovr"], _jogador(G, barato)["ovr"], barato)
 
