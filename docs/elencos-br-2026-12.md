@@ -9,7 +9,7 @@ Os elencos dos **20 clubes da Série A do jogo** (`ELENCOS_EMBUTIDOS`, em `brasf
 clube** e de um modelo que transforma valor de mercado, idade e posição em overall, calibrado com as **notas oficiais do EA SPORTS FC 27**.
 Quem saiu sai, quem chegou entra (de 0 a 28 entradas por clube; o Santos perdeu 5 e ganhou 8), e o overall de quem ficou foi recalculado.
 
-- **Bontempo**: 58 (potencial 72) → **69 (potencial 78)**; 21 anos, valor de €12 mi, 3.780 minutos e 53 jogos em 2026
+- **Bontempo**: 58 (potencial 72) → **69 (potencial 78 no elenco embutido; 69 no jogo, ver nota abaixo)**; 21 anos, valor de €12 mi, 3.780 minutos e 53 jogos em 2026
   (titular absoluto), 4 jogos pela seleção principal ([Wikipédia](https://pt.wikipedia.org/wiki/Gabriel_Bontempo), atualizada em 2 de dezembro de 2026).
 - **Santos**, "realista, com carinho": o XI sobe de 73,4 para 74,0 (4º da liga, atrás de Flamengo, Palmeiras e Cruzeiro; o plantel é o 9º em valor: €115 mi).
   Neymar de 86 para 78 (34 anos, €8 mi, 2.457 minutos); a base sobe (Ananias 48 → 62, Vinicius Lira 45 → 61).
@@ -39,9 +39,10 @@ quadrático médio de 3,5 pontos** (média do EA na amostra: 67,9).
 
 - **Jovens**: o mercado paga pelo potencial, então o valor superestima a nota (−2,1 por ano abaixo de 23). O **potencial** (`pot`) vem da idade
   (+12 aos 17 e 18, +10 aos 19, +8, +7, +5 e +4 aos 20 a 23) mais até 4 pontos pelo valor alto.
+  **Atenção:** o `pot` do elenco embutido é o "de mercado"; ao criar o mundo, `potencial_br` (E4, `POT_DESCONTO_BR` = 12) desconta 12 pontos do potencial de todo jovem de clube brasileiro (sem ficar abaixo do overall). Por isso, na carreira nova, Bontempo sai com potencial 69 (= overall) e não 78; o desconto vale para todos os jovens e não faz parte deste PR.
 - **Veteranos**: o valor cai com a idade mais do que a nota, então ganham até 6 pontos (limitado: sem teto, um jogador de 39 anos e €0,15 mi virava 74).
 - **Minutos não entram na nota.** Testado nos 294 argentinos com minutos: depois do valor e da idade, os minutos não explicam a nota
-  (coeficiente −1,3; titulares jovens têm resíduo de −3,6). Por isso o Bontempo, titular, fica em 69 e não em 75. Os minutos servem só para escolher
+  (coeficiente −0,50 ponto por 1.000 minutos, ou −1,5 por 3.000; titulares jovens têm resíduo de −3,6). Por isso o Bontempo, titular, fica em 69 e não em 75. Os minutos servem só para escolher
   quem fica no elenco (quem jogou em 2026, valor de pelo menos €0,3 mi ou até 20 anos; teto de 34; ao menos 3 goleiros).
 - **Posição**: a do Transfermarkt (lateral e ala → LAT, volante → VOL, meia → MEI, ponta, segundo atacante e centroavante → ATA); quem já estava no
   jogo como volante ou atacante e o Transfermarkt chama de meia **fica com a posição do jogo** (Neymar continua atacante). **Nome**: o do jogo para quem já estava, o do Transfermarkt sem acento para quem chegou.
@@ -103,7 +104,7 @@ Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_es
 | [Barreal](https://www.transfermarkt.com.br/x/profil/spieler/613873) | ATA | 26 | 7,0 | 71 → **71** | 3177' |  |
 | [Gabriel Menino](https://www.transfermarkt.com.br/x/profil/spieler/608216) | LAT | 26 | 7,0 | 72 → **71** | 1276' |  |
 | [Escobar](https://www.transfermarkt.com.br/x/profil/spieler/440377) | LAT | 29 | 0,8 | 68 → **70** | 3945' |  |
-| [Gabriel Bontempo](https://www.transfermarkt.com.br/x/profil/spieler/1089958) | MEI | 21 | 12,0 | 58 → **69** (pot 78) | 3780' |  |
+| [Gabriel Bontempo](https://www.transfermarkt.com.br/x/profil/spieler/1089958) | MEI | 21 | 12,0 | 58 → **69** (pot 78; no jogo 69) | 3780' |  |
 | [Miguelito](https://www.transfermarkt.com.br/x/profil/spieler/1063811) | MEI | 22 | 5,0 | 62 → **68** (pot 74) | 1086' |  |
 | [Alexis Duarte](https://www.transfermarkt.com.br/x/profil/spieler/491587) | ZAG | 26 | 1,8 | – → **68** | 90' | chegou |
 | [Caballero](https://www.transfermarkt.com.br/x/profil/spieler/891672) | ATA | 25 | 1,0 | 68 → **66** | 552' |  |

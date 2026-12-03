@@ -173,6 +173,8 @@ def comando_baixar():
         for tid, (slug, eid) in ARGENTINOS.items():
             tm = plantel(slug, tid)
             time.sleep(1.0)
+            est = estatisticas(slug, tid)
+            time.sleep(1.0)
             ea = ea_do_time(eid)
             time.sleep(0.3)
             por_data = {}
@@ -185,7 +187,7 @@ def comando_baixar():
                 if len(ps) == 1 or (not ps and len(cands) == 1):
                     p = (ps or cands)[0]
                     cal.append({"nome": p["nome"], "ea": i["overallRating"], "valor_mi": p["valor_mi"],
-                                "idade": p["idade"], "pos_tm": p["pos"]})
+                                "idade": p["idade"], "pos_tm": p["pos"], "min": (est.get(p["tm_id"]) or {}).get("min", 0)})
             print(slug, len(cal), "jogadores na calibragem")
         json.dump(cal, open(arq, "w", encoding="utf-8"), ensure_ascii=False)
 
