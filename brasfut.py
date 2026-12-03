@@ -1145,6 +1145,85 @@ def nova_liga(G, div):
             "tabela": nova_tabela(times), "rodada": 0}
 
 
+# ----------------------------------------------------------------------------
+# SITUACAO INICIAL DOS CLUBES BRASILEIROS (so carreira nova)
+#
+# A moral do elenco e o caixa de abertura saem da vida real (dados_clubes.SITUACAO_2026):
+# clube em boa fase abre com o elenco de moral alta, o que caiu ou rendeu abaixo do que a
+# reputacao pedia abre com moral baixa; clube muito endividado abre com caixa menor, o sem
+# divida, com folga. Nao mexe em overall, reputacao, receita nem folha (as metas da E4), e
+# nao sorteia: a mesma semente gera o mesmo mundo de antes, so com esses dois numeros
+# deslocados. Clube sem dado fica como era. Save antigo nunca passa por aqui.
+# ----------------------------------------------------------------------------
+
+# moral inicial = 0,35 x (quanto subiu sobre a ordem de reputacao) + 0,30 x (posicao absoluta:
+# lider +9,5, lanterna -9,5) + 0,40 x (pontos das ultimas 5 rodadas - 7,5), limitado a +-10
+MORAL_INICIAL_PESO_EXPECTATIVA = 0.35
+MORAL_INICIAL_PESO_POSICAO = 0.30
+MORAL_INICIAL_PESO_FORMA = 0.40
+MORAL_INICIAL_MAX = 10
+PONTOS_FORMA = {"V": 3, "E": 1, "D": 0}
+# multiplicador do caixa de abertura pela divida liquida: sem divida; divida/receita (onde ha
+# receita na fonte) ou o valor em R$ milhoes (onde nao ha). Faixas: (limite superior, mult)
+CAIXA_SEM_DIVIDA = 1.6
+CAIXA_POR_RAZAO = ((0.35, 1.3), (1.0, 1.0), (2.0, 0.6), (float("inf"), 0.35))
+CAIXA_POR_VALOR_MI = ((250, 1.3), (700, 1.0), (float("inf"), 0.6))
+
+
+def situacao_clubes():
+    """Fatos reais por clube (dados_clubes.SITUACAO_2026); vazio se o arquivo nao veio."""
+    try:
+        import dados_clubes
+        return dados_clubes.SITUACAO_2026
+    except Exception:
+        return {}
+
+
+def caixa_inicial_mult(sit):
+    liq = sit.get("liq")
+    if liq is None:
+        return 1.0
+    if liq <= 0:
+        return CAIXA_SEM_DIVIDA
+    if sit.get("rec"):
+        chave, faixas = liq / float(sit["rec"]), CAIXA_POR_RAZAO
+    else:
+        chave, faixas = liq, CAIXA_POR_VALOR_MI
+    for limite, mult in faixas:
+        if chave < limite:
+            return mult
+    return 1.0
+
+
+def moral_inicial_delta(sit, rank_rep):
+    """Pontos de moral que o elenco ganha ou perde ao abrir a carreira. rank_rep: ordem do
+    clube pela reputacao entre os da Serie A 2026 (1 = a maior)."""
+    pos = sit.get("pos")
+    if not pos:
+        return 0
+    pts = sum(PONTOS_FORMA.get(r, 0) for r in sit.get("forma", ""))
+    valor = (MORAL_INICIAL_PESO_EXPECTATIVA * (rank_rep - pos)
+             + MORAL_INICIAL_PESO_POSICAO * (10.5 - pos)
+             + MORAL_INICIAL_PESO_FORMA * (pts - 7.5))
+    return int(round(clamp(valor, -MORAL_INICIAL_MAX, MORAL_INICIAL_MAX)))
+
+
+def aplicar_situacao_inicial(G):
+    sits = situacao_clubes()
+    brasileiros = [c for c in G["clubes"].values() if brasileiro(c) and c["nome"] in sits]
+    da_serie_a = sorted((c for c in brasileiros if sits[c["nome"]].get("pos")),
+                        key=lambda c: (-c["reputacao"], c["id"]))
+    ordem = {c["id"]: i + 1 for i, c in enumerate(da_serie_a)}
+    for c in brasileiros:
+        sit = sits[c["nome"]]
+        delta = moral_inicial_delta(sit, ordem.get(c["id"], 0))
+        if delta:
+            for pid in c["elenco"] + c["base_elenco"]:
+                j = G["jogadores"][pid]
+                j["moral"] = clamp(j["moral"] + delta, 5, 100)
+        c["dinheiro"] = int(c["dinheiro"] * caixa_inicial_mult(sit))
+
+
 def criar_mundo(nome_tecnico):
     G = {"versao": VERSAO, "econ_estrelas": True, "cedivel_limpo": True, "temporada": 2026, "semana": 1, "seq": 0, "seq_c": 0,
          "clubes": {}, "jogadores": {}, "livres": [], "noticias": [], "historico": [],
@@ -1201,6 +1280,7 @@ def criar_mundo(nome_tecnico):
             j = G["jogadores"][p]
             if not da_base(j):
                 j["pot"] = potencial_br(c, j["ovr"], j["pot"])
+    aplicar_situacao_inicial(G)
     montar_copas(G, primeira=True)
     fixar_nacionalidades(G)
     return G

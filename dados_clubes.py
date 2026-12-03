@@ -532,3 +532,54 @@ ESCUDOS = {
     "Al-Nassr": ("#FFD100", "#0033A0", "liso", "NAS"),
     "Inter Miami": ("#F7B5CD", "#111111", "liso", "MIA"),
 }
+
+
+# ---------------------------------------------------------------------------
+# SITUACAO INICIAL DOS CLUBES (carreira nova, dezembro de 2026)
+#
+# Moral do elenco e caixa de abertura pela vida real. SO carreira nova: save
+# comecado nao passa por aqui. Os dois efeitos sao calculados pelo motor
+# (brasfut.aplicar_situacao_inicial) a partir destes FATOS; a conta e as constantes
+# estao la e em docs/situacao-inicial.md, com a tabela antes/depois.
+#
+#   pos     colocacao final no Brasileirao Serie A 2026 (38 rodadas, encerrado em 02/12/2026)
+#   forma   resultado das ultimas 5 rodadas (34 a 38), do mais antigo ao mais novo: V, E, D
+#   liq     divida liquida do clube em R$ milhoes, exercicio 2025 (EY)
+#   rec     receita 2025 em R$ milhoes (EY), so onde a fonte publica
+#
+# Clube fora da Serie A de 2026 (Fortaleza, Ceara, Sport, Juventude) ou sem
+# numero na fonte fica sem o campo: o motor usa o neutro (moral e caixa como
+# eram). Fontes:
+#   tabela e forma: ogol.com.br (edicao 210277, rodadas 34-38) e Wikipedia (infobox da Serie A 2026)
+#   divida liquida e receita: Times Brasil/CNBC com dados da EY, 22/11/2026
+#   conferencia de ordem de grandeza: Sports Value (divida operacional, 30/11/2026) e CNN Brasil (passivo, 07/10/2026)
+# Os numeros da fonte sao reais; a escala do jogo e outra (a receita do jogo e ~1/8 da real):
+# so a RAZAO divida/receita e a posicao relativa passam para o motor.
+# ---------------------------------------------------------------------------
+
+SITUACAO_2026 = {
+    "Flamengo": {"pos": 1, "forma": "VVEEE", "liq": 473, "rec": 2089},
+    "Palmeiras": {"pos": 2, "forma": "VDEDE", "liq": 1150, "rec": 1766},
+    "Cruzeiro": {"pos": 3, "forma": "VVVVV", "liq": 335, "rec": 678},
+    "Fluminense": {"pos": 4, "forma": "VVVDD", "liq": 824},
+    "Bahia": {"pos": 5, "forma": "DEDVV", "liq": 168, "rec": 571},
+    "Athletico-PR": {"pos": 6, "forma": "DDVDE"},
+    "Santos": {"pos": 7, "forma": "DVDVV", "liq": 890},
+    "Red Bull Bragantino": {"pos": 8, "forma": "VDVDV", "liq": 422},
+    "Vasco da Gama": {"pos": 9, "forma": "VVDVV", "liq": 665},
+    "Atletico-MG": {"pos": 10, "forma": "DEEDD", "liq": 2288, "rec": 768},
+    "Sao Paulo": {"pos": 11, "forma": "EDEVE", "liq": 858},
+    "Corinthians": {"pos": 12, "forma": "EVEVV", "liq": 1538, "rec": 971},
+    "Coritiba": {"pos": 13, "forma": "DDVEE"},
+    "Vitoria": {"pos": 14, "forma": "DVVDD", "liq": 351},
+    "Mirassol": {"pos": 15, "forma": "VEDVD", "liq": 0},
+    "Gremio": {"pos": 16, "forma": "DEVDV", "liq": 733},
+    "Botafogo": {"pos": 17, "forma": "VDEDD", "liq": 2003, "rec": 1410},
+    "Internacional": {"pos": 18, "forma": "VDDVD", "liq": 929},
+    "Remo": {"pos": 19, "forma": "DVDDD"},
+    "Chapecoense": {"pos": 20, "forma": "DDDVE"},
+    "Fortaleza": {"liq": 226},
+    "Ceara": {"liq": 161},
+    "Sport": {"liq": 380},
+    "Juventude": {"liq": 0},
+}
