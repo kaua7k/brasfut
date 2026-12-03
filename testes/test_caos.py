@@ -314,11 +314,14 @@ class TestCaosVariedade(unittest.TestCase):
         eng.estado_caos(G)["plantao"] = [{"titulo": "Velho", "texto": "x", "meu": True}]
         eng.CHANCE_CAOS, chance = 0.0, eng.CHANCE_CAOS
         pendentes, eng.estado_caos(G)["pendentes"] = eng.estado_caos(G)["pendentes"], []
+        # sem onda nova nesta semana: o sorteio da onda vem do rng do mundo (que muda com os elencos), nao do plantao velho
+        ultima, eng.estado_caos(G)["ultima_onda"] = eng.estado_caos(G).get("ultima_onda"), eng.semana_absoluta(G) + 1
         try:
             r = apoio.avancar({"leve": True})
         finally:
             eng.CHANCE_CAOS = chance
             eng.estado_caos(G)["pendentes"] = pendentes
+            eng.estado_caos(G)["ultima_onda"] = ultima
         self.assertEqual(r.get("plantao"), [])
 
     def test_sem_de_o_nos_textos(self):
@@ -819,6 +822,10 @@ class TestPlantoesDosAmigos(unittest.TestCase):
     def test_goleiro_artilheiro_tem_variacoes_novas(self):
         G = self.G
         textos = set()
+        # o evento vira goleiros da liga inteira em atacantes: restaura as posicoes para nao tirar o goleiro do Santos
+        # dos testes seguintes (a lista de goleiros muda com os elencos do jogo)
+        posicoes = {j["id"]: j["pos"] for j in G["jogadores"].values()}
+        self.addCleanup(lambda: [G["jogadores"][i].__setitem__("pos", p) for i, p in posicoes.items() if i in G["jogadores"]])
         for semente in range(120):
             eng.rng.seed(semente)
             ev = eng.ev_goleiro(G)

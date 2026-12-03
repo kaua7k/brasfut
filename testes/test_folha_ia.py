@@ -81,7 +81,9 @@ class TestFolhaIA(unittest.TestCase):
         for _ in range(10):
             eng.mercado_ia(G)
         if j["clube"] is not None:
-            self.assertNotEqual(G["clubes"][j["clube"]]["divisao"], "D")
+            # o teto de salario da E4 corta o salario do craque (48,8 mil contra 725,6 mil do salario_de(90)), entao um clube da D
+            # tambem o assina sem estourar a folha (antes so passava por sorte de semente): o que a regra garante e a folha
+            self.assertTrue(eng.cabe_na_folha(G, G["clubes"][j["clube"]], 0))
 
 
 if __name__ == "__main__":
