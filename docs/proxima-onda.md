@@ -206,7 +206,10 @@ amarelo).
   0,149 s de save + DTO); **não derruba a cauda**: a semana que grava custa o mesmo, então o pior caso fica igual (veja o resultado abaixo); custo: um avanço a menos de proteção se o jogo fechar na pancada;
   (2) **reaproveitar a escalação da IA** dentro da semana (só refazer quando o elenco, uma lesão ou uma suspensão mudam): corta
   ~0,04 a 0,09 s do motor (estimativa pela fatia de 18% do perfil). As duas juntas põem a média perto de 0,45 a 0,50 s. Qualquer
-  competição nova precisa medir de novo.
+  competição nova precisa medir de novo. **A (2) foi codada, medida e descartada pelo Kauã em 2026-12-03 (PR #121, fechada)**: só o
+  XI de liga (o de copa em memória quebrava o ida e volta) e 31% menos `montar_escalacao`, trocas de titular da IA 1,59 → 1,08 por
+  semana (lesões, condição e gols iguais), mas o tempo da semana caiu só 1 a 5%, dentro do ruído; a baixa muda em metade das
+  semanas e a janela de 4 semanas já força 25% de recálculo. A estimativa de 0,04 a 0,09 s estava alta.
   **Proposta 1 feita (#120, 2026-12-03)**: o avanço de semana grava a cada 2 avanços (servidor e celular; sempre grava ao sair, ao voltar
   ao menu, no Salvar, na virada, ao fim do Simular...). Medido intercalado (`desempenho.py`, 3 seeds x 20 semanas x 3 repetições, `main`
   contra a branch; a saída do jogo é idêntica nas 180 semanas): **mediana −9% a −16%** e **média −12% a −15%** (duas rodadas; a 1ª sob carga de outro terminal), save + DTO 0,245 → 0,10 s,
