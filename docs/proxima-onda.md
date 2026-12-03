@@ -178,7 +178,34 @@ amarelo).
   de antes. Ver se o clube do jogador não fica rico demais cedo e se a IA brasileira não
   passa a pagar mais que a europeia.
 - **Mundo mais rico depois do patrocínio novo** (PR #13): em 12 temporadas ninguém quebra, mas os caixas sobem e depois descem devagar pela folha. Ver se a IA não passa a comprar demais.
-- **Tempo da semana**: ~0,48 s de média na semana de liga (limite 0,6 s); o pior caso já passou de 0,6 s uma vez. Qualquer competição nova precisa medir.
+- **Tempo da semana (E3, medido em 2026-12-02)** — limite 0,6 s. `testes/desempenho.py` (`rodar` por seed: mundo novo, Série A,
+  20 semanas por `/api/avancar` leve; motor = `jogar_semana`, "save + DTO" = o resto do pedido), **3 seeds (11, 23, 37) x 20 semanas
+  x 3 repetições**, antes (`69d6106`) e depois da D3 (`90780b4`) **intercalados** na mesma máquina (notebook i5-1135G7, 8 threads,
+  nada do Arremate rodando; o `server.py` e os aplicativos do Kauã abertos, ociosos). Mediana de cada repetição e depois a
+  mediana das três (60 semanas por lado e repetição; 180 por lado no total):
+
+  | Semana (s) | antes (`69d6106`) | depois da D3 (`90780b4`) |
+  |---|---|---|
+  | **mediana** | 0,724 (0,747 / 0,709 / 0,724) | **0,578** (0,586 / 0,578 / 0,577) |
+  | média | 0,730 | 0,603 |
+  | p90 / pior | 0,816 / 0,976 | 0,708 / 0,873 |
+  | semanas acima de 0,6 s | 96% | **40%** |
+  | só liga / com copa europeia (mediana) | 0,724 / 0,721 | 0,576 / 0,595 |
+  | motor (mediana) | 0,576 | 0,433 |
+  | save + DTO (mediana) | 0,150 | 0,149 |
+
+  **Leitura**: a D3 tira 0,15 s da mediana (−20%, todo no motor) e a leva **abaixo** de 0,6 s; a média (0,603) fica no limite e **40% das
+  semanas ainda passam dele** (as mais lentas, pela mediana por semana do calendário: 4 com 0,77 s, 20 com 0,69, 12 e 16 com 0,61). Os
+  valores absolutos não são comparáveis com a linha de base antiga de 0,48 s (outra máquina); valem as proporções.
+  **Onde está o resto** (`cProfile`, 12 semanas, seed 11, proporções): o motor é ~86% do pedido e o **save** (`json.dumps` do mundo
+  inteiro, 2 chamadas a `salvar_auto` por avanço) ~11%, quase todo o "save + DTO" (o DTO é desprezível); no perfil inteiro, `simular` é 55%
+  (1679 jogos completos contra 993 leves; a fase de grupos das copas, 11%), **a atribuição de vagas/escalação da IA**
+  (`atribuir_vagas`, `forcas_de`, `montar_escalacao`) ~18% e a `recuperacao` semanal ~8%.
+  **Propostas (sem codar)**: (1) **gravar o save a cada 2 avanços** (e ao sair/fim do Simular): corta ~0,07 s da média (a metade dos
+  0,149 s de save + DTO) e é o que mais derruba a cauda; custo: um avanço a menos de proteção se o jogo fechar na pancada;
+  (2) **reaproveitar a escalação da IA** dentro da semana (só refazer quando o elenco, uma lesão ou uma suspensão mudam): corta
+  ~0,04 a 0,09 s do motor (estimativa pela fatia de 18% do perfil). As duas juntas põem a média perto de 0,45 a 0,50 s. Qualquer
+  competição nova precisa medir de novo.
 - **Sócios e mensalidade (2026-11-30)** — três pontos:
   - *Cauda acima de 10% da receita na C e na D* — **feito (E2)**: o teto novo (C 2,5 e D 3,0)
     já valia, mas o número inicial de sócios nascia de `capacidade x sorteio`, solto da faixa
@@ -192,7 +219,7 @@ amarelo).
     virada.
   - *Tempo da semana em máquina descarregada*: lado a lado com a `main` não há regressão
     (1,09–1,25 s contra 1,10–1,13 s numa máquina ~2× mais lenta que a da linha de base de
-    0,56 s). O valor absoluto contra o limite de 0,6 s só vale medido sem carga.
+    0,56 s). O valor absoluto contra o limite de 0,6 s só vale medido sem carga (medido: ver *Tempo da semana (E3)*).
   - *Número com casa decimal vira inteiro em silêncio nas rotas de preço* — **feito (E1)**:
     decisão do Kauã, arredonda (meio para cima, 50,5 vira 51) e avisa no `recado`
     (`api/numeros.py`; preço, mensalidade, obra, crédito, contraproposta e a mesa do mercado).
