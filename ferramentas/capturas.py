@@ -113,7 +113,7 @@ def abrir_carreira(url):
     if jogo == "tem_save":
         _post(url, "api/abrir", {})
         return
-    clubes = _post(url, "api/novo", {"nome": "QA", "opcoes": {}, "slot": 1})["clubes"]
+    clubes = _post(url, "api/novo", {"nome": "QA", "opcoes": {"sem_demissao": True}, "slot": 1})["clubes"]
     _post(url, "api/clube", {"id": clubes[0]["id"]})
 
 

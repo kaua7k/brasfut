@@ -9,8 +9,8 @@ Antes, a moral de cada jogador nascia sorteada (55 a 80) e o caixa de abertura v
 sorteio pequeno: nenhum dado por clube. Agora, para os clubes brasileiros com dado:
 
 - **Moral**: o elenco (profissionais e base) abre com a moral deslocada de -10 a +10 pontos conforme a fase real. Boa fase e clube acima do que a
-  reputação pedia abrem com moral alta; rebaixado ou abaixo da reputação abre com moral baixa. A moral volta à média de 65 em ~10 jogos
-  (12% por jogo), então é um começo de carreira com clima, não uma regra permanente.
+  reputação pedia abrem com moral alta; rebaixado ou abaixo da reputação abre com moral baixa. A moral de **quem joga** volta à média de 65 em ~10 jogos
+  (12% por jogo); reserva que não entra em campo mantém o deslocamento até jogar. É um começo de carreira com clima, não uma regra permanente.
 - **Caixa**: multiplicado pela dívida líquida real do clube (sem dívida ×1,6; baixa ×1,3; média ×1,0; alta ×0,6; crítica ×0,35).
 - **Não muda**: overall, potencial, reputação, receita, folha, nem a ordem do sorteio (a mesma semente gera o mesmo mundo de antes, só com esses
   dois números deslocados). Clube sem dado (séries B a D, Europa, resto do mundo) fica como era. Save antigo nunca passa por aqui.
@@ -83,7 +83,7 @@ Moral média do elenco profissional e caixa de abertura (R$ milhões do jogo). "
 | Juventude | - | - | 0 | - | 66.5 | 66.5 | 18.0 | 28.8 |
 | Sport | - | - | 380 | - | 67.1 | 67.1 | 19.9 | 19.9 |
 
-**Santos, "realista, com carinho"**: abre com moral de boa fase (+4: 7º, vaga na Libertadores, 3 vitórias nas últimas 5) **sem virar o mais rico nem
+**Santos, "realista, com carinho"**: abre com moral de boa fase (+4: 7º, vaga na pré-Libertadores (fase preliminar), 3 vitórias nas últimas 5) **sem virar o mais rico nem
 o mais forte**: caixa de R$ 14,7 mi (o 19º entre os 20 da A do jogo, só o Atlético-MG abre com menos; o Flamengo abre com R$ 44 mi), reputação e overall idênticos aos de antes (a moral pesa 5%
 do rendimento em campo: ±0,5% na força).
 
@@ -115,9 +115,11 @@ com os elencos novos) contra esta branch. Média das 4 sementes no ano 12:
 2. **SAFs não aparecem ricas nos dados**: Botafogo e Atlético-MG (SAFs) têm as maiores dívidas líquidas; o Cruzeiro tem dívida líquida baixa (R$ 335 mi) mas operacional alta
    (R$ 1,15 bi). A conta segue a dívida líquida da EY; não há campo "aporte do dono" na fonte.
 3. **Carreira com clube endividado fica mais apertada**: o clube do jogador também recebe o caixa (o Atlético-MG abre com R$ 9,8 mi contra R$ 28 mi antes; o Santos, com R$ 14,7 mi contra R$ 24 mi, por dívida líquida de R$ 890 mi sem receita na fonte). O orçamento e
-   a receita são os mesmos; o que muda é o colchão inicial.
+   a receita são os mesmos; o que muda é o colchão inicial. Na dificuldade "Difícil" (caixa ×0,75) o multiplicador empilha: o Atlético-MG abre com ~R$ 7 mi.
 4. **A receita do jogo não segue a real** (Flamengo R$ 248 mi contra Cruzeiro R$ 201 mi no jogo; R$ 2,09 bi contra R$ 678 mi na vida real): não foi mexida, porque é o que
    sustenta as metas da E4. É uma rodada própria se o Kauã quiser.
 5. **Série A do jogo não é a de 2026** (Fortaleza, Ceará, Sport e Juventude lá; Athletico-PR, Coritiba, Remo e Chapecoense na B do jogo): ver
    `docs/elencos-br-2026-12.md`, seção 7. A regra usa o nome do clube, então vale para onde ele estiver.
 6. **Séries B, C e D** não têm dado de fase nem de dívida: ficam como eram. Atualizar é editar `SITUACAO_2026` (campos `pos`, `forma`, `liq`, `rec`).
+7. **A receita da EY é a total, não a recorrente**: a do Botafogo (R$ 1,41 bi) inclui R$ 746 mi de venda de jogador e a do Palmeiras (R$ 1,77 bi) R$ 653 mi. Com a receita
+   recorrente a razão dívida/receita do Botafogo iria a ~2,0 a 3,0 (faixa crítica, ×0,35) e a do Palmeiras subiria de faixa. Foi mantida a receita publicada pela fonte, sem estimar a parte recorrente.
