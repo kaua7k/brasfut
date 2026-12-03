@@ -197,10 +197,11 @@ amarelo).
   **Leitura**: a D3 tira 0,15 s da mediana (−20%, todo no motor) e a leva **abaixo** de 0,6 s; a média (0,603) fica no limite e **40% das
   semanas ainda passam dele** (as mais lentas, pela mediana por semana do calendário: 4 com 0,77 s, 20 com 0,69, 12 e 16 com 0,61). Os
   valores absolutos não são comparáveis com a linha de base antiga de 0,48 s (outra máquina); valem as proporções.
-  **Onde está o resto** (`cProfile`, 12 semanas, seed 11, proporções): o motor é ~86% do pedido e o **save** (`json.dumps` do mundo
-  inteiro, 2 chamadas a `salvar_auto` por avanço) ~11%, quase todo o "save + DTO" (o DTO é desprezível); no perfil inteiro, `simular` é 55%
-  (1679 jogos completos contra 993 leves; a fase de grupos das copas, 11%), **a atribuição de vagas/escalação da IA**
-  (`atribuir_vagas`, `forcas_de`, `montar_escalacao`) ~18% e a `recuperacao` semanal ~8%.
+  **Onde está o resto**: pela tabela do harness, o motor é ~75% do pedido (0,433 de 0,578 s) e **save + DTO ~26% (0,149 s)**, quase
+  todo o save (`salvar` grava o mundo inteiro com `json.dumps` e o `.resumo`: dois encodes por avanço; o DTO é desprezível no
+  perfil). Dentro do motor, pelo `cProfile` (12 semanas, seed 11; o perfil infla o código Python, então só valem as proporções
+  entre as funções Python): `simular` é 55% do tempo perfilado (1679 jogos completos contra 993 leves; a fase de grupos das copas, 11%),
+  **a atribuição de vagas/escalação da IA** (`atribuir_vagas`, `forcas_de`, `montar_escalacao`) ~18% e a `recuperacao` semanal ~8%.
   **Propostas (sem codar)**: (1) **gravar o save a cada 2 avanços** (e ao sair/fim do Simular): corta ~0,07 s da média (a metade dos
   0,149 s de save + DTO) e é o que mais derruba a cauda; custo: um avanço a menos de proteção se o jogo fechar na pancada;
   (2) **reaproveitar a escalação da IA** dentro da semana (só refazer quando o elenco, uma lesão ou uma suspensão mudam): corta
