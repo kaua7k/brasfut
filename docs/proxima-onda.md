@@ -215,6 +215,11 @@ amarelo).
   contra a branch; a saída do jogo é idêntica nas 180 semanas): **mediana −9% a −16%** e **média −12% a −15%** (duas rodadas; a 1ª sob carga de outro terminal), save + DTO 0,245 → 0,10 s,
   escritas do save 21 → 11 por 20 semanas. **O pior caso não muda** (1,48 → 1,43 s na rodada mais limpa): a semana que grava custa o mesmo
   (semana ímpar 0,69 s, par 0,93 s). Os absolutos dessas rodadas estão inflados pela carga da máquina; os limpos ficam para quando ela estiver livre.
+  **Medição final na `main` `41e7fea` (2026-12-03, `desempenho.py`, 3 seeds x 20 semanas x 3 repetições, mesmo protocolo da E3)**: cada coluna é a mediana das três repetições
+  (as repetições deram medianas de 0,762, 0,777 e 0,772 s): mediana **0,772 s**, média 0,784 s, pior 1,27 s (uma repetição teve um pico de 2,85 s), motor 0,652 s e save + DTO 0,102 s
+  (medianas de medianas: não somam exatamente 0,772). Semana ímpar 0,64 s e par 0,89 s são da amostra inteira (180 semanas).
+  **Não é uma medição limpa**: havia navegadores abertos usando ~2 núcleos (47% de CPU), e o motor, que o save não toca, deu 0,652 s contra 0,433 s na E3 (1,5x mais lento). Normalizando por esse fator
+  a semana equivale a ~0,5 s (estimativa, não medida; o save + DTO caiu de 0,149 para 0,102 s). **O 0,6 s só vale medido sem carga**: falta uma medição com a máquina realmente livre.
 - **Sócios e mensalidade (2026-11-30)** — três pontos:
   - *Cauda acima de 10% da receita na C e na D* — **feito (E2)**: o teto novo (C 2,5 e D 3,0)
     já valia, mas o número inicial de sócios nascia de `capacidade x sorteio`, solto da faixa
