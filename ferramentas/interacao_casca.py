@@ -1572,7 +1572,7 @@ def simular_detalhado(cdp, url, largo=True):
         bool(est) and est["linhas"] > 1 and est["pulo"] == est["lista"], json.dumps(est))
     reg("%s: cada jogo do relato e clicavel (as partidas ficaram guardadas por semana, nao so as 5 ultimas)" % tag,
         bool(est) and est["clicaveis"] == est["linhas"], json.dumps(est))
-    ult = cdp.ev("""(()=>{const l=[...document.querySelectorAll('.relato-jogo')]; const a=document.querySelector('.relato-jogo.aberto');
+    ult = cdp.ev("""(()=>{const l=[...document.querySelectorAll('.relato-jogo.clicavel')]; const a=document.querySelector('.relato-jogo.aberto');
         const d=document.querySelector('.simular-detalhe');
         return {aberto: !!a && l.indexOf(a)===l.length-1, detalhe: !!d, resumoDeBaixo: document.querySelectorAll('[aria-label=Simular] [aria-label="Ultima partida"]').length}})()""")
     reg("%s: o ultimo jogo ja vem aberto no detalhe (e o cartao antigo de baixo sumiu)" % tag,
@@ -1642,7 +1642,8 @@ def simular_detalhado(cdp, url, largo=True):
     clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular mais")
     cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Parar/.test(b.textContent))", 10)
     cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)
-    n = cdp.ev("(()=>{const l=[...document.querySelectorAll('.relato-jogo')]; const a=document.querySelector('.relato-jogo.aberto'); return {n:l.length, ultimo:!!a&&l.indexOf(a)===l.length-1}})()")
+    # "ultimo" = o ultimo jogo CLICAVEL (uma linha sem partida guardada nao abre detalhe; o pulo abre o ultimo que abre)
+    n = cdp.ev("(()=>{const l=[...document.querySelectorAll('.relato-jogo')]; const c=l.filter(x=>x.classList.contains('clicavel')); const a=document.querySelector('.relato-jogo.aberto'); return {n:l.length, ultimo:!!a&&c.indexOf(a)===c.length-1}})()")
     reg("%s: Simular mais acumula o relato e o ultimo jogo do novo pulo abre sozinho" % tag,
         bool(n) and (n["n"] in (0, antes) or (n["n"] > antes and n["ultimo"])), json.dumps(n) + " antes=%s (0: a janela de transferencias abriu e fechou o Simular)" % antes)
 

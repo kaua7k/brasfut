@@ -798,10 +798,19 @@ só do `server.py` e não roda aqui. O app pede `navigator.storage.persist()`;
 no iPhone, Safari apaga dados de site **não instalado** após 7 dias sem uso,
 então o jogo precisa ser adicionado à Tela de Início.
 
+**Gravar a cada 2 avanços (E3, servidor e celular).** O avanço de semana é o clique mais caro e o `json.dumps` do mundo é
+~0,14 s dele (um quarto da semana, medido na E3). `Sessao.gravar_apos_avanco` (`api/sessao.py`, chamado por `_avancar_agora`) conta os
+avanços e só grava no 2º (`AVANCOS_POR_GRAVACAO = 2`): **no máximo 1 avanço fica só na memória**. Gravam na hora, sem contar: qualquer outra rota que grava
+(o `G` inteiro vai junto e a conta zera), *Salvar*, voltar ao menu, trocar de slot (grava no slot de onde se sai), nova carreira,
+exportar, a virada do ano, a demissão pendente e a carreira encerrada, o fim de cada pulo do Simular (a tela chama `/api/salvar`) e **sair do
+programa** (`instalar_saida`: `atexit`, Ctrl+C, SIGTERM/SIGBREAK e, no Windows, fechar a janela do console). No celular o avanço
+ímpar conta como *sujo* da D1 (`sujo()` inclui `Sessao.avancos_sem_gravar`): a rota não força o flush e o worker grava 4 s depois, ao esconder a aba ou
+na próxima rota importante. Perda máxima se o processo morrer: 1 semana (no celular, mais as mexidas leves dos últimos 4 s). Testes: `testes/test_salvar_a_cada_2.py`.
+
 **Gravar menos (D1).** Serializar o save de 8 MB (`json.dumps`) é 95% do custo de gravar:
 0,17 s por clique no navegador do PC (~0,7 s num celular médio); escrever no disco virtual são 9 ms e
 o `syncfs` do IndexedDB (16 ms) já roda depois da resposta. Por isso, **só no navegador**
-(`api/navegador.py`; o `server.py` grava a cada clique como sempre), as rotas **leves**
+(`api/navegador.py`; o `server.py` grava a cada clique como sempre, exceto o avanço de semana: ver *Gravar a cada 2 avanços*), as rotas **leves**
 (`ROTAS_LEVES`: trocar/inverter/esquema/auto/plano/condicional/desfazer da Escalação, regime/foco/limpar
 do Treino, preço do ingresso, mensalidade, observar, preferência do intervalo) só marcam o save como
 *sujo*, sem serializar. As **importantes** (semana, jogo, mercado, crédito, obra, base, slot, importar,

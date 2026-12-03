@@ -79,6 +79,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
   const [erro, setErro] = useState<string | null>(null)
   const pedirParada = useRef(false)
   const houve = useRef(false)
+  const andouNestePulo = useRef(false)
   const pendencia = useRef<Pendencia | null>(null)
   const plantao = useRef<EventoCaos[]>([])
   const ondas = useRef<OndaCaos[]>([])
@@ -154,6 +155,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     setQuebrado(null)
     setErro(null)
     pedirParada.current = false
+    andouNestePulo.current = false  // o /api/salvar do fim so sai se ESTE pulo andou (houve vale para a tela de tras)
     setTotal(opcao.semanas)
     setFeitas(0)
     setAberto(null) // cada pulo termina com o ultimo jogo dele aberto (a escolha durante o pulo vale)
@@ -182,6 +184,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
         }
         confirmar = false
         houve.current = true
+        andouNestePulo.current = true
         setFeitas(i + 1)
         if (r.semana) {
           setSemanas((l) => [...l, r.semana!])
@@ -215,6 +218,8 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     } finally {
       setRodando(false)
       setMotivo(fim || null)
+      // o servidor grava a cada 2 avancos (E3): ao fim do pulo o que sobrou sai agora
+      if (andouNestePulo.current) void api.salvar().catch(() => {})
       if (pendencia.current) aoFechar(true, pendencia.current, plantao.current, undefined, ondas.current)
       else if (janelaAbriu) aoFechar(true, null, plantao.current, janelaAbriu, ondas.current)
       // o jogo do meu clube abre na tela da partida (so se o Simular segue aberto: pendencia e janela o fecham)

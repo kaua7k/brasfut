@@ -119,9 +119,14 @@ class TestAdiarGravacao(unittest.TestCase):
         self.assertTrue(r["gravou"])
         self.assertEqual(self.preco_no_disco(), novo)
 
-    def test_avancar_grava_antes_de_responder_com_a_mexida(self):
+    def test_avancar_nao_forca_o_flush_e_o_segundo_avanco_leva_a_mexida_junto(self):
+        # E3: o avanco de semana grava a cada 2 avancos (test_salvar_a_cada_2.py); o 1o fica sujo, o 2o grava tudo
         novo, _ = self.mexer_preco()
         semana = SESSAO.G["semana"]
+        r = self.pedir("POST", "/api/avancar", {"confirmar": True})
+        self.assertEqual(r["status"], 200)
+        self.assertEqual(self.escritas, 0, "o 1o avanco gravou")
+        self.assertTrue(r["sujo"])
         r = self.pedir("POST", "/api/avancar", {"confirmar": True})
         self.assertEqual(r["status"], 200)
         self.assertEqual(self.escritas, 1)
@@ -190,7 +195,9 @@ class TestAdiarGravacao(unittest.TestCase):
 
     # ------------------------------------------------------------------ a aba morre
     def test_aba_morre_perde_so_a_mexida_leve(self):
-        self.pedir("POST", "/api/avancar", {"confirmar": True})        # semana gravada na hora
+        # E3: o avanco grava a cada 2: dois avancos deixam a semana no disco (o 1o ficaria so na memoria)
+        self.pedir("POST", "/api/avancar", {"confirmar": True})
+        self.pedir("POST", "/api/avancar", {"confirmar": True})        # semana gravada na hora (o 2o avanco)
         semana = SESSAO.G["semana"]
         no_disco = self.preco_no_disco()
         novo, _ = self.mexer_preco()                                     # leve, ainda sujo
