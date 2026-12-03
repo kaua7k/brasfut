@@ -13,7 +13,8 @@ eng = apoio.eng
 
 
 def _jogador(G, nome):
-    return next(j for j in G["jogadores"].values() if j["nome"] == nome)
+    """O jogador do Santos com esse nome (ha homonimos em outros clubes: ha mais de um Gabriel Barbosa no mundo)."""
+    return next(j for j in G["jogadores"].values() if j["nome"] == nome and G["clubes"][j["clube"]]["nome"] == "Santos")
 
 
 class TestSantosDesempenho(unittest.TestCase):
