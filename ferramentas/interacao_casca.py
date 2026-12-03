@@ -1506,9 +1506,18 @@ def partida_em_tela(cdp, url):
     cdp.esperar("!!document.querySelector('.ritmo')", 10)
     cdp.ev("[...document.querySelectorAll('.ritmo')].find(l=>/Jogo a jogo/.test(l.textContent)).querySelector('input').click()")
     clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular")
-    # G2: o ritmo "Jogo a jogo" para quando meu clube joga e a tela da partida abre sozinha, em modo resultado
-    reg("G2 jogo a jogo: o pulo para no jogo do meu clube e a tela da partida abre sozinha (o Simular fica guardado por baixo)",
-        bool(cdp.esperar("!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden", 60)))
+    # G2: o ritmo "Jogo a jogo" para quando meu clube joga e a tela da partida abre sozinha, em modo resultado.
+    # O pulo tambem para antes se um titular se machuca (ou sai proposta): ai o Simular fica aberto e se continua com
+    # 'Simular mais', como o simular_detalhado faz; so conta como falha se nunca chegar ao jogo do meu clube
+    parou = "[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))"
+    abriu = False
+    for _ in range(6):
+        cdp.esperar("!!document.querySelector('.partida-tela') || (" + parou + ")", 60)
+        abriu = bool(cdp.ev("!!document.querySelector('.partida-tela') && document.querySelector('[aria-label=Simular]').hidden"))
+        if abriu or not cdp.ev(parou):
+            break
+        clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular mais")
+    reg("G2 jogo a jogo: o pulo para no jogo do meu clube e a tela da partida abre sozinha (o Simular fica guardado por baixo)", abriu)
     reg("G2 jogo a jogo: a tela de resultado mostra o campo 2D com as chances da partida", bool(cdp.esperar(
         "!!document.querySelector('.partida-tela .campo2d')", 15)))
     foto(cdp, "partida-resultado-2d")

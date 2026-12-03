@@ -259,6 +259,7 @@ amarelo).
   a liga inteira do clube dele (a nota de cada jogador só existe no jogo completo), quem pode cruzar com ele numa copa naquela semana, as seis grandes (ENG, ESP, GER, ITA, FRA, POR), as séries
   brasileiras e toda copa. Não há mais saída bit a bit igual à de antes: o gate é `testes/liga_leve.py` +
   `balanceamento.py`. Fora desta rodada: reaproveitar a escalação da IA e gravar o save a cada 2 avanços.
+- **Situação inicial dos clubes (2026-12-03, pedido do Kauã)** — **feito**: carreira nova abre com a moral do elenco e o caixa de cada clube brasileiro pela realidade (tabela e forma do Brasileirão 2026, dívida líquida da EY): boa fase, moral alta; rebaixado ou abaixo da reputação, moral baixa; endividado, caixa menor. O Santos abre com moral de boa fase (+4) sem virar o mais rico. Sem sorteio, sem mexer em overall/receita/folha; gates da E4 e balanceamento sem regressão (4 sementes, ano 12). Detalhe, fontes, limites (Corinthians -1 pelos dados, SAFs endividadas, receita do jogo fora da escala real) em `docs/situacao-inicial.md`.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
 ## 5. Como verificar uma mudança (antes de abrir a PR)
