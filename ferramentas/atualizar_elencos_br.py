@@ -252,7 +252,12 @@ def embutido():
     return src, i, i + m.end(), json.loads(zlib.decompress(base64.b64decode("".join(re.findall(r'"([^"]*)"', bloco)))).decode("utf-8"))
 
 
-def casar(nome, candidatos):
+def casar(nome, candidatos, ref=None):
+    """O jogador do jogo no plantel do Transfermarkt. Com `ref` (o jogador do jogo), so casa a mesma pessoa: idade a
+    ate 2 anos e goleiro so com goleiro (evita xará)."""
+    if ref is not None:
+        candidatos = [c for c in candidatos if abs((c["idade"] or 0) - ref["idade"]) <= 2
+                      and ("goleiro" in (c["pos"] or "").lower()) == (ref["pos"] == "GOL")]
     n = norm(nome)
     pares = [(norm(c["nome"]), c) for c in candidatos]
     for k, c in pares:
@@ -268,7 +273,8 @@ def casar(nome, candidatos):
 
 def posicao_do_jogo(pos_tm, antes):
     g = grupo(pos_tm)
-    return antes if antes and antes != g and {antes, g} == {"MEI", "VOL"} else g
+    # o Transfermarkt chama de meia quem o jogo trata como volante ou atacante (e vice-versa): fica a posicao do jogo
+    return antes if antes and antes != g and {antes, g} in ({"MEI", "VOL"}, {"MEI", "ATA"}) else g
 
 
 def montar(w, atual):
@@ -277,7 +283,7 @@ def montar(w, atual):
         tm = json.load(open(os.path.join(CACHE, nome.replace(" ", "_") + ".json"), encoding="utf-8"))
         stats, livres, antes_por_id = tm["stats"], list(tm["plantel"]), {}
         for j in atual[nome]:
-            c = casar(j["nome"], livres)
+            c = casar(j["nome"], livres, j)
             if c:
                 antes_por_id[c["tm_id"]] = j
                 livres.remove(c)

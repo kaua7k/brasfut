@@ -11,12 +11,12 @@ Quem saiu sai, quem chegou entra (de 0 a 28 entradas por clube; o Santos perdeu 
 
 - **Bontempo**: 58 (potencial 72) → **69 (potencial 78)**; 21 anos, valor de €12 mi, 3.780 minutos e 53 jogos em 2026
   (titular absoluto), 4 jogos pela seleção principal ([Wikipédia](https://pt.wikipedia.org/wiki/Gabriel_Bontempo), atualizada em 2 de dezembro de 2026).
-- **Santos**, "realista, com carinho": o XI sobe de 73,4 para 74,1 (4º da liga, atrás de Flamengo, Palmeiras e Cruzeiro; o plantel é o 9º em valor: €115 mi).
+- **Santos**, "realista, com carinho": o XI sobe de 73,4 para 74,0 (4º da liga, atrás de Flamengo, Palmeiras e Cruzeiro; o plantel é o 9º em valor: €115 mi).
   Neymar de 86 para 78 (34 anos, €8 mi, 2.457 minutos); a base sobe (Ananias 48 → 62, Vinicius Lira 45 → 61).
-- **A média da liga não infla**: o XI médio da Série A fica em **72,76 antes e depois**. O que muda é a distribuição: os clubes grandes perdem ~2
+- **A média da liga não infla**: o XI médio da Série A vai de **72,76 para 72,84**. O que muda é a distribuição: os clubes grandes perdem ~2
   pontos de XI (o topo do jogo passa a ser 80, não 86) e os pequenos ganham 2 a 4.
-- **Balanceamento** (`testes/balanceamento.py`, 3 seeds x 45 semanas, antes → depois): gols por jogo **2,839 → 2,849** (faixa 2,4 a 2,9),
-  casa 43,0% → 42,1%, empate 27,8% → 28,8%, fora 29,2% → 29,1%.
+- **Balanceamento** (`testes/balanceamento.py`, 3 seeds x 45 semanas, antes → depois): gols por jogo **2,839 → 2,828** (faixa 2,4 a 2,9),
+  casa 43,0% → 42,9%, empate 27,8% → 28,2%, fora 29,2% → 28,9%.
 
 ## 2. Fontes (todas públicas)
 
@@ -44,7 +44,8 @@ quadrático médio de 3,5 pontos** (média do EA na amostra: 67,9).
   (coeficiente −1,3; titulares jovens têm resíduo de −3,6). Por isso o Bontempo, titular, fica em 69 e não em 75. Os minutos servem só para escolher
   quem fica no elenco (quem jogou em 2026, valor de pelo menos €0,3 mi ou até 20 anos; teto de 34; ao menos 3 goleiros).
 - **Posição**: a do Transfermarkt (lateral e ala → LAT, volante → VOL, meia → MEI, ponta, segundo atacante e centroavante → ATA); quem já estava no
-  jogo como volante e o Transfermarkt chama de meia fica volante. **Nome**: o do jogo para quem já estava, o do Transfermarkt sem acento para quem chegou.
+  jogo como volante ou atacante e o Transfermarkt chama de meia **fica com a posição do jogo** (Neymar continua atacante). **Nome**: o do jogo para quem já estava, o do Transfermarkt sem acento para quem chegou.
+- **Quem é quem**: o jogador do jogo só casa com o do Transfermarkt se o nome bate e a idade difere até 2 anos (goleiro só com goleiro), para não juntar xarás.
 - **Idade**: a de hoje (dezembro de 2026).
 - Reproduzir: `python ferramentas/atualizar_elencos_br.py --baixar` e depois `--gerar` (só biblioteca padrão; o cache fica em `ferramentas/cache/`, fora do git).
 
@@ -55,32 +56,32 @@ Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_es
 | Clube | Valor do plantel (€ mi) | Elenco antes → depois | XI antes → depois | Ataque / defesa depois |
 |---|---|---|---|---|
 | [Flamengo](https://www.transfermarkt.com.br/flamengo-rio-de-janeiro/kader/verein/614/saison_id/2025) | 211 | 72,5 → 73,1 | 79,5 → **77,3** (-2,2) | 71,4 / 70,7 |
-| [Palmeiras](https://www.transfermarkt.com.br/se-palmeiras-sao-paulo/kader/verein/1023/saison_id/2025) | 219 | 72,8 → 70,8 | 77,5 → **75,6** (-1,9) | 69,9 / 68,7 |
+| [Palmeiras](https://www.transfermarkt.com.br/se-palmeiras-sao-paulo/kader/verein/1023/saison_id/2025) | 219 | 72,8 → 70,8 | 77,5 → **75,5** (-1,9) | 69,9 / 68,7 |
 | [Cruzeiro](https://www.transfermarkt.com.br/ec-cruzeiro-belo-horizonte/kader/verein/609/saison_id/2025) | 186 | 67,1 → 70,0 | 76,0 → **74,9** (-1,1) | 69,8 / 67,8 |
-| [Santos](https://www.transfermarkt.com.br/fc-santos/kader/verein/221/saison_id/2025) | 115 | 64,5 → 69,3 | 73,4 → **74,1** (+0,7) | 69,2 / 67,2 |
+| [Santos](https://www.transfermarkt.com.br/fc-santos/kader/verein/221/saison_id/2025) | 115 | 64,5 → 69,3 | 73,4 → **74,0** (+0,6) | 68,9 / 67,1 |
+| [Vasco da Gama](https://www.transfermarkt.com.br/vasco-da-gama-rio-de-janeiro/kader/verein/978/saison_id/2025) | 150 | 70,8 → 69,8 | 73,5 → **73,7** (+0,2) | 67,2 / 67,9 |
+| [Atletico-MG](https://www.transfermarkt.com.br/clube-atletico-mineiro/kader/verein/330/saison_id/2025) | 112 | 65,9 → 68,7 | 74,8 → **73,6** (-1,2) | 67,9 / 67,1 |
 | [Fluminense](https://www.transfermarkt.com.br/fluminense-rio-de-janeiro/kader/verein/2462/saison_id/2025) | 121 | 69,7 → 69,2 | 75,9 → **73,6** (-2,4) | 68,4 / 67,2 |
-| [Atletico-MG](https://www.transfermarkt.com.br/clube-atletico-mineiro/kader/verein/330/saison_id/2025) | 112 | 65,9 → 68,7 | 74,8 → **73,5** (-1,4) | 67,5 / 67,1 |
-| [Vasco da Gama](https://www.transfermarkt.com.br/vasco-da-gama-rio-de-janeiro/kader/verein/978/saison_id/2025) | 150 | 70,8 → 69,8 | 73,5 → **73,4** (-0,0) | 66,7 / 67,8 |
-| [Botafogo](https://www.transfermarkt.com.br/botafogo-rio-de-janeiro/kader/verein/537/saison_id/2025) | 128 | 65,2 → 68,0 | 72,7 → **73,4** (+0,6) | 67,6 / 67,4 |
+| [Botafogo](https://www.transfermarkt.com.br/botafogo-rio-de-janeiro/kader/verein/537/saison_id/2025) | 128 | 65,2 → 68,0 | 72,7 → **73,5** (+0,8) | 67,5 / 67,6 |
 | [Corinthians](https://www.transfermarkt.com.br/corinthians-sao-paulo/kader/verein/199/saison_id/2025) | 154 | 66,5 → 69,6 | 75,4 → **73,2** (-2,2) | 68,7 / 66,7 |
-| [Sao Paulo](https://www.transfermarkt.com.br/fc-sao-paulo/kader/verein/585/saison_id/2025) | 82 | 65,6 → 68,7 | 75,4 → **73,0** (-2,3) | 67,5 / 66,6 |
-| [Bahia](https://www.transfermarkt.com.br/esporte-clube-bahia/kader/verein/10010/saison_id/2025) | 120 | 65,4 → 67,8 | 73,7 → **72,9** (-0,8) | 66,9 / 66,6 |
+| [Sao Paulo](https://www.transfermarkt.com.br/fc-sao-paulo/kader/verein/585/saison_id/2025) | 82 | 65,6 → 68,7 | 75,4 → **73,1** (-2,3) | 67,6 / 66,6 |
+| [Gremio](https://www.transfermarkt.com.br/gremio-porto-alegre/kader/verein/210/saison_id/2025) | 78 | 65,8 → 67,8 | 73,1 → **73,1** (-0,0) | 67,8 / 66,4 |
+| [Bahia](https://www.transfermarkt.com.br/esporte-clube-bahia/kader/verein/10010/saison_id/2025) | 120 | 65,4 → 67,8 | 73,7 → **73,0** (-0,8) | 66,9 / 66,7 |
 | [Internacional](https://www.transfermarkt.com.br/sc-internacional-porto-alegre/kader/verein/6600/saison_id/2025) | 72 | 68,8 → 68,6 | 74,2 → **72,8** (-1,4) | 66,9 / 66,3 |
-| [Gremio](https://www.transfermarkt.com.br/gremio-porto-alegre/kader/verein/210/saison_id/2025) | 78 | 65,8 → 67,8 | 73,1 → **72,2** (-0,8) | 66,3 / 66,1 |
 | [Mirassol](https://www.transfermarkt.com.br/mirassol-futebol-clube-sp-/kader/verein/3876/saison_id/2025) | 30 | 63,9 → 70,0 | 67,4 → **71,8** (+4,4) | 65,7 / 65,5 |
+| [Red Bull Bragantino](https://www.transfermarkt.com.br/red-bull-bragantino/kader/verein/8793/saison_id/2025) | 101 | 66,0 → 67,9 | 71,6 → **71,6** (+0,1) | 65,5 / 66,1 |
 | [Vitoria](https://www.transfermarkt.com.br/esporte-clube-vitoria/kader/verein/2125/saison_id/2025) | 49 | 65,0 → 68,4 | 68,7 → **71,5** (+2,8) | 66,9 / 65,2 |
-| [Red Bull Bragantino](https://www.transfermarkt.com.br/red-bull-bragantino/kader/verein/8793/saison_id/2025) | 101 | 66,0 → 67,9 | 71,6 → **71,5** (-0,1) | 65,0 / 66,0 |
 | [Juventude](https://www.transfermarkt.com.br/esporte-clube-juventude/kader/verein/10492/saison_id/2025) | 16 | 64,1 → 67,7 | 65,9 → **70,5** (+4,6) | 64,4 / 64,6 |
 | [Fortaleza](https://www.transfermarkt.com.br/fortaleza-ec/kader/verein/10870/saison_id/2025) | 30 | 67,1 → 67,4 | 70,0 → **70,5** (+0,4) | 64,7 / 64,6 |
 | [Ceara](https://www.transfermarkt.com.br/ceara-sporting-club/kader/verein/2029/saison_id/2025) | 14 | 66,2 → 66,2 | 68,8 → **69,9** (+1,2) | 64,4 / 64,1 |
 | [Sport](https://www.transfermarkt.com.br/sport-club-do-recife/kader/verein/8718/saison_id/2025) | 21 | 64,0 → 66,5 | 67,7 → **69,7** (+2,0) | 65,7 / 62,7 |
-| **Liga A (média)** | | 66,84 → 68,77 | **72,76 → 72,76** | 67,18 / 66,45 |
+| **Liga A (média)** | | 66,84 → 68,77 | **72,76 → 72,84** | 67,31 / 66,49 |
 
 ## 5. Santos (primeiro), jogador a jogador
 
 | Jogador | Pos | Idade | Valor (€ mi) | Overall antes → depois | Minutos 2026 | |
 |---|---|---|---|---|---|---|
-| [Neymar Jr](https://www.transfermarkt.com.br/x/profil/spieler/68290) | MEI | 34 | 8,0 | 86 → **78** | 2457' |  |
+| [Neymar Jr](https://www.transfermarkt.com.br/x/profil/spieler/68290) | ATA | 34 | 8,0 | 86 → **78** | 2457' |  |
 | [Everton](https://www.transfermarkt.com.br/x/profil/spieler/321239) | ATA | 30 | 6,0 | 71 → **77** | 859' |  |
 | [Gabriel Barbosa](https://www.transfermarkt.com.br/x/profil/spieler/244275) | ATA | 30 | 4,0 | 76 → **76** | 4048' |  |
 | [Lucas Verissimo](https://www.transfermarkt.com.br/x/profil/spieler/411662) | ZAG | 31 | 4,0 | 72 → **76** | 2616' |  |
@@ -112,7 +113,7 @@ Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_es
 | [Vinicius Lira](https://www.transfermarkt.com.br/x/profil/spieler/1253844) | LAT | 19 | 4,0 | 45 → **61** (pot 71) | 703' |  |
 | [Mateus Xavier](https://www.transfermarkt.com.br/x/profil/spieler/1220141) | ATA | 19 | 0,4 | – → **57** (pot 67) | 41' | chegou |
 | [Joao Alencar](https://www.transfermarkt.com.br/x/profil/spieler/1117807) | ZAG | 19 | 0,0 | 47 → **54** (pot 64) | 416' |  |
-| [Nadson](https://www.transfermarkt.com.br/x/profil/spieler/1355386) | MEI | 17 | 1,0 | 44 → **54** (pot 66) | 29' |  |
+| [Nadson](https://www.transfermarkt.com.br/x/profil/spieler/1355386) | ATA | 17 | 1,0 | 44 → **54** (pot 66) | 29' |  |
 | [Pepe Fermino](https://www.transfermarkt.com.br/x/profil/spieler/1005585) | MEI | 19 | 0,0 | – → **54** (pot 64) | – | chegou |
 
 Saíram do elenco (não estão mais no plantel do Transfermarkt): Gustavo Henrique (58), Rafael Gonzaga (45), Samuel Pierri (48), Davi Fernandes (45), Joao Pedro (44).
@@ -140,37 +141,37 @@ Saíram: ninguém. Elenco: 31 jogadores.
 
 | Jogador | Pos | Idade | Valor (€ mi) | Overall | Minutos 2026 | |
 |---|---|---|---|---|---|---|
-| [Leo Vieira](https://www.transfermarkt.com.br/x/profil/spieler/67144) | GOL | 36 | 0,2 | 50 → **70** | 945' |  |
 | [Dell](https://www.transfermarkt.com.br/x/profil/spieler/1328021) | ATA | 18 | 4,0 | 50 → **59** (pot 71) | 606' |  |
 | [Ruan Pablo](https://www.transfermarkt.com.br/x/profil/spieler/1220614) | ATA | 18 | 8,0 | 52 → **61** (pot 74) | 326' |  |
 | [David Martins](https://www.transfermarkt.com.br/x/profil/spieler/1255012) | MEI | 19 | 1,0 | 50 → **58** (pot 68) | 373' |  |
 | [Luiz Gustavo](https://www.transfermarkt.com.br/x/profil/spieler/1220468) | ZAG | 20 | 0,6 | 52 → **59** (pot 67) | 450' |  |
+| [Ze Guilherme](https://www.transfermarkt.com.br/x/profil/spieler/1084816) | LAT | 21 | 0,4 | 55 → **61** (pot 68) | 663' |  |
 | [Caio Alexandre](https://www.transfermarkt.com.br/x/profil/spieler/727751) | VOL | 27 | 7,0 | 77 → **71** | 1483' |  |
 | [Marcos Victor](https://www.transfermarkt.com.br/x/profil/spieler/980463) | ZAG | 24 | 0,5 | 70 → **65** | 1088' |  |
 | [Erick Pulga](https://www.transfermarkt.com.br/x/profil/spieler/936544) | ATA | 26 | 13,0 | 77 → **73** | 3133' |  |
 | [Cristian Olivera](https://www.transfermarkt.com.br/x/profil/spieler/657746) | ATA | 24 | 5,0 | – → **70** | 2415' | chegou |
-| [Fredi Gomes](https://www.transfermarkt.com.br/x/profil/spieler/1254082) | ZAG | 20 | 0,0 | – → **57** (pot 65) | 450' | chegou |
-| [Victor](https://www.transfermarkt.com.br/x/profil/spieler/1109027) | GOL | 20 | 0,0 | – → **56** (pot 64) | – | chegou |
+| [Leo Vieira](https://www.transfermarkt.com.br/x/profil/spieler/67144) | GOL | 36 | 0,2 | – → **70** | 945' | chegou |
+| [Lautaro Lopez](https://www.transfermarkt.com.br/x/profil/spieler/1036450) | VOL | 21 | 0,4 | – → **61** (pot 68) | – | chegou |
 
-Saíram: Iago Borduchi (68), Fredi Lippert (52), Caio Suassuna (48), Kike Olivera (68), Kaue Furquim (45). Elenco: 32 jogadores.
+Saíram: Lautaro Lopez (60), Iago Borduchi (68), Fredi Lippert (52), Caio Suassuna (48), Kike Olivera (68), Kaue Furquim (45), Leo Vieira (50). Elenco: 32 jogadores.
 
 ### Botafogo ([plantel no Transfermarkt](https://www.transfermarkt.com.br/botafogo-rio-de-janeiro/kader/verein/537/saison_id/2025))
 
 | Jogador | Pos | Idade | Valor (€ mi) | Overall | Minutos 2026 | |
 |---|---|---|---|---|---|---|
-| [Danilo Pereira](https://www.transfermarkt.com.br/x/profil/spieler/808509) | MEI | 25 | 32,0 | 54 → **76** | 3373' |  |
 | [Kadir](https://www.transfermarkt.com.br/x/profil/spieler/1464878) | ATA | 19 | 2,0 | 50 → **60** (pot 70) | 856' |  |
 | [Gabriel Justino](https://www.transfermarkt.com.br/x/profil/spieler/1127043) | ZAG | 20 | 1,5 | 53 → **61** (pot 69) | 1953' |  |
 | [Cristhian Loor](https://www.transfermarkt.com.br/x/profil/spieler/1074501) | GOL | 20 | 0,3 | 50 → **58** (pot 66) | – |  |
 | [Domingos Andrade](https://www.transfermarkt.com.br/x/profil/spieler/666541) | MEI | 23 | 1,5 | 60 → **67** (pot 71) | 170' |  |
-| [Danilo](https://www.transfermarkt.com.br/x/profil/spieler/519731) | ATA | 27 | 1,5 | 71 → **67** | 574' |  |
+| [Huguinho](https://www.transfermarkt.com.br/x/profil/spieler/1364573) | VOL | 19 | 3,0 | 55 → **61** (pot 71) | 1696' |  |
 | [Mateo Ponte](https://www.transfermarkt.com.br/x/profil/spieler/856047) | LAT | 23 | 3,0 | 72 → **69** (pot 73) | 1596' |  |
 | [Arthur Cabral](https://www.transfermarkt.com.br/x/profil/spieler/390638) | ATA | 28 | 9,0 | 76 → **74** | 3163' |  |
+| [Ferraresi](https://www.transfermarkt.com.br/x/profil/spieler/466336) | ZAG | 28 | 5,0 | 74 → **72** | 2989' |  |
 | [Paulinho](https://www.transfermarkt.com.br/x/profil/spieler/520492) | LAT | 31 | 0,4 | – → **71** | 217' | chegou |
 | [Lucas Villalba](https://www.transfermarkt.com.br/x/profil/spieler/874844) | ATA | 25 | 1,5 | – → **67** | 1154' | chegou |
-| [Kauan Lindes](https://www.transfermarkt.com.br/x/profil/spieler/1222625) | MEI | 23 | 0,5 | – → **65** (pot 69) | – | chegou |
+| [Danilo](https://www.transfermarkt.com.br/x/profil/spieler/519731) | ATA | 27 | 1,5 | – → **67** | 574' | chegou |
 
-Saíram: Cuiabano (72), Lucas Emanuel (69), Newton (68). Elenco: 34 jogadores.
+Saíram: Cuiabano (72), Danilo Pereira (54), Lucas Emanuel (69), Newton (68). Elenco: 34 jogadores.
 
 ### Ceara ([plantel no Transfermarkt](https://www.transfermarkt.com.br/ceara-sporting-club/kader/verein/2029/saison_id/2025))
 
@@ -182,19 +183,18 @@ Saíram: Cuiabano (72), Lucas Emanuel (69), Newton (68). Elenco: 34 jogadores.
 | [Richardson](https://www.transfermarkt.com.br/x/profil/spieler/145573) | VOL | 35 | 0,1 | 68 → **69** | 1510' |  |
 | [Lucas Mugni](https://www.transfermarkt.com.br/x/profil/spieler/148231) | MEI | 34 | 0,1 | 70 → **70** | 453' |  |
 | [Richard](https://www.transfermarkt.com.br/x/profil/spieler/159893) | GOL | 35 | 0,1 | 70 → **69** | 3767' |  |
-| [Nicolas](https://www.transfermarkt.com.br/x/profil/spieler/995638) | ATA | 24 | 0,3 | 66 → **65** | 751' |  |
 | [Luizao](https://www.transfermarkt.com.br/x/profil/spieler/381032) | ZAG | 34 | 0,4 | – → **71** | 3399' | chegou |
 | [Bryan Borges](https://www.transfermarkt.com.br/x/profil/spieler/524568) | LAT | 30 | 0,3 | – → **71** | 1089' | chegou |
 | [Savio](https://www.transfermarkt.com.br/x/profil/spieler/607093) | LAT | 31 | 0,3 | – → **71** | 685' | chegou |
 
-Saíram: Keiller (68), Bruno Ferreira (62), Matheus Bahia (68), Fabiano (64), Marllon (68), Gabriel Lacerda (69), Willian Machado (67), Marcos Victor (66), Fernando Sobral (69), Dieguinho (67), Matheus Andrade (64), Lucas Lima (66)…. Elenco: 30 jogadores.
+Saíram: Keiller (68), Bruno Ferreira (62), Matheus Bahia (68), Nicolas (66), Fabiano (64), Marllon (68), Gabriel Lacerda (69), Willian Machado (67), Marcos Victor (66), Fernando Sobral (69), Dieguinho (67), Matheus Andrade (64)…. Elenco: 30 jogadores.
 
 ### Corinthians ([plantel no Transfermarkt](https://www.transfermarkt.com.br/corinthians-sao-paulo/kader/verein/199/saison_id/2025))
 
 | Jogador | Pos | Idade | Valor (€ mi) | Overall | Minutos 2026 | |
 |---|---|---|---|---|---|---|
 | [Andre](https://www.transfermarkt.com.br/x/profil/spieler/1221818) | MEI | 20 | 16,0 | 54 → **68** (pot 79) | 2967' |  |
-| [Dieguinho](https://www.transfermarkt.com.br/x/profil/spieler/1257132) | ATA | 19 | 5,0 | 50 → **62** (pot 73) | 771' |  |
+| [Dieguinho](https://www.transfermarkt.com.br/x/profil/spieler/1257132) | MEI | 19 | 5,0 | 50 → **62** (pot 73) | 771' |  |
 | [Kaio Cesar](https://www.transfermarkt.com.br/x/profil/spieler/766258) | ATA | 22 | 5,0 | 58 → **68** (pot 74) | 2440' |  |
 | [Kaue](https://www.transfermarkt.com.br/x/profil/spieler/1005653) | GOL | 22 | 1,0 | 55 → **64** (pot 69) | 450' |  |
 | [Joao Pedro](https://www.transfermarkt.com.br/x/profil/spieler/1005650) | ZAG | 22 | 4,0 | 62 → **68** (pot 73) | 810' |  |
@@ -218,10 +218,11 @@ Saíram: Joao Vitor (45), Luiz Gustavo (55), Gui Amorim (46). Elenco: 33 jogador
 | [Cassio](https://www.transfermarkt.com.br/x/profil/spieler/50144) | GOL | 39 | 0,2 | 77 → **70** | 1250' |  |
 | [Gabriel Pec](https://www.transfermarkt.com.br/x/profil/spieler/703321) | ATA | 25 | 7,0 | 77 → **71** | 62' |  |
 | [Luis Sinisterra](https://www.transfermarkt.com.br/x/profil/spieler/512385) | ATA | 27 | 11,0 | 77 → **73** | 513' |  |
+| [Lucas Romero](https://www.transfermarkt.com.br/x/profil/spieler/242201) | VOL | 32 | 2,5 | – → **75** | 3393' | chegou |
+| [Lucas Villalba](https://www.transfermarkt.com.br/x/profil/spieler/240913) | LAT | 32 | 1,7 | – → **74** | 2205' | chegou |
 | [Luciano Rodriguez](https://www.transfermarkt.com.br/x/profil/spieler/856143) | ATA | 23 | 9,0 | – → **72** (pot 78) | 129' | chegou |
-| [Fabrizio Peralta](https://www.transfermarkt.com.br/x/profil/spieler/661270) | MEI | 24 | 0,8 | – → **66** | – | chegou |
 
-Saíram: Christian (62). Elenco: 32 jogadores.
+Saíram: Lucas Villalba (71), Lucas Romero (68), Christian (62). Elenco: 32 jogadores.
 
 ### Flamengo ([plantel no Transfermarkt](https://www.transfermarkt.com.br/flamengo-rio-de-janeiro/kader/verein/614/saison_id/2025))
 
@@ -244,7 +245,7 @@ Saíram: Joao Victor (48), Lorran (58). Elenco: 27 jogadores.
 | Jogador | Pos | Idade | Valor (€ mi) | Overall | Minutos 2026 | |
 |---|---|---|---|---|---|---|
 | [Julio Fidelis](https://www.transfermarkt.com.br/x/profil/spieler/1119008) | LAT | 20 | 0,5 | 47 → **59** (pot 67) | 442' |  |
-| [Riquelme](https://www.transfermarkt.com.br/x/profil/spieler/1219749) | ATA | 19 | 6,0 | 52 → **62** (pot 73) | 349' |  |
+| [Riquelme](https://www.transfermarkt.com.br/x/profil/spieler/1219749) | MEI | 19 | 6,0 | 52 → **62** (pot 73) | 349' |  |
 | [Matheus Reis](https://www.transfermarkt.com.br/x/profil/spieler/1124296) | ATA | 19 | 0,0 | 46 → **54** (pot 64) | 166' |  |
 | [John Kennedy](https://www.transfermarkt.com.br/x/profil/spieler/856085) | ATA | 24 | 12,0 | 66 → **73** | 2371' |  |
 | [Marcelo Pitaluga](https://www.transfermarkt.com.br/x/profil/spieler/662334) | GOL | 23 | 0,2 | 58 → **63** (pot 67) | – |  |
@@ -275,17 +276,19 @@ Saíram: Helton Leite (68), Brenno (66), Tinga (68), Bruno Pacheco (67), Eros Ma
 
 | Jogador | Pos | Idade | Valor (€ mi) | Overall | Minutos 2026 | |
 |---|---|---|---|---|---|---|
-| [Thiago Beltrame](https://www.transfermarkt.com.br/x/profil/spieler/959088) | GOL | 23 | 0,0 | 47 → **62** (pot 66) | 75' |  |
 | [Pedro Gabriel](https://www.transfermarkt.com.br/x/profil/spieler/1253927) | LAT | 19 | 2,0 | 48 → **60** (pot 70) | 1727' |  |
 | [Gabriel Menegon](https://www.transfermarkt.com.br/x/profil/spieler/1446971) | GOL | 18 | 0,0 | 40 → **52** (pot 64) | 11' |  |
 | [Wallace](https://www.transfermarkt.com.br/x/profil/spieler/1219466) | ZAG | 21 | 3,0 | 54 → **65** (pot 72) | 1853' |  |
 | [Luis Eduardo](https://www.transfermarkt.com.br/x/profil/spieler/1355268) | ZAG | 18 | 0,5 | 44 → **55** (pot 67) | 421' |  |
+| [Roger](https://www.transfermarkt.com.br/x/profil/spieler/1260202) | MEI | 18 | 0,4 | 46 → **54** (pot 66) | 312' |  |
 | [Weverton](https://www.transfermarkt.com.br/x/profil/spieler/69400) | GOL | 38 | 0,7 | 76 → **71** | 5130' |  |
 | [Wagner Leonardo](https://www.transfermarkt.com.br/x/profil/spieler/671572) | ZAG | 27 | 2,0 | 73 → **68** | 1371' |  |
 | [Braithwaite](https://www.transfermarkt.com.br/x/profil/spieler/95732) | ATA | 35 | 0,8 | 76 → **72** | 1719' |  |
+| [Riquelme](https://www.transfermarkt.com.br/x/profil/spieler/1221317) | MEI | 20 | 2,0 | – → **62** (pot 70) | 190' | chegou |
+| [Thiago Beltrame](https://www.transfermarkt.com.br/x/profil/spieler/959088) | GOL | 23 | 0,0 | – → **62** (pot 66) | 75' | chegou |
 | [Tiago Augusto](https://www.transfermarkt.com.br/x/profil/spieler/1285798) | MEI | 18 | 0,5 | – → **55** (pot 67) | 424' | chegou |
 
-Saíram: ninguém. Elenco: 33 jogadores.
+Saíram: Riquelme (66), Thiago Beltrame (47). Elenco: 33 jogadores.
 
 ### Internacional ([plantel no Transfermarkt](https://www.transfermarkt.com.br/sc-internacional-porto-alegre/kader/verein/6600/saison_id/2025))
 
@@ -300,10 +303,10 @@ Saíram: ninguém. Elenco: 33 jogadores.
 | [Alan Patrick](https://www.transfermarkt.com.br/x/profil/spieler/104505) | MEI | 35 | 2,0 | 79 → **74** | 3159' |  |
 | [Rodrigo Villagra](https://www.transfermarkt.com.br/x/profil/spieler/657220) | VOL | 25 | 3,5 | 72 → **69** | 2925' |  |
 | [Paulinho Paula](https://www.transfermarkt.com.br/x/profil/spieler/534473) | MEI | 29 | 1,0 | – → **71** | 1718' | chegou |
-| [Benjamin](https://www.transfermarkt.com.br/x/profil/spieler/1312046) | VOL | 20 | 0,0 | – → **57** (pot 65) | 216' | chegou |
-| [Yago Noal](https://www.transfermarkt.com.br/x/profil/spieler/1220010) | MEI | 19 | 0,5 | – → **57** (pot 67) | 54' | chegou |
+| [Braian Aguirre](https://www.transfermarkt.com.br/x/profil/spieler/829378) | LAT | 26 | 2,5 | – → **68** | 2192' | chegou |
+| [Kauan](https://www.transfermarkt.com.br/x/profil/spieler/1094530) | GOL | 23 | 0,0 | – → **62** (pot 66) | 703' | chegou |
 
-Saíram: Vitao (75), Richard (68). Elenco: 30 jogadores.
+Saíram: Braian Aguirre (70), Kauan Jesus (60), Vitao (75), Richard (68). Elenco: 30 jogadores.
 
 ### Juventude ([plantel no Transfermarkt](https://www.transfermarkt.com.br/esporte-clube-juventude/kader/verein/10492/saison_id/2025))
 
@@ -313,12 +316,12 @@ Saíram: Vitao (75), Richard (68). Elenco: 30 jogadores.
 | [Luis Mandaca](https://www.transfermarkt.com.br/x/profil/spieler/892091) | MEI | 25 | 1,7 | 62 → **68** | 2286' |  |
 | [Alan Ruschel](https://www.transfermarkt.com.br/x/profil/spieler/75080) | LAT | 37 | 0,1 | 64 → **69** | 120' |  |
 | [Jandrei](https://www.transfermarkt.com.br/x/profil/spieler/512344) | GOL | 33 | 0,4 | 68 → **71** | 4410' |  |
-| [Luan](https://www.transfermarkt.com.br/x/profil/spieler/728908) | VOL | 28 | 0,2 | 64 → **66** | 1541' |  |
+| [Emerson Galego](https://www.transfermarkt.com.br/x/profil/spieler/1047465) | ATA | 27 | 0,1 | 63 → **63** | 117' |  |
 | [Alisson Safira](https://www.transfermarkt.com.br/x/profil/spieler/443338) | ATA | 31 | 0,7 | – → **72** | 3268' | chegou |
 | [Lucas Mineiro](https://www.transfermarkt.com.br/x/profil/spieler/432958) | VOL | 30 | 0,9 | – → **72** | 2632' | chegou |
 | [Manuel Castro](https://www.transfermarkt.com.br/x/profil/spieler/335984) | ATA | 31 | 0,8 | – → **72** | 1340' | chegou |
 
-Saíram: Gaston Guruceaga (66), Marcos Miranda (62), Abner (62), Marcelo Hermes (66), Reginaldo (62), Igor Marques (64), Wilker Angel (67), Ewerton (65), Nata (62), Cipriano (60), Juan Sforza (66), Daniel Giraldo (65)…. Elenco: 33 jogadores.
+Saíram: Gaston Guruceaga (66), Marcos Miranda (62), Abner (62), Marcelo Hermes (66), Reginaldo (62), Igor Marques (64), Wilker Angel (67), Ewerton (65), Luan (64), Nata (62), Cipriano (60), Juan Sforza (66)…. Elenco: 33 jogadores.
 
 ### Mirassol ([plantel no Transfermarkt](https://www.transfermarkt.com.br/mirassol-futebol-clube-sp-/kader/verein/3876/saison_id/2025))
 
@@ -326,11 +329,11 @@ Saíram: Gaston Guruceaga (66), Marcos Miranda (62), Abner (62), Marcelo Hermes 
 |---|---|---|---|---|---|---|
 | [Thomazella](https://www.transfermarkt.com.br/x/profil/spieler/143855) | GOL | 36 | 0,0 | 56 → **69** | 180' |  |
 | [Andre Luis](https://www.transfermarkt.com.br/x/profil/spieler/539203) | ATA | 32 | 1,0 | 64 → **73** | 1375' |  |
+| [Carlos Eduardo](https://www.transfermarkt.com.br/x/profil/spieler/110078) | MEI | 37 | 0,6 | 64 → **72** | 2421' |  |
 | [Gabriel](https://www.transfermarkt.com.br/x/profil/spieler/995883) | ZAG | 23 | 0,7 | 58 → **66** (pot 70) | 874' |  |
 | [Ze Roberto](https://www.transfermarkt.com.br/x/profil/spieler/305428) | ATA | 33 | 0,3 | 63 → **71** | 145' |  |
-| [Joao Victor](https://www.transfermarkt.com.br/x/profil/spieler/626110) | ZAG | 29 | 1,5 | 64 → **71** | 4388' |  |
 | [Elias](https://www.transfermarkt.com.br/x/profil/spieler/525510) | LAT | 27 | 0,6 | 66 → **65** | 104' |  |
-| [Eduardo](https://www.transfermarkt.com.br/x/profil/spieler/110078) | MEI | 37 | 0,6 | – → **72** | 2421' | chegou |
+| [Carlos Eduardo](https://www.transfermarkt.com.br/x/profil/spieler/363794) | ATA | 30 | 0,5 | – → **71** | 1420' | chegou |
 | [Gustavo Silva](https://www.transfermarkt.com.br/x/profil/spieler/636314) | ATA | 29 | 1,0 | – → **71** | 429' | chegou |
 | [Igor Formiga](https://www.transfermarkt.com.br/x/profil/spieler/688690) | LAT | 27 | 4,0 | – → **70** | 3532' | chegou |
 
@@ -383,7 +386,7 @@ Saíram: Praxedes (70), Jhon Jhon (69), Nacho Sosa (66), Joao Neto (64), Athyrso
 | [Lucas Ramon](https://www.transfermarkt.com.br/x/profil/spieler/378189) | LAT | 32 | 0,7 | 66 → **72** | 2485' |  |
 | [Rafael](https://www.transfermarkt.com.br/x/profil/spieler/68097) | GOL | 37 | 0,3 | 77 → **70** | 4950' |  |
 | [Pablo Maia](https://www.transfermarkt.com.br/x/profil/spieler/892089) | VOL | 24 | 4,0 | 76 → **70** | 2258' |  |
-| [Lucas Moura](https://www.transfermarkt.com.br/x/profil/spieler/77100) | ATA | 34 | 2,0 | 80 → **74** | 1375' |  |
+| [Lucas Moura](https://www.transfermarkt.com.br/x/profil/spieler/77100) | MEI | 34 | 2,0 | 80 → **74** | 1375' |  |
 | [Enzo Diaz](https://www.transfermarkt.com.br/x/profil/spieler/540458) | LAT | 30 | 3,0 | – → **75** | 1839' | chegou |
 | [Cedric Soares](https://www.transfermarkt.com.br/x/profil/spieler/112988) | LAT | 35 | 0,5 | – → **71** | 836' | chegou |
 | [Young](https://www.transfermarkt.com.br/x/profil/spieler/894532) | GOL | 24 | 0,1 | – → **63** | – | chegou |
@@ -394,12 +397,11 @@ Saíram: ninguém. Elenco: 35 jogadores.
 
 | Jogador | Pos | Idade | Valor (€ mi) | Overall | Minutos 2026 | |
 |---|---|---|---|---|---|---|
-| [Gabriel](https://www.transfermarkt.com.br/x/profil/spieler/670968) | VOL | 27 | 0,5 | 70 → **65** | 2429' |  |
 | [Fernando Sobral](https://www.transfermarkt.com.br/x/profil/spieler/350342) | MEI | 31 | 1,2 | – → **73** | 313' | chegou |
 | [Marcelo Benevenuto](https://www.transfermarkt.com.br/x/profil/spieler/476339) | ZAG | 30 | 0,8 | – → **72** | 3180' | chegou |
 | [Carlos de Pena](https://www.transfermarkt.com.br/x/profil/spieler/257740) | ATA | 34 | 0,7 | – → **72** | 1797' | chegou |
 
-Saíram: Caique (64), Davi (55), Aderlan (65), Igor Carius (66), Matheus Alexandre (66), Kevyson (60), Rafael Thyere (68), Luan Candido (68), Ramon Menezes (65), Joao Silva (64), Renzo (63), Christian Rivera (67)…. Elenco: 27 jogadores.
+Saíram: Gabriel (70), Caique (64), Davi (55), Aderlan (65), Igor Carius (66), Matheus Alexandre (66), Kevyson (60), Rafael Thyere (68), Luan Candido (68), Ramon Menezes (65), Joao Silva (64), Renzo (63)…. Elenco: 27 jogadores.
 
 ### Vasco da Gama ([plantel no Transfermarkt](https://www.transfermarkt.com.br/vasco-da-gama-rio-de-janeiro/kader/verein/978/saison_id/2025))
 
@@ -432,7 +434,7 @@ Saíram: Puma Rodriguez (70). Elenco: 35 jogadores.
 | [Ze Marcos](https://www.transfermarkt.com.br/x/profil/spieler/323850) | ZAG | 28 | 1,0 | – → **69** | 249' | chegou |
 | [Mateus Silva](https://www.transfermarkt.com.br/x/profil/spieler/870778) | LAT | 28 | 0,8 | – → **68** | 1411' | chegou |
 
-Saíram: Ronald (64), Kike Saverio (67), Pedro Henrique (63), Matheuzinho (65). Elenco: 35 jogadores.
+Saíram: Ronald (64), Kike Saverio (67), Ruben Ismael (48), Pedro Henrique (63), Matheuzinho (65), Pablo (64). Elenco: 35 jogadores.
 
 
 ## 7. Limites e decisões em aberto
@@ -442,6 +444,7 @@ Saíram: Ronald (64), Kike Saverio (67), Pedro Henrique (63), Matheuzinho (65). 
    (por isso ficam nos últimos lugares), mas **a composição das divisões não foi tocada**: é decisão do Kauã (outra PR).
 2. **Topo comprimido**: o melhor jogador da Série A passa de 86 para 80 (Paquetá, Arrascaeta, Matheus Pereira e Andreas Pereira). É o que o EA dá
    a esse nível de valor, mas deixa os clubes grandes menos destacados (XI do Flamengo 79,5 → 77,3, ainda o 1º).
+   Neymar: 86 → 78 (34 anos, €8 mi; o EA dá nota alta a veterano barato, mas o limite de idade do modelo o segura).
 3. **Só a Série A.** Os 16 clubes das séries B, C e D que têm elenco embutido ficam como estavam (próxima rodada, com a mesma ferramenta).
 4. **A nota do EA é a escala do jogo, não uma medida da realidade**; o erro por jogador é de ~3,5 pontos. Casos individuais (um craque de mercado barato,
    um jovem muito acima do valor) podem ser ajustados à mão depois.
