@@ -24,7 +24,8 @@ class TestBalanco(unittest.TestCase):
             teto = eng.teto_maximo(G, j)
             self.assertLessEqual(teto, max(eng.TETO_REVISAO, j["ovr"]))
             if j["ovr"] >= eng.TETO_REVISAO:
-                self.assertEqual(teto, j["ovr"], "folga acima da nota vira catraca")
+                # (o gerador pode sortear um 92 num clube de fora: o teto o prende em TETO_REVISAO, nunca acima da nota)
+                self.assertEqual(teto, min(j["ovr"], eng.TETO_REVISAO), "folga acima da nota vira catraca")
 
     def test_potencial_sorteado_tem_teto(self):
         eng.rng.seed(1)
