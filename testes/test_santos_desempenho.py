@@ -31,6 +31,13 @@ class TestSantosDesempenho(unittest.TestCase):
             self.assertEqual(G["clubes"][neymar["clube"]]["nome"], "Santos")
             self.assertEqual(G["clubes"][bontempo["clube"]]["nome"], "Santos")
 
+    def test_quem_decide_gol_e_o_mercado_valoriza_nao_fica_abaixo_dos_titulares_baratos(self):
+        for G in self.mundos:
+            barbosa, rollheiser = _jogador(G, "Gabriel Barbosa"), _jogador(G, "Rollheiser")
+            self.assertEqual(barbosa["ovr"], 79)                      # artilheiro (26G+12A), 4a nota da liga
+            for barato in ("Escobar", "Willian Arao", "Luan Peres"):
+                self.assertGreaterEqual(rollheiser["ovr"], _jogador(G, barato)["ovr"], barato)
+
     def test_alexis_duarte_fora_do_santos(self):
         for G in self.mundos:
             santos = next(c for c in G["clubes"].values() if c["nome"] == "Santos")
