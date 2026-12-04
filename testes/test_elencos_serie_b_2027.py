@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Os 16 clubes da Serie B 2027 com dado de 2026 tem elenco real de dez/2026, pela conta do desempenho
-(docs/elencos-serie-b-2027.md).
+"""Os 20 clubes da Serie B 2027 tem elenco real de dez/2026 (docs/elencos-serie-b-2027.md e docs/elencos-acessos-serie-c-2027.md).
 
 Trava o que o Kaua pediu: o mesmo criterio da A (pelo menos 3 goleiros por clube, posicao do Transfermarkt, teto de 80,
-medalhao que nao joga caindo, destaque da liga subindo) e **nenhum jogador repetido entre a A e a B**. Os 4 acessos da
-Serie C (Maringa, Ferroviaria, Santa Cruz e Inter de Limeira) ficam com elenco gerado: o Transfermarkt nao tem valor de
-mercado deles e o FotMob nao tem nota nem assistencia da C. Le o bloco ELENCOS_EMBUTIDOS direto, sem sortear mundo.
+medalhao que nao joga caindo, destaque da liga subindo) e **nenhum jogador repetido entre a A e a B**. Os 16 clubes com
+dado de 2026 passam pela conta completa; os 4 acessos da Serie C (Maringa, Ferroviaria, Santa Cruz e Inter de Limeira) tem
+elenco real do Transfermarkt, mas o overall sai so de minutos e gols+assistencias, na curva do fundo da B (o TM nao tem valor
+de mercado deles e o FotMob nao tem nota nem assistencia da C). Le o bloco ELENCOS_EMBUTIDOS direto, sem sortear mundo.
 """
 
 import base64
@@ -23,15 +23,17 @@ eng = apoio.eng
 SERIE_A_2027 = ["Flamengo", "Palmeiras", "Cruzeiro", "Fluminense", "Bahia", "Athletico-PR", "Santos", "Red Bull Bragantino", "Vasco da Gama",
                 "Atletico-MG", "Sao Paulo", "Corinthians", "Coritiba", "Vitoria", "Mirassol", "Gremio", "Novorizontino", "Juventude",
                 "Vila Nova", "Fortaleza"]
-SERIE_B_REAL = ["Botafogo", "Internacional", "Remo", "Chapecoense", "Ceara", "Sport", "Atletico-GO", "Botafogo-SP", "CRB", "Criciuma",
+SERIE_B_16 = ["Botafogo", "Internacional", "Remo", "Chapecoense", "Ceara", "Sport", "Atletico-GO", "Botafogo-SP", "CRB", "Criciuma",
                 "Cuiaba", "Goias", "Nautico", "Operario-PR", "Sao Bernardo", "Athletic"]
 ACESSOS_DA_C = ["Maringa", "Ferroviaria", "Santa Cruz", "Inter de Limeira"]
+SERIE_B_REAL = SERIE_B_16 + ACESSOS_DA_C
 # O Transfermarkt lista 1 goleiro no Ceara (o FotMob lista 3, sem valor de mercado no TM): o motor completa as reservas
 # ao abrir o mundo, e o teste do mundo novo confere que o clube fecha com 3.
 POUCOS_GOLEIROS = {"Ceara": 1}
 # Homonimos de verdade (ids e datas de nascimento diferentes no Transfermarkt), nao repeticao:
-# Vitao do Flamengo (02/02/2000, TM 428783) e Vitao do Cuiaba (17/09/2000, TM 982039).
-HOMONIMOS_VERIFICADOS = {("vitao", 26, "ZAG"): ["Flamengo", "Cuiaba"]}
+# Vitao do Flamengo (02/02/2000, TM 428783) e Vitao do Cuiaba (17/09/2000, TM 982039); Marquinhos do Cruzeiro (07/04/2003,
+# TM 668268, ponta) e Marquinhos do Santa Cruz (01/03/2003, TM 1084075, centroavante).
+HOMONIMOS_VERIFICADOS = {("vitao", 26, "ZAG"): ["Flamengo", "Cuiaba"], ("marquinhos", 23, "ATA"): ["Cruzeiro", "Santa Cruz"]}
 EMB = json.loads(zlib.decompress(base64.b64decode(eng.ELENCOS_EMBUTIDOS)).decode("utf-8"))
 
 
@@ -46,7 +48,7 @@ def _jog(clube, nome):
 
 
 class TestSerieB2027(unittest.TestCase):
-    def test_os_16_clubes_tem_elenco_real(self):
+    def test_os_20_clubes_tem_elenco_real(self):
         for c in SERIE_B_REAL:
             self.assertIn(c, EMB)
             self.assertGreaterEqual(len(EMB[c]), 22, c)
@@ -88,9 +90,21 @@ class TestSerieB2027(unittest.TestCase):
         for clube in ("Avai", "America-MG"):
             self.assertNotIn(clube, EMB)
 
-    def test_os_acessos_da_c_seguem_gerados(self):
-        for clube in ACESSOS_DA_C:
-            self.assertNotIn(clube, EMB)
+    def test_os_acessos_da_c_entram_na_curva_do_fundo_da_b(self):
+        def xi(c):
+            return sum(sorted((j["ovr"] for j in EMB[c]), reverse=True)[:11]) / 11.0
+        xis_b = sorted(xi(c) for c in SERIE_B_16)
+        for c in ACESSOS_DA_C:
+            self.assertGreaterEqual(len(EMB[c]), 26, c)
+            self.assertGreaterEqual(xi(c), xis_b[0] - 1.5, c)       # nao abre abaixo do ultimo da B...
+            self.assertLessEqual(xi(c), xis_b[3] + 0.5, c)          # ...nem acima do quinto pior: sem dado de qualidade, nivel do fundo
+            self.assertLessEqual(max(j["ovr"] for j in EMB[c]), 75, c)
+            titulares = sorted(EMB[c], key=lambda j: -j["ovr"])[:11]
+            self.assertGreaterEqual(sum(1 for j in titulares if j["idade"] >= 21), 9, c)
+
+    def test_acessos_da_c_quem_mais_jogou_vale_mais_que_quem_nao_jogou(self):
+        self.assertGreaterEqual(_jog("Maringa", "Ronald Camarao")["ovr"], 70)      # 2587' e 11 G+A na C 2026
+        self.assertLessEqual(_jog("Maringa", "Caio Alberto")["ovr"], 58)           # 0 minutos
 
     def test_o_mundo_novo_abre_com_esses_elencos(self):
         eng.rng.seed(11)
@@ -100,12 +114,8 @@ class TestSerieB2027(unittest.TestCase):
             c = por_nome[nome]
             self.assertEqual(c["divisao"], "B", nome)
             nomes = {G["jogadores"][p]["nome"] for p in c["elenco"]}
-            self.assertGreaterEqual(len(nomes & {j["nome"] for j in EMB[nome]}), 20, nome)
+            self.assertGreaterEqual(len(nomes & {j["nome"] for j in EMB[nome]}), 20 if nome in SERIE_B_16 else 26, nome)
             self.assertGreaterEqual(sum(1 for p in c["elenco"] if G["jogadores"][p]["pos"] == "GOL"), 3, nome)
-        for nome in ACESSOS_DA_C:
-            c = por_nome[nome]
-            self.assertEqual(c["divisao"], "B", nome)
-            self.assertGreaterEqual(len(c["elenco"]), 18, nome)
 
 
 if __name__ == "__main__":

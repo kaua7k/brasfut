@@ -933,6 +933,21 @@ class TestCaosSagasENovosLote1(unittest.TestCase):
         self.assertIsNotNone(cap2)
         self.assertNotIn("saga_podcast", G["clubes"][bomba["clube"]])
 
+    def test_demissao_zap_troca_o_estilo_e_o_plano_na_hora(self):
+        # o plantao so trocava c["estilo"]: tatica e plano ficavam os do estilo velho ate o save ser reaberto
+        # (garantir_estilos), e o mundo reaberto nao era o que foi salvo
+        G = self.G
+        c = next(x for x in G["clubes"].values() if x["divisao"] == "A" and x["id"] != G["clube"])
+        orig = eng._alvo
+        eng._alvo = lambda G_, cands, meu_pode=True: c
+        try:
+            self.assertIsNotNone(eng.ev_demissao_zap(G))
+        finally:
+            eng._alvo = orig
+        estilo = eng.ESTILOS[c["estilo"]]
+        self.assertEqual(c["tatica"], estilo["base"])
+        self.assertEqual(c["plano"], dict(eng.PLANO_PADRAO, **estilo["plano"]))
+
 
 class TestCaosOndas(unittest.TestCase):
     @classmethod
