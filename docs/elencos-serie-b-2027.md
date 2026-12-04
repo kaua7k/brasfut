@@ -1,5 +1,7 @@
 # Elencos da Série B 2027 (etapa 2): 16 clubes com elenco real de dezembro de 2026, pela conta do desempenho
 
+> **Atualização (etapa 3, mesmo dia)**: os 4 acessos da Série C (Maringá, Ferroviária, Santa Cruz, Inter de Limeira), que esta etapa deixou gerados, passaram a ter elenco real do Transfermarkt com overall por minutos e gols da Série C: [`docs/elencos-acessos-serie-c-2027.md`](elencos-acessos-serie-c-2027.md). As seções 1, 4 e 7 abaixo descrevem o estado ao fim da etapa 2.
+
 **Data**: 2026-12-04 · **Pedido**: Kauã (a carreira nova começa em 2027, pós-acesso; **só carreira nova**, o save atual não muda) · **Código**: bloco `ELENCOS_EMBUTIDOS` de `brasfut.py` (só os 16 clubes abaixo; os 20 da Série A não mudam) e `ferramentas/elencos_desempenho.py` (`etapa2`) · **Testes**: `testes/test_elencos_serie_b_2027.py`.
 
 ## 1. O que muda
@@ -11,7 +13,7 @@ A Série B 2027 é: os 4 rebaixados da A (Botafogo, Internacional, Remo, Chapeco
 - **Náutico e São Bernardo não tinham elenco real** (eram gerados): agora são o plantel de 04/12/2026, avaliados pela Série B. **Remo, Chapecoense, Athletic, Operário-PR, Cuiabá, Botafogo-SP, Atlético-GO e CRB** tinham elenco antigo (só 12 a 23 dos jogadores atuais ainda estavam nele).
 - **Os 20 da Série A não mudam** (o bloco dos 20 é idêntico ao da main). **Avaí e América-MG** (rebaixados para a C) **saem do bloco** e voltam a ser gerados, como a C inteira (promessa da etapa 1).
 - **Teto de 80** para todos (nenhum jogador da B passa de 76), **posição do Transfermarkt** e pelo menos 3 goleiros por clube (o Ceará precisou de um complemento: seção 3).
-- **Força**: o XI médio dos 16 clubes reais da B vai de 64,3 para 69,7 e o dos 20 da B de 62,11 para 66,43 (seção 4). **Os 4 acessos da C seguem gerados e ficam 11,7 pontos de XI abaixo do último clube real** (seção 7, pergunta aberta).
+- **Força**: o XI médio dos 16 clubes reais da B vai de 64,3 para 69,7 e o dos 20 da B de 62,11 para 66,43 (seção 4). **Ao fim desta etapa os 4 acessos da C seguiam gerados, 11,7 pontos de XI abaixo do último clube real** (seção 7); a etapa 3 fechou esse buraco (XI de 67,6 a 69,2).
 
 ## 2. Fontes (todas públicas)
 
@@ -37,7 +39,7 @@ A Série B 2027 é: os 4 rebaixados da A (Botafogo, Internacional, Remo, Chapeco
 
 ## 4. Força dos 20 clubes da Série B 2027, antes e depois
 
-Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_escalar`), como na etapa 1. *Elenco* = média de todos os jogadores; *XI* = média do XI. Os 4 acessos da C são gerados antes e depois (a variação deles é só o sorteio).
+Mundo novo, 3 seeds (11, 23, 37), `forcas_de` do XI que a IA escalaria (`auto_escalar`), como na etapa 1. *Elenco* = média de todos os jogadores; *XI* = média do XI. Os 4 acessos da C são gerados antes e depois nesta etapa (a variação deles é só o sorteio; a etapa 3 muda isso).
 
 | Clube | Plantel (TM) | Elenco antes → depois | XI antes → depois | Ataque / defesa depois |
 |---|---|---|---|---|
@@ -326,7 +328,7 @@ Os 4 maiores aumentos e as 4 maiores quedas de overall (jogo antes → agora) en
 
 ## 7. Limites e pendências
 
-- **Os 4 acessos da Série C seguem com elenco gerado, e isso é decisão aberta.** Maringá, Ferroviária, Santa Cruz e Inter de Limeira não têm base para a conta: no Transfermarkt **só 2 de 38, 4 de 51, 0 de 54 e 2 de 39 jogadores têm valor de mercado** (o mercado é a base de todo overall), e o FotMob **não tem nota nem assistência da Série C 2026** (só gols, minutos e cartões: as listas `rating` e `_goals_and_goal_assist` da liga 8971 não existem e, na página do jogador, `rating: null` e `assists: "undefined"`). Com o elenco gerado eles abrem com XI de 49,2 a 56,3, **11,7 pontos abaixo do último clube real da B** (Athletic, 68,0); antes desta etapa a distância era de 0,5 ponto (São Bernardo, 56,8, contra Ferroviária, 56,3). O motor nivela os gerados por uma reta reputação × força com teto de ±5, por isso não fecha esse buraco sozinho.
+- **Os 4 acessos da Série C ficaram gerados nesta etapa e foram resolvidos na etapa 3** ([`docs/elencos-acessos-serie-c-2027.md`](elencos-acessos-serie-c-2027.md)). Não havia base para a conta da A: no Transfermarkt **só 2 de 38, 4 de 51, 0 de 54 e 2 de 39 jogadores têm valor de mercado** e o FotMob **não tem nota nem assistência da Série C 2026**. Com o elenco gerado eles abriam com XI de 49,2 a 56,3, **11,7 pontos abaixo do último clube real da B** (Athletic, 68,0). Decisão do Maestro: elenco real (nome, idade e posição do Transfermarkt) e overall só por minutos e gols, na curva do fundo da B, sem inventar nota.
 - **Ceará**: o complemento dos 2 goleiros vem do FotMob (o `kader` do Transfermarkt só tem o Richard Costa). Se o Transfermarkt atualizar, o complemento some sozinho (`COMPLEMENTOS` só entra quando o `tm_id` ainda não está no plantel).
 - **Sem dado no FotMob**: 17 jogadores, 4 titulares (Huguinho/Botafogo, Berto e Jhan Torres/Operário-PR, Max/Athletic): ficam no valor de mercado.
 - **O retrato é de 04/12/2026**: 130 dos 486 jogadores têm contrato até 31/12/2026 (84 deles titulares); entram porque ainda estão no clube, como na A.

@@ -6,8 +6,8 @@ Transfermarkt + idade, calibrado no EA FC 27: ferramentas/atualizar_elencos_br.p
 nota media do FotMob na liga do clube, gols + assistencias (por 90' e total, so ATA/MEI, em percentil da liga) e
 minutos jogados sobre os possiveis. Detalhe da conta: docs/elencos-br-2026-12.md, secao 5.2, e docs/elencos-serie-a-2027.md.
 
-    python ferramentas/elencos_desempenho.py coletar  <clubes|etapa1|etapa2>   # Transfermarkt, FotMob, calendarios do oGol
-    python ferramentas/elencos_desempenho.py calcular <clubes|etapa1|etapa2> [saida.json]
+    python ferramentas/elencos_desempenho.py coletar  <clubes|etapa1|etapa2|etapa3>   # Transfermarkt, FotMob, calendarios do oGol
+    python ferramentas/elencos_desempenho.py calcular <clubes|etapa1|etapa2|etapa3> [saida.json]
     python ferramentas/elencos_desempenho.py aplicar  <saida.json> [retirar]   # troca so esses clubes em ELENCOS_EMBUTIDOS; `retirar` = clubes que voltam a ser gerados
 
 `<clubes>` e uma lista separada por virgula com os nomes do jogo (ver CLUBES). Pre-requisito: a calibragem
@@ -81,6 +81,28 @@ COMPLEMENTOS = {"Ceara": [
      "chegou": "", "contrato_ate": ""},
     {"nome": "Caique Franca", "tm_id": 408850, "pos": "Goleiro", "nasc": "03/06/1995", "idade": 31, "nac": "Brasil", "valor_mi": 0.0,
      "chegou": "", "contrato_ate": ""}]}
+# Etapa 3: os 4 acessos da Serie C 2026 para a B 2027. Nao ha como aplicar a conta da A: no Transfermarkt quase ninguem
+# tem valor de mercado e o FotMob nao tem nota nem assistencia da Serie C. Elenco real do TM (nome, idade, posicao) e
+# overall so por minutos + gols da Serie C 2026 (listas da liga no FotMob), na curva dos 4 clubes reais mais fracos da B.
+# Os minutos do TM somam todas as competicoes do clube (Maringa e Santa Cruz, +30% e +41% sobre a Serie C); a lista da
+# liga e a mesma competicao para os 4.
+LISTAS_FM_C = (8971, 1000000324, ("mins_played", "goals"))        # liga, temporada e listas que a Serie C tem no FotMob
+CLUBES.update({
+    "Maringa": ("maringa-futebol-clube-pr-", 33003, 509487, "C"), "Ferroviaria": ("associacao-ferroviaria-de-esportes-sp-", 15882, 581832, "C"),
+    "Santa Cruz": ("santa-cruz-futebol-clube-pe-", 1785, 9920, "C"), "Inter de Limeira": ("aa-internacional-limeira", 308, 581840, "C"),
+})
+ETAPA3 = ["Maringa", "Ferroviaria", "Santa Cruz", "Inter de Limeira"]
+# O `kader` da Serie C no Transfermarkt vem desatualizado (idades de ate ~1 ano atras; lista quem ja saiu). Duas correcoes:
+# a idade sai da data de nascimento na data do retrato, e sai do elenco da C quem aparece no `kader` de outro clube do bloco
+# ou, no perfil do TM, ja esta em outro clube e quase nao jogou a Serie C (menos de 100'). Perfil de quem jogou a serie pelo clube
+# nao vale: o TM da C esta desatualizado (7 de 9 perfis em outro clube tem 249' ou mais na Serie C 2026 pelo clube).
+RETRATO = (2026, 12, 4)
+JA_SAIRAM = {   # tm_id -> clube atual (o `kader` desse clube, de 04/12/2026, lista o jogador; Rhuan: perfil 371992 = Ferroviaria desde 26/03/2026)
+    "Maringa": {347017: "Tony Batista, no Athletic desde 15/07/2026", 371992: "Rhuan, na Ferroviaria desde 26/03/2026",
+                437998: "Ignacio Neira, no Albion desde 06/08/2026 (13' na Serie C)"},
+    # Gabriel Affonso (1227161, goleiro, 0' na Serie C) tambem aparece no Sao Jose no perfil, mas fica: sem ele o Maringa tem 2 goleiros.
+    "Inter de Limeira": {688686: "Heitor Roca, no Criciuma (kader da B)", 265649: "Alemao, no Nautico (kader da B)"},
+}
 NOMES_OGOL = {"athletico paranaense": "Athletico-PR", "atletico mineiro": "Atletico-MG", "gremio": "Gremio", "red bull bragantino": "Red Bull Bragantino",
               "sao paulo": "Sao Paulo", "vitoria": "Vitoria", "vasco": "Vasco da Gama", "gremio novorizontino": "Novorizontino",
               "botafogo sp": "Botafogo-SP", "athletic mg": "Athletic", "atletico goianiense": "Atletico-GO", "operario ferroviario": "Operario-PR",
@@ -117,7 +139,7 @@ def next_data(h):
 
 
 def quais(arg):
-    return ETAPA1 if arg == "etapa1" else ETAPA2 if arg == "etapa2" else [c.strip() for c in arg.split(",")]
+    return ETAPA1 if arg == "etapa1" else ETAPA2 if arg == "etapa2" else ETAPA3 if arg == "etapa3" else [c.strip() for c in arg.split(",")]
 
 
 def baixar_jogador(pid, nome):
@@ -169,6 +191,8 @@ def coletar(nomes):
             json.dump({"clube": nome, "tm_id": cid, "plantel": p, "stats": {str(k): v for k, v in e.items()}},
                       open(f, "w", encoding="utf-8"), ensure_ascii=False)
             print("TM", nome, len(p), flush=True)
+    if all(CLUBES[n_][3] == "C" for n_ in nomes):          # Serie C: o FotMob so tem minutos e gols da liga
+        return coletar_c(nomes)
     for liga, sid in TEMPORADA_FOTMOB.items():           # listas da liga no FotMob
         for k in ("rating", "mins_played", "_goals_and_goal_assist"):
             f = os.path.join(CACHE, "fm", "liga%s_%s.json" % (liga, k))
@@ -200,6 +224,52 @@ def coletar(nomes):
                 for pid, nm in candidatos_liga(p, fid, liga):
                     baixar_jogador(pid, nm)
         print("FotMob", nome, flush=True)
+
+
+def coletar_c(nomes):
+    """Serie C: listas de minutos e gols da liga no FotMob + a pagina (data de nascimento) de quem a lista traz pelo clube."""
+    os.makedirs(os.path.join(CACHE, "fm"), exist_ok=True)
+    liga, sid, listas = LISTAS_FM_C
+    for k in listas:
+        f = os.path.join(CACHE, "fm", "ligaC_%s.json" % k)
+        if not os.path.exists(f):
+            open(f, "wb").write(pedir("https://data.fotmob.com/stats/%d/season/%d/%s.json" % (liga, sid, k)))
+            time.sleep(0.5)
+    mins = ler_lista(os.path.join(CACHE, "fm", "ligaC_mins_played.json"))
+    for nome in nomes:
+        for x in [x for x in mins if x["TeamId"] == CLUBES[nome][2]]:
+            baixar_jogador(x["ParticiantId"], x["ParticipantName"])
+        print("FotMob Serie C", nome, flush=True)
+
+
+def fm_serie_c(nome, plantel):
+    """{tm_id: {"min", "jogos", "gols"}} da Serie C 2026 pelo clube: casa o plantel do TM com a lista da liga do FotMob
+    pela data de nascimento (e o nome do FotMob, que vem abreviado, contido no do TM). Quem nao casa fica sem minutos."""
+    fid = CLUBES[nome][2]
+    mins = [x for x in ler_lista(os.path.join(CACHE, "fm", "ligaC_mins_played.json")) if x["TeamId"] == fid]
+    gols = {x["ParticiantId"]: int(x["StatValue"]) for x in ler_lista(os.path.join(CACHE, "fm", "ligaC_goals.json")) if x["TeamId"] == fid}
+    nasc_fm = {}
+    for x in mins:
+        f = os.path.join(CACHE, "fm", "p_%d.json" % x["ParticiantId"])
+        if os.path.exists(f):
+            nasc_fm[x["ParticiantId"]] = (((json.load(open(f, encoding="utf-8")).get("birthDate") or {}).get("utcTime")) or "")[:10]
+    usados, out = set(), {}
+    for p in sorted(plantel, key=lambda p: -len(n(p["nome"]).split())):          # nomes mais longos primeiro
+        tokens = set(n(p["nome"]).split())
+        c = [x for x in mins if x["ParticiantId"] not in usados and nasc_fm.get(x["ParticiantId"]) == dmy(p["nasc"])
+             and set(n(x["ParticipantName"]).split()) <= tokens]
+        if c:
+            x = max(c, key=lambda y: y["MinutesPlayed"])
+            usados.add(x["ParticiantId"])
+            out[p["tm_id"]] = {"min": x["MinutesPlayed"], "jogos": x["MatchesPlayed"], "gols": gols.get(x["ParticiantId"], 0), "fm_id": x["ParticiantId"]}
+    for p in plantel:       # data de nascimento diferente nas duas fontes (Yan Silva): vale o nome inteiro igual, sem outro candidato
+        if p["tm_id"] in out:
+            continue
+        c = [x for x in mins if x["ParticiantId"] not in usados and set(n(x["ParticipantName"]).split()) == set(n(p["nome"]).split())]
+        if len(c) == 1:
+            usados.add(c[0]["ParticiantId"])
+            out[p["tm_id"]] = {"min": c[0]["MinutesPlayed"], "jogos": c[0]["MatchesPlayed"], "gols": gols.get(c[0]["ParticiantId"], 0), "fm_id": c[0]["ParticiantId"]}
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- conta
@@ -413,6 +483,91 @@ def calcular_clube(M, nome, atual):
     return linhas
 
 
+GRUPO_ITEM = {"GOL": "GOL", "ZAG": "DEF", "LAT": "DEF", "VOL": "VOL"}      # MEI e ATA = OFF
+
+
+def pct_meio(x, xs):
+    """Percentil com meio-empate: quem empata fica no meio do bloco (os que nao jogaram nao ficam todos no topo)."""
+    if not xs:
+        return 0.5
+    return (sum(1 for v in xs if v < x) + 0.5 * sum(1 for v in xs if v == x)) / float(len(xs))
+
+
+def idade_no_retrato(nasc):
+    d, m, a = (int(x) for x in nasc.split("/"))
+    return RETRATO[0] - a - ((RETRATO[1], RETRATO[2]) < (m, d))
+
+
+def calcular_c(nomes, saida):
+    """Acessos da Serie C (etapa 3): overall so por minutos e gols+assistencias de 2026, na curva do fundo da B.
+
+    Curva = os overalls (por grupo) dos 4 clubes reais da B com menor media do top-11, ja calculados pela conta da
+    etapa 2. Cada jogador recebe um percentil dentro dos 4 clubes juntos, por grupo (goleiro, defensor, volante, meia/
+    atacante): minutos da Serie C sobre o maior minutagem do clube; so meia/atacante soma gols, **por 90 minutos** e
+    encolhido para a media por minutos/1.500 (a Serie C no FotMob nao tem assistencia). Minutos e gols vem da lista da
+    liga no FotMob (a mesma competicao para os 4; o TM soma todas as do clube). O percentil vira o overall que a curva da
+    B da a esse percentil. Nao existe nota nem valor aqui."""
+    _, _, _, atual = embutido_atual()
+    fundo = sorted(ETAPA2, key=lambda c: st.mean(sorted((j["ovr"] for j in atual[c]), reverse=True)[:11]))[:4]
+    ref = {"GOL": [], "DEF": [], "VOL": [], "OFF": []}
+    for c in fundo:
+        for j in atual[c]:
+            ref[GRUPO_ITEM.get(j["pos"], "OFF")].append(j["ovr"])
+    for g in ref:
+        ref[g].sort(reverse=True)
+    print("curva de referencia (fundo da B):", fundo, {g: len(v) for g, v in ref.items()})
+    pool = []
+    for nome in nomes:
+        d = json.load(open(os.path.join(T.CACHE, nome.replace(" ", "_") + ".json"), encoding="utf-8"))
+        plantel = [dict(p, idade=idade_no_retrato(p["nasc"]) if p["nasc"] else p["idade"]) for p in d["plantel"] if p["tm_id"] not in JA_SAIRAM.get(nome, {})]
+        stats = fm_serie_c(nome, plantel)                  # minutos e gols da Serie C (FotMob), nao os do TM (todas as competicoes)
+        minutos = lambda p: (stats.get(p["tm_id"]) or {}).get("min", 0)
+        ordem = sorted(plantel, key=lambda p: (0 if minutos(p) > 0 else 1, -minutos(p), -p["valor_mi"]))
+        esc = [p for p in ordem if minutos(p) > 0 or p["valor_mi"] >= 0.3 or (p["idade"] or 30) <= 20][:T.MAXIMO_ELENCO]
+        gk = [p for p in esc if T.grupo(p["pos"]) == "GOL"]
+        for p in ordem:
+            if len(gk) >= 3:
+                break
+            if T.grupo(p["pos"]) == "GOL" and p not in esc:
+                esc.append(p)
+                gk.append(p)
+        maior = max([minutos(p) for p in esc] + [1])
+        for p in esc:
+            sp = stats.get(p["tm_id"]) or {}
+            pool.append({"clube": nome, "tm": p, "g": grupo_tm(p["pos"]), "min": sp.get("min", 0), "jogos": sp.get("jogos", 0),
+                         "ga": sp.get("gols", 0), "share": min(1.0, sp.get("min", 0) / float(maior)), "fm_id": sp.get("fm_id")})
+    for g in ("GOL", "DEF", "VOL", "OFF"):
+        grupo = [x for x in pool if x["g"] == g]
+        shares = [x["share"] for x in grupo]
+        if g == "OFF":
+            ga90s = [x["ga"] / (x["min"] / 90.0) if x["min"] > 0 else 0.0 for x in grupo]
+            for x, a90 in zip(grupo, ga90s):
+                p90 = 0.5 + (pct_meio(a90, ga90s) - 0.5) * min(1.0, x["min"] / 1500.0)
+                x["score"] = 0.5 * pct_meio(x["share"], shares) + 0.5 * p90
+        else:
+            for x in grupo:
+                x["score"] = pct_meio(x["share"], shares)
+        scores = [x["score"] for x in grupo]
+        for x in grupo:
+            x["p"] = pct_meio(x["score"], scores)
+            x["ovr"] = ovr_q(ref[g], x["p"])
+    res = {}
+    for nome in nomes:
+        linhas = []
+        for x in [y for y in pool if y["clube"] == nome]:
+            p = x["tm"]
+            idade = int(p["idade"] or 25)
+            item = {"nome": T.sem_acento(p["nome"]), "pos": T.grupo(p["pos"]), "idade": idade, "ovr": x["ovr"]}
+            pot = T.pot_de(x["ovr"], idade, p["valor_mi"])
+            if pot is not None:
+                item["pot"] = max(pot, x["ovr"])
+            linhas.append({"item": item, "tm": p, "min": x["min"], "jogos": x["jogos"], "ga": x["ga"], "share": round(x["share"], 2), "fm_id": x["fm_id"],
+                           "p": round(x["p"], 2), "grupo": x["g"], "fundo_da_b": fundo})
+        res[nome] = linhas
+        print("%-20s %2d jogadores | XI (top 11) %.1f" % (nome, len(linhas), st.mean(sorted((l["item"]["ovr"] for l in linhas), reverse=True)[:11])), flush=True)
+    json.dump(res, open(saida, "w", encoding="utf-8"), ensure_ascii=False, default=str)
+
+
 def embutido_atual():
     src = open(os.path.join(RAIZ, "brasfut.py"), encoding="utf-8", newline="").read()
     i = src.index("ELENCOS_EMBUTIDOS = (")
@@ -422,6 +577,8 @@ def embutido_atual():
 
 
 def calcular(nomes, saida):
+    if all(CLUBES[n_][3] == "C" for n_ in nomes):
+        return calcular_c(nomes, saida)
     _, _, _, atual = embutido_atual()
     M = Mundo()
     res = {}
