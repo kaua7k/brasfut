@@ -703,7 +703,8 @@ function MedirDesempenho() {
 // ----------------------------------------------------------- escolher clube
 function EscolherClube({ clubes, erro, ocupado, aoEscolher }: Props) {
   const [serie, setSerie] = useState('A')
-  const daSerie = clubes.filter((c) => c.divisao === serie)
+  // do elenco mais forte para o mais fraco: o numero ao lado do nome e a forca (media dos 11 melhores)
+  const daSerie = clubes.filter((c) => c.divisao === serie).sort((a, b) => b.forca - a.forca)
   // as abas saem do que o servidor mandou: series brasileiras e ligas de fora
   const ligas: { id: string; nome: string }[] = []
   for (const c of clubes) {
@@ -713,7 +714,7 @@ function EscolherClube({ clubes, erro, ocupado, aoEscolher }: Props) {
     <Fundo>
       <main className="ab-janela larga">
         <BarraNav titulo="Escolha seu clube" />
-        <p className="ab-grupo-nota centro">O mundo foi criado. A carreira so e salva depois desta escolha.</p>
+        <p className="ab-grupo-nota centro">O mundo foi criado. A carreira so e salva depois desta escolha. O numero ao lado do clube e a forca do elenco (media dos 11 melhores).</p>
         <div className="ab-ligas" role="tablist" aria-label="Ligas">
           {ligas.map((l) => (
             <button
@@ -740,8 +741,8 @@ function EscolherClube({ clubes, erro, ocupado, aoEscolher }: Props) {
             >
               <Escudo nome={c.nome} tamanho={28} />
               <span className="ab-linha-titulo">{c.nome}</span>
-              <span className="ab-rep" title="reputacao">
-                {c.reputacao}
+              <span className="ab-rep" title="forca do elenco: media de overall dos 11 melhores">
+                {c.forca}
               </span>
               <span className="ab-chevron" aria-hidden="true">
                 ›

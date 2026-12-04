@@ -640,6 +640,8 @@ export interface ClubeOpcao {
   /** "Serie A", "Premier League"... */
   liga?: string
   reputacao: number
+  /** media de overall dos 11 melhores do elenco (a que a tela de escolha mostra) */
+  forca: number
 }
 
 export type SituacaoJogo = 'pronto' | 'tem_save' | 'sem_save' | 'escolher_clube'
