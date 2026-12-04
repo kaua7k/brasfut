@@ -115,9 +115,14 @@ def plantel(slug, cid):
         nasc = next((t for t in tds if re.search(r"\d{2}/\d{2}/\d{4}", t)), "")
         idade = re.search(r"\((\d+)\)", nasc)
         vm = re.search(r'class="rechts hauptlink">(.*?)</td>', r, re.S)
+        flag = re.search(r'class="flaggenrahmen"', r) and re.search(r'title="([^"]*)"[^>]*class="flaggenrahmen"', r)
+        datas = [t for t in tds if re.fullmatch(r"\d{2}/\d{2}/\d{4}", t)]         # nascimento tem "(idade)": sobram chegada e fim do contrato
         out.append({"nome": limpo(m.group(3)), "tm_id": int(m.group(2)), "pos": limpo(posm[-1]) if posm else "",
                     "nasc": nasc.split(" ")[0], "idade": int(idade.group(1)) if idade else None,
-                    "valor_mi": valor(limpo(vm.group(1))) if vm else 0.0})
+                    "nac": html.unescape(flag.group(1)) if flag else "",
+                    "valor_mi": valor(limpo(vm.group(1))) if vm else 0.0,
+                    "chegou": tds[4] if len(tds) > 4 and tds[4] in datas else "",
+                    "contrato_ate": tds[6] if len(tds) > 6 and tds[6] in datas else ""})
     return out
 
 
@@ -131,7 +136,7 @@ def estatisticas(slug, cid):
         n = [limpo(t) for t in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)][-11:]
         if len(n) == 11:
             num = lambda t: int(t.replace("'", "").replace(".", "")) if t.replace("'", "").replace(".", "").isdigit() else 0
-            out[int(m.group(2))] = {"jogos": num(n[1]), "min": num(n[10])}
+            out[int(m.group(2))] = {"jogos": num(n[1]), "gols": num(n[2]), "assist": num(n[3]), "min": num(n[10])}
     return out
 
 

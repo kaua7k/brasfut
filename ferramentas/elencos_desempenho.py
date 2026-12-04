@@ -6,9 +6,9 @@ Transfermarkt + idade, calibrado no EA FC 27: ferramentas/atualizar_elencos_br.p
 nota media do FotMob na liga do clube, gols + assistencias (por 90' e total, so ATA/MEI, em percentil da liga) e
 minutos jogados sobre os possiveis. Detalhe da conta: docs/elencos-br-2026-12.md, secao 5.2, e docs/elencos-serie-a-2027.md.
 
-    python ferramentas/elencos_desempenho.py coletar  <clubes|etapa1>   # Transfermarkt, FotMob, calendarios do oGol
-    python ferramentas/elencos_desempenho.py calcular <clubes|etapa1> [saida.json]
-    python ferramentas/elencos_desempenho.py aplicar  <saida.json>      # troca so esses clubes em ELENCOS_EMBUTIDOS
+    python ferramentas/elencos_desempenho.py coletar  <clubes|etapa1|etapa2>   # Transfermarkt, FotMob, calendarios do oGol
+    python ferramentas/elencos_desempenho.py calcular <clubes|etapa1|etapa2> [saida.json]
+    python ferramentas/elencos_desempenho.py aplicar  <saida.json> [retirar]   # troca so esses clubes em ELENCOS_EMBUTIDOS; `retirar` = clubes que voltam a ser gerados
 
 `<clubes>` e uma lista separada por virgula com os nomes do jogo (ver CLUBES). Pre-requisito: a calibragem
 (`python ferramentas/atualizar_elencos_br.py --baixar`, que cria ferramentas/cache/elencos_br/calibracao.json).
@@ -68,6 +68,19 @@ CLUBES = {
 # Etapa 1: os 19 da Serie A 2027 (menos o Santos): os 15 da A 2026 que ficam + Novorizontino, Juventude, Vila Nova e Fortaleza
 ETAPA1 = ["Flamengo", "Palmeiras", "Cruzeiro", "Fluminense", "Bahia", "Athletico-PR", "Red Bull Bragantino", "Vasco da Gama", "Atletico-MG",
           "Sao Paulo", "Corinthians", "Coritiba", "Vitoria", "Mirassol", "Gremio", "Novorizontino", "Juventude", "Vila Nova", "Fortaleza"]
+# Etapa 2: os 16 da Serie B 2027 que ja tinham dado de 2026 (os 4 rebaixados da A + os 12 que ficaram na B). Os 4 acessos da C
+# (Maringa, Ferroviaria, Santa Cruz, Inter de Limeira) ficam de fora: o FotMob nao tem nota nem assistencia da Serie C 2026.
+ETAPA2 = ["Botafogo", "Internacional", "Remo", "Chapecoense", "Ceara", "Sport", "Atletico-GO", "Botafogo-SP", "CRB", "Criciuma", "Cuiaba",
+          "Goias", "Nautico", "Operario-PR", "Sao Bernardo", "Athletic"]
+# Jogadores que o FotMob ja tem no clube em 2026 e o plantel (kader) do Transfermarkt ainda nao, porque o perfil do TM
+# segue no clube antigo. Sem eles o Ceara abre com 1 goleiro (o motor nao completa goleiro). Data de nascimento igual
+# nas duas fontes; valor do perfil do TM em 04/12/2026 (Matheus Nogueira EUR 0,2 mi; Caique Franca sem valor).
+# FotMob: https://www.fotmob.com/players/1200386/x e https://www.fotmob.com/players/657989/x (2026 no Ceara, Serie B).
+COMPLEMENTOS = {"Ceara": [
+    {"nome": "Matheus Nogueira", "tm_id": 636741, "pos": "Goleiro", "nasc": "20/09/1997", "idade": 29, "nac": "Brasil", "valor_mi": 0.2,
+     "chegou": "", "contrato_ate": ""},
+    {"nome": "Caique Franca", "tm_id": 408850, "pos": "Goleiro", "nasc": "03/06/1995", "idade": 31, "nac": "Brasil", "valor_mi": 0.0,
+     "chegou": "", "contrato_ate": ""}]}
 NOMES_OGOL = {"athletico paranaense": "Athletico-PR", "atletico mineiro": "Atletico-MG", "gremio": "Gremio", "red bull bragantino": "Red Bull Bragantino",
               "sao paulo": "Sao Paulo", "vitoria": "Vitoria", "vasco": "Vasco da Gama", "gremio novorizontino": "Novorizontino",
               "botafogo sp": "Botafogo-SP", "athletic mg": "Athletic", "atletico goianiense": "Atletico-GO", "operario ferroviario": "Operario-PR",
@@ -104,8 +117,42 @@ def next_data(h):
 
 
 def quais(arg):
-    return ETAPA1 if arg == "etapa1" else [c.strip() for c in arg.split(",")]
+    return ETAPA1 if arg == "etapa1" else ETAPA2 if arg == "etapa2" else [c.strip() for c in arg.split(",")]
 
+
+def baixar_jogador(pid, nome):
+    """Pagina do jogador no FotMob (so os campos que a conta usa), em cache."""
+    f = os.path.join(CACHE, "fm", "p_%d.json" % pid)
+    if os.path.exists(f):
+        return
+    try:
+        d = next_data(pedir("https://www.fotmob.com/players/%d/%s" % (pid, slug(nome))).decode("utf-8", "replace"))
+        p = list(d["props"]["pageProps"]["fallback"].values())[0]
+        keep = {k: p.get(k) for k in ("id", "name", "birthDate", "injuryInformation", "mainLeague", "careerHistory")}
+        json.dump(keep, open(f, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception as ex:
+        print("FotMob falhou", pid, ex, flush=True)
+    time.sleep(0.9)
+
+
+def candidatos_liga(p, fid, liga):
+    """Quem o FotMob lista na liga pelo clube com um nome parecido com o do Transfermarkt: [(id, nome)].
+    Cobre quem ja saiu do elenco atual do FotMob mas jogou a liga pelo clube. A identidade so vale com a data de
+    nascimento igual (casar_liga)."""
+    k = set(n(p["nome"]).split())
+    lista = ler_lista(os.path.join(CACHE, "fm", "liga%s_mins_played.json" % liga))
+    return [(x["ParticiantId"], x["ParticipantName"]) for x in lista if x["TeamId"] == fid and k & set(n(x["ParticipantName"]).split())][:3]
+
+
+def casar_liga(p, fid, liga):
+    for pid, _ in candidatos_liga(p, fid, liga):
+        f = os.path.join(CACHE, "fm", "p_%d.json" % pid)
+        if not os.path.exists(f):
+            continue
+        nasc = (((json.load(open(f, encoding="utf-8")).get("birthDate") or {}).get("utcTime")) or "")[:10]
+        if nasc and nasc == dmy(p["nasc"]):
+            return {"id": pid}
+    return None
 
 # ---------------------------------------------------------------------------------------------- coleta
 def coletar(nomes):
@@ -135,7 +182,7 @@ def coletar(nomes):
                 open(f, "wb").write(pedir("https://www.ogol.com.br/edicao/%s/%d/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=%d" % (nome_ed, ed, pg)))
                 time.sleep(0.8)
     for nome in nomes:                                   # FotMob: elenco do clube e a pagina de cada jogador
-        fid = CLUBES[nome][2]
+        fid, liga = CLUBES[nome][2], CLUBES[nome][3]
         fsq = os.path.join(CACHE, "fm", "squad_%d.json" % fid)
         if not os.path.exists(fsq):
             d = next_data(pedir("https://www.fotmob.com/teams/%d/squad/x" % fid).decode("utf-8", "replace"))
@@ -144,18 +191,14 @@ def coletar(nomes):
             mem = [m for g in fb[k]["squad"]["squad"] for m in g["members"] if m["role"]["key"] != "coach"]
             json.dump(mem, open(fsq, "w", encoding="utf-8"), ensure_ascii=False)
             time.sleep(1.0)
-        for m in json.load(open(fsq, encoding="utf-8")):
-            f = os.path.join(CACHE, "fm", "p_%d.json" % m["id"])
-            if os.path.exists(f):
-                continue
-            try:
-                d = next_data(pedir("https://www.fotmob.com/players/%d/%s" % (m["id"], slug(m["name"]))).decode("utf-8", "replace"))
-                p = list(d["props"]["pageProps"]["fallback"].values())[0]
-                keep = {k: p.get(k) for k in ("id", "name", "birthDate", "injuryInformation", "mainLeague", "careerHistory")}
-                json.dump(keep, open(f, "w", encoding="utf-8"), ensure_ascii=False)
-            except Exception as ex:
-                print("FotMob falhou", m["id"], ex, flush=True)
-            time.sleep(0.9)
+        membros = json.load(open(fsq, encoding="utf-8"))
+        for m in membros:
+            baixar_jogador(m["id"], m["name"])
+        tm = json.load(open(os.path.join(T.CACHE, nome.replace(" ", "_") + ".json"), encoding="utf-8"))["plantel"]
+        for p in tm:                                     # quem o elenco atual do FotMob nao tem, mas jogou a liga pelo clube
+            if not casar_fm(p, membros):
+                for pid, nm in candidatos_liga(p, fid, liga):
+                    baixar_jogador(pid, nm)
         print("FotMob", nome, flush=True)
 
 
@@ -287,6 +330,8 @@ def calcular_clube(M, nome, atual):
     stats = d["stats"]
     membros = json.load(open(os.path.join(CACHE, "fm", "squad_%d.json" % fid), encoding="utf-8"))
     perf_pop, ovr_pop = M.pop[liga]
+    ja = {p["tm_id"] for p in d["plantel"]}
+    d["plantel"] = list(d["plantel"]) + [c for c in COMPLEMENTOS.get(nome, []) if c["tm_id"] not in ja]
     livres, antes = list(d["plantel"]), {}
     for j in atual.get(nome, []):                         # o nome do jogo fica para quem ja estava
         c = T.casar(j["nome"], livres, j)
@@ -307,7 +352,7 @@ def calcular_clube(M, nome, atual):
     linhas = []
     for p in esc:
         g = grupo_tm(p["pos"])
-        m = casar_fm(p, membros)
+        m = casar_fm(p, membros) or casar_liga(p, fid, liga)
         pf_path = os.path.join(CACHE, "fm", "p_%d.json" % m["id"]) if m else None
         f = dados_fm(json.load(open(pf_path, encoding="utf-8")) if pf_path and os.path.exists(pf_path) else None, liga)
         sp = stats.get(str(p["tm_id"])) or {}
@@ -387,17 +432,21 @@ def calcular(nomes, saida):
     json.dump(res, open(saida, "w", encoding="utf-8"), ensure_ascii=False, default=str)
 
 
-def aplicar(arquivo):
+def aplicar(arquivo, retirar=()):
+    """Troca (ou cria) os clubes do arquivo; `retirar` tira clubes do bloco (voltam a ser gerados no mundo novo)."""
     res = json.load(open(arquivo, encoding="utf-8"))
     src, i, fim, atual = embutido_atual()
     nl = "\r\n" if "\r\n" in src else "\n"
     for clube, linhas in res.items():
-        assert clube in atual and clube != "Santos", clube
+        assert clube != "Santos", clube
         atual[clube] = [l["item"] for l in sorted(linhas, key=lambda l: -l["item"]["ovr"])]
+    for clube in retirar:
+        assert clube in atual and clube not in res, clube
+        del atual[clube]
     b = base64.b64encode(zlib.compress(json.dumps(atual, ensure_ascii=False, indent=2).encode("utf-8"), 9)).decode("ascii")
     novo = "ELENCOS_EMBUTIDOS = (" + nl + nl.join('    "%s"' % b[k:k + 100] for k in range(0, len(b), 100)) + nl + ")" + nl
     open(os.path.join(RAIZ, "brasfut.py"), "w", encoding="utf-8", newline="").write(src[:i] + novo + src[fim:])
-    print("ok: %d clubes trocados em ELENCOS_EMBUTIDOS" % len(res))
+    print("ok: %d clubes trocados e %d retirados de ELENCOS_EMBUTIDOS" % (len(res), len(retirar)))
 
 
 def main(args):
@@ -408,7 +457,7 @@ def main(args):
     elif args[0] == "calcular":
         calcular(quais(args[1]), args[2] if len(args) > 2 else os.path.join(CACHE, "resultado.json"))
     else:
-        aplicar(args[1])
+        aplicar(args[1], [c.strip() for c in args[2].split(",")] if len(args) > 2 else [])
 
 
 if __name__ == "__main__":
