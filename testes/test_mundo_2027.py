@@ -81,7 +81,7 @@ class TestMundo2027(unittest.TestCase):
         sul = [por_id[i] for i in self.G["copas"]["sul"]["vivos"] if por_id[i] in A_2027 | B_2027]
         self.assertEqual(lib, cl["lib"])
         self.assertEqual(sul, cl["sul"])
-        self.assertTrue(cl["pendente"])                         # a vaga da Copa do Brasil depende da final de 06/12/2026
+        self.assertFalse(cl["pendente"])                        # a final de 06/12 da vaga aos dois finalistas: o Gremio entra de qualquer jeito
         self.assertIn(cl["vaga_copa_do_brasil"], cl["lib"])
         self.assertEqual({"Palmeiras", "Flamengo", "Cruzeiro", "Fluminense", "Bahia", "Athletico-PR", "Santos"} - set(cl["lib"]), set())
         for rebaixado in ("Botafogo", "Internacional"):         # nao jogam copa continental so porque a reputacao e alta

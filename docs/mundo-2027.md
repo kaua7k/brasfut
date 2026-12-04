@@ -27,9 +27,9 @@ Só carreira nova: save aberto não muda.
 
 `dados_clubes.CLASSIFICADOS_2027` (lido por `classificados_2027` no mundo novo; antes a Libertadores era "os 8 de maior reputação"):
 
-- **Libertadores (8 vagas do Brasil)**: Palmeiras (campeão da Libertadores 2026), Flamengo (campeão da A), Cruzeiro, Fluminense, Bahia, **Grêmio (vaga da Copa do Brasil, PENDENTE)**, Athletico-PR e Santos (fase preliminar).
+- **Libertadores (8 vagas do Brasil)**: Palmeiras (campeão da Libertadores 2026), Flamengo (campeão da A), Cruzeiro, Fluminense, Bahia, **Grêmio (vaga da Copa do Brasil)**, Athletico-PR e Santos (fase preliminar).
 - **Sul-Americana**: Bragantino, Vasco, Atlético-MG, São Paulo, Corinthians e Coritiba (as 6 vagas) + Vitória e Mirassol (14º e 15º da A 2026), que completam as 8 do jogo.
-- **PENDENTE**: a vaga da Copa do Brasil sai da final de **06/12/2026 (Grêmio x Palmeiras)**. Está marcada `pendente: True` e com o Grêmio. Se o resultado mudar a lista (o Palmeiras já está na Libertadores), basta trocar `vaga_copa_do_brasil` e a lista `lib` em `dados_clubes.py`.
+- **Copa do Brasil**: a final de 06/12/2026 (Grêmio x Palmeiras) dá vaga aos **dois finalistas** (campeão direto nos grupos, vice na fase preliminar; [Folha Vitória](https://www.folhavitoria.com.br/esportes/libertadores-2027-quem-ja-garantiu-vaga-e-quem-ainda-tem-chances-de-classificacao/), [Olympics.com](https://www.olympics.com/pt/noticias/copa-libertadores-2027-times-classificados)). O Grêmio está na Libertadores de qualquer jeito e o Palmeiras já entrou como campeão de 2026, então a lista não depende do resultado.
 - **Copa do Brasil 2027**: 64 times como antes (A + B + C + 4 da D); a real foi ampliada para 126 clubes em 2026, e a de 2026 só termina em 06/12 (título pendente, fora da `HISTORIA`).
 
 ## 4. Reputação pelo ranking CBF 2026
@@ -130,7 +130,8 @@ Só carreira nova: save aberto não muda.
 
 ## 7. O que fica para a etapa 2 e limites
 
-- `SITUACAO_2026` (#125) segue valendo por nome, mas não cobre a B, a C nem a D, e a conta usa a ordem pela reputação (que agora segue o ranking CBF). A etapa 2 refaz a situação inicial por série (rebaixados abrindo em baixa), o caixa pela receita real, a restrição do Botafogo e a tela de escolha com a força do elenco.
+- **Etapa 2, feita (moral inicial da B e da C):** `SITUACAO_2026` cobre a A, a B e a C de 2026 (posição e forma, oGol 210278 e 210279), cada clube medido contra os 20 da sua série: acessos abrem em alta (Novorizontino +10, Juventude +4; Maringá +7, Santa Cruz +7, Ferroviária +5 e Inter de Limeira +5), rebaixados em baixa (Ponte Preta e América-MG -6; Itabaiana -6 e Confiança -9; os da A, como já era). A D fica sem moral (96 clubes, sem fonte por clube). Detalhes, convenção da C e tabela antes/depois em `docs/situacao-inicial.md`.
+- **Etapa 2, aberta:** caixa pela receita real, limite conhecido registrado em `docs/situacao-inicial.md` (a EY só publica receita de 7 dos 20 clubes; decisão de não mexer na escala, que sustenta as metas da E4).
 - Elencos reais de A e B (40 clubes) são do Mosaico; C e D seguem gerados.
 - Estaduais: o jogo tem 80 clubes e a composição por UF mudou (Bahia, com 2 clubes, continua sem campeonato próprio).
 - Estádio e capacidade de Inter de Limeira, ASA, Barra e Maranhão são estimativas.

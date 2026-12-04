@@ -216,7 +216,8 @@ def novo(corpo):
         G = SESSAO.mundo_novo(corpo.get("nome"), corpo.get("opcoes"))
         ordem = list(eng.DIVISOES_BR) + list(eng.ligas_ext(G))
         clubes = [{"id": cid, "nome": c["nome"], "divisao": c["divisao"],
-                   "liga": eng.nome_da_liga(G, c["divisao"]), "reputacao": c["reputacao"]}
+                   "liga": eng.nome_da_liga(G, c["divisao"]), "reputacao": c["reputacao"],
+                   "forca": int(round(eng.forca_elenco(G, c)))}
                   for cid, c in G["clubes"].items() if c["divisao"] in G["ligas"]]
         clubes.sort(key=lambda x: (ordem.index(x["divisao"]), -x["reputacao"]))
         return {"jogo": "escolher_clube", "clubes": clubes}
