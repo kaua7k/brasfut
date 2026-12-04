@@ -28,7 +28,7 @@ export function DecisoesIntervalo({ dados, ocupado, aoSeguir, aoDesligar }: Prop
   return (
     <div className="intervalo-decisoes">
       <section className="mesa-bloco">
-        <div className="painel-titulo mb-2">Mentalidade no 2o tempo</div>
+        <div className="painel-titulo mb-2">Mentalidade no 2º tempo</div>
         <div className="segmento" role="group" aria-label="Mentalidade">
           {dados.taticas.map((t) => (
             <button

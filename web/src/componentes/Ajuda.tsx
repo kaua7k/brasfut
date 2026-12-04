@@ -126,7 +126,7 @@ export function BoasVindas({ dados, aoVerAjuda, aoFechar }: PropsBoasVindas) {
         <p className="mb-0 txt-atencao">{dados.objetivo}</p>
         <p className="mt-1 txt-p txt-fraco">{dados.aviso}</p>
 
-        <div className="painel-titulo mt-3 mb-2">Os tres passos para comecar</div>
+        <div className="painel-titulo mt-3 mb-2">Os três passos para começar</div>
         <ol className="ajuda-lista">
           {dados.passos.map((p) => (
             <li key={p.nome}>

@@ -63,14 +63,14 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
       className="fundo-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Por a venda"
+      aria-label="À venda"
       onKeyDown={(e) => e.key === 'Escape' && aoFechar()}
     >
       <div className="modal modal-largo dlg" ref={caixa} tabIndex={-1}>
         <header className="dlg-cab">
           <div className="dlg-textos">
             <div className="dlg-kicker">Vitrine em lote</div>
-            <h2>Por a venda</h2>
+            <h2>À venda</h2>
             <div className="dlg-sub">
               Pedir muito acima do valor afasta proposta; abaixo, elas chegam rapido.
             </div>
@@ -79,7 +79,7 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
         </header>
         <div className="dlg-corpo">
 
-        <div className="painel-titulo">Preco como percentual do valor de mercado</div>
+        <div className="painel-titulo">Preço como percentual do valor de mercado</div>
         <div className="atalhos mt-2 mb-3">
           {PERCENTUAIS.map((p) => (
             <button key={p.pct} type="button" className="bt-fantasma bt-mini" onClick={() => aplicarPct(p.pct)}>

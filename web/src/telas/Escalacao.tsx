@@ -601,7 +601,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
 type Ordem = 'motor' | 'pos' | 'ovr' | 'fis'
 const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'motor', rotulo: 'Padrao' },
-  { id: 'pos', rotulo: 'Posicao' },
+  { id: 'pos', rotulo: 'Posição' },
   { id: 'ovr', rotulo: 'Overall' },
   { id: 'fis', rotulo: 'Fisico' },
 ]

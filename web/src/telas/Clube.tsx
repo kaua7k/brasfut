@@ -76,7 +76,7 @@ export function Clube({ tela, aoAbrirFicha, aoTrocar }: Props) {
       </div>
 
       <section className="painel enxuto">
-        <div className="painel-titulo mb-3">Sala de trofeus</div>
+        <div className="painel-titulo mb-3">Sala de troféus</div>
         {tela.sala.length === 0 ? (
           <div className="vazio justo">Nenhum titulo ainda. O primeiro que vier fica aqui com o ano.</div>
         ) : (

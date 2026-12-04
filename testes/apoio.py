@@ -23,6 +23,8 @@ eng.SAVE = SAVE_TESTE
 
 from api import rotas  # noqa: E402
 from api.sessao import SESSAO  # noqa: E402
+from api import exibicao  # noqa: E402
+exibicao.ATIVO = False   # os testes de regra comparam com o dado do motor (ASCII); test_exibicao liga a camada de acento
 
 
 # Protecao do save real: qualquer tentativa de gravar nele, vinda de teste,

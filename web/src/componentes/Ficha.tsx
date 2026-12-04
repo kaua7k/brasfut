@@ -105,7 +105,7 @@ export function Ficha({ ficha, aoFechar, acoes }: Props) {
 
         {ficha.moral_causas.length > 0 && (
           <>
-            <div className="painel-titulo mt-3 mb-2">Por que a moral esta assim</div>
+            <div className="painel-titulo mt-3 mb-2">Por que a moral está assim</div>
             <ul className="mb-3 txt-p ficha-causas">
               {ficha.moral_causas.map((c, k) => (
                 <li key={k}>
@@ -135,7 +135,7 @@ export function Ficha({ ficha, aoFechar, acoes }: Props) {
 
         {ficha.premios.length > 0 && (
           <>
-            <div className="painel-titulo mt-3 mb-2">Premios</div>
+            <div className="painel-titulo mt-3 mb-2">Prêmios</div>
             <ul className="mb-0 txt-p">
               {ficha.premios.map((p) => (
                 <li key={p}>{p}</li>
@@ -146,7 +146,7 @@ export function Ficha({ ficha, aoFechar, acoes }: Props) {
 
         {ficha.convocacoes && (
           <>
-            <div className="painel-titulo mt-3 mb-2">Selecao</div>
+            <div className="painel-titulo mt-3 mb-2">Seleção</div>
             <p className="mb-1 txt-p">
               {ficha.convocacoes.agora && (
                 <span className="txt-atencao">Convocado pelo {ficha.convocacoes.agora} nesta semana. </span>

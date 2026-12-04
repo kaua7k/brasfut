@@ -351,7 +351,7 @@ function ConfiancaDiretoria({ c, fala }: { c: Confianca; fala: string }) {
   return (
     <div className="confianca">
       <div className="confianca-cab">
-        <span className="painel-titulo">Confianca da diretoria</span>
+        <span className="painel-titulo">Confiança da diretoria</span>
         <span className={`confianca-valor ${c.estado}`}>{c.valor}</span>
         <span className={`confianca-tendencia ${c.tendencia > 0 ? 'ok' : c.tendencia < 0 ? 'critico' : ''}`}>
           {seta} {c.tendencia > 0 ? `+${c.tendencia}` : c.tendencia} em 4 semanas
@@ -360,7 +360,7 @@ function ConfiancaDiretoria({ c, fala }: { c: Confianca; fala: string }) {
       <div
         className="confianca-barra"
         role="meter"
-        aria-label="Confianca da diretoria"
+        aria-label="Confiança da diretoria"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={c.valor}
@@ -394,7 +394,7 @@ function CardNoticias({ noticias }: { noticias: Noticia[] }) {
       className="painel em-lista estica"
     >
       <div className="painel-cab cab-lista">
-        <span className="painel-titulo">Noticias do clube</span>
+        <span className="painel-titulo">Notícias do clube</span>
       </div>
       <div className="noticias">
         {noticias.length === 0 ? (

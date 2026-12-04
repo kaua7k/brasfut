@@ -1255,10 +1255,17 @@ confere que cada uma desenhou. O visual segue conferido à mão, com
   estatísticas só no apito, porque o motor guarda o total e não a curva).
   Boas-vindas e ajuda em `componentes/Ajuda.tsx`, resumo da temporada em
   `componentes/Resumo.tsx`.
-- **Acentuação.** O motor escreve sem acento ("escalacao", "Financas") porque
-  nasceu para terminal. O navegador não tem essa limitação, mas acentuar só a
-  metade que eu escrevo deixaria a tela mestiça. Normalizar isso é uma
-  passagem à parte, no motor.
+- **Acentuação.** O motor escreve sem acento ("Sao Paulo", "Gremio") porque nasceu para terminal, e o nome é chave de
+  `ELENCOS_EMBUTIDOS`, `HISTORIA`, `ESCUDOS`, `SITUACAO_2026` e está dentro do save: não se troca. A tela mostra com acento por
+  uma camada só de exibição, `api/exibicao.py`: `rotas.despachar` (o ponto por onde passam o `server.py` e o celular) passa tudo
+  o que sai de uma rota por `exibir`, que troca o nome ASCII pelo acentuado em todo texto (tabela, notícia, relato, manchete,
+  ficha, título de tela), inclusive o que o motor monta com `c["nome"]` direto e o que já está gravado em save antigo. Entram:
+  clubes brasileiros, estádios brasileiros, nomes de competição e títulos/rótulos de tela (palavra inteira). Ficam de fora: nome de
+  jogador (área do Mosaico), clube e estádio estrangeiro, frase corrida do motor, ids, chaves e `/api/save/*`. Palavra que também
+  é id de tela ("noticias", "estadio") só troca com maiúscula inicial ou em MAIÚSCULAS, nunca em minúscula. Para acentuar um
+  nome novo, acrescente ao dicionário de `api/exibicao.py`; `testes/test_exibicao.py` garante chave ASCII e tela com acento
+  (`exibicao.ATIVO` fica desligado nos outros testes, que comparam com o dado do motor). Apelido e cidade da ficha
+  (`dados_clubes.py`) já estão acentuados no dado; títulos de seção do front também. Falta a acentuação de frase corrida.
 - **Testes de interface.** A API tem testes; o React não.
 - **Agentes de UX do plugin `bnp-frontend`** (*Design Director* e *SE: UX
   Designer*) não sobem no Claude Code: o `tools` deles usa nomes do VS Code

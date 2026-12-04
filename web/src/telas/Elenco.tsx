@@ -356,7 +356,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
       {/* quem eu cedi sai do elenco e sem esta tabela simplesmente sumiria */}
       {tela.cedidos.length > 0 && (
         <>
-          <div className="painel-titulo">Cedidos por emprestimo</div>
+          <div className="painel-titulo">Cedidos por empréstimo</div>
           <section className="painel painel-lista">
             <Grade
               colunas={COLUNAS_CEDIDOS}

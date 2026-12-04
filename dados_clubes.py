@@ -21,7 +21,7 @@ texto errado na tela, nao muda nada no jogo.
 
 HISTORIA = {
     "Flamengo": {
-        "fundacao": 1895, "apelido": "Mengao", "cidade": "Rio de Janeiro",
+        "fundacao": 1895, "apelido": "Mengão", "cidade": "Rio de Janeiro",
         "titulos": [
             ("Mundial de Clubes", [1981]),
             ("Libertadores", [1981, 2019, 2022, 2025]),
@@ -35,7 +35,7 @@ HISTORIA = {
         "estadual": ("Carioca", 40),
     },
     "Palmeiras": {
-        "fundacao": 1914, "apelido": "Verdao", "cidade": "Sao Paulo",
+        "fundacao": 1914, "apelido": "Verdão", "cidade": "São Paulo",
         "titulos": [
             ("Libertadores", [1999, 2020, 2021, 2026]),
             ("Recopa Sul-Americana", [2022]),
@@ -59,7 +59,7 @@ HISTORIA = {
         "estadual": ("Carioca", 21),
     },
     "Sao Paulo": {
-        "fundacao": 1930, "apelido": "Tricolor", "cidade": "Sao Paulo",
+        "fundacao": 1930, "apelido": "Tricolor", "cidade": "São Paulo",
         "titulos": [
             ("Mundial de Clubes", [1992, 1993, 2005]),
             ("Libertadores", [1992, 1993, 2005]),
@@ -74,7 +74,7 @@ HISTORIA = {
         "estadual": ("Paulista", 22),
     },
     "Corinthians": {
-        "fundacao": 1910, "apelido": "Timao", "cidade": "Sao Paulo",
+        "fundacao": 1910, "apelido": "Timão", "cidade": "São Paulo",
         "titulos": [
             ("Mundial de Clubes", [2000, 2012]),
             ("Libertadores", [2012]),
@@ -148,7 +148,7 @@ HISTORIA = {
         "estadual": ("Carioca", 33),
     },
     "Bahia": {
-        "fundacao": 1931, "apelido": "Esquadrao de Aco", "cidade": "Salvador",
+        "fundacao": 1931, "apelido": "Esquadrão de Aço", "cidade": "Salvador",
         "titulos": [
             ("Brasileirao Serie A", [1959, 1988]),
             ("Copa do Nordeste", [2001, 2002, 2017, 2021, 2025]),
@@ -180,7 +180,7 @@ HISTORIA = {
         "estadual": ("Paulista", 22),
     },
     "Fortaleza": {
-        "fundacao": 1918, "apelido": "Leao do Pici", "cidade": "Fortaleza",
+        "fundacao": 1918, "apelido": "Leão do Pici", "cidade": "Fortaleza",
         "titulos": [
             ("Copa do Nordeste", [2019, 2022, 2024]),
             ("Brasileirao Serie B", [2018]),
@@ -188,7 +188,7 @@ HISTORIA = {
         "estadual": ("Cearense", 47),
     },
     "Red Bull Bragantino": {
-        "fundacao": 1928, "apelido": "Massa Bruta", "cidade": "Braganca Paulista",
+        "fundacao": 1928, "apelido": "Massa Bruta", "cidade": "Bragança Paulista",
         "titulos": [
             ("Brasileirao Serie B", [1989, 2019]),
             ("Brasileirao Serie C", [2007]),
@@ -196,14 +196,14 @@ HISTORIA = {
         "estadual": ("Paulista", 1),
     },
     "Ceara": {
-        "fundacao": 1914, "apelido": "Vozao", "cidade": "Fortaleza",
+        "fundacao": 1914, "apelido": "Vozão", "cidade": "Fortaleza",
         "titulos": [
             ("Copa do Nordeste", [2015, 2020, 2023]),
         ],
         "estadual": ("Cearense", 47),
     },
     "Sport": {
-        "fundacao": 1905, "apelido": "Leao da Ilha", "cidade": "Recife",
+        "fundacao": 1905, "apelido": "Leão da Ilha", "cidade": "Recife",
         "titulos": [
             ("Brasileirao Serie A", [1987]),
             ("Copa do Brasil", [2008]),
@@ -213,7 +213,7 @@ HISTORIA = {
         "estadual": ("Pernambucano", 46),
     },
     "Vitoria": {
-        "fundacao": 1899, "apelido": "Leao da Barra", "cidade": "Salvador",
+        "fundacao": 1899, "apelido": "Leão da Barra", "cidade": "Salvador",
         "titulos": [
             ("Copa do Nordeste", [1997, 1999, 2003, 2010, 2026]),
             ("Brasileirao Serie B", [2023]),
@@ -229,14 +229,14 @@ HISTORIA = {
         "estadual": ("Gaucho", 1),
     },
     "Mirassol": {
-        "fundacao": 1925, "apelido": "Leao", "cidade": "Mirassol",
+        "fundacao": 1925, "apelido": "Leão", "cidade": "Mirassol",
         "titulos": [
             ("Brasileirao Serie C", [2022]),
             ("Brasileirao Serie D", [2020]),
         ],
     },
     "Athletico-PR": {
-        "fundacao": 1924, "apelido": "Furacao", "cidade": "Curitiba",
+        "fundacao": 1924, "apelido": "Furacão", "cidade": "Curitiba",
         "titulos": [
             ("Sul-Americana", [2018, 2021]),
             ("Brasileirao Serie A", [2001]),
@@ -252,7 +252,7 @@ HISTORIA = {
         ],
     },
     "Goias": {
-        "fundacao": 1943, "apelido": "Esmeraldino", "cidade": "Goiania",
+        "fundacao": 1943, "apelido": "Esmeraldino", "cidade": "Goiânia",
         "titulos": [("Copa Verde", [2023]), ("Brasileirao Serie B", [1999, 2012])],
     },
     "America-MG": {
@@ -263,16 +263,16 @@ HISTORIA = {
         ],
     },
     "Atletico-GO": {
-        "fundacao": 1937, "apelido": "Dragao", "cidade": "Goiania",
+        "fundacao": 1937, "apelido": "Dragão", "cidade": "Goiânia",
         "titulos": [
             ("Brasileirao Serie B", [2016]),
             ("Brasileirao Serie C", [1990, 2008]),
         ],
     },
-    "Cuiaba": {"fundacao": 2001, "apelido": "Dourado", "cidade": "Cuiaba",
+    "Cuiaba": {"fundacao": 2001, "apelido": "Dourado", "cidade": "Cuiabá",
                "titulos": [("Copa Verde", [2015, 2019])]},
     "Criciuma": {
-        "fundacao": 1947, "apelido": "Tigre", "cidade": "Criciuma",
+        "fundacao": 1947, "apelido": "Tigre", "cidade": "Criciúma",
         "titulos": [
             ("Copa do Brasil", [1991]),
             ("Brasileirao Serie B", [2002]),
@@ -280,20 +280,20 @@ HISTORIA = {
         ],
     },
     "Chapecoense": {
-        "fundacao": 1973, "apelido": "Chape", "cidade": "Chapeco",
+        "fundacao": 1973, "apelido": "Chape", "cidade": "Chapecó",
         "titulos": [
             ("Sul-Americana", [2016]),
             ("Brasileirao Serie B", [2020]),
         ],
     },
     "Avai": {
-        "fundacao": 1923, "apelido": "Leao da Ilha", "cidade": "Florianopolis",
+        "fundacao": 1923, "apelido": "Leão da Ilha", "cidade": "Florianópolis",
         "titulos": [
             ("Brasileirao Serie C", [1998]),
         ],
     },
     "Paysandu": {
-        "fundacao": 1914, "apelido": "Papao", "cidade": "Belem",
+        "fundacao": 1914, "apelido": "Papão", "cidade": "Belém",
         "titulos": [
             ("Copa Verde", [2016, 2018, 2022, 2024, 2025, 2026]),
             ("Copa dos Campeoes", [2002]),
@@ -301,19 +301,19 @@ HISTORIA = {
         ],
     },
     "Remo": {
-        "fundacao": 1905, "apelido": "Leao Azul", "cidade": "Belem",
+        "fundacao": 1905, "apelido": "Leão Azul", "cidade": "Belém",
         "titulos": [
             ("Copa Verde", [2021]),
             ("Brasileirao Serie C", [2005]),
         ],
     },
     "Vila Nova": {
-        "fundacao": 1943, "apelido": "Tigre", "cidade": "Goiania",
+        "fundacao": 1943, "apelido": "Tigre", "cidade": "Goiânia",
         "titulos": [
             ("Brasileirao Serie C", [1996, 2015, 2020]),
         ],
     },
-    "CRB": {"fundacao": 1912, "apelido": "Galo da Praia", "cidade": "Maceio"},
+    "CRB": {"fundacao": 1912, "apelido": "Galo da Praia", "cidade": "Maceió"},
     "Novorizontino": {
         "fundacao": 2010, "apelido": "Tigre do Vale", "cidade": "Novo Horizonte",
         "titulos": [("Brasileirao Serie B", [2026])],
@@ -326,14 +326,14 @@ HISTORIA = {
         ],
     },
     "Amazonas": {
-        "fundacao": 2019, "apelido": "Onca-Pintada", "cidade": "Manaus",
+        "fundacao": 2019, "apelido": "Onça-Pintada", "cidade": "Manaus",
         "titulos": [
             ("Brasileirao Serie C", [2023]),
         ],
     },
     "Ferroviaria": {"fundacao": 1950, "apelido": "Locomotiva", "cidade": "Araraquara"},
     "Botafogo-SP": {
-        "fundacao": 1918, "apelido": "Pantera", "cidade": "Ribeirao Preto",
+        "fundacao": 1918, "apelido": "Pantera", "cidade": "Ribeirão Preto",
         "titulos": [
             ("Brasileirao Serie D", [2015]),
         ],
@@ -345,7 +345,7 @@ HISTORIA = {
             ("Brasileirao Serie D", [2016]),
         ],
     },
-    "Athletic": {"fundacao": 1909, "cidade": "Sao Joao del-Rei"},
+    "Athletic": {"fundacao": 1909, "cidade": "São João del-Rei"},
     "Nautico": {
         "fundacao": 1901, "apelido": "Timbu", "cidade": "Recife",
         "titulos": [
@@ -368,21 +368,21 @@ HISTORIA = {
             ("Brasileirao Serie C", [2010]),
         ],
     },
-    "Figueirense": {"fundacao": 1921, "apelido": "Furacao do Estreito", "cidade": "Florianopolis"},
+    "Figueirense": {"fundacao": 1921, "apelido": "Furacão do Estreito", "cidade": "Florianópolis"},
     "Londrina": {
-        "fundacao": 1956, "apelido": "Tubarao", "cidade": "Londrina",
+        "fundacao": 1956, "apelido": "Tubarão", "cidade": "Londrina",
         "titulos": [
             ("Brasileirao Serie B", [1980]),
         ],
     },
     "CSA": {
-        "fundacao": 1913, "apelido": "Azulao", "cidade": "Maceio",
+        "fundacao": 1913, "apelido": "Azulão", "cidade": "Maceió",
         "titulos": [
             ("Brasileirao Serie C", [2017]),
         ],
     },
     "Sampaio Correa": {
-        "fundacao": 1923, "apelido": "Bolivia Querida", "cidade": "Sao Luis",
+        "fundacao": 1923, "apelido": "Bolívia Querida", "cidade": "São Luís",
         "titulos": [
             ("Copa do Nordeste", [2018]),
             ("Brasileirao Serie B", [1972]),
@@ -397,13 +397,13 @@ HISTORIA = {
         ],
     },
     "Botafogo-PB": {
-        "fundacao": 1931, "apelido": "Belo", "cidade": "Joao Pessoa",
+        "fundacao": 1931, "apelido": "Belo", "cidade": "João Pessoa",
         "titulos": [
             ("Brasileirao Serie D", [2013]),
         ],
     },
     "Portuguesa": {
-        "fundacao": 1920, "apelido": "Lusa", "cidade": "Sao Paulo",
+        "fundacao": 1920, "apelido": "Lusa", "cidade": "São Paulo",
         "titulos": [
             ("Brasileirao Serie B", [2011]),
         ],
@@ -416,14 +416,14 @@ HISTORIA = {
         ],
     },
     "America-RN": {
-        "fundacao": 1915, "apelido": "Mecao", "cidade": "Natal",
+        "fundacao": 1915, "apelido": "Mecão", "cidade": "Natal",
         "titulos": [
             ("Copa do Nordeste", [1998]),
             ("Brasileirao Serie D", [2022]),
         ],
     },
     "Maringa": {
-        "fundacao": 2010, "apelido": "Dogao", "cidade": "Maringa",
+        "fundacao": 2010, "apelido": "Dogão", "cidade": "Maringá",
         "titulos": [("Brasileirao Serie C", [2026])],
     },
     "Caxias": {"fundacao": 1935, "apelido": "Grena", "cidade": "Caxias do Sul"},
