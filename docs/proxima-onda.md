@@ -260,6 +260,7 @@ amarelo).
   brasileiras e toda copa. Não há mais saída bit a bit igual à de antes: o gate é `testes/liga_leve.py` +
   `balanceamento.py`. Fora desta rodada: reaproveitar a escalação da IA e gravar o save a cada 2 avanços.
 - **Situação inicial dos clubes (2026-12-03, pedido do Kauã)** — **feito**: carreira nova abre com a moral do elenco e o caixa de cada clube brasileiro pela realidade (tabela e forma do Brasileirão 2026, dívida líquida da EY): boa fase, moral alta; rebaixado ou abaixo da reputação, moral baixa; endividado, caixa menor. O Santos abre com moral de boa fase (+4) sem virar o mais rico. Sem sorteio, sem mexer em overall/receita/folha; gates da E4 e balanceamento sem regressão (4 sementes, ano 12). Detalhe, fontes, limites (Corinthians -1 pelos dados, SAFs endividadas, receita do jogo fora da escala real) em `docs/situacao-inicial.md`.
+- **E4 com os elencos reais de 2027 (2026-12-04, achado do Mosaico)**: depois dos elencos reais da A e da B 2027 (#127, #132), a alta de overall da Série A em 12 anos mede **+4,9**, acima da meta de +4 (idêntica na `main` antes do #132). Sem mexer ainda: rodar `testes/economia_longa.py` e `testes/deriva_overall.py` com o mundo de 2027 e decidir com o Kauã se o desconto de potencial (`POT_DESCONTO_BR`) sobe.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
 ## 5. Como verificar uma mudança (antes de abrir a PR)
