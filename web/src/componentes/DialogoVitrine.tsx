@@ -22,10 +22,10 @@ interface Props {
 }
 
 const PERCENTUAIS = [
-  { pct: 90, rotulo: 'saida rapida 90%' },
+  { pct: 90, rotulo: 'saída rápida 90%' },
   { pct: 100, rotulo: 'mercado 100%' },
   { pct: 130, rotulo: 'com lucro 130%' },
-  { pct: 200, rotulo: 'so por muito 200%' },
+  { pct: 200, rotulo: 'só por muito 200%' },
 ]
 
 export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
@@ -92,7 +92,7 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
           <div className="vitrine-linha cab" role="row">
             <span role="columnheader">Jogador</span>
             <span role="columnheader">Valor</span>
-            <span role="columnheader">Voce pede</span>
+            <span role="columnheader">Você pede</span>
             <span role="columnheader" className="num">%</span>
           </div>
           {linhas.map((l) => {
@@ -108,7 +108,7 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
                 <span role="cell" className="tag-fraco">{l.valor}</span>
                 <span role="cell">
                   <CampoDinheiro
-                    rotulo={`Preco de ${l.nome}`}
+                    rotulo={`Preço de ${l.nome}`}
                     valor={preco}
                     aoMudar={(v) => setPrecos((p) => ({ ...p, [l.id]: v }))}
                   />
@@ -120,11 +120,11 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
         </div>
 
         <div className="linha-form">
-          <CampoDinheiro rotulo="Preco fixo para todos" valor={fixo} aoMudar={setFixo} />
+          <CampoDinheiro rotulo="Preço fixo para todos" valor={fixo} aoMudar={setFixo} />
           <button
             type="button"
             className="bt-fantasma"
-            title={porque([[fixo < 1000, 'O preco minimo de vitrine e R$ 1.000']])}
+            title={porque([[fixo < 1000, 'O preço mínimo de vitrine é R$ 1.000']])}
             disabled={fixo < 1000}
             onClick={() => setPrecos(Object.fromEntries(linhas.map((l) => [l.id, fixo])))}
           >
@@ -141,11 +141,11 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
           <div className="total-cel">
             <span>Folha que sairia</span>
             <b>{reais(folha)}</b>
-            <small>por mes</small>
+            <small>por mês</small>
           </div>
         </div>
         {invalidos.length > 0 && (
-          <div className="mesa-linha linha-critica">O preco minimo de vitrine e R$ 1 mil.</div>
+          <div className="mesa-linha linha-critica">O preço mínimo de vitrine é R$ 1 mil.</div>
         )}
         {erro && <div className="mesa-linha linha-critica">{erro}</div>}
         </div>
@@ -157,7 +157,7 @@ export function DialogoVitrine({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
           <button
             type="button"
             className="bt-acao bt-media"
-            title={porque([[ocupado, AGUARDE], [!linhas.length, 'Ninguem para por na vitrine'], [invalidos.length > 0, 'Algum preco esta abaixo de R$ 1.000']])}
+            title={porque([[ocupado, AGUARDE], [!linhas.length, 'Ninguém para por na vitrine'], [invalidos.length > 0, 'Algum preço está abaixo de R$ 1.000']])}
             disabled={ocupado || !linhas.length || invalidos.length > 0}
             onClick={() => aoConfirmar(linhas.map((l) => ({ id: l.id, preco: precos[l.id] })))}
           >

@@ -42,7 +42,7 @@ export async function carregarTela(id: string) {
   try {
     await carregar()
   } catch {
-    throw new ErroDaApi('Nao deu para carregar esta tela. Recarregue a pagina (F5): o jogo pode ter sido atualizado.', 0)
+    throw new ErroDaApi('Não deu para carregar esta tela. Recarregue a página (F5): o jogo pode ter sido atualizado.', 0)
   }
 }
 

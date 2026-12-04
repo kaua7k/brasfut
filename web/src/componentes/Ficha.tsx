@@ -95,7 +95,7 @@ export function Ficha({ ficha, aoFechar, acoes }: Props) {
           </div>
           <div className="cx">
             <div className="n menor">{ficha.contrato.salario}</div>
-            <div className="r">salario por mes</div>
+            <div className="r">salário por mês</div>
           </div>
           <div className="cx">
             <div className="n menor">{ficha.contrato.valor}</div>
@@ -163,7 +163,7 @@ export function Ficha({ ficha, aoFechar, acoes }: Props) {
 
         {ficha.contrato.emprestado_aqui && (
           <p className="mt-3 mb-0 txt-atencao txt-p">
-            Esta emprestado aqui: pagamos {ficha.contrato.emp_pct}% do salario e o passe nao e nosso.
+            Está emprestado aqui: pagamos {ficha.contrato.emp_pct}% do salário e o passe não é nosso.
           </p>
         )}
 

@@ -34,7 +34,7 @@ export function Infra({ tela, ocupado, aoInvestir }: Props) {
                   <div className="infra-nome">{it.nome}</div>
                   <div className="infra-desc">{it.descricao}</div>
                 </div>
-                <div className="infra-nivel-num" aria-label={`nivel ${it.nivel} de ${it.maximo}`}>
+                <div className="infra-nivel-num" aria-label={`nível ${it.nivel} de ${it.maximo}`}>
                   <b>{it.nivel}</b>
                   <span>/{it.maximo}</span>
                 </div>
@@ -47,11 +47,11 @@ export function Infra({ tela, ocupado, aoInvestir }: Props) {
               </div>
 
               {it.custo === null ? (
-                <div className="infra-maximo">Nivel maximo: nada mais a investir aqui</div>
+                <div className="infra-maximo">Nível máximo: nada mais a investir aqui</div>
               ) : (
                 <div className="infra-rodape">
                   <div className="infra-custo">
-                    <span className="infra-custo-rotulo">Nivel {it.nivel + 1}</span>
+                    <span className="infra-custo-rotulo">Nível {it.nivel + 1}</span>
                     <strong className={it.pode_pagar ? '' : 'falta'}>{it.custo}</strong>
                     {!it.pode_pagar && cobre > 0 && (
                       <span className="infra-cobre">
@@ -65,11 +65,11 @@ export function Infra({ tela, ocupado, aoInvestir }: Props) {
                   <button
                     type="button"
                     className={it.pode_pagar ? 'bt-acao bt-media' : 'bt-fantasma'}
-                    title={porque([[ocupado, AGUARDE], [!it.pode_pagar, 'Caixa insuficiente para este nivel']], it.pode_pagar ? undefined : 'caixa insuficiente')}
+                    title={porque([[ocupado, AGUARDE], [!it.pode_pagar, 'Caixa insuficiente para este nível']], it.pode_pagar ? undefined : 'caixa insuficiente')}
                     disabled={ocupado || !it.pode_pagar}
                     onClick={() => aoInvestir(it.id)}
                   >
-                    Subir de nivel
+                    Subir de nível
                   </button>
                 </div>
               )}

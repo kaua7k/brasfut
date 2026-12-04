@@ -3300,7 +3300,7 @@ def ajuda():
     }
     termos = [
         ("OVR", "Overall: o nivel do jogador hoje, de 1 a 99."),
-        ("Teto", "Ate onde o olheiro acha que ele pode chegar. E uma previsao, e se corrige "
+        ("Teto", "Ate onde o olheiro acha que ele pode chegar. É uma previsão, e se corrige "
                  "com o que ele render em campo."),
         ("Condicao", "O fisico. Abaixo de 60 o jogador rende bem menos."),
         ("Forma e moral", "Como ele vem jogando e como esta se sentindo no clube."),

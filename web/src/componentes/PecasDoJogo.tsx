@@ -67,7 +67,7 @@ interface PropsLista {
   times: [string, string]
   eu: Lado
   minuto: number
-  /** a partida terminada (o apito e as estatisticas); null enquanto o 2o tempo nao existe */
+  /** a partida terminada (o apito e as estatisticas); null enquanto o 2º tempo nao existe */
   p: Partida | null
   /** o minuto do apito final */
   fim: number
@@ -111,7 +111,7 @@ export function ListaDeLances({ vistos, times, eu, minuto, p, fim, meioTempo }: 
             </span>
           </li>
         )
-        // o intervalo entra entre o ultimo lance do 2o tempo e o primeiro do 1o
+        // o intervalo entra entre o ultimo lance do 2º tempo e o primeiro do 1o
         const anterior = i > 0 ? lista[i - 1].minuto : Infinity
         if (intervalo && minuto >= 46 && l.minuto <= 45 && anterior > 45) return [intervalo, item]
         return [item]

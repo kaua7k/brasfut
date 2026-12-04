@@ -54,17 +54,17 @@ interface Props {
 type Vista = 'menu' | 'slots' | 'nova' | 'config' | 'sobre' | 'medir'
 
 const MODOS: { id: ModoCarreira; nome: string; desc: string }[] = [
-  { id: 'classico', nome: 'Classico', desc: 'O futebol como ele e: tabela, mercado, diretoria e torcida.' },
+  { id: 'classico', nome: 'Clássico', desc: 'O futebol como ele é: tabela, mercado, diretoria e torcida.' },
   {
     id: 'caos',
     nome: 'Caos',
-    desc: 'Plantao ao vivo toda semana: doping descoberto anos depois, dinheiro sujo pego no fair play, capitao preso, xeique comprando clube da Serie D, meteorito no gramado. Nada e seguro, nem o seu clube.',
+    desc: 'Plantão ao vivo toda semana: doping descoberto anos depois, dinheiro sujo pego no fair play, capitão preso, xeique comprando clube da Série D, meteorito no gramado. Nada é seguro, nem o seu clube.',
   },
 ]
 
 const NIVEIS_CAOS: { id: NivelCaos; nome: string; desc: string }[] = [
-  { id: 'calmo', nome: 'Calmo', desc: 'um plantao a cada tres semanas' },
-  { id: 'normal', nome: 'Normal', desc: 'um plantao a cada duas semanas' },
+  { id: 'calmo', nome: 'Calmo', desc: 'um plantão a cada três semanas' },
+  { id: 'normal', nome: 'Normal', desc: 'um plantão a cada duas semanas' },
   { id: 'caotico', nome: 'Caotico', desc: 'quase toda semana, as vezes dois' },
 ]
 
@@ -139,7 +139,7 @@ export function Abertura(props: Props) {
         ) : (
           <BarraNav
             titulo={TITULO[vista]}
-            voltar={vista === 'nova' ? 'Carreiras' : 'Inicio'}
+            voltar={vista === 'nova' ? 'Carreiras' : 'Início'}
             aoVoltar={() => setVista(vista === 'nova' ? 'slots' : 'menu')}
           />
         )}
@@ -147,7 +147,7 @@ export function Abertura(props: Props) {
           {corpo}
         </div>
         {erro && <p className="ab-erro">{erro}</p>}
-        {vista === 'menu' && <footer className="ab-rodape">versao {props.versao}</footer>}
+        {vista === 'menu' && <footer className="ab-rodape">versão {props.versao}</footer>}
       </main>
     </Fundo>
   )
@@ -254,7 +254,7 @@ function Slots({ slots, ocupado, aoAbrir, aoApagar, aoExportar, aoImportar, aoNo
             <span className="ab-slot-num">Slot {s.slot}</span>
             <span className="ab-slot-mais" aria-hidden="true">+</span>
             <span className="ab-slot-clube">Carreira nova</span>
-            <span className="ab-slot-meta">espaco livre</span>
+            <span className="ab-slot-meta">espaço livre</span>
           </button>
         ) : (
           <div key={s.slot} className="ab-slot">
@@ -272,8 +272,8 @@ function Slots({ slots, ocupado, aoAbrir, aoApagar, aoExportar, aoImportar, aoNo
             <span className="ab-slot-clube">{s.clube || 'sem clube'}</span>
             <span className="ab-slot-tecnico">{s.tecnico}</span>
             <span className="ab-slot-meta">
-              {s.divisao ? `Serie ${s.divisao} · ` : ''}temporada {s.temporada}
-              {s.titulos ? ` · ${s.titulos} ${s.titulos === 1 ? 'titulo' : 'titulos'}` : ''}
+              {s.divisao ? `Série ${s.divisao} · ` : ''}temporada {s.temporada}
+              {s.titulos ? ` · ${s.titulos} ${s.titulos === 1 ? 'título' : 'títulos'}` : ''}
             </span>
             {s.salvo_em && <span className="ab-slot-meta fraco">salvo em {s.salvo_em}</span>}
             <div className="ab-slot-acoes">
@@ -342,7 +342,7 @@ function ImportarSave({ slots, aoImportar }: { slots: SlotSave[]; aoImportar: Pr
       setPergunta(r?.confirmar ? { dados, r } : null)
     } catch (e) {
       setPergunta(null)
-      setFalha(e instanceof Error ? e.message : 'Nao deu para ler esse arquivo.')
+      setFalha(e instanceof Error ? e.message : 'Não deu para ler esse arquivo.')
     } finally {
       setLendo(false)
     }
@@ -499,14 +499,14 @@ function NovaCarreira({ config, ocupado, dificuldades, slot, aoCriar }: Props & 
         <h3 className="ab-grupo-titulo">Modificadores</h3>
         <div className="ab-lista">
           <LinhaChave
-            titulo="Sem demissao"
+            titulo="Sem demissão"
             desc="A diretoria cobra, mas nunca demite."
             ligado={opcoes.sem_demissao}
             aoMudar={(v) => setOpcoes({ ...opcoes, sem_demissao: v })}
           />
           <LinhaChave
             titulo="Investidor compra o clube"
-            desc="Aporte ao assumir: R$ 150 mi na Serie A, 60 mi na B, 25 mi na C, 10 mi na D."
+            desc="Aporte ao assumir: R$ 150 mi na Série A, 60 mi na B, 25 mi na C, 10 mi na D."
             ligado={opcoes.investidor}
             aoMudar={(v) => setOpcoes({ ...opcoes, investidor: v })}
           />
@@ -566,7 +566,7 @@ function Configuracoes({ config, aoConfig }: Props) {
           />
         </div>
         <p className="ab-grupo-nota">
-          Salvo na hora, vale para todos os slots. Dificuldade e modificadores sao escolhidos ao criar cada carreira.
+          Salvo na hora, vale para todos os slots. Dificuldade e modificadores são escolhidos ao criar cada carreira.
         </p>
       </section>
     </div>
@@ -583,17 +583,17 @@ function Sobre({ versao }: { versao: string }) {
         </div>
         <div>
           <strong>BRASFUT</strong>
-          <span className="ab-linha-desc">versao {versao}</span>
+          <span className="ab-linha-desc">versão {versao}</span>
         </div>
       </div>
       <section className="ab-grupo">
         <div className="ab-lista">
           <p className="ab-texto">
-            Gerenciador de futebol brasileiro: Series A, B, C e D, estaduais, Copa do Brasil, Libertadores e
-            Sul-Americana, ligas de fora, mercado com negociacao, emprestimos, estadio e categorias de base.
+            Gerenciador de futebol brasileiro: Séries A, B, C e D, estaduais, Copa do Brasil, Libertadores e
+            Sul-Americana, ligas de fora, mercado com negociação, empréstimos, estádio e categorias de base.
           </p>
           <p className="ab-texto">
-            O jogo roda inteiro na sua maquina, sem internet e sem conta. Sao tres slots de save na pasta do jogo
+            O jogo roda inteiro na sua máquina, sem internet e sem conta. São três slots de save na pasta do jogo
             (brasfut_save.json, brasfut_save_2.json e brasfut_save_3.json), gravados sozinhos ao fim de cada semana.
           </p>
         </div>
@@ -652,7 +652,7 @@ function MedirDesempenho() {
            `.py ${seg(med.carga.arquivos / 1000)}, importar ${seg(med.carga.importar / 1000)}`],
         ['Criar o mundo', seg(med.criar_mundo)],
         ['Escolher o clube', seg(med.escolher_clube), `${med.clube}, com a primeira gravacao`],
-        ['Semana (media)', seg(med.semana.media), `${med.semanas.length} semanas, clique de Avancar inteiro`],
+        ['Semana (média)', seg(med.semana.media), `${med.semanas.length} semanas, clique de Avançar inteiro`],
         ['Semana (pior)', seg(med.semana.pior), `melhor ${seg(med.semana.melhor)}`],
         ['So o motor', seg(med.motor.media), `pior ${seg(med.motor.pior)}`],
         ['Gravar o save', seg(med.gravar.media), `${(med.tamanho_save / 1048576).toFixed(1).replace('.', ',')} MB por semana`],
@@ -668,8 +668,8 @@ function MedirDesempenho() {
         <h3 className="ab-grupo-titulo">Semanas simuladas</h3>
         <Segmento opcoes={SEMANAS_MEDIDAS} valor={semanas} aoMudar={setSemanas} rotulo="Semanas simuladas" />
         <p className="ab-grupo-nota">
-          Cria uma carreira de teste fora do seu save, joga as semanas pelo mesmo caminho do botao Avancar e mede
-          cada uma. O seu jogo nao muda.
+          Cria uma carreira de teste fora do seu save, joga as semanas pelo mesmo caminho do botão Avançar e mede
+          cada uma. O seu jogo não muda.
         </p>
       </section>
       <button type="button" className="ab-bt ab-bt-primario" disabled={medindo} onClick={medir}>
@@ -708,13 +708,13 @@ function EscolherClube({ clubes, erro, ocupado, aoEscolher }: Props) {
   // as abas saem do que o servidor mandou: series brasileiras e ligas de fora
   const ligas: { id: string; nome: string }[] = []
   for (const c of clubes) {
-    if (!ligas.some((l) => l.id === c.divisao)) ligas.push({ id: c.divisao, nome: c.liga ?? `Serie ${c.divisao}` })
+    if (!ligas.some((l) => l.id === c.divisao)) ligas.push({ id: c.divisao, nome: c.liga ?? `Série ${c.divisao}` })
   }
   return (
     <Fundo>
       <main className="ab-janela larga">
         <BarraNav titulo="Escolha seu clube" />
-        <p className="ab-grupo-nota centro">O mundo foi criado. A carreira so e salva depois desta escolha. O numero ao lado do clube e a forca do elenco (media dos 11 melhores).</p>
+        <p className="ab-grupo-nota centro">O mundo foi criado. A carreira só é salva depois desta escolha. O número ao lado do clube é a força do elenco (média dos 11 melhores).</p>
         <div className="ab-ligas" role="tablist" aria-label="Ligas">
           {ligas.map((l) => (
             <button
@@ -741,7 +741,7 @@ function EscolherClube({ clubes, erro, ocupado, aoEscolher }: Props) {
             >
               <Escudo nome={c.nome} tamanho={28} />
               <span className="ab-linha-titulo">{c.nome}</span>
-              <span className="ab-rep" title="forca do elenco: media de overall dos 11 melhores">
+              <span className="ab-rep" title="força do elenco: média de overall dos 11 melhores">
                 {c.forca}
               </span>
               <span className="ab-chevron" aria-hidden="true">

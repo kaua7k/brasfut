@@ -57,7 +57,7 @@ export function Ajuda({ ajuda, aoFechar }: PropsAjuda) {
       <div className="modal modal-largo dlg" ref={caixa} tabIndex={-1}>
         <header className="dlg-cab">
           <div className="dlg-textos">
-            <div className="dlg-kicker">Manual do tecnico</div>
+            <div className="dlg-kicker">Manual do técnico</div>
             <h2>Ajuda</h2>
             <div className="dlg-sub">O que cada tela faz, o que os termos querem dizer e os atalhos do teclado.</div>
           </div>
@@ -116,7 +116,7 @@ export function BoasVindas({ dados, aoVerAjuda, aoFechar }: PropsBoasVindas) {
           <Escudo nome={dados.clube} tamanho={38} />
           <div className="dlg-textos">
             <div className="dlg-kicker">Bem-vindo</div>
-            <h2>Voce e o tecnico do {dados.clube}</h2>
+            <h2>Você é o técnico do {dados.clube}</h2>
             <div className="dlg-sub">{dados.linha}</div>
           </div>
         </header>
@@ -144,7 +144,7 @@ export function BoasVindas({ dados, aoVerAjuda, aoFechar }: PropsBoasVindas) {
             Ver a ajuda completa
           </button>
           <button type="button" className="bt-acao bt-media" onClick={aoFechar}>
-            Comecar
+            Começar
           </button>
         </div>
       </div>

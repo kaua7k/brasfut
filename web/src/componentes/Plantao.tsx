@@ -16,7 +16,7 @@ interface Props {
 const ROTULO: Record<EventoCaos['gravidade'], string> = {
   tragedia: 'Tragedia',
   grave: 'Escandalo',
-  leve: 'Plantao',
+  leve: 'Plantão',
 }
 
 export function Plantao({ eventos, ondas = [], aoFechar }: Props) {
@@ -30,13 +30,13 @@ export function Plantao({ eventos, ondas = [], aoFechar }: Props) {
       className="fundo-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Plantao BRASFUT"
+      aria-label="Plantão BRASFUT"
       onKeyDown={(e) => e.key === 'Escape' && aoFechar()}
     >
       <div className="modal modal-largo plantao" ref={caixa} tabIndex={-1}>
         <div className="plantao-faixa">
           <span className="plantao-ao-vivo">AO VIVO</span>
-          <strong>PLANTAO BRASFUT</strong>
+          <strong>PLANTÃO BRASFUT</strong>
           <span className="tag-fraco">
             {eventos.length === 1 ? '1 noticia urgente' : `${eventos.length} noticias urgentes`}
           </span>

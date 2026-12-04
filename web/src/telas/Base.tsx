@@ -43,7 +43,7 @@ const COLUNAS: Coluna<Garoto>[] = [
     largura: '150px',
     classe: 'centro',
     render: (j) => (
-      <span className="potencial" title={`${plural(j.obs, 'mes', 'meses')} de observacao: a faixa estreita com o tempo`}>
+      <span className="potencial" title={`${plural(j.obs, 'mês', 'meses')} de observacao: a faixa estreita com o tempo`}>
         {estrelasDoTeto(j.teto)}
         <span className="potencial-faixa">{j.teto}</span>
       </span>
@@ -128,7 +128,7 @@ function Garotos({ tela, ocupado, aoAbrirFicha, aoAgir, aoAlternarFoco }: Props)
         memoria="base"
         vazio={
           'Academia vazia. A safra nova chega na virada da temporada, e a peneira traz candidatos ' +
-          'durante o ano. Suba o nivel da base na Infraestrutura para ter mais vagas.'
+          'durante o ano. Suba o nível da base na Infraestrutura para ter mais vagas.'
         }
       />
       <LegendaCores />
@@ -136,7 +136,7 @@ function Garotos({ tela, ocupado, aoAbrirFicha, aoAgir, aoAlternarFoco }: Props)
       <div className="barra-acoes barra-presa">
         <span className="resumo">
           elenco profissional: {tela.elenco_profissional}/{tela.teto_profissional}
-          {lotado && ' — sem vaga para subir ninguem agora'}
+          {lotado && ' — sem vaga para subir ninguém agora'}
         </span>
         <button type="button" className="bt-fantasma" title={porque([[nenhum, MARQUE]])}
         disabled={nenhum} onClick={() => aoAbrirFicha(ids[0])}>
@@ -183,7 +183,7 @@ function Peneira({ tela, ocupado, aoPeneira, aoCandidato }: Props) {
   const [regiao, setRegiao] = useState(pen.atual?.regiao ?? pen.regioes[0]?.id ?? '')
   const [foco, setFoco] = useState<string>(pen.atual?.foco ?? '')
   const estado = pen.atual
-    ? `Ligada no ${pen.atual.nome}${pen.atual.foco ? ` (${pen.atual.foco})` : ''}, ${pen.atual.custo} por semana. Proxima leva em ${plural(pen.atual.proxima, 'semana')}.`
+    ? `Ligada no ${pen.atual.nome}${pen.atual.foco ? ` (${pen.atual.foco})` : ''}, ${pen.atual.custo} por semana. Próxima leva em ${plural(pen.atual.proxima, 'semana')}.`
     : `Desligada. Escolha onde procurar: a cada ${pen.a_cada} semanas chegam candidatos, e cada um espera ${pen.vale} semanas pela sua resposta.`
   return (
     <>
@@ -270,7 +270,7 @@ function Peneira({ tela, ocupado, aoPeneira, aoCandidato }: Props) {
                 <button
                   type="button"
                   className="bt-fantasma"
-                  title={porque([[ocupado, AGUARDE], [tela.vagas_livres === 0, 'A base esta cheia: libere alguem ou amplie a academia']], tela.vagas_livres === 0 ? 'Base cheia: libere alguem antes' : undefined)}
+                  title={porque([[ocupado, AGUARDE], [tela.vagas_livres === 0, 'A base está cheia: libere alguém ou amplie a academia']], tela.vagas_livres === 0 ? 'Base cheia: libere alguém antes' : undefined)}
                   disabled={ocupado || tela.vagas_livres === 0}
                   onClick={() => aoCandidato(k.cid, true)}
                 >
@@ -294,7 +294,7 @@ function Revelados({ tela }: { tela: TelaBase }) {
       </div>
       {tela.revelados.length === 0 ? (
         <div className="vazio justo">
-          Ninguem subiu da base ainda. Quem subir ao profissional fica registrado aqui.
+          Ninguém subiu da base ainda. Quem subir ao profissional fica registrado aqui.
         </div>
       ) : (
         tela.revelados.map((r, i) => (

@@ -22,7 +22,7 @@ export function lerSave(arquivo: File): Promise<string> {
     // um save de verdade tem ~10 MB: antes de ler, para nao estourar a memoria com um arquivo qualquer
     if (arquivo.size > 64 * 1024 * 1024) return falha(new Error('Esse arquivo e grande demais para ser um save do BRASFUT.'))
     const leitor = new FileReader()
-    leitor.onerror = () => falha(new Error('Nao deu para ler esse arquivo.'))
+    leitor.onerror = () => falha(new Error('Não deu para ler esse arquivo.'))
     leitor.onload = () => ok(String(leitor.result).split(',')[1] ?? '')
     leitor.readAsDataURL(arquivo)
   })

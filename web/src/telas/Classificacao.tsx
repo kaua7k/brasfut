@@ -109,7 +109,7 @@ export function Classificacao({ tela, aoTrocarTorneio, ocupado }: Props) {
             itens={tela.linhas}
             idDe={(l) => l.pos}
             classeDe={(l) => `${l.zona}${l.eu ? ' eu' : ''}`}
-            vazio={tela.vazio ?? 'Este torneio ainda nao comecou.'}
+            vazio={tela.vazio ?? 'Este torneio ainda não começou.'}
           />
           <LegendaZonas linhas={tela.linhas} />
         </section>

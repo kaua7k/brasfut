@@ -59,7 +59,7 @@ export function PainelJogador({ id, versao, vazio, aoAbrirFicha, dados, acoes }:
       {id === null ? (
         <p className="pj-vazio">{vazio}</p>
       ) : !ficha ? (
-        <p className="pj-vazio">{falhou ? 'Nao deu para carregar este jogador.' : 'Carregando…'}</p>
+        <p className="pj-vazio">{falhou ? 'Não deu para carregar este jogador.' : 'Carregando…'}</p>
       ) : (
         <>
           <CartaFut

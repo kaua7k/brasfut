@@ -30,10 +30,10 @@ const COLUNAS: Coluna<LinhaCessao>[] = [
   },
   { chave: 'ovr', rotulo: 'Ovr', largura: '40px', classe: 'num', render: (l) => l.ovr },
   { chave: 'clube', rotulo: 'Interessado', largura: 'minmax(110px, 1fr)', classe: 'corta', render: (l) => l.clube },
-  { chave: 'div', rotulo: 'Serie', largura: '48px', classe: 'centro', render: (l) => l.divisao },
+  { chave: 'div', rotulo: 'Série', largura: '48px', classe: 'centro', render: (l) => l.divisao },
   { chave: 'rep', rotulo: 'Rep', largura: '40px', classe: 'num', render: (l) => l.reputacao },
   { chave: 'pct', rotulo: 'Assume', largura: '64px', classe: 'centro', render: (l) => `${l.pct}%` },
-  { chave: 'sobra', rotulo: 'Sobra pra voce', largura: '104px', classe: 'num', render: (l) => l.sobra },
+  { chave: 'sobra', rotulo: 'Sobra pra você', largura: '104px', classe: 'num', render: (l) => l.sobra },
 ]
 
 export function DialogoCeder({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
@@ -84,11 +84,11 @@ export function DialogoCeder({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
       <div className="modal modal-largo dlg" ref={caixa} tabIndex={-1}>
         <header className="dlg-cab">
           <div className="dlg-textos">
-            <div className="dlg-kicker">Emprestimo</div>
+            <div className="dlg-kicker">Empréstimo</div>
             <h2>Ceder por empréstimo</h2>
             <div className="dlg-sub">
               Ele volta no fim da temporada, joga o ano inteiro e costuma voltar melhor. Quem recebe assume a
-              fatia do salario da coluna Assume.
+              fatia do salário da coluna Assume.
             </div>
           </div>
           <div className="dlg-selo">{plural(ids.length, 'jogador', 'jogadores')}</div>
@@ -97,8 +97,8 @@ export function DialogoCeder({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
         {linhas === null && !erro && <p>procurando interessados…</p>}
         {linhas !== null && linhas.length === 0 && (
           <p className="tag-atencao">
-            Nenhum clube demonstrou interesse nesses jogadores. Clubes so pegam emprestado quem cabe no
-            elenco deles e de reputacao parecida com a sua.
+            Nenhum clube demonstrou interesse nesses jogadores. Clubes só pegam emprestado quem cabe no
+            elenco deles e de reputação parecida com a sua.
           </p>
         )}
         {linhas !== null && linhas.length > 0 && (
@@ -122,7 +122,7 @@ export function DialogoCeder({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
           <div className="total-cel">
             <span>Alivio na folha</span>
             <b className={alivio > 0 ? 'ok' : ''}>{reais(alivio)}</b>
-            <small>por mes</small>
+            <small>por mês</small>
           </div>
         </div>
         {erro && <div className="mesa-linha linha-critica">{erro}</div>}

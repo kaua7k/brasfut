@@ -7,5 +7,5 @@ export function porque(casos: [boolean, string][], dica?: string): string | unde
   return achado ? achado[1] : dica
 }
 
-export const AGUARDE = 'Aguarde: o jogo ainda esta respondendo ao ultimo pedido'
+export const AGUARDE = 'Aguarde: o jogo ainda esta respondendo ao último pedido'
 export const MARQUE = 'Marque pelo menos um jogador na lista'

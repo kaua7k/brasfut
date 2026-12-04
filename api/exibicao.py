@@ -77,6 +77,78 @@ def _variantes(mapa, minuscula):
     return saida
 
 
+# ---- texto corrido que o jogador le (alertas, dicas, relato, frases das telas). Palavra inteira, so as que NAO tem outra leitura
+# sem acento ("esta" tem regra propria; "e"/"para"/"pelo" nao entram). Troca em minuscula, Maiuscula inicial e MAIUSCULAS.
+PALAVRAS_DE_TEXTO = {
+    "adversario": "adversário", "alguem": "alguém", "ampliacao": "ampliação", "area": "área", "ascensao": "ascensão",
+    "assistencia": "assistência", "assistencias": "assistências", "atencao": "atenção", "atras": "atrás",
+    "automatico": "automático", "bonus": "bônus", "botao": "botão", "cadencia": "cadência", "calcao": "calção",
+    "campeao": "campeão", "cartao": "cartão", "cartoes": "cartões", "classico": "clássico", "classicos": "clássicos",
+    "comeca": "começa", "comecando": "começando", "comecar": "começar", "comeco": "começo", "comecou": "começou",
+    "condicao": "condição", "confianca": "confiança", "critico": "crítico", "demissao": "demissão",
+    "dificil": "difícil", "emprestimo": "empréstimo", "emprestimos": "empréstimos", "escalacao": "escalação",
+    "espaco": "espaço", "estaduais": "estaduais", "estavel": "estável", "evolucao": "evolução", "facil": "fácil",
+    "finalizacao": "finalização", "finalizacoes": "finalizações", "fisico": "físico", "formacao": "formação",
+    "historico": "histórico", "instrucao": "instrução", "instrucoes": "instruções",
+    "intocavel": "intocável", "lancamento": "lançamento", "lesao": "lesão", "lesoes": "lesões",
+    "lideranca": "liderança", "manutencao": "manutenção", "maquina": "máquina", "medico": "médico",
+    "milhoes": "milhões", "minimo": "mínimo", "moido": "moído", "negocio": "negócio", "negocios": "negócios",
+    "ninguem": "ninguém", "nivel": "nível", "numero": "número", "numeros": "números", "nao": "não", "opcao": "opção",
+    "operacao": "operação", "paciencia": "paciência", "pais": "país", "participacao": "participação",
+    "patrocinio": "patrocínio", "pecas": "peças", "penaltis": "pênaltis", "posicao": "posição", "preco": "preço",
+    "premiacao": "premiação", "premio": "prêmio", "premios": "prêmios", "pressao": "pressão", "previsao": "previsão",
+    "proprio": "próprio", "proxima": "próxima", "proximo": "próximo", "publico": "público", "rapida": "rápida",
+    "rapido": "rápido", "recuperacao": "recuperação", "reforco": "reforço", "referencia": "referência",
+    "reputacao": "reputação", "revelacao": "revelação", "saida": "saída", "salario": "salário", "salarios": "salários",
+    "saude": "saúde", "seguranca": "segurança", "selecao": "seleção", "serie": "série", "series": "séries",
+    "socio": "sócio", "socios": "sócios", "taca": "taça", "tambem": "também", "tatica": "tática", "tecnico": "técnico",
+    "titulo": "título", "titulos": "títulos", "trajetoria": "trajetória", "tras": "trás", "tres": "três",
+    "trofeus": "troféus", "ultima": "última", "ultimo": "último", "ultimos": "últimos", "unica": "única",
+    "varios": "vários", "vitoria": "vitória", "vitorias": "vitórias", "voce": "você", "americas": "Américas",
+    "pagina": "página", "paginas": "páginas", "propria": "própria", "proprias": "próprias", "proprios": "próprios",
+    "maximo": "máximo", "maxima": "máxima", "negociacao": "negociação", "estadio": "estádio", "plantao": "plantão",
+    "capitao": "capitão", "versao": "versão", "forca": "força", "alteracoes": "alterações", "relacao": "relação",
+    "acao": "ação", "acoes": "ações", "historia": "história", "avancar": "avançar", "automatica": "automática",
+    "ja": "já", "ate": "até",
+    "graca": "graça",
+    "isotonico": "isotônico", "media": "média", "mes": "mês", "ja": "já", "ha": "há", "so": "só", "sao": "são",
+}
+# so em minuscula: "Ate", "Ha", "So", "Ja" e "Sao" maiusculos tem outras leituras (nome, sigla) mais que a frase
+SO_MINUSCULA = {"graca": "graça", "ha": "há", "so": "só", "sao": "são", "media": "média", "pais": "país",
+                "tras": "trás"}
+# "esta" e verbo ("esta no jogo", "esta aberta") ou demonstrativo ("esta semana", "esta mesa"): so vira "está" antes das
+# palavras que so cabem depois do verbo; na duvida fica como esta
+_APOS_VERBO = ("no|na|nos|nas|em|sendo|com|sem|ainda|já|ja|aberta|aberto|fechada|fechado|cheia|cheio|livre|valendo|pronto|pronta|"
+               "neutro|neutra|acima|abaixo|fora|dentro|disponivel|disponível|longe|perto|muito|bem|mal|ligada|ligado|ativo|ativa|"
+               "vazia|vazio|lotado|lotada|salvo|travado|travada|entre|quase|bloqueado|bloqueada|aqui|apto|apta|sob|de|do|da|"
+               "pendente|vencido|vencida|ok|todo|toda|mais|menos|a venda|à|emprestado|emprestada|machucado|lesionado|suspenso|"
+               "ausente|presente|pendurado|interditado|aposentado|esperando|aguardando|pensando|jogando")
+_ESTA_VERBO = re.compile(r"(?<![\w\-:/])([Ee])sta(?= (?:%s)\b)" % _APOS_VERBO)
+_PALAVRAS_PADRAO = None
+
+
+def _variantes_texto():
+    saida = {}
+    for k, v in PALAVRAS_DE_TEXTO.items():
+        if k in SO_MINUSCULA:
+            continue
+        saida[k] = v
+        saida[k.capitalize()] = v[0].upper() + v[1:]
+        saida[k.upper()] = v.upper()
+    for k, v in SO_MINUSCULA.items():
+        saida[k] = v
+    return saida
+
+
+TEXTO = _variantes_texto()
+# palavra inteira; hifen, dois-pontos, barra e sublinhado colados = id ("serie-a", "uf-SP"), nao palavra
+_PADRAO_TEXTO = re.compile(r"(?<![\w\-:/])(%s)(?![\w\-:/])" % "|".join(
+    re.escape(k) for k in sorted(TEXTO, key=len, reverse=True)))
+_CAPITAL = {k: v for k, v in TEXTO.items() if k not in SO_MINUSCULA and not k.islower()}
+_PADRAO_CAPITAL = re.compile(r"(?<![\w\-:/])(%s)(?![\w\-:/])" % "|".join(
+    re.escape(k) for k in sorted(_CAPITAL, key=len, reverse=True)))
+
+
 TROCAS = {}
 TROCAS.update(CLUBES)
 TROCAS.update(ESTADIOS)
@@ -98,8 +170,15 @@ ATIVO = True
 
 
 def texto(frase):
-    """Um texto com os nomes acentuados."""
-    return _PADRAO.sub(lambda m: TROCAS[m.group(1)], frase)
+    """Um texto com os nomes e as palavras acentuados.
+
+    Frase (tem espaco): nomes e palavras. Palavra solta: so nomes e a forma Maiuscula/MAIUSCULA, porque a minuscula solta
+    e id ("noticias", "estadio", "patrocinio") e tem de chegar igual na tela."""
+    frase = _PADRAO.sub(lambda m: TROCAS[m.group(1)], frase)
+    if " " in frase.strip():
+        frase = _ESTA_VERBO.sub(lambda m: m.group(1) + "stá", frase)
+        return _PADRAO_TEXTO.sub(lambda m: TEXTO[m.group(1)], frase)
+    return _PADRAO_CAPITAL.sub(lambda m: _CAPITAL[m.group(1)], frase)
 
 
 def exibir(obj):

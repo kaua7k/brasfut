@@ -101,7 +101,7 @@ async function pedir<T>(caminho: string, corpo?: unknown): Promise<T> {
     })
   } catch {
     // servidor fechado no meio da partida: acontece se a janela do Python morreu
-    throw new ErroDaApi('o servidor do jogo nao respondeu. Ele ainda esta aberto?', 0)
+    throw new ErroDaApi('o servidor do jogo não respondeu. Ele ainda está aberto?', 0)
   }
   const dados = await resposta.json().catch(() => ({}))
   if (!resposta.ok) {
@@ -118,7 +118,7 @@ async function pedirNoNavegador<T>(caminho: string, corpo?: unknown): Promise<T>
   try {
     r = await pedirAoMotor(corpo === undefined ? 'GET' : 'POST', caminho, corpo)
   } catch (e) {
-    throw new ErroDaApi(`o motor do jogo nao respondeu: ${e instanceof Error ? e.message : e}`, 0)
+    throw new ErroDaApi(`o motor do jogo não respondeu: ${e instanceof Error ? e.message : e}`, 0)
   }
   const dados = (r.corpo ?? {}) as { erro?: string }
   if (r.status < 200 || r.status >= 300) throw new ErroDaApi(dados.erro ?? `erro ${r.status}`, r.status)

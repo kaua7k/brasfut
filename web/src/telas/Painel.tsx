@@ -77,9 +77,9 @@ export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoR
           <section className="painel faixa atencao">
             <div className="faixa-icone">{iconeDeEstado('atencao')}</div>
             <div className="encolhe">
-              <div className="faixa-titulo">Patrocinio a escolher: {dados.patrocinio_vago.join(' e ')}</div>
+              <div className="faixa-titulo">Patrocínio a escolher: {dados.patrocinio_vago.join(' e ')}</div>
               <div className="faixa-detalhe">
-                Tres propostas por espaco. Sem escolha, a equilibrada assina quando a bola rolar.
+                Três propostas por espaço. Sem escolha, a equilibrada assina quando a bola rolar.
               </div>
             </div>
             <div className="espaco" />
@@ -97,7 +97,7 @@ export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoR
             </div>
             <div className="espaco" />
             <button type="button" className="bt-fantasma" onClick={() => aoIr('escalacao')}>
-              Ver escalacao
+              Ver escalação
             </button>
           </section>
         )}
@@ -149,7 +149,7 @@ function FaixaProntidao({
           type="button"
           className="bt-fantasma"
           disabled={!migrou}
-          title={migrou ? undefined : `${acao.label}: essa tela ainda nao migrou`}
+          title={migrou ? undefined : `${acao.label}: essa tela ainda não migrou`}
           onClick={() => aoIr(acao.destino)}
         >
           {acao.label}
@@ -235,7 +235,7 @@ function FaixaProposta({
             ? 'Aceitar deixa o clube atual agora, no meio da temporada. Confirma?'
             : proposta.semanas > 1
               ? `A proposta vale por mais ${proposta.semanas} semanas.`
-              : 'A proposta vence ao avancar esta semana: responda antes.'}
+              : 'A proposta vence ao avançar esta semana: responda antes.'}
         </div>
       </div>
       <div className="espaco" />
@@ -284,7 +284,7 @@ function FaixaResultados({ resultados }: { resultados: Resultados }) {
             </div>
           ))
         ) : (
-          <span className="painel-titulo">sem jogo na ultima semana</span>
+          <span className="painel-titulo">sem jogo na última semana</span>
         )}
 
         <div className="espaco" />
@@ -293,11 +293,11 @@ function FaixaResultados({ resultados }: { resultados: Resultados }) {
           {/* a contagem e a real (no comeco do ano sao menos de 5) e a seta diz
               o sentido: o mais antigo a esquerda, o ultimo jogo a direita */}
           <div className="painel-titulo mb-1">
-            {forma.length === 1 ? 'Ultimo jogo' : `Ultimos ${forma.length || 5}`}
+            {forma.length === 1 ? 'Último jogo' : `Últimos ${forma.length || 5}`}
             {forma.length > 1 && <span className="tag-fraco"> · antigo → recente</span>}
           </div>
           <div className="forma" aria-label={forma.map((f) => f.descricao).join(', ')}>
-            {forma.length === 0 && <span className="placar-onde">sem historico ainda</span>}
+            {forma.length === 0 && <span className="placar-onde">sem histórico ainda</span>}
             {forma.map((f, i) => (
               <span className={`forma-badge ${f.letra}`} key={i} title={f.descricao}>
                 {f.letra}
@@ -333,7 +333,7 @@ function CardObjetivo({ objetivo }: { objetivo: Objetivo }) {
 
       <div className="objetivo-meta">
         <span className={`objetivo-pos ${objetivo.estado}`}>
-          {objetivo.comecou ? `${objetivo.pos}º de ${objetivo.total}` : 'nao comecou'}
+          {objetivo.comecou ? `${objetivo.pos}º de ${objetivo.total}` : 'não começou'}
         </span>
         <span className="diretoria">
           meta top {objetivo.alvo}
@@ -370,11 +370,11 @@ function ConfiancaDiretoria({ c, fala }: { c: Confianca; fala: string }) {
         <div
           className="confianca-marca critico"
           style={{ left: `${c.limite_demissao}%` }}
-          title={`demissao abaixo de ${c.limite_demissao}, depois do aviso`}
+          title={`demissão abaixo de ${c.limite_demissao}, depois do aviso`}
         />
       </div>
       {c.causas.length > 0 && (
-        <ul className="confianca-causas" aria-label="Por que mudou na ultima semana">
+        <ul className="confianca-causas" aria-label="Por que mudou na última semana">
           {c.causas.map((x, i) => (
             <li key={i} className={`txt-${x.estado}`}>
               {x.texto}
@@ -398,7 +398,7 @@ function CardNoticias({ noticias }: { noticias: Noticia[] }) {
       </div>
       <div className="noticias">
         {noticias.length === 0 ? (
-          <div className="vazio">Nada por aqui ainda. Avance a semana para comecar a historia.</div>
+          <div className="vazio">Nada por aqui ainda. Avance a semana para começar a história.</div>
         ) : (
           noticias.map((n, i) => (
             <div className={`noticia ${n.estado}`} key={i}>
@@ -429,7 +429,7 @@ function CardMundo({ mundo, aoIr }: { mundo: Manchete[]; aoIr: (destino: string)
           ver tudo
         </button>
       </div>
-      <FeedMundo mundo={mundo} vazio="O futebol ainda nao comecou. Avance a semana." />
+      <FeedMundo mundo={mundo} vazio="O futebol ainda não começou. Avance a semana." />
     </section>
   )
 }

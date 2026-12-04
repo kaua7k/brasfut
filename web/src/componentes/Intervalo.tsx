@@ -50,7 +50,7 @@ export function DecisoesIntervalo({ dados, ocupado, aoSeguir, aoDesligar }: Prop
         </div>
         <p className="tag-fraco m-0 mb-2">
           {sai === null
-            ? 'Toque em quem sai e depois em quem entra. Fisico e nota sao do primeiro tempo.'
+            ? 'Toque em quem sai e depois em quem entra. Físico e nota são do primeiro tempo.'
             : `Sai ${nome(sai)}: agora escolha quem entra.`}
         </p>
         <div className="intervalo-listas">
@@ -127,10 +127,10 @@ export function DecisoesIntervalo({ dados, ocupado, aoSeguir, aoDesligar }: Prop
 
       <div className="modal-acoes mt-4">
         <button type="button" className="bt-fantasma" disabled={ocupado} onClick={aoDesligar}>
-          Nao parar no intervalo
+          Não parar no intervalo
         </button>
         <button type="button" className="bt-acao" disabled={ocupado} onClick={() => aoSeguir(tatica, trocas)}>
-          {ocupado ? 'Jogando…' : 'Comecar o 2o tempo'}
+          {ocupado ? 'Jogando…' : 'Começar o 2º tempo'}
         </button>
       </div>
     </div>

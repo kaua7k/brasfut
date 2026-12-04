@@ -16,7 +16,7 @@
 //
 // Formacao (decidido com o agente de UX): mentalidade nunca remonta o time; no
 // Manual a formacao mantem os mesmos 11 e so reorganiza as vagas; no
-// Automatico remonta. Toda troca de formacao pode ser desfeita por alguns
+// Automático remonta. Toda troca de formacao pode ser desfeita por alguns
 // segundos - o botao aparece no recado, la em cima.
 
 import { porque, AGUARDE } from '../motivo'
@@ -159,7 +159,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       }
       if (!tela.troca_entre_vagas) {
         return {
-          resumo: `${a.vaga} e ${b.vaga} sao vagas diferentes: o motor ainda escolhe sozinho a vaga de cada titular`,
+          resumo: `${a.vaga} e ${b.vaga} são vagas diferentes: o motor ainda escolhe sozinho a vaga de cada titular`,
           acao: null,
         }
       }
@@ -171,7 +171,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
     if (tits.length === 1 && res.length === 1) {
       const [t] = tits
       const [r] = res
-      if (!r.disponivel) return { resumo: `${r.nome} nao tem condicao de jogar`, acao: null }
+      if (!r.disponivel) return { resumo: `${r.nome} não tem condição de jogar`, acao: null }
       return {
         // improviso: a posicao do reserva nao e a da vaga (GOL no lugar de VOL)
         resumo: `sai ${t.nome} (${t.vaga}), entra ${r.nome} (${r.pos})${r.pos.split('/').includes(t.vaga) ? '' : ' (improviso)'}`,
@@ -184,8 +184,8 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
     if (res.length === 1) return { resumo: `entra ${res[0].nome} (${res[0].pos}): agora marque quem sai`, acao: null }
     return {
       resumo: tela.auto
-        ? 'Automatico: a maquina escala o melhor time toda semana. Trocar alguem passa o time para o Manual.'
-        : 'Manual: o time e seu. So repomos quem nao pode jogar, nunca reotimizamos por cima.',
+        ? 'Automático: a máquina escala o melhor time toda semana. Trocar alguém passa o time para o Manual.'
+        : 'Manual: o time é seu. Só repomos quem não pode jogar, nunca reotimizamos por cima.',
       acao: null,
     }
   }
@@ -216,7 +216,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             <div className="faixa-titulo">{tela.prontidao.titulo}</div>
             <div className="faixa-detalhe">{tela.prontidao.detalhe}</div>
             {saida && !saida.alternativa && (
-              <div className="faixa-detalhe">Nenhuma formacao pronta tira o improviso com este elenco.</div>
+              <div className="faixa-detalhe">Nenhuma formação pronta tira o improviso com este elenco.</div>
             )}
           </div>
           <div className="espaco" />
@@ -239,7 +239,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
               disabled={!mercadoPronto || !saida.mercado}
               title={
                 !mercadoPronto
-                  ? 'o Mercado ainda nao migrou'
+                  ? 'o Mercado ainda não migrou'
                   : !saida.mercado
                     ? 'janela de transferencias fechada'
                     : undefined
@@ -260,17 +260,17 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
               type="button"
               className={tela.auto ? 'ativo' : ''}
               aria-pressed={tela.auto}
-              title={porque([[ocupado, AGUARDE]], 'A maquina monta o melhor time toda semana')}
+              title={porque([[ocupado, AGUARDE]], 'A máquina monta o melhor time toda semana')}
               disabled={ocupado}
               onClick={() => aoAgir({ tipo: 'auto', ligada: true })}
             >
-              Automatico
+              Automático
             </button>
             <button
               type="button"
               className={!tela.auto ? 'ativo' : ''}
               aria-pressed={!tela.auto}
-              title={porque([[ocupado, AGUARDE]], 'O time e seu: so repomos quem nao pode jogar')}
+              title={porque([[ocupado, AGUARDE]], 'O time é seu: só repomos quem não pode jogar')}
               disabled={ocupado}
               onClick={() => aoAgir({ tipo: 'auto', ligada: false })}
             >
@@ -283,7 +283,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
           {/* sem rotulo visivel: a opcao ja comeca pelo nome do esquema (4-4-2) */}
           <select
             className="seletor seletor-formacao"
-            aria-label="Formacao"
+            aria-label="Formação"
             value={tela.formacao}
             disabled={ocupado || editando}
             onChange={(e) => aoAgir({ tipo: 'esquema', formacao: e.target.value })}
@@ -308,7 +308,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             disabled={ocupado && !editando}
             onClick={() => (editando ? sairDoEditor() : setEditando(true))}
           >
-            {editando ? 'Fechar editor' : 'Editar formacao'}
+            {editando ? 'Fechar editor' : 'Editar formação'}
           </button>
 
           <button
@@ -329,7 +329,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
           <button
             type="button"
             className="bt-fantasma"
-            title={porque([[ocupado, AGUARDE]], 'Monta o melhor XI disponivel para a formacao atual')}
+            title={porque([[ocupado, AGUARDE]], 'Monta o melhor XI disponivel para a formação atual')}
             disabled={ocupado}
             onClick={() => aoAgir({ tipo: 'montar' })}
           >
@@ -350,7 +350,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             <button
               type="button"
               className="bt-fantasma bt-mini"
-              title={porque([[ocupado, AGUARDE], [tela.plano.padrao, 'O plano ja esta neutro']])}
+              title={porque([[ocupado, AGUARDE], [tela.plano.padrao, 'O plano já está neutro']])}
               disabled={ocupado || tela.plano.padrao}
               onClick={() => aoAgir({ tipo: 'plano-padrao' })}
             >
@@ -417,7 +417,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
                     aoAgir({ tipo: 'condicional', condicao: r.condicao, minuto, tatica: minuto ? tatica : null })
                   }}
                 >
-                  <option value="">sem instrucao</option>
+                  <option value="">sem instrução</option>
                   {tela.condicionais.minutos.map((m) => (
                     <option key={m} value={m}>
                       a partir dos {m}'
@@ -455,7 +455,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       </section>
 
       {editando && (
-        <section className="painel compacto" aria-label="Editar formacao">
+        <section className="painel compacto" aria-label="Editar formação">
           <EditorFormacao
             clube={tela.cabecalho.clube}
             inicial={tela.contagem}
@@ -473,7 +473,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
       {/* ------------------------------------------------------- quem joga */}
       <div className="esc-corpo" ref={corpoRef} hidden={editando}>
         <div className="esc-forca">
-          <div className="metricas" role="group" aria-label="Forca do time">
+          <div className="metricas" role="group" aria-label="Força do time">
             {tela.metricas.map((m) => (
               <div className="metrica" key={m.nome}>
                 <div className={`valor ${m.estado ?? ''}`}>{m.valor}</div>
@@ -505,12 +505,12 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
             aoAbrir={abrirDeDuploClique}
           />
           {atencao.length > 0 && (
-            <ul className="esc-atencao" aria-label="Titulares que pedem atencao">
+            <ul className="esc-atencao" aria-label="Titulares que pedem atenção">
               {atencao.map((j) => (
                 <li key={j.id}>
                   <strong className={j.estado === 'critico' ? 'tag-critico' : 'tag-atencao'}>{j.nome}</strong>
                   <span>
-                    {[j.improvisado ? `${j.pos} jogando de ${j.vaga}` : j.vaga, j.obs, j.cond < LIMITE_CANSADO ? `fisico ${j.cond}` : '']
+                    {[j.improvisado ? `${j.pos} jogando de ${j.vaga}` : j.vaga, j.obs, j.cond < LIMITE_CANSADO ? `físico ${j.cond}` : '']
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
@@ -521,7 +521,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
           )}
           <div className="legenda-campo">
             <span className="txt-atencao">
-              <i className="ponto" /> fisico abaixo de {LIMITE_CANSADO}
+              <i className="ponto" /> físico abaixo de {LIMITE_CANSADO}
             </span>
             <span className="txt-critico">
               <i className="ponto" /> improviso grave ou desgaste
@@ -544,7 +544,7 @@ export function Escalacao({ tela, ocupado, mercadoPronto, aoAbrirFicha, aoAgir, 
           {tela.capitao.opcoes.length > 0 && (
             <div className="esc-capitao">
               <label className="campo-rotulo">
-                Capitao
+                Capitão
                 <select
                   className="seletor"
                   value={tela.capitao.id ?? ''}
@@ -603,7 +603,7 @@ const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'motor', rotulo: 'Padrao' },
   { id: 'pos', rotulo: 'Posição' },
   { id: 'ovr', rotulo: 'Overall' },
-  { id: 'fis', rotulo: 'Fisico' },
+  { id: 'fis', rotulo: 'Físico' },
 ]
 const FILA_POS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA']
 
@@ -661,7 +661,7 @@ function Reservas({ banco, clube, marcados, aoMarcar, aoAbrir, aoDuploClique }: 
                 type="button"
                 className="esc-res-marca"
                 aria-pressed={marcado}
-                aria-label={`${j.nome}, reserva, ${j.pos}, overall ${j.ovr}, fisico ${j.cond}${j.situacao ? `, ${j.situacao}` : ''}`}
+                aria-label={`${j.nome}, reserva, ${j.pos}, overall ${j.ovr}, físico ${j.cond}${j.situacao ? `, ${j.situacao}` : ''}`}
                 title="Clique marca para trocar; duplo clique abre a ficha"
                 onClick={(e) => e.detail < 2 && aoMarcar(j.id)}
                 onDoubleClick={() => aoDuploClique(j.id)}

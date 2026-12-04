@@ -78,12 +78,12 @@ function colunasDoElenco(clube: string): Coluna<JogadorElenco>[] {
   { chave: 'pot', secundaria: true, rotulo: 'Pot', largura: '62px', classe: 'centro', render: (j) => <span className="preco-fraco">{j.teto}</span> },
   {
     chave: 'fis',
-    rotulo: 'Fisico',
+    rotulo: 'Físico',
     largura: '72px',
     classe: 'num',
     render: (j) => barraFisico(j.cond),
   },
-  { chave: 'sal', secundaria: true, rotulo: 'Salario', largura: '92px', classe: 'num', render: (j) => j.salario, ordem: (j) => j.salario_num },
+  { chave: 'sal', secundaria: true, rotulo: 'Salário', largura: '92px', classe: 'num', render: (j) => j.salario, ordem: (j) => j.salario_num },
   { chave: 'val', secundaria: true, rotulo: 'Valor', largura: '92px', classe: 'num', render: (j) => j.valor, ordem: (j) => j.valor_num },
   {
     chave: 'ct',
@@ -91,7 +91,7 @@ function colunasDoElenco(clube: string): Coluna<JogadorElenco>[] {
     rotulo: 'Contrato',
     largura: '84px',
     classe: 'centro',
-    // o ! avisa o ultimo ano: sem renovar ele sai de graca
+    // o ! avisa o ultimo ano: sem renovar ele sai de graça
     render: (j) => (
       <span className={j.ultimo_ano ? 'chip-ultimo-ano' : undefined}>
         {plural(j.contrato, 'ano')}{j.ultimo_ano ? ' !' : ''}
@@ -120,10 +120,10 @@ const COLUNAS_CEDIDOS: Coluna<Cedido>[] = [
   },
   { chave: 'pos', rotulo: 'Pos', largura: '46px', classe: 'centro', render: (j) => seloPos(j.pos) },
   { chave: 'ovr', rotulo: 'Ovr', largura: '44px', classe: 'num', render: (j) => seloOvr(j.ovr) },
-  { chave: 'clube', rotulo: 'Esta no', largura: 'minmax(110px, 1.2fr)', classe: 'corta', render: (j) => j.clube },
+  { chave: 'clube', rotulo: 'Está no', largura: 'minmax(110px, 1.2fr)', classe: 'corta', render: (j) => j.clube },
   { chave: 'pct', rotulo: 'Eles pagam', largura: '86px', classe: 'centro', render: (j) => `${j.emp_pct}%` },
-  { chave: 'custo', rotulo: 'Custa a voce', largura: '96px', classe: 'num', render: (j) => j.custo },
-  { chave: 'op', rotulo: 'Opcao', largura: '92px', classe: 'num', render: (j) => j.opcao ?? '-' },
+  { chave: 'custo', rotulo: 'Custa a você', largura: '96px', classe: 'num', render: (j) => j.custo },
+  { chave: 'op', rotulo: 'Opção', largura: '92px', classe: 'num', render: (j) => j.opcao ?? '-' },
 ]
 
 export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
@@ -168,7 +168,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     if (js.length === 0) return 'nenhum jogador marcado'
     const folha = js.reduce((s, j) => s + j.salario_num, 0)
     const valor = js.reduce((s, j) => s + j.valor_num, 0)
-    return `${plural(js.length, 'marcado')} · folha ${dinheiro(folha)} por mes · valor somado ${dinheiro(valor)}`
+    return `${plural(js.length, 'marcado')} · folha ${dinheiro(folha)} por mês · valor somado ${dinheiro(valor)}`
   }, [tela.jogadores, marcadosAgora])
 
   // Jogo e Mercado so falam quando ha o que dizer (lesao, selecao, suspensao,
@@ -237,7 +237,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           aoSelecionar={(j) => setFoco(j.id)}
           nomeDe={(j) => j.nome}
           memoria="elenco"
-          vazio={tela.jogadores.length === 0 ? 'Elenco vazio. Contrate no Mercado.' : 'Ninguem com esse filtro.'}
+          vazio={tela.jogadores.length === 0 ? 'Elenco vazio. Contrate no Mercado.' : 'Ninguém com esse filtro.'}
         />
         <LegendaCores critico="machucado ou suspenso" />
 
@@ -247,7 +247,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           <button
             type="button"
             className="bt-fantasma"
-            title={porque([[acabando.length === 0, 'Ninguem no ultimo ano de contrato']], 'Marca quem esta no ultimo ano de contrato (ou ja venceu) e nao e emprestado')}
+            title={porque([[acabando.length === 0, 'Ninguém no último ano de contrato']], 'Marca quem está no último ano de contrato (ou já venceu) e não é emprestado')}
             disabled={acabando.length === 0}
             onClick={() => setMarcados(new Set(acabando))}
           >
@@ -291,12 +291,12 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             disabled={nenhum || ocupado}
             onClick={() => aoAgir('ceder', ids)}
           >
-            Ceder emprestimo
+            Ceder empréstimo
           </button>
           <button
             type="button"
             className="bt-fantasma"
-            title={porque([[nenhum, MARQUE], [ocupado, AGUARDE]], 'Um marcado abre a mesa para negociar; varios renovam em lote, com um prazo para todos')}
+            title={porque([[nenhum, MARQUE], [ocupado, AGUARDE]], 'Um marcado abre a mesa para negociar; vários renovam em lote, com um prazo para todos')}
             disabled={nenhum || ocupado}
             onClick={() => aoAgir('renovar', ids)}
           >
@@ -325,7 +325,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
         {!tela.mercado_aberto && (
           <div className="barra-acoes colada">
             <span className="aviso">
-              Janela fechada: da para renovar e rescindir, nao para vender ou emprestar.
+              Janela fechada: dá para renovar e rescindir, não para vender ou emprestar.
             </span>
           </div>
         )}
@@ -372,13 +372,13 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             <div className="barra-acoes barra-presa">
               <span className="resumo">
                 {tela.mercado_aberto
-                  ? 'ele volta ao seu elenco e a folha inteira volta pra voce'
-                  : 'emprestimo so se interrompe com a janela aberta'}
+                  ? 'ele volta ao seu elenco e a folha inteira volta pra você'
+                  : 'empréstimo só se interrompe com a janela aberta'}
               </span>
               <button
                 type="button"
                 className="bt-fantasma"
-                title={porque([[marcadosCedidos.size === 0, 'Marque quem voce quer de volta'], [ocupado, AGUARDE], [!tela.mercado_aberto, 'So com a janela aberta']])}
+                title={porque([[marcadosCedidos.size === 0, 'Marque quem você quer de volta'], [ocupado, AGUARDE], [!tela.mercado_aberto, 'Só com a janela aberta']])}
                 disabled={marcadosCedidos.size === 0 || ocupado || !tela.mercado_aberto}
                 onClick={() => aoAgir('chamar', [...marcadosCedidos])}
               >

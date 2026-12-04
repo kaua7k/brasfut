@@ -9,16 +9,20 @@ import { Chip } from '../componentes/Competicao'
 import type { TelaNoticias } from '../tipos'
 import { FeedMundo } from './Painel'
 
+function semAcento(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '')
+}
+
 // O texto vem pronto do motor ("S01: Camisa: X assina..."): a temporada vira
 // carimbo e uma palavra-chave decide a cor do rotulo.
 function leitura(texto: string): { temp: string | null; corpo: string; tipo: string; rotulo: string } {
   const m = /^S(\d+):\s*(.*)$/s.exec(texto)
   const corpo = m ? m[2] : texto
-  const t = corpo.toLowerCase()
+  const t = semAcento(corpo).toLowerCase() // o motor manda sem acento e a exibicao poe: a palavra-chave nao depende disso
   let tipo = 'geral'
   let rotulo = 'Clube'
-  if (/assina|patrocin|naming|camisa|manga|calcao|uniforme|R\$/i.test(corpo)) [tipo, rotulo] = ['grana', 'Negocio']
-  else if (/lesao|lesionad|machuc/.test(t)) [tipo, rotulo] = ['mal', 'Lesao']
+  if (/assina|patrocin|naming|camisa|manga|calcao|uniforme|r\$/.test(t)) [tipo, rotulo] = ['grana', 'Negócio']
+  else if (/lesao|lesionad|machuc/.test(t)) [tipo, rotulo] = ['mal', 'Lesão']
   else if (/titulo|campea|taca|acesso/.test(t)) [tipo, rotulo] = ['ouro', 'Conquista']
   else if (/contrat|reforco|vendid|comprad|transfer|renov/.test(t)) [tipo, rotulo] = ['bom', 'Mercado']
   return { temp: m ? `S${m[1]}` : null, corpo, tipo, rotulo }
@@ -78,9 +82,9 @@ export function Noticias({ tela }: { tela: TelaNoticias }) {
             )}
           </>
         ) : aba === 'mundo' ? (
-          <FeedMundo mundo={tela.mundo} vazio="O futebol ainda nao comecou. Avance a semana." />
+          <FeedMundo mundo={tela.mundo} vazio="O futebol ainda não começou. Avance a semana." />
         ) : tela.itens.length === 0 ? (
-          <div className="vazio">Nada publicado ainda. Avance a semana para comecar a historia.</div>
+          <div className="vazio">Nada publicado ainda. Avance a semana para começar a história.</div>
         ) : (
           tela.itens.map((n, i) => {
             const l = leitura(n.texto)

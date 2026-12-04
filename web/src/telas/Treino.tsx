@@ -56,7 +56,7 @@ const COLUNAS: Coluna<JogadorTreino>[] = [
   },
   {
     chave: 'evo',
-    rotulo: 'Evolui por mes',
+    rotulo: 'Evolui por mês',
     largura: '112px',
     classe: 'num',
     render: (j) => <span className={j.evo.startsWith('-') ? 'linha-critica' : undefined}>{j.evo}</span>,
@@ -140,7 +140,7 @@ export function Treino({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
         <div className="barra-acoes barra-presa">
           <span className="resumo">
             {tela.em_foco}/{tela.vagas} vagas do CT em uso
-            {lotado && ' — tire alguem para colocar outro'} · evolui = ganho de overall por mes, ja com
+            {lotado && ' — tire alguém para colocar outro'} · evolui = ganho de overall por mês, ja com
             regime e treino individual
           </span>
           <button
@@ -155,7 +155,7 @@ export function Treino({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           <button
             type="button"
             className="bt-fantasma"
-            title={porque([[ocupado, AGUARDE], [tela.em_foco === 0, 'Ninguem em treino individual']])}
+            title={porque([[ocupado, AGUARDE], [tela.em_foco === 0, 'Ninguém em treino individual']])}
             disabled={ocupado || tela.em_foco === 0}
             onClick={() => aoAgir({ tipo: 'limpar' })}
           >

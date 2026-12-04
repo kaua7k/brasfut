@@ -39,7 +39,7 @@ Atas de decisão de roadmap: `docs/three-amigos/`.
 | `api/sessao.py` | — | Mantém o `G` vivo em memória, salva, dono do `threading.RLock`. **Grava a cada 2 avanços de semana** (E3: `gravar_apos_avanco`, `gravar_pendente`, `instalar_saida`; `testes/test_salvar_a_cada_2.py`). Três slots de save (`caminho_slot`, `usar_slot`, `slots`; o slot 1 é o `brasfut_save.json`), e o motor grava um `.resumo` pequeno ao lado de cada save para o menu | Concorrência, save, trava de sessão |
 | `api/dto.py` | — | Traduz `G` no formato de cada tela (uma função por tela) | Ao mudar o que uma tela recebe |
 | `api/mercado.py` | — | Mesa de negociação e regras de mercado do lado da API (maior arquivo de `api/`) | Compra/venda/empréstimo/renovação na web |
-| `api/exibicao.py` | ~110 linhas | Camada de exibição dos nomes com acento (clubes e estádios BR, competições, títulos de tela): `despachar` passa a resposta por `exibir`; chave e save seguem ASCII | Ao incluir clube/estádio novo ou palavra de título |
+| `api/exibicao.py` | ~110 linhas | Camada de exibição dos nomes e do texto corrido com acento (clubes e estádios BR, competições, títulos de tela, palavras de frase): `despachar` passa a resposta por `exibir`; chave e save seguem ASCII | Ao incluir clube/estádio novo, palavra de título ou de frase (teste: `testes/test_exibicao_texto.py`) |
 | `api/competicoes.py` | — | Estaduais, séries, copas e a Copinha (`_copinha`, alvo `copinha`) — montagem e leitura pela API | Telas de Classificação/Competições |
 | `api/avanco.py`, `web/src/componentes/DialogoAvanco.tsx` | — | Avançar em ritmos (jogo/semana/mês/janela/temporada). Cada semana do relato traz `tabela` (minha posição na liga, só liga) e `rodada` (placares da rodada inteira da liga ou do estadual), de `tabela_e_rodada` em `api/avanco.py` (Onda G, G1b; `test_simular_tabela_rodada.py`). No ritmo *Jogo a jogo* (Onda G, G2) o pulo para no jogo do meu clube e abre a tela da partida em modo resultado (`AbrirPartida`). O Simular (Onda G, G1a) guarda as partidas do meu clube **por semana** (alinhadas ao relato); cada jogo é clicável (`role=button`) e abre o detalhe (`ResumoPartida`) ao lado da lista no PC e embaixo no 390; acima da lista, o resumo do pulo (V/E/D e gols somados do relato); o último jogo já vem aberto | Botão *Avançar*/*Simular* |
 | `api/campo.py` | — | Vaga (GOL, ZAG...) → ponto no campo, para as formações | Desenho do campo na Escalação |
@@ -213,7 +213,7 @@ instruções condicionais foram decididos em 2026-09-25.
 **Pontas soltas conhecidas** (`ARQUITETURA-WEB.md`): nenhum diálogo só no
 tkinter (lance a lance: a tela da partida em `componentes/JogoAoVivo.tsx`; ajuda e boas-vindas:
 `componentes/Ajuda.tsx`, `GET /api/ajuda`); motor escreve sem acento (a tela acentua nomes e títulos
-por `api/exibicao.py`; falta a frase corrida); React não tem testes (só a API tem).
+por `api/exibicao.py`, inclusive a frase corrida); React não tem testes (só a API tem).
 
 ## Como rodar / testar
 
