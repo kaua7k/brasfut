@@ -22,6 +22,13 @@ para a maioria. Onde as fontes divergem, o valor escolhido e o que tem mais de u
 | Floresta | Domingao, 12.000 | **Presidente Vargas, 20.268** | [O Povo](https://www.opovo.com.br/esportes/futebol/times/cearenses/2026/07/27/amp/floresta-sofre-gol-nos-acrescimos-cede-empate-ao-maringa-e-segue-fora-do-g-8.html), Diario do Nordeste e CBF mostram jogos da Serie C 2026 no PV; Wikipedia Serie C 2027 20.268 | Domingao 10.500 (SISBRACE), nao e o mando |
 | Ferroviario (CE) | Presidente Vargas, 20.000 | Presidente Vargas, **20.268** (mesmo estadio do Floresta; nao foi conferido separadamente) | Wikipedia Serie C 2027 | |
 
+### Remo e dois nomes (pedido do Maestro, auditoria BR)
+| Clube | Antes | Depois | Fonte |
+|---|---|---|---|
+| Remo | Baenao, 13.000 | **Mangueirao, 53.635** | Serie A 2026: primeiros jogos e o grosso dos mandos no Mangueirao ([O Liberal](https://www.oliberal.com/esportes/remo/serie-a-remo-leva-mais-de-20-mil-ao-mangueirao-no-empate-com-o-mirassol-1.1081047), [Diario do Para](https://diariodopara.com.br/bola/remo-movimentou-mais-de-r-25-milhoes-em-bilheteria-na-serie-a-em-belem/)); o Baenao so quando havia show no Mangueirao (Remo x Cruzeiro, 25/04/2026). Capacidade 53.635 = CNEF/CBF 2016 via Wikipedia; Portal Tela diz 53.645 |
+| Palmeiras | Allianz Parque, 43.713 | **Nubank Parque**, 43.713 | [site do Palmeiras](https://www.palmeiras.com.br/nubank-parque/); [Band](https://www.band.com.br/esportes/futebol/wtorre-avanca-em-acordo-de-r-50-milhoes-com-banco-para-vender-naming-rights-do-allianz-parque) (naming rights ao Nubank, abril/2026); CBF/ESPN ja chamam o jogo de 21/11/2026 de "no Nubank Parque". Capacidade: 43.713 (site do clube) |
+| Athletico-PR | Ligga Arena, 42.372 | **Arena da Baixada**, 42.372 | [Band Parana](https://www.band.com.br/band-parana/noticias/ligga-confirma-fim-de-contrato-com-o-athletico-202507251433) (Ligga confirma fim do contrato em 07/2025), [Bem Parana](https://www.bemparana.com.br/esportes/atletico-paranaense/athletico-abandona-naming-rights-da-ligga-arena-por-falta-de-pagamento/) |
+
 ## Conferidos e mantidos
 Goias (Serrinha 14.525), Atletico-GO (Antonio Accioly 12.500), Cuiaba (Arena Pantanal 44.097), Mirassol (Campos Maia 15.000),
 Confianca (Batistao 15.300), Brusque (Augusto Bauer 5.000; 6.000 em outras fontes, sem mudanca de mando),
@@ -29,7 +36,6 @@ e Sampaio Correa (nome/mando): as fontes consultadas nao divergem do arquivo. O 
 
 ## Pontos abertos (ficam como estao; mudam o que o jogador ve, entao vao para o Maestro)
 - **Santa Cruz**: em 2026 mandou na **Arena de Pernambuco** (Arruda sem laudos, reforma inacabada); o jogo tem Arruda 60.044. Para 2027 a Wikipedia lista a Arena, mas sem confirmacao. Mantido o Arruda.
-- **Remo**: em 2026 na Serie A jogou no **Mangueirao** (53.635) quase sempre e no Baenao (13.792) quando havia show; o jogo tem Baenao 13.000.
 - **Amazonas**: fontes divergem entre Carlos Zamith (10.000) e Arena da Amazonia (44.000-50.000); o jogo tem a Arena com 44.300, que nao bate com nenhuma. Sem fonte conclusiva.
 - **Anapolis**: capacidade do Jonas Duarte muito incerta (6.296 laudo FGF a 21.170); o jogo tem 15.000, sem fonte.
 - **Novorizontino**: o jogo tem 17.000; fontes dao 12.398 (FPF 2013), 14.096 e 16.000.

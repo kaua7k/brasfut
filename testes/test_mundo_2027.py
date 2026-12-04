@@ -85,6 +85,9 @@ class TestMundo2027(unittest.TestCase):
             "Floresta": ("Presidente Vargas", 20268),
             "Ypiranga": ("Colosso da Lagoa", 22000),
             "Athletic": ("Joaquim Portugal", 6324),
+            "Remo": ("Mangueirao", 53635),
+            "Palmeiras": ("Nubank Parque", 43713),
+            "Athletico-PR": ("Arena da Baixada", 42372),
         }
         for nome, (estadio, cap) in esperado.items():
             self.assertEqual((por_nome[nome]["estadio"], por_nome[nome]["capacidade"]), (estadio, cap), nome)
