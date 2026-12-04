@@ -92,7 +92,7 @@ Moral média do elenco profissional e caixa de abertura (R$ milhões do jogo), s
 | B | 10 | Operario-PR | B | DVDVV | - | 68.3 | 69.3 | 7.0 | 7.0 |
 | B | 11 | Sao Bernardo | B | DVVDE | - | 66.2 | 69.2 | 3.4 | 3.4 |
 | B | 12 | Botafogo-SP | B | VVEVD | - | 66.5 | 68.5 | 5.1 | 5.1 |
-| B | 13 | Athletic | B | EDVDE | - | 67.6 | 67.6 | 35.7 | 35.7 |
+| B | 13 | Athletic | B | EDVDE | - | 67.2 | 67.2 | 4.5 | 4.5 |
 | B | 14 | Cuiaba | B | DDDDD | - | 66.1 | 59.1 | 8.1 | 8.1 |
 | B | 15 | Nautico | B | EDVDD | - | 68.2 | 66.2 | 4.7 | 4.7 |
 | B | 16 | Ceara | B | EDDDE | 161 | 67.5 | 59.5 | 7.6 | 9.9 |
@@ -140,6 +140,7 @@ com os elencos novos) contra esta branch. Média das 4 sementes no ano 12:
 5. **A série de 2027 não é a de 2026** (#128: rebaixados na B, acessos na A): a regra usa o nome do clube e a série de 2026 de onde vem a posição, então vale para onde ele estiver.
    O caixa de abertura vem da série de 2027 (rep² × 3800 × múltiplo da série), por isso os rebaixados já abrem pobres (Botafogo R$ 7,2 mi, Internacional R$ 6,2 mi) e os acessos não ficam ricos na A (Novorizontino R$ 12,9 mi, Vila Nova R$ 11,9 mi).
 6. **A B tem fase (posição e forma); dívida só para Fortaleza, Ceará, Sport e Juventude.** Os outros 16 clubes da B de 2026 ficam sem ajuste de caixa. **C e D** não têm nenhum dado: ficam como eram. Atualizar é editar `SITUACAO_2026` (campos `serie`, `pos`, `forma`, `liq`, `rec`).
-8. **Athletic (B) abre com R$ 36 mi de caixa**, mais que o Botafogo, com reputação 39: já era assim antes desta regra (coluna "antes"), não vem dela e não foi investigado aqui.
+8. **Homônimo: Athletic.** O mundo tem dois clubes com esse nome, o Athletic-MG (B, reputação 39, caixa de abertura R$ 4,5 mi) e o Athletic Club da Espanha (reputação 85, R$ 67,8 mi). A regra só toca clubes brasileiros (`brasileiro(c)`), então o espanhol não é afetado; uma versão anterior desta tabela agrupava os dois por nome e mostrava R$ 36 mi para o Athletic-MG, o que era erro da tabela, não do jogo.
 7. **A receita da EY é a total, não a recorrente**: a do Botafogo (R$ 1,41 bi) inclui R$ 746 mi de venda de jogador e a do Palmeiras (R$ 1,77 bi) R$ 653 mi. Com a receita
    recorrente a razão dívida/receita do Botafogo iria a ~2,0 a 3,0 (faixa crítica, ×0,35) e a do Palmeiras subiria de faixa. Foi mantida a receita publicada pela fonte, sem estimar a parte recorrente.
+9. **Cobertura da receita da EY**: a fonte lista 20 clubes e publica receita de só 7 (Flamengo, Palmeiras, Corinthians, Atlético-MG, Botafogo, Cruzeiro e Bahia); os outros 13 entram pelo valor da dívida em R$ mi (Mirassol e Juventude, sem dívida). A receita do Botafogo (R$ 1,41 bi) inclui R$ 746 mi de venda de jogador. **Limite conhecido, decisão de 04/12/2026:** não completar a receita por outra fonte e não mexer na escala da receita do jogo, porque as metas da E4 dependem dela; o caixa de abertura segue a dívida, não a receita.
