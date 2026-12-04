@@ -97,9 +97,9 @@ SEM_TROCA = ("/api/save/",)
 ATIVO = True
 
 
-def texto(s):
+def texto(frase):
     """Um texto com os nomes acentuados."""
-    return _PADRAO.sub(lambda m: TROCAS[m.group(1)], s)
+    return _PADRAO.sub(lambda m: TROCAS[m.group(1)], frase)
 
 
 def exibir(obj):
