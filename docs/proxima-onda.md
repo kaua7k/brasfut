@@ -263,6 +263,11 @@ amarelo).
 - **E4 com os elencos reais de 2027 (2026-12-04, achado do Mosaico)**: depois dos elencos reais da A e da B 2027 (#127, #132), a alta de overall da Série A em 12 anos mede **+4,9**, acima da meta de +4 (idêntica na `main` antes do #132). Sem mexer ainda: rodar `testes/economia_longa.py` e `testes/deriva_overall.py` com o mundo de 2027 e decidir com o Kauã se o desconto de potencial (`POT_DESCONTO_BR`) sobe.
 - **Save antigo**: cada onda adicionou migração em `migrar`; carreira nova é sempre a referência dos testes.
 
+### Decisão do Kaua: Baiano e Paraense no jogo (auditoria BR, 2026-12-04)
+Hoje Bahia e Vitória (2 clubes do jogo) e Paysandu, Remo e Águia de Marabá (3) não têm estadual próprio: `MIN_ESTADUAL = 4` manda os dois estados para a Copa do Nordeste e a Copa Verde, e o Ba-Vi e o Re-Pa só existem lá. **Feito** (`fix/classicos-copa-regional`): os dois pares ficam sempre em grupos diferentes na fase de grupos da Copa do Nordeste (a Copa Verde é todos contra todos), em qualquer sorteio e em qualquer reputação (`test_classicos_copa_regional.py`). **Não feito, decisão do Kaua** (mexe em calendário, prêmios e economia):
+1. **Baiano e Paraense próprios**, com clubes novos só para o estadual (Jacuipense, Juazeirense, Bahia de Feira...; no Pará, Tuna Luso, Cametá...), o que também resolve MT, AM, MA, PI e RO (1 clube cada) e AL e RN (2). Custo: clubes novos com elenco gerado, calendário do estadual maior, prêmio por porte (`PREMIO_ESTADUAL`) e folha/receita desses clubes na economia.
+2. **Baixar `MIN_ESTADUAL` para 2 ou 3**, com mata-mata curto (Ba-Vi e Re-Pa como "final" ou ida e volta). Custo: estadual de 2 clubes é só um confronto; prêmio e calendário do estadual de Bahia/Pará passam a existir, e os dois clubes saem da Copa regional (a Copa do Nordeste e a Copa Verde perdem dois grandes).
+
 ## 5. Como verificar uma mudança (antes de abrir a PR)
 
 ```

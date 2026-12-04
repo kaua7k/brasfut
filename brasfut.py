@@ -4147,6 +4147,32 @@ def _sortear_grupos(G: Mundo, ids: List[int], n_grupos: int) -> List[List[int]]:
     return grupos
 
 
+# Classicos que a Copa do Nordeste e a Copa Verde precisam ter: Bahia e Vitoria nao tem Baiano no jogo (so 2 clubes) e
+# Paysandu e Remo nao tem Paraense (3 do Para), entao o Ba-Vi e o Re-Pa so existem la. Na fase "cruzado" (grupos) quem
+# esta no mesmo grupo nao se enfrenta; o sorteio por potes ja separa Bahia e Vitoria enquanto os dois forem os de maior
+# reputacao do Nordeste, mas a reputacao muda ao longo da carreira. Aqui o par fica sempre em grupos diferentes.
+CLASSICOS_NA_COPA_REGIONAL = (("Bahia", "Vitoria"), ("Paysandu", "Remo"))
+
+
+def _separar_classicos_da_copa(G: Mundo, grupos: List[List[int]]) -> None:
+    """Se um dos pares de CLASSICOS_NA_COPA_REGIONAL caiu no mesmo grupo, troca um dos dois com o clube de outro grupo de
+    reputacao mais parecida (os tamanhos dos grupos nao mudam). Sem sorteio: so mexe quando o par esta junto."""
+    nome = lambda i: G["clubes"][i]["nome"]
+    protegidos = {n for par in CLASSICOS_NA_COPA_REGIONAL for n in par}
+    for a, b in CLASSICOS_NA_COPA_REGIONAL:
+        ga = next((g for g in grupos if any(nome(i) == a for i in g)), None)
+        if ga is None or not any(nome(i) == b for i in ga):
+            continue
+        cid_b = next(i for i in ga if nome(i) == b)
+        rep_b = G["clubes"][cid_b]["reputacao"]
+        candidatos = [(abs(G["clubes"][i]["reputacao"] - rep_b), i, g)
+                      for g in grupos if g is not ga for i in g if nome(i) not in protegidos]
+        if not candidatos:
+            continue
+        _, outro, gout = min(candidatos)
+        ga[ga.index(cid_b)], gout[gout.index(outro)] = outro, cid_b
+
+
 def montar_estaduais(G: Mundo) -> None:
     """Sorteia a tabela do ano. Chamado na virada da temporada."""
     G["estaduais"] = {}
@@ -4156,6 +4182,7 @@ def montar_estaduais(G: Mundo) -> None:
         grupos = None
         if fmt["fase1"] == "cruzado":
             grupos = _sortear_grupos(G, ids, fmt["grupos"])
+            _separar_classicos_da_copa(G, grupos)
             grupo_de = {cid: g for g, grp in enumerate(grupos) for cid in grp}
             pares = [(a, b) for i, a in enumerate(ids) for b in ids[i + 1:]
                      if grupo_de[a] != grupo_de[b]]
