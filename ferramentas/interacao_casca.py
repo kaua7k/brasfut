@@ -1258,12 +1258,12 @@ def terminar_jogo(cdp):
             return True
         if cdp.esperar("[...document.querySelectorAll('.ao-vivo-controles button')].some(b=>/intervalo/.test(b.textContent))", 4):
             clicar_texto(cdp, ".ao-vivo-controles", "intervalo")
-        if cdp.esperar("[...document.querySelectorAll('.modal-acoes button')].some(b=>/2o tempo/.test(b.textContent)&&!b.disabled)", 15):
-            clicar_texto(cdp, ".modal-acoes", "2o tempo")
+        if cdp.esperar("[...document.querySelectorAll('.modal-acoes button')].some(b=>/2[oº] tempo/.test(b.textContent)&&!b.disabled)", 15):
+            clicar_texto(cdp, ".modal-acoes", "2[oº] tempo")
         if cdp.esperar("[...document.querySelectorAll('.ao-vivo-controles button')].some(b=>/fim/.test(b.textContent))", 25):
             clicar_texto(cdp, ".ao-vivo-controles", "fim")
         if cdp.esperar("!!document.querySelector('.ao-vivo-lance.apito')", 10):
-            clicar_texto(cdp, ".modal-acoes", "Continuar|Proximo")
+            clicar_texto(cdp, ".modal-acoes", "Continuar|Pr[oó]ximo")
             time.sleep(0.8)
     return not cdp.ev("!!document.querySelector('.jogo-ao-vivo')")
 
@@ -1376,7 +1376,7 @@ def campo2d_ao_vivo(cdp, url):
     foto(cdp, "campo2d-intervalo")
 
     # 2o tempo: o jogo todo (as chances do fim da partida vem inteiras, de 1 a 92)
-    clicar_texto(cdp, ".modal-acoes", "2o tempo")
+    clicar_texto(cdp, ".modal-acoes", "2[oº] tempo")
     cdp.esperar("parseInt(document.querySelector('.ao-vivo-relogio').textContent)>=46", 20)
     amostras2 = amostrar(cdp, ate_js="!!document.querySelector('.ao-vivo-lance.apito')", limite=60, passo=0.03)
     falha = conferir_amostras(amostras2)
@@ -1441,7 +1441,7 @@ def campo2d_chave(cdp, url):
     time.sleep(3.0)
     sem = cdp.ev("""(()=>({campo:document.querySelectorAll('.campo2d').length, lista:!!document.querySelector('.ao-vivo-lances'),
         relogio:parseInt(document.querySelector('.ao-vivo-relogio').textContent),
-        erro:/Nao deu para|Algo deu errado/.test(document.body.innerText),
+        erro:/N[aã]o deu para|Algo deu errado/.test(document.body.innerText),
         chances:(window.__chances||[]).length>0,
         placar:document.querySelector('.jogo-ao-vivo .detalhe-gols').textContent.replace(/\\s/g,''),
         gols:document.querySelectorAll('.ao-vivo-lance.gol').length}))()""")
@@ -1609,7 +1609,7 @@ def simular_detalhado(cdp, url, largo=True):
             cdp.esperar("!!document.querySelector('header.topo .topo-acoes')", 15)
             clicar_texto(cdp, "header.topo", "^Simular")
             cdp.esperar("!!document.querySelector('.ritmo')", 15)
-            cdp.ev("""(()=>{const r=[...document.querySelectorAll('.ritmo:not(.desligada)')]; const l=r.find(x=>/1 mes/.test(x.textContent))||r[0]; l.querySelector('input').click()})()""")
+            cdp.ev("""(()=>{const r=[...document.querySelectorAll('.ritmo:not(.desligada)')]; const l=r.find(x=>/1 m[eê]s/.test(x.textContent))||r[0]; l.querySelector('input').click()})()""")
             clicar_texto(cdp, "[aria-label=Simular] .modal-acoes", "^Simular$")
         cdp.esperar("[...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Parar/.test(b.textContent))", 10)
         cdp.esperar("!document.querySelector('[aria-label=Simular]') || [...document.querySelectorAll('[aria-label=Simular] .modal-acoes button')].some(b=>/^Simular mais/.test(b.textContent))", 120)

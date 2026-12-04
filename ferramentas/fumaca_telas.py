@@ -58,7 +58,7 @@ ROTAS = [
     ("clube", "api/clube/ficha"),
     ("carreira", "api/carreira"),
 ]
-ERRO_DE_CHUNK = "Nao deu para carregar esta tela"
+ERRO_DE_CHUNK = "Não deu para carregar esta tela"
 MIN_TEXTO = 10
 
 
