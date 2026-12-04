@@ -69,12 +69,22 @@ class TestRegra(unittest.TestCase):
 
     def test_tabela_cobre_a_serie_a_de_2026(self):
         s = eng.situacao_clubes()
-        posicoes = sorted(v["pos"] for v in s.values() if v.get("pos"))
-        self.assertEqual(posicoes, list(range(1, 21)))
+        for serie in ("A", "B"):
+            posicoes = sorted(v["pos"] for v in s.values() if v.get("pos") and v.get("serie", "A") == serie)
+            self.assertEqual(posicoes, list(range(1, 21)), serie)
         for nome, v in s.items():
             if v.get("pos"):
                 self.assertEqual(len(v["forma"]), 5, nome)
                 self.assertTrue(set(v["forma"]) <= set("VED"), nome)
+
+    def test_a_ordem_pela_reputacao_vale_dentro_da_serie_de_2026(self):
+        # um clube da B medido contra os da A subiria sempre na "expectativa": a conta tem que usar a B
+        s = eng.situacao_clubes()
+        self.assertEqual(s["Novorizontino"]["serie"], "B")
+        # lider da B com 4 vitorias: moral alta mesmo sendo o 20o em reputacao entre os 40
+        self.assertGreater(eng.moral_inicial_delta(s["Novorizontino"], 18), 0)
+        # lanterna da B em 20o na reputacao entre os da B: so a posicao e a forma puxam para baixo
+        self.assertLess(eng.moral_inicial_delta(s["Ponte Preta"], 20), 0)
 
 
 class TestMundoNovo(unittest.TestCase):
@@ -141,6 +151,44 @@ class TestMundoNovo(unittest.TestCase):
                          {k: v["dinheiro"] for k, v in outro["clubes"].items()})
         self.assertEqual({k: v["moral"] for k, v in self.depois["jogadores"].items()},
                          {k: v["moral"] for k, v in outro["jogadores"].items()})
+
+
+class TestAcessosERebaixados2027(unittest.TestCase):
+    """Quem subiu abre em alta e quem caiu abre em baixa, na serie nova (docs/mundo-2027.md, etapa 2)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.antes = _mundo(11, False)
+        cls.depois = _mundo(11, True)
+
+    def _dif(self, nome):
+        return _moral(self.depois, _clube(self.depois, nome)) - _moral(self.antes, _clube(self.antes, nome))
+
+    def test_acessos_da_b_para_a_abrem_com_moral_acima_do_que_era(self):
+        for nome in ("Novorizontino", "Juventude"):
+            self.assertGreater(self._dif(nome), 2, nome)
+        # o Fortaleza tinha a maior reputacao da B e fechou em 4o: sobe, mas pouco
+        self.assertGreater(self._dif("Fortaleza"), 0)
+        for nome in ("Novorizontino", "Juventude", "Fortaleza", "Vila Nova"):
+            self.assertEqual(_clube(self.depois, nome)["divisao"], "A", nome)
+
+    def test_rebaixados_da_b_para_a_c_abrem_com_moral_abaixo_do_que_era(self):
+        for nome in ("Ponte Preta", "America-MG", "Londrina"):
+            self.assertLess(self._dif(nome), -2, nome)
+            self.assertEqual(_clube(self.depois, nome)["divisao"], "C", nome)
+
+    def test_rebaixados_da_a_para_a_b_seguem_em_baixa(self):
+        for nome in ("Botafogo", "Internacional", "Remo", "Chapecoense"):
+            self.assertLess(self._dif(nome), -2, nome)
+            self.assertEqual(_clube(self.depois, nome)["divisao"], "B", nome)
+
+    def test_a_forma_pesa_dentro_da_b(self):
+        # mesma serie, posicao parecida: 5 derrotas seguidas (Cuiaba, 14o) abre abaixo de quem fechou invicto (Goias, 8o)
+        self.assertLess(self._dif("Cuiaba"), self._dif("Goias"))
+
+    def test_clube_da_c_e_da_d_nao_ganha_moral_sem_dado(self):
+        for nome in ("Maringa", "ABC", "Confianca", "Itabaiana"):
+            self.assertEqual(self._dif(nome), 0, nome)
 
 
 class TestSaveAberto(unittest.TestCase):
