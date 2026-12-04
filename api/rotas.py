@@ -14,7 +14,7 @@ import re
 import traceback
 import unicodedata
 
-from . import avanco, competicoes, config, dto, mercado, numeros, sessao
+from . import avanco, competicoes, config, dto, exibicao, mercado, numeros, sessao
 from .sessao import SESSAO, SemJogo
 import brasfut as eng
 
@@ -1834,6 +1834,9 @@ def despachar(metodo, caminho, corpo):
     # de novo, e a tela mantem o aviso (antes a falha era muda)
     if eng.FALHA_AO_SALVAR and isinstance(resposta, dict):
         resposta = dict(resposta, save_falhou=eng.FALHA_AO_SALVAR)
+    # nomes com acento so na tela: o motor e o save seguem ASCII (api/exibicao.py)
+    if not caminho.startswith(exibicao.SEM_TROCA):
+        resposta = exibicao.exibir(resposta)
     return 200, resposta
 
 

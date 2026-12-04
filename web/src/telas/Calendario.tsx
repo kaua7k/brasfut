@@ -106,11 +106,11 @@ export function Calendario({ tela }: { tela: TelaCalendario }) {
           <div className="cal-resumo-valor">{r.agora}</div>
         </div>
         <div>
-          <div className="painel-titulo">Janela de transferencias</div>
+          <div className="painel-titulo">Janela de transferências</div>
           <div className={`cal-resumo-valor ${r.janela_aberta ? 'cal-aberta' : ''}`}>{r.janela}</div>
         </div>
         <div>
-          <div className="painel-titulo">Proximo jogo</div>
+          <div className="painel-titulo">Próximo jogo</div>
           <div className="cal-resumo-valor">{r.proximo ?? 'Nenhum jogo pela frente nesta temporada'}</div>
         </div>
       </section>

@@ -78,14 +78,14 @@ export function DialogoCeder({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
       className="fundo-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Ceder por emprestimo"
+      aria-label="Ceder por empréstimo"
       onKeyDown={(e) => e.key === 'Escape' && aoFechar()}
     >
       <div className="modal modal-largo dlg" ref={caixa} tabIndex={-1}>
         <header className="dlg-cab">
           <div className="dlg-textos">
             <div className="dlg-kicker">Emprestimo</div>
-            <h2>Ceder por emprestimo</h2>
+            <h2>Ceder por empréstimo</h2>
             <div className="dlg-sub">
               Ele volta no fim da temporada, joga o ano inteiro e costuma voltar melhor. Quem recebe assume a
               fatia do salario da coluna Assume.

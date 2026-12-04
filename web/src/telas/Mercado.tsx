@@ -505,8 +505,8 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           <>
           <div className="barra-filtros">
             {(
-              <div className="chips-filtro" role="group" aria-label="Posicao">
-                <span className="painel-titulo">Posicao</span>
+              <div className="chips-filtro" role="group" aria-label="Posição">
+                <span className="painel-titulo">Posição</span>
                 {['', ...tela.posicoes].map((p) => (
                   <button
                     key={p || 'todas'}
@@ -761,7 +761,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
         <>
           {tela.contratos.length > 0 && (
             <>
-              <div className="painel-titulo tag-atencao">Contratos acabando: renove ou venda antes que saiam de graca</div>
+              <div className="painel-titulo tag-atencao">Contratos acabando: renove ou venda antes que saiam de graça</div>
               <section className="painel painel-lista">
                 <Grade
                   colunas={COLUNAS_CONTRATOS}
@@ -895,7 +895,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
 
       {tela.agendadas.length > 0 && (
         <>
-          <div className="painel-titulo tag-atencao">Acertado para a proxima janela</div>
+          <div className="painel-titulo tag-atencao">Acertado para a próxima janela</div>
           <section className="painel painel-lista">
             <Grade
               colunas={COLUNAS_AGENDADAS}

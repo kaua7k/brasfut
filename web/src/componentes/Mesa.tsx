@@ -223,12 +223,12 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                 {tipo === 'emprestimo' && (
                   <>
                     <div className="mesa-ficha-linha" role="row">
-                      <span role="cell">Fatia do salario</span>
+                      <span role="cell">Fatia do salário</span>
                       <span role="cell" className="pede">{mesa.exigencia_pct}%</span>
                       <span role="cell" className={`oferta ${mesa.leitura_pct?.estado ?? ''}`}>{proposta.pct ?? 0}%</span>
                     </div>
                     <div className="mesa-ficha-linha" role="row">
-                      <span role="cell">Opcao de compra</span>
+                      <span role="cell">Opção de compra</span>
                       <span role="cell" className="pede">-</span>
                       <span role="cell" className={`oferta ${mesa.leitura_opcao?.estado ?? ''}`}>{proposta.opcao ? dinheiro(proposta.opcao) : 'sem opcao'}</span>
                     </div>
@@ -335,7 +335,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
             {tipo === 'emprestimo' && (
               <>
                 <section className="mesa-bloco">
-                  <div className="painel-titulo">Fatia do salario</div>
+                  <div className="painel-titulo">Fatia do salário</div>
                   <div className="mesa-linha tag-atencao">
                     Salario dele: {mesa.salario_atual} por mes. O {mesa.clube} quer que voce assuma ao
                     menos {mesa.exigencia_pct}%.
@@ -364,12 +364,12 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                   )}
                 </section>
                 <section className="mesa-bloco">
-                  <div className="painel-titulo">Opcao de compra</div>
+                  <div className="painel-titulo">Opção de compra</div>
                   <div className="mesa-linha tag-fraco">
                     Preco travado agora para comprar em definitivo no fim. Zero = sem opcao.
                   </div>
                   <CampoDinheiro
-                    rotulo="Opcao de compra"
+                    rotulo="Opção de compra"
                     valor={proposta.opcao ?? 0}
                     aoMudar={(v) => mudar('opcao', v)}
                   />

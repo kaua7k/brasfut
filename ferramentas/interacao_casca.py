@@ -1650,7 +1650,7 @@ def simular_detalhado(cdp, url, largo=True):
     # G1b: a posicao na tabela (so liga) no titulo da semana e a rodada inteira no detalhe do jogo aberto
     pos = cdp.ev("""(()=>{const sem=[...document.querySelectorAll('.relato-semana')]; let liga=0, certas=0;
         for(const s of sem){const t=s.querySelector('.relato-titulo').textContent; const comps=[...s.querySelectorAll('.relato-comp')].map(x=>x.textContent);
-          const temLiga=comps.some(c=>/Brasileirao/.test(c)); const tem=/[0-9]+º de [0-9]+ [(][0-9]+ pontos?[)]/.test(t);
+          const temLiga=comps.some(c=>/Brasileir[aã]o/.test(c)); const tem=/[0-9]+º de [0-9]+ [(][0-9]+ pontos?[)]/.test(t);
           if(temLiga){liga++; if(tem) certas++;} else if(!tem) certas++; else certas--;}
         return {semanas:sem.length, liga, certas, total:sem.length}})()""")
     reg("%s: o titulo da semana traz a posicao na liga (so quando houve jogo do Brasileirao)" % tag,
@@ -1663,13 +1663,13 @@ def simular_detalhado(cdp, url, largo=True):
     reg("%s: o detalhe mostra a rodada inteira (liga: 10 jogos) com o meu jogo igual ao do relato" % tag,
         bool(rd) and rd["jogos"] >= 2 and rd["meus"] == 1 and rd["times"] == rd["rodadaTimes"] and rd["placar"] == rd["rodadaPlacar"], json.dumps(rd))
     # semana com liga e copa: o jogo da copa nao mostra a rodada do Brasileirao
-    cdp.ev("""(()=>{const l=[...document.querySelectorAll('.relato-jogo.clicavel')].find(x=>!/Brasileirao/.test(x.querySelector('.relato-comp').textContent)); if(l) l.click()})()""")
+    cdp.ev("""(()=>{const l=[...document.querySelectorAll('.relato-jogo.clicavel')].find(x=>!/Brasileir[aã]o/.test(x.querySelector('.relato-comp').textContent)); if(l) l.click()})()""")
     time.sleep(0.3)
     cp = cdp.ev("""(()=>{const a=document.querySelector('.relato-jogo.aberto'); if(!a) return null;
         return {comp:a.querySelector('.relato-comp').textContent.trim(), rodada:!!document.querySelector('.simular-rodada'),
                 titulo:(document.querySelector('.simular-rodada .painel-titulo')||{}).textContent||''}})()""")
     reg("%s: a rodada inteira so aparece no jogo da mesma competicao (jogo de copa nao a mostra)" % tag,
-        bool(cp) and (bool(re.search("Brasileirao", cp["comp"])) == cp["rodada"]), json.dumps(cp))
+        bool(cp) and (bool(re.search("Brasileir[aã]o", cp["comp"])) == cp["rodada"]), json.dumps(cp))
     cdp.ev("document.querySelector('.relato-jogo.clicavel').click()")
     time.sleep(0.3)
     # teclado: Enter no 2o jogo

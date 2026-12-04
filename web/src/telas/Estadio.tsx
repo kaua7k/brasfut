@@ -71,7 +71,7 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
       {ocupacao > 0 && (
         <section className="painel estadio-lotacao" aria-label="Lotacao tipica">
           <div className="estadio-lotacao-cab">
-            <span className="painel-titulo">Lotacao de um jogo comum</span>
+            <span className="painel-titulo">Lotação de um jogo comum</span>
             <strong className={ocupacao >= 85 ? 'ok' : ocupacao >= 60 ? 'atencao' : 'critico'}>{ocupacao}%</strong>
           </div>
           <div className="estadio-arquibancada" role="img" aria-label={`${torcida.toLocaleString('pt-BR')} de ${lugaresTotal.toLocaleString('pt-BR')} lugares`}>
@@ -85,8 +85,8 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
       )}
 
       <div className="estadio-grade">
-      <section className="painel corte financas-colunas-unica" aria-label="Como o estadio esta rendendo">
-        <div className="painel-titulo cab-tabela">Como o estadio esta rendendo</div>
+      <section className="painel corte financas-colunas-unica" aria-label="Como o estádio está rendendo">
+        <div className="painel-titulo cab-tabela">Como o estádio está rendendo</div>
         {tela.rendimento.map((l) => (
           <div className="linha-valor" key={l.nome}>
             <span className="rot">

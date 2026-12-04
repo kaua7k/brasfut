@@ -360,7 +360,7 @@ function Grupos({ grupos, titulo, nota }: { grupos: GrupoCopa[]; titulo: string;
 // ====================================================================== mosaico
 const TELAS_VIZINHAS: [string, string, string][] = [
   ['tabela', 'Classificacao', 'As quatro series e os estaduais, a tabela inteira de cada um.'],
-  ['estatisticas', 'Estatisticas', 'Artilheiros, assistencias e o que o campeonato tem de melhor.'],
+  ['estatisticas', 'Estatísticas', 'Artilheiros, assistencias e o que o campeonato tem de melhor.'],
 ]
 
 /** "rodada 0 de 38" na semana 1 le melhor como o que vem: Comeca na rodada 1. */

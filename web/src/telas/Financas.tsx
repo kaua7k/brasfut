@@ -212,7 +212,7 @@ function BlocoCredito({ cr, ocupado, aoTomar, aoQuitar }: {
   const cabe = valor >= (cr.minimo_num ?? 0) && valor <= cr.limite_num
   return (
     <section className="painel enxuto">
-      <div className="painel-titulo">Credito do clube</div>
+      <div className="painel-titulo">Crédito do clube</div>
       <p className="tag-fraco m-0 mb-3">
         O banco empresta ate {cr.limite} (3 meses de receita) a {cr.juros}, em parcelas fixas que saem
         na virada do mes. Sem caixa para a parcela, ela atrasa: juro e multa vao para o saldo e a
@@ -246,7 +246,7 @@ function BlocoBicho({ b, ocupado, aoMudar }: { b: TelaFinancas['bicho']; ocupado
   const atual = b.niveis.find((n) => n.id === b.nivel)
   return (
     <section className="painel enxuto">
-      <div className="painel-titulo">Bicho por vitoria</div>
+      <div className="painel-titulo">Bicho por vitória</div>
       <p className="tag-fraco m-0 mb-3">
         O premio que voce promete ao elenco. Sai do caixa a cada vitoria (uma fatia da folha semanal) e
         da moral extra a quem entrou em campo.
@@ -293,7 +293,7 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
   const pat = tela.patrocinio
   const blocoPatrocinio = (
     <>
-      <div className="painel-titulo">Patrocinio</div>
+      <div className="painel-titulo">Patrocínio</div>
         <section className="painel enxuto">
           <p className="tag-fraco m-0 mb-3">{pat.explica}</p>
           {pat.vagos.length > 1 && (
@@ -366,10 +366,10 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
 
       <BlocoBicho b={tela.bicho} ocupado={ocupado} aoMudar={aoMudarBicho} />
 
-      <div className="painel-titulo">O mes e a verba para contratar</div>
+      <div className="painel-titulo">O mês é a verba para contratar</div>
       <div className="financas-resumo">
         <section className="painel enxuto">
-          <div className="painel-titulo mb-2">Mes tipico: entra contra sai</div>
+          <div className="painel-titulo mb-2">Mês típico: entra contra sai</div>
           <Fluxo linhas={tela.mensal.linhas} />
         </section>
         <section className="painel enxuto">
@@ -407,7 +407,7 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
           <Linhas linhas={tela.linhas} />
         </section>
         <section className="painel corte">
-          <div className="painel-titulo cab-tabela">Premiacao em jogo</div>
+          <div className="painel-titulo cab-tabela">Premiação em jogo</div>
           {tela.premiacao.length ? (
             <Linhas linhas={tela.premiacao} />
           ) : (

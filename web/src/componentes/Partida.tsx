@@ -264,7 +264,7 @@ export function DetalhePartida({ p, aoFechar }: { p: Partida; aoFechar: () => vo
 
         <div className="partida-detalhe mt-3">
           <section>
-            <h3 className="painel-titulo mb-2">Estatisticas</h3>
+            <h3 className="painel-titulo mb-2">Estatísticas</h3>
             <table className="partida-estat">
               <tbody>
                 {d.estatisticas.map((e) => (
@@ -278,7 +278,7 @@ export function DetalhePartida({ p, aoFechar }: { p: Partida; aoFechar: () => vo
             </table>
           </section>
           <section>
-            <h3 className="painel-titulo mb-2">Substituicoes</h3>
+            <h3 className="painel-titulo mb-2">Substituições</h3>
             {d.subs.length === 0 && <p className="tag-fraco m-0">ninguem saiu</p>}
             <ul className="partida-lista">
               {d.subs.map((s, i) => (
@@ -293,7 +293,7 @@ export function DetalhePartida({ p, aoFechar }: { p: Partida; aoFechar: () => vo
             </ul>
             {d.lesoes.length > 0 && (
               <>
-                <h3 className="painel-titulo mt-3 mb-2">Lesoes</h3>
+                <h3 className="painel-titulo mt-3 mb-2">Lesões</h3>
                 <ul className="partida-lista">
                   {d.lesoes.map((l, i) => (
                     <li key={i} className="txt-critico">

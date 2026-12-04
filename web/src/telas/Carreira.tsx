@@ -84,7 +84,7 @@ export function Carreira({ tela, ocupado, aoPedirDemissao, aoResponderProposta }
       )}
 
       <section className="painel enxuto">
-        <div className="painel-titulo mb-3">Sala de trofeus</div>
+        <div className="painel-titulo mb-3">Sala de troféus</div>
         {trofeus.length === 0 ? (
           <div className="vazio justo">
             Nenhuma taca ainda. Estadual, Copa, Serie, continental: tudo que voce ganhar fica aqui para sempre.
