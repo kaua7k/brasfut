@@ -1,6 +1,6 @@
 // O clube por dentro: quem ele e, como esta agora e o que ja ganhou.
 //
-// A sala de trofeus soma dois passados: o real, ate 2026 (dados_clubes.py,
+// A sala de trofeus soma dois passados: o real, até 2026 (dados_clubes.py,
 // editavel a mao), e o do jogo, que o motor grava com a temporada em cada
 // titulo. O seletor do topo abre qualquer clube brasileiro, nao so o meu.
 
@@ -78,7 +78,7 @@ export function Clube({ tela, aoAbrirFicha, aoTrocar }: Props) {
       <section className="painel enxuto">
         <div className="painel-titulo mb-3">Sala de troféus</div>
         {tela.sala.length === 0 ? (
-          <div className="vazio justo">Nenhum titulo ainda. O primeiro que vier fica aqui com o ano.</div>
+          <div className="vazio justo">Nenhum título ainda. O primeiro que vier fica aqui com o ano.</div>
         ) : (
           <ul className="clube-sala">
             {tela.sala.map((t) => (
@@ -94,8 +94,8 @@ export function Clube({ tela, aoAbrirFicha, aoTrocar }: Props) {
         )}
         <div className="tag-fraco mt-2">
           {tela.tem_historia
-            ? 'Historia real ate 2026 somada ao que o clube ganhou na sua carreira.'
-            : 'Sem historia real cadastrada para este clube: aqui entra so o que ele ganhar no jogo.'}
+            ? 'História real até 2026 somada ao que o clube ganhou na sua carreira.'
+            : 'Sem história real cadastrada para este clube: aqui entra só o que ele ganhar no jogo.'}
         </div>
       </section>
 

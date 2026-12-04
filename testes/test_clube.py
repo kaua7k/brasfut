@@ -44,7 +44,7 @@ class TestClube(unittest.TestCase):
         self.assertIn("2011", sala["Libertadores"]["anos"])
         self.assertIn("Campeonato Paulista", sala)
         self.assertNotIn("Paulista", sala)
-        self.assertTrue(sala["Campeonato Paulista"]["anos"].startswith("22 ate 2026"))
+        self.assertTrue(sala["Campeonato Paulista"]["anos"].startswith("22 até 2026"))
         self.assertIn({"nome": "Apelido", "valor": "Peixe"}, tela["info"])
 
     def test_titulo_do_jogo_entra_com_o_ano(self):
@@ -75,7 +75,7 @@ class TestClube(unittest.TestCase):
         eng.passagem_atual(G)["titulos"].append({"nome": "Campeonato Paulista", "temporada": 2030})
         t = self.sala(apoio.chamar("GET", "/api/clube/ficha")["tela"])["Campeonato Paulista"]
         self.assertEqual(t["qtd"], antes + 1)
-        self.assertEqual(t["anos"], "22 ate 2026, 2030")
+        self.assertEqual(t["anos"], "22 até 2026, 2030")
 
     def test_numeros_conferidos_na_e5(self):
         """Numeros conferidos com fonte na E5 (PR com a tabela antes/depois e os links): o arquivo nao volta atras.

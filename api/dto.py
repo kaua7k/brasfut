@@ -2466,7 +2466,7 @@ def _sala_do_clube(G, c, hist):
         return (ORDEM_TROFEU.index(t["nome"]) if t["nome"] in ORDEM_TROFEU else len(ORDEM_TROFEU), -total(t))
     out = []
     for t in sorted(sala.values(), key=chave):
-        partes = ["%d ate 2026" % t["antes"]] if t["antes"] else []
+        partes = ["%d até 2026" % t["antes"]] if t["antes"] else []
         partes += [str(a) for a in sorted(t["anos"])]
         anos = ", ".join(partes)
         if t["sem_ano"]:
@@ -3295,7 +3295,7 @@ def ajuda():
         "estatisticas": "Os numeros do campeonato: artilharia, assistencias, nota media, cartoes, "
                         "melhor ataque e melhor defesa, liga por liga.",
         "clube": "O clube por dentro: cidade, estadio, numeros de agora e a sala de trofeus, "
-                 "com a historia real ate 2026 e o que ele ganhou no jogo.",
+                 "com a história real até 2026 e o que ele ganhou no jogo.",
         "carreira": "Sua trajetoria de treinador: clubes, titulos, marcos e propostas de emprego.",
     }
     termos = [
