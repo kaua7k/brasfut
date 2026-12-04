@@ -63,6 +63,9 @@ body .noticia-simples:hover { background: var(--painel-alto); }
   background: var(--acao-apagado);
   color: var(--acao-linha);
 }
+/* aposentadoria: "Anunciado" e "Aposentado" sao mais largos que os outros rotulos; largura unica
+   para o nome do jogador comecar no mesmo ponto em todas as linhas */
+.not-aposentado .not-rotulo { min-width: 100px; }
 .not-grana .not-rotulo { background: var(--conquista-fundo); color: var(--conquista); }
 .not-mal .not-rotulo { background: var(--critico-fundo); color: var(--critico-claro); }
 .not-ouro .not-rotulo { background: var(--conquista-fundo); color: var(--conquista); }

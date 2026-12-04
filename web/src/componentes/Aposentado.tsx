@@ -20,7 +20,7 @@ export function carreiraDe(a: LinhaAposentado): string {
 export function Aposentado({ a }: { a: LinhaAposentado }) {
   const carreira = carreiraDe(a)
   return (
-    <div className={`noticia-simples not-${a.meu ? 'bom' : 'geral'}`}>
+    <div className={`noticia-simples not-aposentado not-${a.meu ? 'bom' : 'geral'}`}>
       <span className="not-rotulo">{a.meu ? 'Meu clube' : 'Aposentado'}</span>
       <span className="not-texto">
         <strong>{a.nome}</strong> · {a.pos} · {a.idade} anos · {a.clube}

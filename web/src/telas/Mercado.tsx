@@ -83,8 +83,8 @@ const BASE: Coluna<LinhaMercado>[] = [
           </span>
         )}
         {j.pendura && (
-          <span className="selo-observado" title="Já avisou: pendura as chuteiras ao fim da temporada">
-            pendura no fim do ano
+          <span className="selo-observado selo-pendura" title="Já avisou: pendura as chuteiras ao fim da temporada">
+            pendura
           </span>
         )}
       </>

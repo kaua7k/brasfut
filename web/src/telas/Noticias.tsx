@@ -56,7 +56,7 @@ export function Noticias({ tela }: { tela: TelaNoticias }) {
               <>
                 <div className="painel-titulo mb-2">Vão pendurar as chuteiras ao fim da temporada</div>
                 {ap.anunciados.map((a) => (
-                  <div className={`noticia-simples not-${a.meu ? 'bom' : 'geral'}`} key={a.id}>
+                  <div className={`noticia-simples not-aposentado not-${a.meu ? 'bom' : 'geral'}`} key={a.id}>
                     <span className="not-rotulo">{a.meu ? 'Meu clube' : 'Anunciado'}</span>
                     <span className="not-texto">
                       <strong>{a.nome}</strong> · {a.pos} · {a.idade} anos · {a.ovr} de overall · {a.clube}
