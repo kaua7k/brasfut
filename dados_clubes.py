@@ -588,10 +588,10 @@ SITUACAO_2026 = {
 # reais (campeao da Libertadores 2026, 6 pela tabela da A e a vaga da Copa do Brasil); a Sul-Americana tem 6 vagas reais
 # e as duas ultimas (Vitoria e Mirassol, 14o e 15o) completam o numero do jogo.
 #
-# PENDENTE: a vaga da Copa do Brasil e decidida na final de 06/12/2026 (Gremio x Palmeiras). Hoje esta com o Gremio,
-# um dos finalistas; se o resultado mudar a lista (o Palmeiras ja esta na Libertadores como campeao de 2026), e so
-# trocar "vaga_copa_do_brasil" e a lista "lib". Fontes: Wikipedia 2027 Copa Libertadores / 2027 Copa Sudamericana
-# (3/12/2026) e classificacao final da A no oGol; conferir no ge/CBF depois de 06/12.
+# Copa do Brasil: a final de 06/12/2026 (Gremio x Palmeiras) da vaga aos DOIS finalistas (campeao direto na fase de
+# grupos, vice na preliminar), entao o Gremio esta na Libertadores de qualquer jeito; o Palmeiras ja entrou como campeao
+# de 2026. A lista nao depende do resultado. Fontes: Folha Vitoria e Olympics.com (Libertadores 2027), Wikipedia
+# 2027 Copa Libertadores / Sudamericana (3/12/2026) e classificacao final da A no oGol.
 # ---------------------------------------------------------------------------
 
 CLASSIFICADOS_2027 = {
@@ -599,5 +599,5 @@ CLASSIFICADOS_2027 = {
     "sul": ["Red Bull Bragantino", "Vasco da Gama", "Atletico-MG", "Sao Paulo", "Corinthians", "Coritiba",
             "Vitoria", "Mirassol"],
     "vaga_copa_do_brasil": "Gremio",
-    "pendente": True,
+    "pendente": False,
 }
