@@ -34,7 +34,7 @@ class TestClube(unittest.TestCase):
         for nome, h in dados_clubes.HISTORIA.items():
             self.assertIn(nome, nomes)
             for comp, anos in h.get("titulos", []):
-                self.assertTrue(anos and all(1900 < a <= 2025 for a in anos), (nome, comp))
+                self.assertTrue(anos and all(1900 < a <= 2026 for a in anos), (nome, comp))
 
     def test_historia_real_do_meu_clube(self):
         tela = apoio.chamar("GET", "/api/clube/ficha")["tela"]
