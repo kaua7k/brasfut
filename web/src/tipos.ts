@@ -338,6 +338,8 @@ export interface DadosPainel {
   cansados: Cansado[]
   /** quem esta no ultimo ano (ou venceu): atalho para a fila de renovacao */
   contratos: AvisoContratos | null
+  /** meus jogadores que ja avisaram que pendurem as chuteiras ao fim da temporada */
+  aposentadoria: AvisoAposentadoria | null
   /** propostas da semana pelos meus jogadores (dto._propostas_jogadores) */
   propostas_jogadores: AvisoPropostas | null
   /** clubes querendo o treinador */
@@ -453,6 +455,16 @@ export interface TelaCarreira {
   opcoes: { dificuldade: string; sem_demissao: boolean; investidor: boolean }
   propostas: PropostaEmprego[]
   pode_pedir_demissao: boolean
+}
+
+export interface AvisoAposentadoria {
+  /** aviso: vao parar ao fim da temporada; pararam: ja pararam na virada */
+  tipo: 'aviso' | 'pararam'
+  ids: number[]
+  jogadores: { id: number; nome: string; pos: string; idade: number; ovr: number; onde: string }[]
+  extras: number
+  estado: Estado
+  texto: string
 }
 
 export interface AvisoContratos {
@@ -772,6 +784,8 @@ export interface JogadorElenco {
   jogo: string
   /** contrato e vitrine: sem contrato, a venda, emprestado */
   mercado: string
+  /** avisou que pendura as chuteiras ao fim da temporada */
+  pendura: boolean
   id: number
   pos: string
   nome: string
@@ -1056,12 +1070,40 @@ export interface TelaCalendario {
   blocos: { id: string; titulo: string; subtitulo: string; semanas: SemanaCalendario[] }[]
 }
 
+/** Quem se aposentou: o registro que o motor guarda (clube e carreira) para o jogador nao sumir. */
+export interface LinhaAposentado {
+  nome: string
+  pos: string
+  idade: number
+  clube: string
+  /** a temporada em que parou */
+  temporada: number
+  ovr: number
+  pico: number
+  /** carreira no jogo */
+  jogos: number
+  gols: number
+  premios: string[]
+  /** era do meu clube */
+  meu: boolean
+  texto: string
+}
+
+export interface Aposentadoria {
+  /** veteranos conhecidos que ja avisaram: penduram as chuteiras ao fim desta temporada */
+  anunciados: { id: number; nome: string; pos: string; idade: number; ovr: number; clube: string; meu: boolean }[]
+  /** a temporada da lista abaixo (a da ultima virada); null enquanto ninguem parou */
+  temporada: number | null
+  aposentados: LinhaAposentado[]
+}
+
 export interface TelaNoticias {
   cabecalho: Cabecalho
   titulo: string
   subtitulo: string
   itens: (ComChaveOpcional & { texto: string })[]
   mundo: Manchete[]
+  aposentadoria: Aposentadoria
 }
 
 export interface FichaJogador {
@@ -1292,6 +1334,8 @@ export interface LinhaMercado {
   acertado: boolean
   /** na lista do olheiro */
   observado: boolean
+  /** anunciou que pendura as chuteiras ao fim da temporada */
+  pendura?: boolean
   /** ultimo ano de contrato, segundo semestre: da para assinar pre-contrato */
   precontrato?: boolean
   /** aba Observados: meses na lista */

@@ -1036,6 +1036,7 @@ def trocar_elenco(G, c, lista, usados):
         j = novo_jogador(G, pos, nivel, usados, idade=item.get("idade"))
         if item.get("nome"):
             j["nome"] = str(item["nome"])
+            j["real"] = True            # nome de elenco real: conta como conhecido ao se aposentar
         if item.get("ovr"):
             j["ovr"] = clamp(int(item["ovr"]), 20, 95)
             j["pot"] = clamp(int(item.get("pot", j["ovr"] + 4)), j["ovr"], 95)
@@ -1266,7 +1267,7 @@ def aplicar_situacao_inicial(G):
 
 def criar_mundo(nome_tecnico):
     G = {"versao": VERSAO, "econ_estrelas": True, "cedivel_limpo": True, "temporada": TEMPORADA_INICIAL, "semana": 1, "seq": 0, "seq_c": 0,
-         "clubes": {}, "jogadores": {}, "livres": [], "noticias": [], "historico": [],
+         "clubes": {}, "jogadores": {}, "livres": [], "noticias": [], "aposentados": [], "historico": [],
          "tecnico": nome_tecnico, "clube": None, "auto": False, "fase": "liga",
          "objetivo": "", "log_semana": [], "artilharia_temp": {},
          "placar_hist": [], "temporada_stats": {}, "ultimos_meus": [], "historico_meus": [],
@@ -5925,6 +5926,8 @@ def avancar_semana(G):
                 noticia(G, "%s evoluiu para %d de overall." % (j["nome"], j["ovr"]))
             elif j["idade"] >= 32:
                 noticia(G, "%s caiu para %d de overall." % (j["nome"], j["ovr"]))
+    if G["semana"] == SEMANA_ANUNCIO_APOSENT:
+        anunciar_aposentadorias(G)
     avisos_observados(G)
     if modo_caos(G):
         eventos_caos(G)
@@ -8878,15 +8881,151 @@ def leitura_teto(j: Jogador) -> str:
 # DESENVOLVIMENTO, FIM DE TEMPORADA
 # ----------------------------------------------------------------------------
 
+# Aposentadoria visivel (pedido do Kaua, 2026-12-03: "como eu vou saber se o Neymar
+# aposentou? ele so some"). A decisao de quem pendura as chuteiras sai na semana
+# SEMANA_ANUNCIO_APOSENT (os ultimos meses da liga); quem e conhecido ganha o
+# anuncio na hora, e a virada so cumpre o que ja estava decidido. Na virada, cada
+# aposentado relevante deixa um registro em G["aposentados"] (clube, carreira) e uma
+# noticia, em vez de sumir sem rastro.
+SEMANA_ANUNCIO_APOSENT = 30
+PICO_CONHECIDO = 74           # overall de auge que faz o veterano ser "conhecido"
+PICO_CONHECIDO_REAL = 68      # o mesmo, para quem veio dos elencos reais
+LIMITE_APOSENTADOS = 600      # registros guardados no save (os mais antigos saem primeiro)
+FAMOSOS_POR_ANO = 12          # de outros clubes: os maiores do ano (os do meu clube sempre)
+PICO_ASTRO = 80               # auge a partir do qual o aviso nunca cai no teto (Messi, Cristiano...)
+
+
+def _chance_de_parar(idade: int, ovr: int) -> float:
+    """Chance de pendurar as chuteiras na virada: quanto mais velho e mais caido
+    de rendimento, maior. 40 anos ou mais para sempre (1.0)."""
+    if idade >= 40:
+        return 1.0
+    if idade < 33:
+        return 0.0
+    return (idade - 32) * 0.16 + clamp((60 - ovr) / 40.0, 0.0, 0.45)
+
+
+def e_meu_jogador(G: Mundo, j: Jogador) -> bool:
+    meu = G.get("clube")
+    return meu is not None and (j.get("clube") == meu or j.get("dono") == meu)
+
+
+def aposentado_relevante(G: Mundo, j: Jogador) -> bool:
+    """Quem merece anuncio e noticia: sempre os do meu clube; dos outros, o veterano
+    conhecido (auge alto, premiado ou de elenco real com nome)."""
+    if e_meu_jogador(G, j):
+        return True
+    pico = max(int(j.get("pico", 0)), int(j["ovr"]))
+    if pico >= PICO_CONHECIDO or j.get("premios"):
+        return True
+    return bool(j.get("real")) and pico >= PICO_CONHECIDO_REAL
+
+
+def clube_do_aposentado(G: Mundo, j: Jogador) -> str:
+    if j.get("dono") in G["clubes"]:
+        return G["clubes"][j["dono"]]["nome"]
+    return nome_clube(G, j["clube"]) if j.get("clube") in G["clubes"] else "sem clube"
+
+
+def joga_no_brasil(G: Mundo, j: Jogador) -> bool:
+    """Veste camisa de clube das series A-D (ou e emprestado de um): o jogo e de tecnico
+    brasileiro, entao no teto de noticias do ano esse veterano vem antes do europeu."""
+    cid = j.get("dono") if j.get("dono") in G["clubes"] else j.get("clube")
+    return cid in G["clubes"] and G["clubes"][cid]["divisao"] in DIVISOES_BR
+
+
+def texto_anuncio_aposentadoria(G: Mundo, j: Jogador) -> str:
+    return "%s (%s, %d anos, %d de overall), do %s, vai pendurar as chuteiras ao fim da temporada." % (
+        j["nome"], j["pos"], j["idade"], j["ovr"], clube_do_aposentado(G, j))
+
+
+def registro_aposentado(G: Mundo, j: Jogador) -> Dict[str, Any]:
+    """O que fica do jogador depois que ele sai do jogo: clube, carreira e premios."""
+    return {
+        "id": j["id"], "nome": j["nome"], "pos": j["pos"], "idade": int(j["idade"]),
+        "ovr": int(j["ovr"]), "pico": max(int(j.get("pico", 0)), int(j["ovr"])),
+        "clube": clube_do_aposentado(G, j), "t": int(G["temporada"]),
+        "jogos": int(j.get("car_j", 0)), "gols": int(j.get("car_g", 0)),
+        "premios": ["%s %d" % (p["nome"], p["temporada"]) for p in j.get("premios", [])][-3:],
+        "meu": e_meu_jogador(G, j) or bool(j.get("pendura_meu")), "br": joga_no_brasil(G, j),
+    }
+
+
+def texto_aposentadoria(r: Dict[str, Any]) -> str:
+    """A noticia da virada, a partir do registro (serve ao feed, ao clube e a lista)."""
+    partes = ["%s (%s, %d anos), do %s, pendurou as chuteiras." % (r["nome"], r["pos"], r["idade"], r["clube"])]
+    if r["jogos"]:
+        partes.append("No jogo: %s e %s." % (plural(r["jogos"], "jogo"), plural(r["gols"], "gol")))
+    if r["pico"] > r["ovr"]:
+        partes.append("Auge de %d de overall." % r["pico"])
+    if r["premios"]:
+        partes.append("Premios: " + ", ".join(r["premios"]) + ".")
+    return " ".join(partes)
+
+
+def anunciar_aposentadorias(G: Mundo) -> List[Jogador]:
+    """Nos ultimos meses da liga: decide quem encerra a carreira ao fim da temporada
+    (a mesma chance de sempre, agora sorteada antes) e avisa dos conhecidos. Uma vez
+    por temporada. A decisao fica em j["pendura"]; a virada so a cumpre."""
+    t = G["temporada"]
+    if G.get("aposent_decidido") == t:
+        return []
+    G["aposent_decidido"] = t
+    marcados: List[Jogador] = []
+    for j in G["jogadores"].values():
+        j.pop("pendura", None)
+        j.pop("pendura_anunciada", None)
+        j.pop("pendura_meu", None)
+        j["pico"] = max(int(j.get("pico", 0)), int(j["ovr"]))
+        chance = _chance_de_parar(j["idade"] + 1, j["ovr"])
+        if chance >= 1.0 or (chance > 0 and rng.random() < chance):
+            j["pendura"] = t
+            marcados.append(j)
+    avisados = [j for j in marcados if aposentado_relevante(G, j)]
+    avisados.sort(key=lambda j: (not e_meu_jogador(G, j), not joga_no_brasil(G, j), -j["pico"]))
+    outros = 0
+    anunciados: List[Jogador] = []
+    for j in avisados:
+        if not e_meu_jogador(G, j) and j["pico"] < PICO_ASTRO:
+            if outros >= FAMOSOS_POR_ANO:
+                continue
+            outros += 1
+        j["pendura_anunciada"] = True
+        if e_meu_jogador(G, j):
+            # o emprestado a mim volta ao dono na virada, antes do registro: o aviso
+            # dado vale como "meu" ate o fim (senao o jogador sumia sem a noticia)
+            j["pendura_meu"] = True
+        anunciados.append(j)
+        texto = texto_anuncio_aposentadoria(G, j)
+        manchete(G, "aposentadoria", texto)
+        if e_meu_jogador(G, j):
+            noticia(G, texto)
+    return anunciados
+
+
+def _guardar_aposentado(G: Mundo, r: Dict[str, Any]) -> None:
+    lista = G.setdefault("aposentados", [])
+    lista.append(r)
+    while len(lista) > LIMITE_APOSENTADOS:
+        # sai o mais antigo que nao e do meu clube; so sobrando meus, o mais antigo
+        lista.remove(next((x for x in lista if not x.get("meu")), lista[0]))
+
+
 def evoluir_jogadores(G: Mundo) -> None:
     """Virada de ano: envelhece, liquida o residuo do ano e aposenta.
 
     O grosso do crescimento ja aconteceu mes a mes em progresso_mensal(). Aqui
     fica so o que sobra: a ferias/pre-temporada de quem nao jogou e o efeito de
     ficar um ano mais velho.
+
+    Quem se aposenta foi decidido (e, se conhecido, anunciado) em
+    anunciar_aposentadorias; sem essa decisao (save no meio da temporada, teste)
+    o sorteio sai aqui, com a mesma chance.
     """
     aposentados: List[int] = []
+    decidido = G.get("aposent_decidido") == G["temporada"]
     for j in list(G["jogadores"].values()):
+        j["pico"] = max(int(j.get("pico", 0)), int(j["ovr"]))
         j["idade"] += 1
         aplicar_evolucao(G, j, meses=1.5)      # janela sem jogos, ritmo reduzido
         if da_base(j):
@@ -8909,13 +9048,19 @@ def evoluir_jogadores(G: Mundo) -> None:
         j["susp"] = {k: 0 for k in COMPETICOES}
         j["suspensao"] = 0
         j["contrato"] -= 1
-        if j["idade"] >= 33:
-            # quanto mais velho e mais caido de rendimento, maior a chance de parar
-            chance = (j["idade"] - 32) * 0.16 + clamp((60 - j["ovr"]) / 40.0, 0.0, 0.45)
-            if j["idade"] >= 40 or rng.random() < chance:
+        if decidido:
+            if j.get("pendura") == G["temporada"]:
                 aposentados.append(j["id"])
+            continue
+        # quanto mais velho e mais caido de rendimento, maior a chance de parar
+        chance = _chance_de_parar(j["idade"], j["ovr"])
+        if chance >= 1.0 or (chance > 0 and rng.random() < chance):
+            aposentados.append(j["id"])
+    ano_novo: List[Dict[str, Any]] = []
     for pid in aposentados:
         j = G["jogadores"][pid]
+        if j.get("pendura_anunciada") or aposentado_relevante(G, j):
+            ano_novo.append(registro_aposentado(G, j))
         c = G["clubes"].get(j["clube"]) if j["clube"] else None
         if c and pid in c["elenco"]:
             c["elenco"].remove(pid)
@@ -8924,6 +9069,18 @@ def evoluir_jogadores(G: Mundo) -> None:
         if pid in G["livres"]:
             G["livres"].remove(pid)
         del G["jogadores"][pid]
+    # a noticia: os do meu clube sempre, dos outros so os maiores do ano
+    ano_novo.sort(key=lambda r: (not r["meu"], not r["br"], -r["pico"]))
+    outros = 0
+    for r in ano_novo:
+        if not r["meu"] and r["pico"] < PICO_ASTRO:
+            if outros >= FAMOSOS_POR_ANO:
+                continue
+            outros += 1
+        _guardar_aposentado(G, r)
+        manchete(G, "aposentadoria", texto_aposentadoria(r))
+        if r["meu"]:
+            noticia(G, texto_aposentadoria(r))
 
 
 def fim_de_contrato(G):
@@ -11626,7 +11783,7 @@ def apurar_temporada(G: Mundo) -> Dict[str, Any]:
         # completados por encerrar_temporada
         "diretoria": "", "diretoria_ok": True, "movimento": None,
         "tetos": [], "safra": [], "base_subiu": [], "base_saiu": [],
-        "voltando": [], "saindo": [], "aposentados": [], "fim_contrato": [],
+        "voltando": [], "saindo": [], "aposentados": [], "aposentados_lista": [], "fim_contrato": [],
     }
 
 
@@ -11712,6 +11869,9 @@ def encerrar_temporada(G: Mundo, resumo: Dict[str, Any]) -> Tuple[bool, Dict[str
     usados = set(j["nome"] for j in G["jogadores"].values())
     evoluir_jogadores(G)
     resumo["aposentados"] = [n for p, n in antes_do_ano.items() if p not in G["jogadores"]]
+    resumo["aposentados_lista"] = sorted(
+        (r for r in G.get("aposentados", []) if r["t"] == resumo["temporada"]),
+        key=lambda r: (not r["meu"], not r.get("br"), -r["pico"]))
     fim_de_contrato(G)
 
     for cl in G["clubes"].values():
@@ -11826,6 +11986,9 @@ def texto_resumo(G: Mundo, r: Dict[str, Any]) -> List[str]:
         linhas.append("Liberados da base: " + ", ".join(r["base_saiu"]))
     if r["aposentados"]:
         linhas.append("Pararam de jogar: " + ", ".join(r["aposentados"]))
+    for reg in r.get("aposentados_lista", []):
+        if not reg["meu"]:
+            linhas.append("Aposentado: " + texto_aposentadoria(reg))
     if r["voltando"]:
         linhas.append("Voltam de emprestimo: " + ", ".join(r["voltando"]))
     if r["saindo"]:
@@ -16493,6 +16656,7 @@ def migrar(G):
         if c["treino"] not in REGIMES_TREINO:
             c["treino"] = REGIME_PADRAO
     G.setdefault("auto", False)
+    G.setdefault("aposentados", [])      # aposentadoria visivel (2026-12): save antigo comeca sem nenhum
     G.setdefault("ofertas", {"stamp": "", "itens": []})
     G.setdefault("placar_hist", [])
     G.setdefault("ultimos_meus", [])

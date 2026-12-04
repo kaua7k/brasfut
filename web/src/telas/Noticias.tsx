@@ -1,8 +1,10 @@
 // O mural: as notas do meu clube e, na outra aba, o resto do futebol - goleada,
-// zebra, lideranca, eliminado, titulo, contratacao cara e craque machucado.
+// zebra, lideranca, eliminado, titulo, contratacao cara e craque machucado. A terceira
+// aba e a das aposentadorias: quem ja avisou que para e quem parou na ultima virada.
 
 import { useState } from 'react'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
+import { Aposentado } from '../componentes/Aposentado'
 import { Chip } from '../componentes/Competicao'
 import type { TelaNoticias } from '../tipos'
 import { FeedMundo } from './Painel'
@@ -23,7 +25,8 @@ function leitura(texto: string): { temp: string | null; corpo: string; tipo: str
 }
 
 export function Noticias({ tela }: { tela: TelaNoticias }) {
-  const [aba, setAba] = useState<'clube' | 'mundo'>('clube')
+  const [aba, setAba] = useState<'clube' | 'mundo' | 'aposentadoria'>('clube')
+  const ap = tela.aposentadoria
   return (
     <div className="tela">
       <CabecalhoTela titulo={tela.titulo} sub={tela.subtitulo} />
@@ -35,10 +38,46 @@ export function Noticias({ tela }: { tela: TelaNoticias }) {
         <button type="button" role="tab" aria-selected={aba === 'mundo'} className={aba === 'mundo' ? 'ativo' : ''} onClick={() => setAba('mundo')}>
           Pelo mundo
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={aba === 'aposentadoria'}
+          className={aba === 'aposentadoria' ? 'ativo' : ''}
+          onClick={() => setAba('aposentadoria')}
+        >
+          Aposentadorias
+        </button>
       </div>
 
       <section className="painel corte">
-        {aba === 'mundo' ? (
+        {aba === 'aposentadoria' ? (
+          <>
+            {ap.anunciados.length > 0 && (
+              <>
+                <div className="painel-titulo mb-2">Vão pendurar as chuteiras ao fim da temporada</div>
+                {ap.anunciados.map((a) => (
+                  <div className={`noticia-simples not-aposentado not-${a.meu ? 'bom' : 'geral'}`} key={a.id}>
+                    <span className="not-rotulo">{a.meu ? 'Meu clube' : 'Anunciado'}</span>
+                    <span className="not-texto">
+                      <strong>{a.nome}</strong> · {a.pos} · {a.idade} anos · {a.ovr} de overall · {a.clube}
+                    </span>
+                  </div>
+                ))}
+              </>
+            )}
+            <div className="painel-titulo mb-2">
+              {ap.temporada ? `Aposentados da temporada ${ap.temporada}` : 'Aposentados da temporada'}
+            </div>
+            {ap.aposentados.length === 0 ? (
+              <div className="vazio">
+                Ninguém pendurou as chuteiras ainda. Os veteranos conhecidos avisam nos últimos meses da temporada, e a
+                lista fecha na virada do ano.
+              </div>
+            ) : (
+              ap.aposentados.map((a) => <Aposentado a={a} key={`${a.nome}-${a.temporada}-${a.clube}`} />)
+            )}
+          </>
+        ) : aba === 'mundo' ? (
           <FeedMundo mundo={tela.mundo} vazio="O futebol ainda nao comecou. Avance a semana." />
         ) : tela.itens.length === 0 ? (
           <div className="vazio">Nada publicado ainda. Avance a semana para comecar a historia.</div>

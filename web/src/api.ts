@@ -53,6 +53,7 @@ import type {
   TelaFinancas,
   TelaInfra,
   TelaNoticias,
+  LinhaAposentado,
   TelaTabela,
   TelaTreino,
 } from './tipos'
@@ -195,6 +196,7 @@ export const api = {
     pedir<{ recado: string; tela: TelaFinancas }>('/api/patrocinio/assinar-equilibradas', {}),
   infra: () => pedir<{ tela: TelaInfra }>('/api/infra'),
   noticias: () => pedir<{ tela: TelaNoticias }>('/api/noticias'),
+  aposentados: (q: string) => pedir<{ aposentados: LinhaAposentado[] }>('/api/aposentados', { q }),
   calendario: () => pedir<{ tela: TelaCalendario }>('/api/calendario'),
   carreira: () => pedir<{ tela: TelaCarreira }>('/api/carreira'),
   clube: (id?: number) =>

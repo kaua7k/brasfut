@@ -776,6 +776,13 @@ def ver_noticias(_corpo):
         return {"tela": dto.noticias()}
 
 
+@rota("POST", "/api/aposentados")
+def buscar_aposentados(corpo):
+    """Busca de jogador que ja se aposentou (a lista do Mercado so tem quem joga)."""
+    with SESSAO.cadeado:
+        return {"aposentados": dto.buscar_aposentados(corpo.get("q", ""))}
+
+
 @rota("GET", "/api/calendario")
 def ver_calendario(_corpo):
     with SESSAO.cadeado:

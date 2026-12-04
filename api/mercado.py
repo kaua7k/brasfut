@@ -116,6 +116,7 @@ def _linha_busca(G, c, j, aba, pendentes=None):
              "valor": eng.din(j["valor"]), "valor_num": int(j["valor"]),
              "acertado": bool(pendentes and j["id"] in pendentes),
              "observado": eng.observado(G, j["id"]),
+             "pendura": bool(j.get("pendura_anunciada") and j.get("pendura") == G["temporada"]),
              "precontrato": eng.pode_precontrato(G, j, c)[0],
              "tag": dto._tag_ovr(j["ovr"])}
     if aba == "emprestimo":

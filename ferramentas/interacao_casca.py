@@ -71,7 +71,7 @@ import cdp_min  # noqa: E402
 
 PORTA_JOGO = int(os.environ.get("BRASFUT_PORTA") or capturas.porta_livre())
 PORTA_CDP = int(os.environ.get("BRASFUT_PORTA_CDP") or capturas.porta_livre())
-SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "central390", "hub2col", "mosaico", "central", "campo2d", "tela", "simular", "teclado"]  # a central e o teclado avancam semanas: por ultimo
+SECOES = ["pe", "mesa1280", "mesa390", "lista", "lista390", "aposentadoria", "central390", "hub2col", "mosaico", "central", "campo2d", "tela", "simular", "teclado"]  # a central e o teclado avancam semanas: por ultimo
 TELAS = ["painel", "calendario", "noticias", "elenco", "escalacao", "treino", "base", "mercado", "tabela",
          "copas", "estatisticas", "financas", "estadio", "infra", "clube", "carreira"]
 RESULTADOS = []
@@ -495,6 +495,56 @@ def mosaico_de_competicoes(cdp, url):
     cdp.tecla("Enter", "Enter", 13, texto="\r")
     cdp.esperar("location.hash=='#tabela'", 20)
     reg("mosaico: o bloco Classificacao leva a tela de Classificacao", hash_atual(cdp) == "tabela", hash_atual(cdp))
+
+
+def aposentados_na_tela(cdp, url):
+    """Aposentadoria visivel: a aba Aposentadorias de Noticias (anunciados e lista da ultima
+    virada) e o bloco "Aposentados" da busca por nome do Mercado. O save isolado nao tem
+    aposentados, entao o navegador troca as respostas de /api/noticias e /api/aposentados por um
+    registro de exemplo (o motor e a rota tem teste de unidade em test_aposentadoria.py)."""
+    exemplo = {"nome": "Neymar Jr", "pos": "ATA", "idade": 36, "clube": "Santos", "temporada": 2027,
+               "ovr": 78, "pico": 84, "jogos": 214, "gols": 98, "premios": ["Melhor jogador 2027"],
+               "meu": False, "texto": ""}
+    anunciado = {"id": 1, "nome": "Veterano Anunciado", "pos": "MEI", "idade": 38, "ovr": 70,
+                 "clube": "Flamengo", "meu": True}
+    cdp.call("Page.addScriptToEvaluateOnNewDocument", source="""(()=>{
+      const EX = %s, AN = %s;
+      const f = window.fetch;
+      const json = (j, r) => new Response(JSON.stringify(j), {status: 200, headers: {'Content-Type': 'application/json'}});
+      window.fetch = async function (u) {
+        if (String(u).includes('/api/aposentados')) return json({aposentados: [EX]});
+        const r = await f.apply(this, arguments);
+        try {
+          if (String(u).includes('/api/noticias')) {
+            const j = await r.clone().json();
+            j.tela.aposentadoria = {anunciados: [AN], temporada: 2027, aposentados: [EX]};
+            return json(j);
+          }
+        } catch (e) {}
+        return r;
+      };
+    })()""" % (json.dumps(exemplo), json.dumps(anunciado)))
+    abrir_tela(cdp, url, "noticias")
+    reg("Noticias: aba Aposentadorias existe", bool(cdp.esperar(
+        "[...document.querySelectorAll('[role=tab]')].some(b=>b.textContent.trim()=='Aposentadorias')", 20)))
+    cdp.ev("[...document.querySelectorAll('[role=tab]')].find(b=>b.textContent.trim()=='Aposentadorias').click()")
+    reg("Noticias: a aba mostra os anunciados e os aposentados da temporada",
+        # innerText respeita o text-transform dos titulos (MAIUSCULAS): compara sem caixa
+        bool(cdp.esperar("""(()=>{const t=document.querySelector('.conteudo').innerText.toLowerCase();
+            return t.includes('vão pendurar as chuteiras') && t.includes('veterano anunciado')
+              && t.includes('aposentados da temporada 2027') && t.includes('neymar jr')
+              && t.includes('214 jogos e 98 gols no jogo') && t.includes('auge de 84')})()""", 15)))
+    abrir_tela(cdp, url, "mercado")
+    reg("Mercado: sem busca, o bloco Aposentados nao aparece", bool(cdp.esperar(
+        "document.querySelectorAll('.conteudo .grade-linha').length > 3", 25))
+        and not cdp.ev("document.querySelector('[aria-label=\"Aposentados que batem com a busca\"]') !== null"))
+    cdp.ev("""(()=>{const i=document.querySelector('.busca-lista input');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'neym');
+        i.dispatchEvent(new Event('input',{bubbles:true}))})()""")
+    reg("Mercado: buscar o nome mostra o jogador como aposentado",
+        bool(cdp.esperar("""(()=>{const b=document.querySelector('[aria-label="Aposentados que batem com a busca"]');
+            return !!b && b.innerText.includes('Neymar Jr') && b.innerText.includes('Santos')})()""", 15)))
+    foto(cdp, "aposentadoria-mercado")
 
 
 def fechar_dialogos(cdp):
@@ -1764,6 +1814,8 @@ def main(args):
             com_navegador(listas_com_painel, url, viewport=(1440, 900, False))
         if "lista390" in secoes:
             com_navegador(listas_no_celular, url, viewport=(390, 844, True))
+        if "aposentadoria" in secoes:
+            com_navegador(aposentados_na_tela, url)
         if "central390" in secoes:
             com_navegador(central_390, url, viewport=(390, 844, True))
         if "hub2col" in secoes:

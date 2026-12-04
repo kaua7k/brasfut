@@ -1153,6 +1153,11 @@ button:disabled { cursor: not-allowed; }
   border-radius: 4px;
   padding: 1px 5px;
 }
+/* no celular a coluna do nome ja e estreita: o selo comeria o nome (a ficha e as
+   Noticias trazem o aviso) */
+@media (max-width: 640px) {
+  .selo-pendura { display: none; }
+}
 .selo-nova-vaga {
   margin-left: 8px;
   font-size: var(--fs-mini);

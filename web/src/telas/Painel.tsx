@@ -12,6 +12,7 @@ import { Chip } from '../componentes/Competicao'
 import { DiaDeJogo, Mosaico } from './Central'
 import '../estilo/central.css'
 import type {
+  AvisoAposentadoria,
   AvisoContratos,
   Confianca,
   DadosPainel,
@@ -48,6 +49,7 @@ export function Painel({ dados, aoDefinirAuto, mudandoAuto, aoIr, aoRenovar, aoR
     <div className="central">
       <div className="avisos">
         {!prontoNoHero && <FaixaProntidao prontidao={dados.prontidao} prontas={prontas} aoIr={aoIr} />}
+        {dados.aposentadoria && <FaixaAposentadoria aviso={dados.aposentadoria} aoIr={aoIr} />}
         {dados.contratos && <FaixaContratos aviso={dados.contratos} aoRenovar={aoRenovar} />}
         {dados.propostas_jogadores && (
           <section className="painel faixa ok">
@@ -153,6 +155,33 @@ function FaixaProntidao({
           {acao.label}
         </button>
       )}
+    </section>
+  )
+}
+
+// ------------------------------------------------------ aposentadoria do meu clube
+function FaixaAposentadoria({ aviso, aoIr }: { aviso: AvisoAposentadoria; aoIr: (destino: string) => void }) {
+  const nomes = aviso.jogadores
+    .map((j) => `${j.nome} (${j.pos}, ${j.idade})${j.onde ? ` - ${j.onde}` : ''}`)
+    .join(', ')
+  return (
+    <section className={`painel faixa ${aviso.estado}`}>
+      <div className="faixa-icone">{iconeDeEstado(aviso.estado)}</div>
+      <div className="encolhe">
+        <div className="faixa-titulo">{aviso.texto}</div>
+        <div className="faixa-detalhe">
+          {nomes}
+          {aviso.extras > 0 && ` e mais ${aviso.extras}`}
+        </div>
+      </div>
+      <div className="espaco" />
+      <button
+        type="button"
+        className="bt-fantasma"
+        onClick={() => aoIr(aviso.tipo === 'pararam' ? 'noticias' : 'elenco')}
+      >
+        {aviso.tipo === 'pararam' ? 'Ver aposentados' : 'Ver elenco'}
+      </button>
     </section>
   )
 }
