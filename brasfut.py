@@ -480,6 +480,7 @@ FASES_INTERCONTINENTAL = ["Derby das Americas", "FINAL"]
 # turno unico e mata-mata em jogo unico, tudo em campo neutro, nas semanas
 # livres das copas continentais.
 ANO_MUNDIAL = 2029
+TEMPORADA_INICIAL = 2027   # a carreira nova abre depois das series de 2026 terminarem (A em 02/12/2026)
 SEMANAS_MUNDIAL_GRUPOS = [18, 19, 24]
 SEMANAS_MUNDIAL = [25, 30, 31, 34]
 VAGAS_MUNDIAL = (("europeu", 14), ("conmebol", 8), ("USA", 5), ("SAU", 5))
@@ -506,96 +507,101 @@ JANELAS = list(range(1, 5)) + list(range(19, 23))   # semanas com mercado aberto
 # BANCO DE CLUBES  (nome, UF, estadio, capacidade, reputacao)
 # ----------------------------------------------------------------------------
 
+# Composicao da temporada 2027 (carreira nova comeca em 2027, depois do acesso e do descenso de 2026; docs/mundo-2027.md):
+# A = A 2026 sem Botafogo, Internacional, Remo e Chapecoense (rebaixados) e com Novorizontino, Juventude, Vila Nova e Fortaleza
+# (acessos da B); B e C idem. A C real de 2027 tem 24 clubes e o jogo e fixo em 20 por serie: ficam os 20 de melhor posicao no
+# ranking CBF 2026 (saem Uberlandia, Goiatuba, Nacional-AM e Gama). A reputacao (ultimo campo) segue a ordem do Ranking Nacional
+# de Clubes da CBF 2026, com os mesmos valores de antes redistribuidos (a distribuicao e a escala da economia nao mudam).
 CLUBES_A = [
     ("Flamengo", "RJ", "Maracana", 78838, 92),
-    ("Palmeiras", "SP", "Allianz Parque", 43713, 91),
-    ("Botafogo", "RJ", "Nilton Santos", 44661, 86),
+    ("Corinthians", "SP", "Neo Quimica Arena", 49205, 91),
+    ("Palmeiras", "SP", "Allianz Parque", 43713, 86),
+    ("Atletico-MG", "MG", "Arena MRV", 46000, 85),
     ("Sao Paulo", "SP", "Morumbi", 66795, 85),
-    ("Corinthians", "SP", "Neo Quimica Arena", 49205, 85),
-    ("Atletico-MG", "MG", "Arena MRV", 46000, 83),
-    ("Internacional", "RS", "Beira-Rio", 50128, 82),
-    ("Gremio", "RS", "Arena do Gremio", 55225, 82),
-    ("Cruzeiro", "MG", "Mineirao", 61846, 82),
-    ("Fluminense", "RJ", "Maracana", 78838, 81),
-    ("Bahia", "BA", "Arena Fonte Nova", 47907, 79),
-    ("Vasco da Gama", "RJ", "Sao Januario", 21880, 78),
-    ("Santos", "SP", "Vila Belmiro", 16068, 77),
-    ("Fortaleza", "CE", "Castelao", 63903, 76),
+    ("Fluminense", "RJ", "Maracana", 78838, 83),
+    ("Bahia", "BA", "Arena Fonte Nova", 47907, 82),
+    ("Athletico-PR", "PR", "Ligga Arena", 42372, 82),
+    ("Vasco da Gama", "RJ", "Sao Januario", 21880, 81),
+    ("Cruzeiro", "MG", "Mineirao", 61846, 79),
+    ("Gremio", "RS", "Arena do Gremio", 55225, 78),
+    ("Fortaleza", "CE", "Castelao", 63903, 77),
+    ("Santos", "SP", "Vila Belmiro", 16068, 72),
     ("Red Bull Bragantino", "SP", "Nabi Abi Chedid", 17724, 72),
-    ("Ceara", "CE", "Castelao", 63903, 70),
-    ("Sport", "PE", "Ilha do Retiro", 26418, 69),
-    ("Vitoria", "BA", "Barradao", 30618, 67),
-    ("Juventude", "RS", "Alfredo Jaconi", 19924, 63),
-    ("Mirassol", "SP", "Campos Maia", 15000, 61),
+    ("Juventude", "RS", "Alfredo Jaconi", 19924, 70),
+    ("Vitoria", "BA", "Barradao", 30618, 66),
+    ("Coritiba", "PR", "Couto Pereira", 40502, 61),
+    ("Mirassol", "SP", "Campos Maia", 15000, 55),
+    ("Vila Nova", "GO", "OBA", 14525, 54),
+    ("Novorizontino", "SP", "Jorge Ismael de Biasi", 17000, 52),
 ]
 
 CLUBES_B = [
-    ("Athletico-PR", "PR", "Ligga Arena", 42372, 72),
-    ("Coritiba", "PR", "Couto Pereira", 40502, 66),
-    ("Goias", "GO", "Serrinha", 14525, 62),
-    ("America-MG", "MG", "Independencia", 23018, 61),
-    ("Atletico-GO", "GO", "Antonio Accioly", 12500, 60),
-    ("Cuiaba", "MT", "Arena Pantanal", 44097, 58),
+    ("Botafogo", "RJ", "Nilton Santos", 44661, 82),
+    ("Internacional", "RS", "Beira-Rio", 50128, 76),
+    ("Atletico-GO", "GO", "Antonio Accioly", 12500, 69),
+    ("Ceara", "CE", "Castelao", 63903, 63),
+    ("Cuiaba", "MT", "Arena Pantanal", 44097, 62),
+    ("Goias", "GO", "Serrinha", 14525, 61),
+    ("Sport", "PE", "Ilha do Retiro", 26418, 60),
+    ("CRB", "AL", "Rei Pele", 17126, 58),
     ("Criciuma", "SC", "Heriberto Hulse", 19300, 56),
-    ("Chapecoense", "SC", "Arena Conda", 22600, 55),
-    ("Avai", "SC", "Ressacada", 17800, 54),
-    ("Paysandu", "PA", "Curuzu", 16200, 54),
-    ("Remo", "PA", "Baenao", 13000, 53),
-    ("Vila Nova", "GO", "OBA", 14525, 52),
-    ("CRB", "AL", "Rei Pele", 17126, 52),
-    ("Novorizontino", "SP", "Jorge Ismael de Biasi", 17000, 51),
-    ("Operario-PR", "PR", "Germano Kruger", 10632, 48),
-    ("Amazonas", "AM", "Arena da Amazonia", 44300, 47),
-    ("Ferroviaria", "SP", "Fonte Luminosa", 18000, 46),
-    ("Botafogo-SP", "SP", "Santa Cruz", 30000, 46),
-    ("Volta Redonda", "RJ", "Raulino de Oliveira", 17000, 44),
-    ("Athletic", "MG", "Joaquim Portugal", 3000, 43),
+    ("Operario-PR", "PR", "Germano Kruger", 10632, 54),
+    ("Chapecoense", "SC", "Arena Conda", 22600, 52),
+    ("Botafogo-SP", "SP", "Santa Cruz", 30000, 51),
+    ("Remo", "PA", "Baenao", 13000, 47),
+    ("Nautico", "PE", "Aflitos", 22500, 43),
+    ("Athletic", "MG", "Joaquim Portugal", 3000, 39),
+    ("Ferroviaria", "SP", "Fonte Luminosa", 18000, 38),
+    ("Sao Bernardo", "SP", "1o de Maio", 15000, 36),
+    ("Maringa", "PR", "Willie Davids", 12000, 36),
+    ("Inter de Limeira", "SP", "Major Levy Sobrinho", 12000, 29),
+    ("Santa Cruz", "PE", "Arruda", 60044, 26),
 ]
 
 CLUBES_C = [
-    ("Nautico", "PE", "Aflitos", 22500, 48),
+    ("America-MG", "MG", "Independencia", 23018, 67),
+    ("Avai", "SC", "Ressacada", 17800, 53),
+    ("Brusque", "SC", "Augusto Bauer", 5000, 48),
+    ("Paysandu", "PA", "Curuzu", 16200, 48),
     ("Ponte Preta", "SP", "Moises Lucarelli", 17728, 47),
-    ("Guarani", "SP", "Brinco de Ouro", 29498, 46),
-    ("ABC", "RN", "Frasqueirao", 18000, 44),
-    ("Figueirense", "SC", "Orlando Scarpelli", 19584, 43),
-    ("Londrina", "PR", "Cafe", 30000, 42),
-    ("CSA", "AL", "Rei Pele", 17126, 42),
-    ("Sampaio Correa", "MA", "Castelao-MA", 40000, 41),
-    ("Ituano", "SP", "Novelli Junior", 18560, 40),
-    ("Sao Bernardo", "SP", "1o de Maio", 15000, 39),
+    ("Amazonas", "AM", "Arena da Amazonia", 44300, 46),
+    ("Ituano", "SP", "Novelli Junior", 18560, 46),
+    ("Volta Redonda", "RJ", "Raulino de Oliveira", 17000, 44),
+    ("Guarani", "SP", "Brinco de Ouro", 29498, 43),
+    ("ABC", "RN", "Frasqueirao", 18000, 42),
+    ("Londrina", "PR", "Cafe", 30000, 41),
+    ("Ypiranga", "RS", "Colosso da Lagoa", 5000, 40),
     ("Botafogo-PB", "PB", "Almeidao", 30000, 39),
-    ("Brusque", "SC", "Augusto Bauer", 5000, 38),
-    ("Confianca", "SE", "Batistao", 15300, 37),
-    ("Tombense", "MG", "Almeidao-MG", 5000, 36),
-    ("Ypiranga", "RS", "Colosso da Lagoa", 5000, 36),
-    ("Maringa", "PR", "Willie Davids", 12000, 35),
+    ("Caxias", "RS", "Centenario", 22132, 36),
+    ("Figueirense", "SC", "Orlando Scarpelli", 19584, 35),
     ("Floresta", "CE", "Domingao", 12000, 34),
-    ("Retro", "PE", "Arena de Pernambuco", 44300, 34),
-    ("Itabaiana", "SE", "Mendoncao", 8000, 33),
-    ("Anapolis", "GO", "Jonas Duarte", 15000, 32),
+    ("Anapolis", "GO", "Jonas Duarte", 15000, 30),
+    ("ASA", "AL", "Coaracy da Mata Fonseca", 17000, 30),
+    ("Maranhao", "MA", "Nhozinho Santos", 12000, 27),
+    ("Barra", "SC", "Municipal de Balneario Camboriu", 5000, 26),
 ]
 
 CLUBES_D = [
-    ("Portuguesa", "SP", "Caninde", 21000, 38),
-    ("Santa Cruz", "PE", "Arruda", 60044, 40),
-    ("America-RN", "RN", "Arena das Dunas", 31375, 36),
-    ("Joinville", "SC", "Arena Joinville", 22400, 33),
-    ("Caxias", "RS", "Centenario", 22132, 33),
+    ("CSA", "AL", "Rei Pele", 17126, 46),
+    ("Tombense", "MG", "Almeidao-MG", 5000, 44),
+    ("Sampaio Correa", "MA", "Castelao-MA", 40000, 42),
+    ("Retro", "PE", "Arena de Pernambuco", 44300, 40),
+    ("Confianca", "SE", "Batistao", 15300, 38),
+    ("Aparecidense", "GO", "Anibal Batista", 3000, 37),
+    ("Ferroviario", "CE", "Presidente Vargas", 20000, 34),
+    ("America-RN", "RN", "Arena das Dunas", 31375, 33),
+    ("Sao Jose-RS", "RS", "Passo Dareia", 10000, 33),
+    ("Altos", "PI", "Felipe Zovaro", 4000, 33),
+    ("Nova Iguacu", "RJ", "Laranjao", 3000, 32),
     ("Brasil de Pelotas", "RS", "Bento Freitas", 12000, 31),
-    ("Sao Jose-RS", "RS", "Passo Dareia", 10000, 30),
-    ("Ferroviario", "CE", "Presidente Vargas", 20000, 31),
-    ("Treze", "PB", "Amigao", 18000, 30),
-    ("Campinense", "PB", "Amigao", 18000, 30),
-    ("Cascavel", "PR", "Olimpico Regional", 20000, 29),
-    ("Nova Iguacu", "RJ", "Laranjao", 3000, 29),
-    ("Boavista", "RJ", "Elcyr Resende", 5000, 28),
-    ("Marcilio Dias", "SC", "Hercilio Luz", 6000, 27),
-    ("Aguia de Maraba", "PA", "Zinho Oliveira", 9000, 27),
-    ("Sergipe", "SE", "Batistao", 15300, 26),
-    ("Central", "PE", "Lacerdao", 20000, 26),
-    ("Altos", "PI", "Felipe Zovaro", 4000, 25),
-    ("Aparecidense", "GO", "Anibal Batista", 3000, 24),
-    ("Porto Velho", "RO", "Aluizao", 20000, 23),
+    ("Aguia de Maraba", "PA", "Zinho Oliveira", 9000, 31),
+    ("Cascavel", "PR", "Olimpico Regional", 20000, 30),
+    ("Porto Velho", "RO", "Aluizao", 20000, 29),
+    ("Sergipe", "SE", "Batistao", 15300, 28),
+    ("Itabaiana", "SE", "Mendoncao", 8000, 27),
+    ("Treze", "PB", "Amigao", 18000, 25),
+    ("Marcilio Dias", "SC", "Hercilio Luz", 6000, 24),
+    ("Portuguesa", "SP", "Caninde", 21000, 23),
 ]
 
 CLUBES_LIB = [
@@ -1230,7 +1236,7 @@ def aplicar_situacao_inicial(G):
 
 
 def criar_mundo(nome_tecnico):
-    G = {"versao": VERSAO, "econ_estrelas": True, "cedivel_limpo": True, "temporada": 2026, "semana": 1, "seq": 0, "seq_c": 0,
+    G = {"versao": VERSAO, "econ_estrelas": True, "cedivel_limpo": True, "temporada": TEMPORADA_INICIAL, "semana": 1, "seq": 0, "seq_c": 0,
          "clubes": {}, "jogadores": {}, "livres": [], "noticias": [], "historico": [],
          "tecnico": nome_tecnico, "clube": None, "auto": False, "fase": "liga",
          "objetivo": "", "log_semana": [], "artilharia_temp": {},
@@ -1493,6 +1499,23 @@ def fechar_ligas_ext(G):
 # COPAS
 # ----------------------------------------------------------------------------
 
+def classificados_2027(G):
+    """Libertadores e Sul-Americana de 2027 pelo Brasil, na classificacao real de 2026 (dados_clubes.CLASSIFICADOS_2027):
+    (ids da Libertadores, ids da Sul-Americana). None fora de 2027 ou se algum clube nao estiver no mundo."""
+    if int(G.get("temporada", 0)) != 2027:
+        return None
+    try:
+        import dados_clubes
+        cl = dados_clubes.CLASSIFICADOS_2027
+    except Exception:
+        return None
+    por_nome = {c["nome"]: c["id"] for c in G["clubes"].values() if brasileiro(c)}
+    lib, sul = cl["lib"], cl["sul"]
+    if any(n not in por_nome for n in lib + sul) or len(set(lib + sul)) != len(lib + sul):
+        return None
+    return [por_nome[n] for n in lib], [por_nome[n] for n in sul]
+
+
 def montar_copas(G, primeira=False):
     A = [c["id"] for c in G["clubes"].values() if c["divisao"] == "A"]
     B = [c["id"] for c in G["clubes"].values() if c["divisao"] == "B"]
@@ -1524,6 +1547,9 @@ def montar_copas(G, primeira=False):
     else:
         ex_lib, ex_sul = ex[:24], ex[24:48]
     br_lib, br_sul = ordem[:8], ordem[8:16]
+    reais = classificados_2027(G) if primeira else None
+    if reais:
+        br_lib, br_sul = reais
     # mundo sem estrangeiros bastantes: a Sul-Americana completa com brasileiros,
     # seguindo a Serie A e depois a Serie B por reputacao
     if len(ex_sul) < 24:

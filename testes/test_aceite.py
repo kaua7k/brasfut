@@ -46,7 +46,11 @@ class TestAceite(unittest.TestCase):
         self.assertLess(cheio, len(js), "100% sempre fecha")
         self.assertGreater(cheio, len(js) * 0.35)
         self.assertTrue(all(self.responde(j, 1.08) for j in js), "8% acima deveria fechar sempre")
-        self.assertFalse(any(self.responde(j, 0.92) for j in js))
+        # o limite de aceite e arredondado para baixo em R$ 100: em salario pequeno (exig de alguns milhares) 0,92 da exigencia
+        # pode passar do limite (ex.: exig 7.300, limite 6.700, oferta 6.716), entao a regra vale de salario de R$ 20 mil para cima
+        grandes = [j for j in js if eng.exigencia_salarial(self.G, j, self.meu, 3) >= 20000]
+        self.assertTrue(grandes)
+        self.assertFalse(any(self.responde(j, 0.92) for j in grandes))
 
     def test_mesma_oferta_mesma_resposta(self):
         j = self.alvos(False)[0]
