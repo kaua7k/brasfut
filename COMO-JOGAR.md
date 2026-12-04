@@ -858,6 +858,15 @@ aposentou, quem volta de empréstimo e — em vermelho — quem sai de graça se
 renovar. Se você for demitido, o resumo vem **antes** da oferta de clube novo: ninguém
 entende a demissão sem ver a temporada que a causou.
 
+**Aposentadoria.** Veterano não some da noite para o dia. Nos últimos meses da liga
+(a partir da semana 30), quem já decidiu parar e é conhecido — todos os do **seu** clube e,
+dos outros, os de auge alto, premiados ou de nome famoso — aparece em **Notícias**
+("fulano vai pendurar as chuteiras ao fim da temporada"), com um selo no Mercado e uma
+nota na ficha. Na virada do ano, a notícia sai de novo (clube, jogos e gols no jogo, auge,
+prêmios), a aba **Aposentadorias** de Notícias e o resumo da temporada trazem a lista
+"Aposentados da temporada", e a busca por nome no Mercado mostra quem já parou como
+**aposentado** em vez de ele sumir.
+
 Depois dele o jogo entra em **pré-temporada**, e ela é inconfundível: o topo anuncia
 `PRE-TEMPORADA`, o botão de avançar fica verde e passa a dizer **Iniciar temporada X**, e
 o Painel mostra o que falta resolver antes da bola rolar — contratos vencidos, garotos da

@@ -1219,7 +1219,8 @@ def _propostas_emprego(G):
 ROTULO_FEED = {"resultado": "Resultado", "tabela": "Classificacao", "copa": "Copa",
                "titulo": "Titulo", "mercado": "Mercado", "lesao": "Lesao",
                "abertura": "Brasileirao", "tecnico": "Treinador",
-               "premio": "Premio", "caos": "Plantao", "selecao": "Selecao"}
+               "premio": "Premio", "caos": "Plantao", "selecao": "Selecao",
+               "aposentadoria": "Aposentadoria"}
 
 
 def _mundo(G, quantas):
@@ -1937,7 +1938,55 @@ def noticias():
         itens.append({"texto": _limpo(n).replace("\n", " "), "_gravada": gravada})
     return {"cabecalho": cabecalho(G), "titulo": "Noticias",
             "subtitulo": "o seu clube e o resto do futebol",
-            "itens": _com_competicao(G, itens), "mundo": _mundo(G, 80)}
+            "itens": _com_competicao(G, itens), "mundo": _mundo(G, 80),
+            "aposentadoria": aposentadoria(G)}
+
+
+# ---------------------------------------------------------------- aposentadoria
+def _linha_aposentado(r):
+    """Um aposentado para a tela: os campos soltos (a tela monta a frase) e o texto
+    pronto do motor, o mesmo da noticia."""
+    return {"nome": r["nome"], "pos": r["pos"], "idade": r["idade"], "clube": r["clube"],
+            "temporada": r["t"], "ovr": r["ovr"], "pico": r["pico"],
+            "jogos": r["jogos"], "gols": r["gols"], "premios": list(r["premios"]),
+            "meu": bool(r.get("meu")), "texto": eng.texto_aposentadoria(r)}
+
+
+def aposentadoria(G):
+    """Quem pendura as chuteiras: os anunciados para o fim desta temporada e a lista
+    dos aposentados da ultima virada (meu clube primeiro, depois o maior auge)."""
+    anunciados = [j for j in G["jogadores"].values()
+                  if j.get("pendura_anunciada") and j.get("pendura") == G["temporada"]]
+    anunciados.sort(key=lambda j: (not eng.e_meu_jogador(G, j), -j.get("pico", j["ovr"])))
+    registros = G.get("aposentados") or []
+    ultima = max((r["t"] for r in registros), default=None)
+    lista = sorted((r for r in registros if r["t"] == ultima),
+                   key=lambda r: (not r.get("meu"), not r.get("br"), -r["pico"]))
+    return {
+        "anunciados": [{"id": j["id"], "nome": j["nome"], "pos": j["pos"], "idade": j["idade"],
+                        "ovr": j["ovr"], "clube": eng.clube_do_aposentado(G, j),
+                        "meu": eng.e_meu_jogador(G, j)} for j in anunciados],
+        "temporada": ultima,
+        "aposentados": [_linha_aposentado(r) for r in lista],
+    }
+
+
+def _sem_acento(texto):
+    import unicodedata
+    base = unicodedata.normalize("NFD", str(texto))
+    return "".join(ch for ch in base if not unicodedata.combining(ch)).lower()
+
+
+def buscar_aposentados(q, limite=8):
+    """A busca por nome: quem ja se aposentou aparece como aposentado em vez de
+    sumir. Mais recentes primeiro; sem acento e sem caixa."""
+    G = SESSAO.exigir()
+    chave = _sem_acento(q).strip()
+    if len(chave) < 2:
+        return []
+    achados = [r for r in reversed(G.get("aposentados") or [])
+               if chave in _sem_acento(r["nome"]) or chave in _sem_acento(r["clube"])]
+    return [_linha_aposentado(r) for r in achados[:limite]]
 
 
 # ----------------------------------------------------------------- calendario
@@ -2569,6 +2618,8 @@ def ficha(pid):
         notas.append("Categoria de base: nao joga e nao entra no mercado ate subir.")
     if eng.em_foco(G, j):
         notas.append("Em treino individual: evolui 50% mais rapido.")
+    if j.get("pendura_anunciada") and j.get("pendura") == G["temporada"]:
+        notas.append("Anunciou que vai pendurar as chuteiras ao fim da temporada.")
 
     clube = G["clubes"].get(j["clube"])
     capitao = bool(clube and eng.capitao_de(G, clube) == j["id"])
@@ -3121,6 +3172,10 @@ def resumo(r, previa=False):
         if r["saindo"]:
             mexidas.append(item("Voltam aos donos (fim de emprestimo): " + ", ".join(r["saindo"])))
         secao("Elenco para o ano que vem", mexidas)
+        # o resto do futebol: os conhecidos que pararam (resumo antigo nao tem a lista)
+        secao("Aposentados da temporada",
+              [item(l["texto"], "atencao" if l["meu"] else "neutro")
+               for l in map(_linha_aposentado, r.get("aposentados_lista", []))])
 
     return {
         "previa": previa,

@@ -979,6 +979,24 @@ em `G["noticias_comp"]`, lista paralela a `G["noticias"]` (que segue de texto).
 quando falta (manchete sem competição, como mercado/seleção, ou save antigo,
 sem o campo e sem migração: `eng.noticias_com_comp` completa com `None`).
 
+**Aposentadoria visível** (2026-12, `test_aposentadoria.py`): o jogador que pendura as
+chuteiras não some mais sem rastro. Na semana `SEMANA_ANUNCIO_APOSENT` (30) o motor
+sorteia quem para (`anunciar_aposentadorias`: a mesma chance de sempre, só que antes),
+grava `j["pendura"]` e anuncia os conhecidos (`aposentado_relevante`: meu clube sempre;
+dos outros, auge >= 74, premiado ou elenco real com auge >= 68; teto de
+`FAMOSOS_POR_ANO` por ano, quem joga no Brasil antes do europeu) com manchete
+`aposentadoria`. Na virada `evoluir_jogadores` cumpre o decidido (sem decisão prévia,
+como num save aberto depois da semana 30, o sorteio sai ali) e guarda um registro em
+`G["aposentados"]` (clube, carreira no jogo, auge, prêmios; `LIMITE_APOSENTADOS`, o mais
+antigo sai primeiro, os do meu clube por último) mais notícia no feed e, se for meu, nas
+notas do clube. `jogador["pico"]` é o maior overall visto nas viradas e `jogador["real"]`
+marca nome de elenco real. API: `GET /api/noticias` ganha `aposentadoria` (`anunciados`,
+`temporada`, `aposentados`; aba *Aposentadorias* de `Noticias.tsx`), o resumo da
+temporada ganha a seção *Aposentados da temporada* (`resumo["aposentados_lista"]`),
+`POST /api/aposentados {q}` busca registro por nome ou clube (sem acento; o filtro por
+nome do Mercado mostra o bloco *Aposentados*), `LinhaMercado.pendura` e a nota da ficha
+marcam quem já avisou. Save antigo abre sem registros (`migrar` cria a lista vazia).
+
 **Painel `jogos_semana`** (`dto.jogos_semana(G)`): os jogos do meu clube nesta
 semana, na ordem em que a semana joga (a mesma fila do intervalo interativo,
 `meus_jogos_ao_vivo`; liga antes das copas, ida antes da volta). Lista vazia na

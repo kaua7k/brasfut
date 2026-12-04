@@ -13,6 +13,8 @@ import { useEffect, useState } from 'react'
 import { seloOvr, seloPos } from '../componentes/Celulas'
 import { CabecalhoTela } from '../componentes/CabecalhoTela'
 import { CampoDinheiro } from '../componentes/CampoDinheiro'
+import { api } from '../api'
+import { Aposentado } from '../componentes/Aposentado'
 import { Avatar } from '../componentes/Avatar'
 import { Escudo } from '../componentes/Escudo'
 import { PainelJogador } from '../componentes/PainelJogador'
@@ -27,6 +29,7 @@ import type {
   ContratoAcabando,
   Financeiro,
   FiltrosMercado,
+  LinhaAposentado,
   LinhaMercado,
   LinhaVitrine,
   OfertaRecebida,
@@ -77,6 +80,11 @@ const BASE: Coluna<LinhaMercado>[] = [
         {j.observado && (
           <span className="selo-observado" title="Na lista do olheiro">
             observado
+          </span>
+        )}
+        {j.pendura && (
+          <span className="selo-observado" title="Já avisou: pendura as chuteiras ao fim da temporada">
+            pendura no fim do ano
           </span>
         )}
       </>
@@ -410,6 +418,26 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
     pre: tela.jogadores.filter(quando.pre).length,
   }
   const textoBusca = busca.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  // quem ja se aposentou nao esta na lista (nao joga mais): a busca por nome pergunta ao
+  // motor, que guarda o registro, e mostra o jogador como aposentado em vez de ele sumir
+  const [aposentados, setAposentados] = useState<LinhaAposentado[]>([])
+  useEffect(() => {
+    if (textoBusca.length < 2) {
+      setAposentados([])
+      return
+    }
+    let vigente = true
+    const espera = window.setTimeout(() => {
+      api
+        .aposentados(textoBusca)
+        .then((r) => vigente && setAposentados(r.aposentados))
+        .catch(() => vigente && setAposentados([]))
+    }, 250)
+    return () => {
+      vigente = false
+      window.clearTimeout(espera)
+    }
+  }, [textoBusca])
   const visiveis = tela.jogadores.filter(
     (j) =>
       (oport === 'todas' || quando[oport](j)) &&
@@ -522,7 +550,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               Filtros{ativos > 0 ? ` (${ativos})` : ''}
             </button>
             <label className="busca-lista">
-              <span className="so-leitor">Filtrar a lista por nome ou clube</span>
+              <span className="so-leitor">Filtrar a lista por nome ou clube (mostra também quem já se aposentou)</span>
               <input
                 className="seletor"
                 type="search"
@@ -607,6 +635,15 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
           </form>
           )}
           </>
+          )}
+
+          {aposentados.length > 0 && (
+            <section className="painel mb-2" aria-label="Aposentados que batem com a busca">
+              <div className="painel-titulo mb-2">Aposentados</div>
+              {aposentados.map((a) => (
+                <Aposentado a={a} key={`${a.nome}-${a.temporada}-${a.clube}`} />
+              ))}
+            </section>
           )}
 
           <div className={`lista-corpo${larga ? ' com-lateral' : ''}`}>
