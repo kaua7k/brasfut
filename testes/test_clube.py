@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tela do clube: historia real ate 2025 somada ao que ele ganha no jogo."""
+"""Tela do clube: historia real ate 2026 somada ao que ele ganha no jogo."""
 
 import os
 import unittest
@@ -44,7 +44,7 @@ class TestClube(unittest.TestCase):
         self.assertIn("2011", sala["Libertadores"]["anos"])
         self.assertIn("Campeonato Paulista", sala)
         self.assertNotIn("Paulista", sala)
-        self.assertTrue(sala["Campeonato Paulista"]["anos"].startswith("22 ate 2025"))
+        self.assertTrue(sala["Campeonato Paulista"]["anos"].startswith("22 ate 2026"))
         self.assertIn({"nome": "Apelido", "valor": "Peixe"}, tela["info"])
 
     def test_titulo_do_jogo_entra_com_o_ano(self):
@@ -75,11 +75,11 @@ class TestClube(unittest.TestCase):
         eng.passagem_atual(G)["titulos"].append({"nome": "Campeonato Paulista", "temporada": 2030})
         t = self.sala(apoio.chamar("GET", "/api/clube/ficha")["tela"])["Campeonato Paulista"]
         self.assertEqual(t["qtd"], antes + 1)
-        self.assertEqual(t["anos"], "22 ate 2025, 2030")
+        self.assertEqual(t["anos"], "22 ate 2026, 2030")
 
     def test_numeros_conferidos_na_e5(self):
         """Numeros conferidos com fonte na E5 (PR com a tabela antes/depois e os links): o arquivo nao volta atras.
-        Tudo ate 2025; titulos de 2026 ficam de fora."""
+        Ate 2025 como na E5; o PR da historia 2026 (docs/historia-2026.md) soma os de 2026 por cima."""
         H = dados_clubes.HISTORIA
 
         def anos(nome, comp):
@@ -91,6 +91,20 @@ class TestClube(unittest.TestCase):
         self.assertEqual(anos("Vila Nova", "Brasileirao Serie C"), [1996, 2015, 2020])
         self.assertEqual(anos("Sao Paulo", "Copa Conmebol"), [1994])
         self.assertEqual(anos("Flamengo", "Copa Mercosul"), [1999])
+        # 2026 (docs/historia-2026.md): cada titulo com 2 fontes
+        self.assertEqual(anos("Corinthians", "Supercopa do Brasil"), [1991, 2026])
+        self.assertEqual(anos("Vitoria", "Copa do Nordeste"), [1997, 1999, 2003, 2010, 2026])
+        self.assertEqual(anos("Paysandu", "Copa Verde"), [2016, 2018, 2022, 2024, 2025, 2026])
+        self.assertEqual(anos("Cuiaba", "Copa Verde"), [2015, 2019])
+        self.assertEqual(anos("Remo", "Copa Verde"), [2021])
+        self.assertEqual(anos("Goias", "Copa Verde"), [2023])
+        self.assertEqual(anos("Maringa", "Brasileirao Serie C"), [2026])
+        self.assertEqual(anos("Novorizontino", "Brasileirao Serie B"), [2026])
+        self.assertEqual(anos("Flamengo", "Brasileirao Serie A")[-1], 2026)
+        self.assertEqual(anos("Palmeiras", "Libertadores")[-1], 2026)
+        for clube, uf, n in (("Flamengo", "Carioca", 40), ("Palmeiras", "Paulista", 27), ("Cruzeiro", "Mineiro", 39),
+                             ("Gremio", "Gaucho", 44)):
+            self.assertEqual(H[clube]["estadual"], (uf, n))
         self.assertEqual(anos("Palmeiras", "Copa dos Campeoes"), [2000])
         # o Ferroviario campeao da Serie D (2018 e 2023) e o do Ceara, nao a Ferroviaria de Araraquara
         self.assertIsNone(anos("Ferroviaria", "Brasileirao Serie D"))
@@ -99,10 +113,10 @@ class TestClube(unittest.TestCase):
         # o Villa Nova campeao da Serie B de 1971 e o de Nova Lima (MG), nao o Vila Nova de Goiania
         self.assertIsNone(anos("Vila Nova", "Brasileirao Serie B"))
         self.assertEqual(H["Atletico-MG"]["estadual"], ("Mineiro", 50))
-        self.assertEqual(H["Bahia"]["estadual"], ("Baiano", 51))        # 52 na fonte, o 52o e de 2026
-        self.assertEqual(H["Fortaleza"]["estadual"], ("Cearense", 46))  # 47 na fonte, o 47o e de 2026
+        self.assertEqual(H["Bahia"]["estadual"], ("Baiano", 52))        # 51 ate 2025 + o de 2026
+        self.assertEqual(H["Fortaleza"]["estadual"], ("Cearense", 47))  # 46 ate 2025 + o de 2026
         self.assertEqual(H["Ceara"]["estadual"], ("Cearense", 47))
-        self.assertEqual(H["Sport"]["estadual"], ("Pernambucano", 45))  # 46 na fonte, o 46o e de 2026
+        self.assertEqual(H["Sport"]["estadual"], ("Pernambucano", 46))  # 45 ate 2025 + o de 2026
         self.assertEqual(H["Vitoria"]["estadual"], ("Baiano", 30))
 
     def test_clube_inexistente_e_400(self):

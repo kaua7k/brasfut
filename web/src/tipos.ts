@@ -421,7 +421,7 @@ export interface TelaClube {
   metricas: Metrica[]
   destaques: { id: number; nome: string; pos: string; ovr: number; idade: number }[]
   artilheiro: { nome: string; gols: number; jogos: number } | null
-  /** real ate 2025 e do jogo somados; anos ja vem em texto */
+  /** real ate 2026 e do jogo somados; anos ja vem em texto */
   sala: { nome: string; qtd: number; anos: string; no_jogo: boolean }[]
   no_jogo: { nome: string; temporada: number }[]
   tem_historia: boolean

@@ -32,7 +32,7 @@ Atas de decisão de roadmap: `docs/three-amigos/`.
 | `brasfut.py` | 13273 linhas | O motor inteiro + a interface de terminal original (`main()`, `loop()`, `tela_*`) | Só a faixa de linha da seção que precisa (ver índice abaixo) |
 | `brasfut_app.py` | 4552 linhas | Janela desktop (tkinter). Uma classe `Dialogo` por tela/ação | Só se a tarefa for na janela desktop — a maioria do trabalho novo vai para a web |
 | `dados_mundo.py` | 1181 linhas | Dados estáticos: clubes, ligas, seleções, nomes | Ao adicionar/corrigir liga, clube ou país |
-| `dados_clubes.py` | ~420 linhas | História real dos clubes brasileiros até 2025 (fundação, apelido, cidade, títulos com ano, soma do estadual) e `ESCUDOS` (cores, padrão e sigla do escudo genérico de ~100 clubes). Editável à mão; só aparência | Ao corrigir um título, uma cor ou incluir um clube |
+| `dados_clubes.py` | ~420 linhas | História real dos clubes brasileiros até 2026 (fundação, apelido, cidade, títulos com ano, soma do estadual) e `ESCUDOS` (cores, padrão e sigla do escudo genérico de ~100 clubes). Editável à mão; só aparência | Ao corrigir um título, uma cor ou incluir um clube |
 | `server.py` | 156 linhas | `http.server` da stdlib; serve a API e `web/dist` | Infra do servidor, não regra de jogo |
 | `api/rotas.py` | ~350 linhas | `URL -> função`. Todas as rotas HTTP registradas com `@rota(metodo, caminho)` | Para achar/adicionar um endpoint |
 | `api/numeros.py` | ~30 linhas | `arredondar(v) -> (inteiro, arredondou)`: o número que chega do cliente arredonda meio para cima (50,5 vira 51) e a rota avisa no `recado` ("Arredondado para R$ 51."); texto, NaN e Infinity levantam. Usado por `_inteiro` em `rotas.py` e por `mercado._inteiro` | Mexer em como a API lê preço, salário, mensalidade, lugares |
