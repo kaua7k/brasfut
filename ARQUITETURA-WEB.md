@@ -984,7 +984,8 @@ chuteiras não some mais sem rastro. Na semana `SEMANA_ANUNCIO_APOSENT` (30) o m
 sorteia quem para (`anunciar_aposentadorias`: a mesma chance de sempre, só que antes),
 grava `j["pendura"]` e anuncia os conhecidos (`aposentado_relevante`: meu clube sempre;
 dos outros, auge >= 74, premiado ou elenco real com auge >= 68; teto de
-`FAMOSOS_POR_ANO` por ano, quem joga no Brasil antes do europeu) com manchete
+`FAMOSOS_POR_ANO` (12) por ano, quem joga no Brasil antes do europeu; astros de auge >=
+`PICO_ASTRO` (80) ficam sempre fora do teto) com manchete
 `aposentadoria`. Na virada `evoluir_jogadores` cumpre o decidido (sem decisão prévia,
 como num save aberto depois da semana 30, o sorteio sai ali) e guarda um registro em
 `G["aposentados"]` (clube, carreira no jogo, auge, prêmios; `LIMITE_APOSENTADOS`, o mais

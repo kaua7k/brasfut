@@ -8867,6 +8867,7 @@ PICO_CONHECIDO = 74           # overall de auge que faz o veterano ser "conhecid
 PICO_CONHECIDO_REAL = 68      # o mesmo, para quem veio dos elencos reais
 LIMITE_APOSENTADOS = 600      # registros guardados no save (os mais antigos saem primeiro)
 FAMOSOS_POR_ANO = 12          # de outros clubes: os maiores do ano (os do meu clube sempre)
+PICO_ASTRO = 80               # auge a partir do qual o aviso nunca cai no teto (Messi, Cristiano...)
 
 
 def _chance_de_parar(idade: int, ovr: int) -> float:
@@ -8959,7 +8960,7 @@ def anunciar_aposentadorias(G: Mundo) -> List[Jogador]:
     outros = 0
     anunciados: List[Jogador] = []
     for j in avisados:
-        if not e_meu_jogador(G, j):
+        if not e_meu_jogador(G, j) and j["pico"] < PICO_ASTRO:
             if outros >= FAMOSOS_POR_ANO:
                 continue
             outros += 1
@@ -9042,7 +9043,7 @@ def evoluir_jogadores(G: Mundo) -> None:
     ano_novo.sort(key=lambda r: (not r["meu"], not r["br"], -r["pico"]))
     outros = 0
     for r in ano_novo:
-        if not r["meu"]:
+        if not r["meu"] and r["pico"] < PICO_ASTRO:
             if outros >= FAMOSOS_POR_ANO:
                 continue
             outros += 1

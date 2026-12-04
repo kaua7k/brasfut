@@ -860,7 +860,8 @@ entende a demissão sem ver a temporada que a causou.
 
 **Aposentadoria.** Veterano não some da noite para o dia. Nos últimos meses da liga
 (a partir da semana 30), quem já decidiu parar e é conhecido — todos os do **seu** clube e,
-dos outros, os de auge alto, premiados ou de nome famoso — aparece em **Notícias**
+dos outros, os de auge alto, premiados ou de nome famoso (os astros de auge 80 ou mais
+sempre; dos demais, no máximo 12 por ano, os do Brasil primeiro) — aparece em **Notícias**
 ("fulano vai pendurar as chuteiras ao fim da temporada"), com um selo no Mercado e uma
 nota na ficha. Na virada do ano, a notícia sai de novo (clube, jogos e gols no jogo, auge,
 prêmios), a aba **Aposentadorias** de Notícias e o resumo da temporada trazem a lista

@@ -161,7 +161,7 @@ class TestAposentadoria(unittest.TestCase):
             clube = self.outro if i % 2 else G["clubes"][next(c for c in G["clubes"]
                                                                 if c not in (G["clube"], self.outro["id"])
                                                                 and G["clubes"][c]["divisao"] == "A")]
-            self.veterano(clube, idade=40, ovr=60, pico=80 + (i % 5), nome="Famoso %d" % i)
+            self.veterano(clube, idade=40, ovr=60, pico=70 + (i % 5), nome="Famoso %d" % i)
         eng.anunciar_aposentadorias(G)
         self.assertEqual(len(self.anuncios()), eng.FAMOSOS_POR_ANO)
         G["feed"] = []
@@ -172,7 +172,7 @@ class TestAposentadoria(unittest.TestCase):
         G = self.G
         fora = next(c for c in G["clubes"].values() if c["divisao"] not in eng.DIVISOES_BR)
         for i in range(eng.FAMOSOS_POR_ANO):
-            self.veterano(fora, idade=40, ovr=80, pico=92, nome="Europeu %d" % i)
+            self.veterano(fora, idade=40, ovr=70, pico=79, nome="Europeu %d" % i)
         for i in range(3):
             self.veterano(self.outro, idade=40, ovr=60, pico=75, nome="Brasileiro %d" % i)
         eng.anunciar_aposentadorias(G)
@@ -185,6 +185,25 @@ class TestAposentadoria(unittest.TestCase):
         nomes = [r["nome"] for r in G["aposentados"]]
         self.assertEqual(nomes[:3], ["Brasileiro 0", "Brasileiro 1", "Brasileiro 2"])
         self.assertEqual(len(nomes), eng.FAMOSOS_POR_ANO)
+
+    def test_astro_de_auge_alto_fica_fora_do_teto(self):
+        G = self.G
+        fora = next(c for c in G["clubes"].values() if c["divisao"] not in eng.DIVISOES_BR)
+        for i in range(eng.FAMOSOS_POR_ANO + 3):
+            self.veterano(self.outro, idade=40, ovr=60, pico=75, nome="Brasileiro %d" % i)
+        for i in range(3):
+            self.veterano(fora, idade=40, ovr=80, pico=eng.PICO_ASTRO + i, nome="Astro %d" % i)
+        eng.anunciar_aposentadorias(G)
+        textos = " | ".join(f["texto"] for f in self.anuncios())
+        for i in range(3):
+            self.assertIn("Astro %d" % i, textos)
+        self.assertEqual(len(self.anuncios()), eng.FAMOSOS_POR_ANO + 3)
+        G["feed"] = []
+        eng.evoluir_jogadores(G)
+        nomes = [r["nome"] for r in G["aposentados"]]
+        for i in range(3):
+            self.assertIn("Astro %d" % i, nomes)
+        self.assertEqual(len(nomes), eng.FAMOSOS_POR_ANO + 3)
 
     def test_registros_tem_limite_e_os_meus_ficam(self):
         G = self.G
