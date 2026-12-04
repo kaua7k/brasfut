@@ -996,7 +996,11 @@ marca nome de elenco real. API: `GET /api/noticias` ganha `aposentadoria` (`anun
 temporada ganha a seção *Aposentados da temporada* (`resumo["aposentados_lista"]`),
 `POST /api/aposentados {q}` busca registro por nome ou clube (sem acento; o filtro por
 nome do Mercado mostra o bloco *Aposentados*), `LinhaMercado.pendura` e a nota da ficha
-marcam quem já avisou. Save antigo abre sem registros (`migrar` cria a lista vazia).
+marcam quem já avisou. **Meu clube na Central:** `painel.aposentadoria` (`dto._aposentadoria_meu`) é uma faixa
+fixa até a virada com os MEUS que avisaram (elenco, emprestados a mim e cedidos por mim; `pendura_meu` fixa o
+"meu" porque o empréstimo volta ao dono antes do sorteio da virada) e, na pré-temporada/estadual, com quem pendurou
+(`tipo: pararam`); `LinhaElenco.pendura` põe o selo na coluna Situação; o resumo do ano traz a seção
+*Despedidas no seu clube* no alto. Save antigo abre sem registros (`migrar` cria a lista vazia).
 
 **Painel `jogos_semana`** (`dto.jogos_semana(G)`): os jogos do meu clube nesta
 semana, na ordem em que a semana joga (a mesma fila do intervalo interativo,

@@ -338,6 +338,8 @@ export interface DadosPainel {
   cansados: Cansado[]
   /** quem esta no ultimo ano (ou venceu): atalho para a fila de renovacao */
   contratos: AvisoContratos | null
+  /** meus jogadores que ja avisaram que pendurem as chuteiras ao fim da temporada */
+  aposentadoria: AvisoAposentadoria | null
   /** propostas da semana pelos meus jogadores (dto._propostas_jogadores) */
   propostas_jogadores: AvisoPropostas | null
   /** clubes querendo o treinador */
@@ -453,6 +455,16 @@ export interface TelaCarreira {
   opcoes: { dificuldade: string; sem_demissao: boolean; investidor: boolean }
   propostas: PropostaEmprego[]
   pode_pedir_demissao: boolean
+}
+
+export interface AvisoAposentadoria {
+  /** aviso: vao parar ao fim da temporada; pararam: ja pararam na virada */
+  tipo: 'aviso' | 'pararam'
+  ids: number[]
+  jogadores: { id: number; nome: string; pos: string; idade: number; ovr: number; onde: string }[]
+  extras: number
+  estado: Estado
+  texto: string
 }
 
 export interface AvisoContratos {
@@ -772,6 +784,8 @@ export interface JogadorElenco {
   jogo: string
   /** contrato e vitrine: sem contrato, a venda, emprestado */
   mercado: string
+  /** avisou que pendura as chuteiras ao fim da temporada */
+  pendura: boolean
   id: number
   pos: string
   nome: string

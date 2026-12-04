@@ -245,10 +245,14 @@ class TestAposentadoria(unittest.TestCase):
         eng.evoluir_jogadores(G)
         r["aposentados_lista"] = [x for x in G["aposentados"] if x["t"] == r["temporada"]]
         secoes = {s["titulo"]: s["itens"] for s in dto.resumo(r)["secoes"]}
+        meus = [i["texto"] for i in secoes["Despedidas no seu clube"]]
+        self.assertEqual(len(meus), 1)
+        self.assertIn("Meu Veterano", meus[0])
+        titulos = [s["titulo"] for s in dto.resumo(r)["secoes"]]
+        self.assertLess(titulos.index("Despedidas no seu clube"), titulos.index("Destaques do elenco"))
         itens = [i["texto"] for i in secoes["Aposentados da temporada"]]
-        self.assertEqual(len(itens), 2)
-        self.assertIn("Meu Veterano", itens[0])         # o do meu clube primeiro
-        self.assertIn("Craque Famoso", itens[1])
+        self.assertEqual(len(itens), 1)                  # os dos outros clubes
+        self.assertIn("Craque Famoso", itens[0])
         self.assertTrue(any("Aposentado:" in l and "Craque Famoso" in l for l in eng.texto_resumo(G, r)))
 
     # ---------------------------------------------------------- (d) a busca
@@ -274,6 +278,94 @@ class TestAposentadoria(unittest.TestCase):
         from api import mercado
         linha = mercado._linha_busca(G, self.meu, j, "compra")
         self.assertTrue(linha["pendura"])
+
+    # --------------------------------------- o jogador do MEU clube e avisado
+    def _meus_tres(self):
+        """Um veterano comum (contrato longo), um emprestado a outro clube (dono: eu) e um
+        emprestado a mim (dono: outro): nenhum famoso, o aviso vale so por ser meu."""
+        G = self.G
+        comum = self.veterano(self.meu, idade=38, ovr=55, pico=60, nome="Veterano Comum")
+        comum["contrato"] = 5
+        cedido = self.veterano(self.meu, idade=39, ovr=50, pico=55, nome="Veterano Cedido")
+        self.meu["elenco"].remove(cedido["id"])
+        self.outro["elenco"].append(cedido["id"])
+        cedido.update(clube=self.outro["id"], dono=self.meu["id"])
+        # emprestado a mim: ja esta no meu elenco; so troca o dono (sai do mundo na virada)
+        chegado = self.veterano(self.meu, idade=39, ovr=52, pico=57, nome="Veterano Chegado")
+        chegado["dono"] = self.outro["id"]
+        return comum, cedido, chegado
+
+    def test_meu_veterano_e_avisado_na_central_e_no_elenco(self):
+        G = self.G
+        comum, cedido, chegado = self._meus_tres()
+        eng.anunciar_aposentadorias(G)
+        painel = dto.painel()
+        faixa = painel["aposentadoria"]
+        self.assertIsNotNone(faixa)
+        self.assertEqual(sorted(j["nome"] for j in faixa["jogadores"]),
+                         ["Veterano Cedido", "Veterano Chegado", "Veterano Comum"])
+        self.assertIn("3 jogadores seus", faixa["texto"])
+        onde = {j["nome"]: j["onde"] for j in faixa["jogadores"]}
+        self.assertTrue(onde["Veterano Cedido"].startswith("emprestado a "))
+        self.assertEqual(onde["Veterano Comum"], "")
+        linhas = {l["nome"]: l for l in dto.elenco()["jogadores"]}
+        self.assertTrue(linhas["Veterano Comum"]["pendura"])
+        self.assertTrue(linhas["Veterano Chegado"]["pendura"])
+        # a faixa fica a temporada inteira (nao some quando a noticia sai do feed)
+        G["noticias"].clear()
+        G["semana"] = 36
+        self.assertIsNotNone(dto.painel()["aposentadoria"])
+        # quem nao e meu nao entra na faixa
+        outro = self.veterano(self.outro, idade=40, ovr=78, pico=84, nome="Craque De Fora")
+        eng.anunciar_aposentadorias(G) if G.get("aposent_decidido") != G["temporada"] else None
+        self.assertNotIn("Craque De Fora", [j["nome"] for j in dto.painel()["aposentadoria"]["jogadores"]])
+
+    def test_depois_da_virada_a_central_avisa_quem_pendurou(self):
+        G = self.G
+        comum, cedido, chegado = self._meus_tres()
+        eng.anunciar_aposentadorias(G)
+        eng.evoluir_jogadores(G)
+        self.assertIsNone(dto.painel()["aposentadoria"])           # o ano nao virou ainda
+        G["temporada"] += 1
+        fase = G["fase"]
+        G["fase"] = "entretemporada"
+        try:
+            faixa = dto.painel()["aposentadoria"]
+            self.assertEqual(faixa["tipo"], "pararam")
+            self.assertEqual(sorted(j["nome"] for j in faixa["jogadores"]),
+                             ["Veterano Cedido", "Veterano Chegado", "Veterano Comum"])
+            G["fase"] = "liga"
+            self.assertIsNone(dto.painel()["aposentadoria"])       # com a liga andando, some
+        finally:
+            G["temporada"] -= 1
+            G["fase"] = fase
+
+    def test_sem_aviso_a_faixa_nao_aparece(self):
+        self.assertIsNone(dto.painel()["aposentadoria"])
+
+    def test_na_virada_meu_veterano_sai_do_elenco_com_registro_e_noticia(self):
+        G = self.G
+        comum, cedido, chegado = self._meus_tres()
+        eng.anunciar_aposentadorias(G)
+        G["feed"], G["noticias"] = [], []
+        # o emprestado a mim volta ao dono na virada, ANTES do sorteio: o aviso dado ainda vale
+        self.meu["elenco"].remove(chegado["id"])
+        self.outro["elenco"].append(chegado["id"])
+        chegado.update(clube=self.outro["id"], dono=None)
+        eng.evoluir_jogadores(G)
+        for j in (comum, cedido, chegado):
+            self.assertNotIn(j["id"], G["jogadores"])
+            self.assertFalse(any(j["id"] in c["elenco"] for c in G["clubes"].values()))
+        registros = {r["nome"]: r for r in G["aposentados"]}
+        self.assertEqual(set(registros), {"Veterano Comum", "Veterano Cedido", "Veterano Chegado"})
+        self.assertTrue(all(r["meu"] for r in registros.values()))
+        # a noticia chega ao feed do mundo e as notas do MEU clube, sem abrir nada
+        self.assertEqual(len(self.anuncios()), 3)
+        for nome in registros:
+            self.assertTrue(any(nome in n and "pendurou as chuteiras" in n for n in G["noticias"]), nome)
+        self.assertIsNone(dto.painel()["aposentadoria"])
+        lista = dto.aposentadoria(G)["aposentados"]
+        self.assertEqual(sorted(a["nome"] for a in lista), sorted(registros))
 
     # ------------------------------------------------------------------ save
     def test_save_antigo_abre_sem_aposentados(self):

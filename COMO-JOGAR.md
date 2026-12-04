@@ -858,7 +858,9 @@ aposentou, quem volta de empréstimo e — em vermelho — quem sai de graça se
 renovar. Se você for demitido, o resumo vem **antes** da oferta de clube novo: ninguém
 entende a demissão sem ver a temporada que a causou.
 
-**Aposentadoria.** Veterano não some da noite para o dia. Nos últimos meses da liga
+**Aposentadoria.** Veterano não some da noite para o dia. Se for do **seu** clube (elenco, emprestado a você ou cedido por você),
+o aviso aparece numa faixa na **Central** até a virada, com selo "pendura" na coluna Situação do Elenco, e depois da
+virada outra faixa e a seção "Despedidas no seu clube" no topo do resumo do ano contam quem parou. Nos últimos meses da liga
 (a partir da semana 30), quem já decidiu parar e é conhecido — todos os do **seu** clube e,
 dos outros, os de auge alto, premiados ou de nome famoso (os astros de auge 80 ou mais
 sempre; dos demais, no máximo 12 por ano, os do Brasil primeiro) — aparece em **Notícias**

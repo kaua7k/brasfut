@@ -8947,7 +8947,7 @@ def registro_aposentado(G: Mundo, j: Jogador) -> Dict[str, Any]:
         "clube": clube_do_aposentado(G, j), "t": int(G["temporada"]),
         "jogos": int(j.get("car_j", 0)), "gols": int(j.get("car_g", 0)),
         "premios": ["%s %d" % (p["nome"], p["temporada"]) for p in j.get("premios", [])][-3:],
-        "meu": e_meu_jogador(G, j), "br": joga_no_brasil(G, j),
+        "meu": e_meu_jogador(G, j) or bool(j.get("pendura_meu")), "br": joga_no_brasil(G, j),
     }
 
 
@@ -8975,6 +8975,7 @@ def anunciar_aposentadorias(G: Mundo) -> List[Jogador]:
     for j in G["jogadores"].values():
         j.pop("pendura", None)
         j.pop("pendura_anunciada", None)
+        j.pop("pendura_meu", None)
         j["pico"] = max(int(j.get("pico", 0)), int(j["ovr"]))
         chance = _chance_de_parar(j["idade"] + 1, j["ovr"])
         if chance >= 1.0 or (chance > 0 and rng.random() < chance):
@@ -8990,6 +8991,10 @@ def anunciar_aposentadorias(G: Mundo) -> List[Jogador]:
                 continue
             outros += 1
         j["pendura_anunciada"] = True
+        if e_meu_jogador(G, j):
+            # o emprestado a mim volta ao dono na virada, antes do registro: o aviso
+            # dado vale como "meu" ate o fim (senao o jogador sumia sem a noticia)
+            j["pendura_meu"] = True
         anunciados.append(j)
         texto = texto_anuncio_aposentadoria(G, j)
         manchete(G, "aposentadoria", texto)
@@ -9054,7 +9059,7 @@ def evoluir_jogadores(G: Mundo) -> None:
     ano_novo: List[Dict[str, Any]] = []
     for pid in aposentados:
         j = G["jogadores"][pid]
-        if aposentado_relevante(G, j):
+        if j.get("pendura_anunciada") or aposentado_relevante(G, j):
             ano_novo.append(registro_aposentado(G, j))
         c = G["clubes"].get(j["clube"]) if j["clube"] else None
         if c and pid in c["elenco"]:

@@ -47,9 +47,10 @@ function limpo(t: string) {
  *  mercado ve dele, cada um num selo. Vazia na maioria das linhas, entao a coluna
  *  so existe quando alguem tem o que dizer. */
 function situacao(j: JogadorElenco) {
-  if (!j.jogo && !j.mercado) return null
+  if (!j.jogo && !j.mercado && !j.pendura) return null
   return (
     <span className="selos-situacao">
+      {j.pendura && <span className="selo atencao" title="Avisou: pendura as chuteiras ao fim da temporada">pendura</span>}
       {j.jogo && <span className={`selo ${j.jogo.startsWith('pendurado') ? 'atencao' : 'critico'}`}>{j.jogo}</span>}
       {j.mercado && <span className="selo neutro">{j.mercado}</span>}
     </span>
@@ -176,7 +177,7 @@ export function Elenco({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
   const colunas = useMemo(
     () =>
       colunasDoElenco(tela.cabecalho.clube).filter((c) => {
-        if (c.chave === 'situacao') return tela.jogadores.some((j) => j.jogo || j.mercado)
+        if (c.chave === 'situacao') return tela.jogadores.some((j) => j.jogo || j.mercado || j.pendura)
         // com o painel ao lado a lista perde largura: idade e valor ficam na carta
         if (larga && (c.chave === 'idade' || c.chave === 'val')) return false
         return true

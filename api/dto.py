@@ -1161,6 +1161,7 @@ def painel():
         "jogos_semana": jogos_semana(G),
         "cansados": _cansados(xi),
         "contratos": _contratos_acabando(G),
+        "aposentadoria": _aposentadoria_meu(G),
         "propostas_jogadores": _propostas_jogadores(G),
         "propostas_emprego": _propostas_emprego(G),
         "patrocinio_vago": ([eng.NOME_ESPACO[e] for e in eng.espacos_vagos(G, G["clubes"][G["clube"]])]
@@ -1220,7 +1221,7 @@ ROTULO_FEED = {"resultado": "Resultado", "tabela": "Classificacao", "copa": "Cop
                "titulo": "Titulo", "mercado": "Mercado", "lesao": "Lesao",
                "abertura": "Brasileirao", "tecnico": "Treinador",
                "premio": "Premio", "caos": "Plantao", "selecao": "Selecao",
-               "aposentadoria": "Aposentadoria"}
+               "aposentadoria": "Despedida"}
 
 
 def _mundo(G, quantas):
@@ -1245,6 +1246,47 @@ def _propostas_jogadores(G):
             "texto": ("1 proposta nesta semana" if len(ofertas) == 1
                       else "%d propostas nesta semana" % len(ofertas))
                      + ": valem so ate avancar a semana."}
+
+
+def _pararam_meus(G):
+    """Depois da virada, na pre-temporada e no estadual: quem do meu clube pendurou as
+    chuteiras (a noticia sozinha some do bloco da Central quando chegam as novas)."""
+    if G.get("fase") not in ("entretemporada", "estadual"):
+        return None
+    meus = [r for r in (G.get("aposentados") or [])
+            if r.get("meu") and r["t"] == G["temporada"] - 1]
+    if not meus:
+        return None
+    meus.sort(key=lambda r: -r["pico"])
+    return {"tipo": "pararam", "ids": [],
+            "jogadores": [{"id": r["id"], "nome": _corta(r["nome"], 22), "pos": r["pos"],
+                           "idade": r["idade"], "ovr": r["ovr"], "onde": ""} for r in meus[:6]],
+            "extras": max(0, len(meus) - 6), "estado": "atencao",
+            "texto": ("1 jogador seu pendurou as chuteiras na virada do ano." if len(meus) == 1
+                      else "%d jogadores seus penduraram as chuteiras na virada do ano." % len(meus))}
+
+
+def _aposentadoria_meu(G):
+    """Faixa da Central: os jogadores MEUS (do elenco, emprestados a mim e os que cedi por
+    emprestimo) que ja avisaram que pendurem as chuteiras ao fim desta temporada. Fica na
+    Central a temporada inteira, ate a virada: o aviso nao pode depender de abrir uma aba."""
+    meus = [j for j in G["jogadores"].values()
+            if j.get("pendura_anunciada") and j.get("pendura") == G["temporada"]
+            and eng.e_meu_jogador(G, j)]
+    if not meus:
+        return _pararam_meus(G)
+    meus.sort(key=lambda j: -j["ovr"])
+    c_meu = G["clube"]
+    return {"tipo": "aviso", "ids": [j["id"] for j in meus],
+            "jogadores": [{"id": j["id"], "nome": _corta(j["nome"], 22), "pos": j["pos"],
+                           "idade": j["idade"], "ovr": j["ovr"],
+                           "onde": ("emprestado a " + eng.nome_clube(G, j["clube"])
+                                    if j.get("dono") == c_meu and j.get("clube") in G["clubes"] else "")}
+                          for j in meus[:6]],
+            "extras": max(0, len(meus) - 6),
+            "estado": "atencao",
+            "texto": ("1 jogador seu vai pendurar as chuteiras ao fim da temporada." if len(meus) == 1
+                      else "%d jogadores seus vao pendurar as chuteiras ao fim da temporada." % len(meus))}
 
 
 def _contratos_acabando(G):
@@ -1340,6 +1382,7 @@ def _linha_elenco(G, j):
         "contrato": j["contrato"], "ultimo_ano": ultimo_ano,
         "situacao": sit, "listado": bool(j["listado"]),
         "jogo": _situacao_jogo(j), "mercado": _situacao_mercado(j),
+        "pendura": bool(j.get("pendura_anunciada") and j.get("pendura") == G["temporada"]),
         "emprestado_aqui": bool(j.get("dono")),
         "estado": estado, "tag": _tag_ovr(j["ovr"]),
         "capitao": bool(j["clube"] is not None and G["clubes"][j["clube"]].get("capitao") == j["id"]),
@@ -3113,6 +3156,12 @@ def resumo(r, previa=False):
         destaques.append(item("Mais assistencias: %s, %d em %s" % (nome, a, eng.plural(jj, "jogo")), "ok"))
     for nome, d, o in (r.get("evolucao") or [])[:3]:
         destaques.append(item("%s cresceu %+d e chegou a %d de overall" % (nome, d, o)))
+    if not previa:
+        # os MEUS que pararam, no alto: o resumo abre sozinho na virada e ninguem precisa rolar
+        # ate o fim para saber que o jogador se aposentou (resumo antigo nao tem a lista)
+        secao("Despedidas no seu clube",
+              [item(l["texto"], "atencao") for l in map(_linha_aposentado, r.get("aposentados_lista", []))
+               if l["meu"]])
     secao("Destaques do elenco", destaques)
 
     pr = r.get("premios_ano")
@@ -3174,8 +3223,8 @@ def resumo(r, previa=False):
         secao("Elenco para o ano que vem", mexidas)
         # o resto do futebol: os conhecidos que pararam (resumo antigo nao tem a lista)
         secao("Aposentados da temporada",
-              [item(l["texto"], "atencao" if l["meu"] else "neutro")
-               for l in map(_linha_aposentado, r.get("aposentados_lista", []))])
+              [item(l["texto"]) for l in map(_linha_aposentado, r.get("aposentados_lista", []))
+               if not l["meu"]])
 
     return {
         "previa": previa,
