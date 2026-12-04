@@ -13,26 +13,28 @@ sorteio pequeno: nenhum dado por clube. Agora, para os clubes brasileiros com da
   (12% por jogo); reserva que não entra em campo mantém o deslocamento até jogar. É um começo de carreira com clima, não uma regra permanente.
 - **Caixa**: multiplicado pela dívida líquida real do clube (sem dívida ×1,6; baixa ×1,3; média ×1,0; alta ×0,6; crítica ×0,35).
 - **Não muda**: overall, potencial, reputação, receita, folha, nem a ordem do sorteio (a mesma semente gera o mesmo mundo de antes, só com esses
-  dois números deslocados). Clube sem dado (séries B a D, Europa, resto do mundo) fica como era. Save antigo nunca passa por aqui.
+  dois números deslocados). Clube sem dado (séries C e D, Europa, resto do mundo) fica como era. Save antigo nunca passa por aqui.
 
 ## 2. Fontes (todas públicas)
 
 | Dado | Fonte |
 |---|---|
 | Classificação final do Brasileirão Série A 2026 (38 rodadas, encerrado em 02/12/2026), campeão e rebaixados | [oGol, edição 210277](https://www.ogol.com.br/edicao/brasileirao-serie-a-2026/210277) e infobox da [Wikipédia (en)](https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_A) e da [Wikipédia (pt)](https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_A) |
-| Forma: resultado das últimas 5 rodadas (34 a 38), do mais antigo ao mais novo | oGol, calendário, páginas [7](https://www.ogol.com.br/edicao/brasileirao-serie-a-2026/210277/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=7) e [8](https://www.ogol.com.br/edicao/brasileirao-serie-a-2026/210277/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=8) |
+| Série B 2026: tabela final (20 clubes) e forma das rodadas 34 a 38 de cada um (50 jogos, conferidos jogo a jogo); acessos Novorizontino, Juventude, Vila Nova e Fortaleza, descenso de Avaí, Londrina, América-MG e Ponte Preta | [oGol, edição 210278](https://www.ogol.com.br/edicao/brasileirao-serie-b-2026/210278) e calendário, páginas [7](https://www.ogol.com.br/edicao/brasileirao-serie-b-2026/210278/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=7) e [8](https://www.ogol.com.br/edicao/brasileirao-serie-b-2026/210278/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=8); posições e placares de amostra conferidos na [Wikipédia (en)](https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_B) e na [Wikipédia (pt)](https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_B) |
+| Forma da A: resultado das últimas 5 rodadas (34 a 38), do mais antigo ao mais novo | oGol, calendário, páginas [7](https://www.ogol.com.br/edicao/brasileirao-serie-a-2026/210277/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=7) e [8](https://www.ogol.com.br/edicao/brasileirao-serie-a-2026/210277/calendario?fase_in=0&equipa=0&estado=&filtro=&op=calendario&page=8) |
 | Dívida líquida e receita 2025 (R$ mi) | [Times Brasil / CNBC, dados da EY, 22/11/2026](https://timesbrasil.com.br/brasil/clubes-brasileiros-acumulam-r-143-bilhoes-em-dividas-alta-de-46-em-cinco-anos-veja-os-mais-endividados/) |
 | Conferência da ordem de grandeza (não entram na conta) | [O Sul / Sports Value, dívida operacional, 30/11/2026](https://www.osul.com.br/atletico-mg-lidera-o-ranking-dos-clubes-mais-endividados-do-brasil-em-2026-veja-a-lista/) e [CNN Brasil, passivo, 07/10/2026](https://www.cnnbrasil.com.br/esportes/futebol/veja-lista-dos-clubes-mais-endividados-do-futebol-brasileiro/) |
 
 As três fontes de dívida usam métricas diferentes (líquida, operacional, passivo total) e discordam entre si (o Cruzeiro é 3º em dívida operacional e
-15º em dívida líquida). A conta usa **só a dívida líquida da EY**, a mais completa (20 clubes, com receita para 7). Clube que não está na Série A
-real de 2026 (Fortaleza, Ceará, Sport, Juventude) só recebe o caixa; sem número na fonte (Athletico-PR, Coritiba, Remo, Chapecoense) só recebe a moral.
+15º em dívida líquida). A conta usa **só a dívida líquida da EY**, a mais completa (20 clubes, com receita para 7). Fortaleza, Ceará, Sport e
+Juventude (B em 2026) recebem moral pela B e caixa pela dívida; sem número de dívida na fonte (Athletico-PR, Coritiba, Remo, Chapecoense e os da B sem dívida publicada) só recebe a moral.
+**Séries C e D não entram**: o jogo não tem tabela por clube nelas (a C real teve duas fases e a D tem 96 clubes), então acesso e descenso na C e na D não mexem na moral.
 
 ## 3. A conta
 
 **Moral** (pontos somados à moral de cada jogador, limitado a ±10):
 
-`0,35 × (ordem pela reputação no jogo − posição final) + 0,30 × (10,5 − posição final) + 0,40 × (pontos das últimas 5 rodadas − 7,5)`
+`0,35 × (ordem pela reputação entre os 20 da mesma série de 2026 − posição final) + 0,30 × (10,5 − posição final) + 0,40 × (pontos das últimas 5 rodadas − 7,5)`
 
 - 1º termo: **rendeu acima ou abaixo do que a reputação pedia** (o Santos é o 13º em reputação e foi 7º: +6; o Botafogo é o 3º e foi 17º: -14).
 - 2º termo: a posição absoluta (líder +9,5; lanterna -9,5).
@@ -52,39 +54,56 @@ Cruzeiro, Bahia) ou pelo valor da dívida em R$ mi (nos demais):
 Os números reais são em reais de verdade e a escala do jogo é outra (a receita do jogo para o Flamengo é R$ 248 mi por ano, contra R$ 2,09 bi
 real): **só a razão e a posição relativa passam para o jogo**. Constantes e faixas em `brasfut.py` (`MORAL_INICIAL_*`, `CAIXA_*`).
 
-## 4. Antes e depois (média de 3 sementes, mundo novo)
+## 4. Antes e depois (média de 3 sementes, mundo 2027)
 
-Moral média do elenco profissional e caixa de abertura (R$ milhões do jogo). "Antes" é o mesmo mundo sem a regra.
+Moral média do elenco profissional e caixa de abertura (R$ milhões do jogo), sementes 11, 23 e 77, mundo de 2027 (os rebaixados já na B, os acessos na A). "Antes" é o mesmo mundo sem a regra. A tabela inclui os 40 clubes da A e da B de 2026, na ordem da tabela de 2026 de cada série; "Série 2027" mostra para onde foram.
 
-| Clube | Pos. | Forma (r34-38) | Dívida líq. (R$ mi) | Receita (R$ mi) | Moral antes | Moral depois | Caixa antes (mi) | Caixa depois (mi) |
-|---|---|---|---|---|---|---|---|---|
-| Flamengo | 1 | VVEEE | 473 | 2089 | 68.6 | 71.6 | 33.8 | 44.0 |
-| Palmeiras | 2 | VDEDE | 1150 | 1766 | 67.2 | 69.2 | 33.2 | 33.2 |
-| Cruzeiro | 3 | VVVVV | 335 | 678 | 67.8 | 74.8 | 27.7 | 27.7 |
-| Fluminense | 4 | VVVDD | 824 | - | 68.1 | 73.1 | 26.8 | 16.1 |
-| Bahia | 5 | DEDVV | 168 | 571 | 67.8 | 71.8 | 25.2 | 32.8 |
-| Athletico-PR | 6 | DDVDE | - | - | 67.4 | 70.4 | 9.5 | 9.5 |
-| Santos | 7 | DVDVV | 890 | - | 67.3 | 71.3 | 24.4 | 14.7 |
-| Red Bull Bragantino | 8 | VDVDV | 422 | - | 67.1 | 70.1 | 21.5 | 21.5 |
-| Vasco da Gama | 9 | VVDVV | 665 | - | 66.6 | 69.6 | 24.8 | 24.8 |
-| Atletico-MG | 10 | DEEDD | 2288 | 768 | 68.1 | 65.1 | 28.1 | 9.8 |
-| Sao Paulo | 11 | EDEVE | 858 | - | 68.5 | 65.5 | 29.5 | 17.7 |
-| Corinthians | 12 | EVEVV | 1538 | 971 | 68.2 | 67.2 | 28.9 | 17.3 |
-| Coritiba | 13 | DDVEE | - | - | 66.3 | 66.3 | 8.2 | 8.2 |
-| Vitoria | 14 | DVVDD | 351 | - | 67.7 | 66.7 | 18.4 | 18.4 |
-| Mirassol | 15 | VEDVD | 0 | - | 66.9 | 66.9 | 16.9 | 27.1 |
-| Gremio | 16 | DEVDV | 733 | - | 66.8 | 61.8 | 26.9 | 16.2 |
-| Botafogo | 17 | VDEDD | 2003 | 1410 | 68.6 | 60.6 | 29.4 | 17.7 |
-| Internacional | 18 | VDDVD | 929 | - | 66.5 | 59.5 | 27.4 | 16.5 |
-| Remo | 19 | DVDDD | - | - | 67.3 | 63.3 | 6.1 | 6.1 |
-| Chapecoense | 20 | DDDVE | - | - | 68.6 | 63.6 | 6.0 | 6.0 |
-| Ceara | - | - | 161 | - | 66.7 | 66.7 | 20.2 | 26.3 |
-| Fortaleza | - | - | 226 | - | 66.7 | 66.7 | 23.4 | 30.5 |
-| Juventude | - | - | 0 | - | 66.5 | 66.5 | 18.0 | 28.8 |
-| Sport | - | - | 380 | - | 67.1 | 67.1 | 19.9 | 19.9 |
+| Serie 2026 | Pos. | Clube | Serie 2027 | Forma (r34-38) | Divida liq. (R$ mi) | Moral antes | Moral depois | Caixa antes (mi) | Caixa depois (mi) |
+|---|---|---|---|---|---|---|---|---|---|
+| A | 1 | Flamengo | A | VVEEE | 473 | 67.3 | 70.3 | 34.1 | 44.3 |
+| A | 2 | Palmeiras | A | VDEDE | 1150 | 68.5 | 70.5 | 29.3 | 29.3 |
+| A | 3 | Cruzeiro | A | VVVVV | 335 | 67.3 | 75.3 | 25.9 | 25.9 |
+| A | 4 | Fluminense | A | VVVDD | 824 | 68.1 | 71.1 | 28.0 | 16.8 |
+| A | 5 | Bahia | A | DEDVV | 168 | 66.1 | 68.1 | 27.5 | 35.8 |
+| A | 6 | Athletico-PR | A | DDVDE | - | 69.1 | 70.1 | 27.1 | 27.1 |
+| A | 7 | Santos | A | DVDVV | 890 | 67.8 | 71.8 | 21.2 | 12.7 |
+| A | 8 | Red Bull Bragantino | A | VDVDV | 422 | 67.4 | 71.4 | 20.8 | 20.8 |
+| A | 9 | Vasco da Gama | A | VVDVV | 665 | 67.4 | 70.4 | 27.0 | 27.0 |
+| A | 10 | Atletico-MG | A | DEEDD | 2288 | 68.3 | 64.3 | 30.0 | 10.5 |
+| A | 11 | Sao Paulo | A | EDEVE | 858 | 67.5 | 64.5 | 29.3 | 17.6 |
+| A | 12 | Corinthians | A | EVEVV | 1538 | 68.6 | 65.6 | 33.0 | 19.8 |
+| A | 13 | Coritiba | A | DDVEE | - | 67.5 | 67.5 | 15.5 | 15.5 |
+| A | 14 | Vitoria | A | DVVDD | 351 | 69.1 | 68.1 | 18.1 | 18.1 |
+| A | 15 | Mirassol | A | VEDVD | 0 | 69.0 | 69.0 | 12.4 | 19.9 |
+| A | 16 | Gremio | A | DEVDV | 733 | 67.5 | 64.5 | 24.9 | 14.9 |
+| A | 17 | Botafogo | B | VDEDD | 2003 | 69.1 | 63.1 | 11.9 | 7.2 |
+| A | 18 | Internacional | B | VDDVD | 929 | 67.6 | 62.6 | 10.4 | 6.2 |
+| A | 19 | Remo | B | DVDDD | - | 66.7 | 62.7 | 4.9 | 4.9 |
+| A | 20 | Chapecoense | B | DDDVE | - | 66.6 | 61.6 | 5.5 | 5.5 |
+| B | 1 | Novorizontino | A | EVVVV | - | 67.5 | 77.5 | 12.9 | 12.9 |
+| B | 2 | Juventude | A | EVEVV | 0 | 65.8 | 69.8 | 21.3 | 34.1 |
+| B | 3 | Vila Nova | A | EDEVD | - | 67.1 | 71.1 | 11.9 | 11.9 |
+| B | 4 | Fortaleza | A | VEEDV | 226 | 68.1 | 69.1 | 24.2 | 31.4 |
+| B | 5 | Criciuma | B | VDVDD | - | 66.9 | 69.9 | 6.3 | 6.3 |
+| B | 6 | Atletico-GO | B | EDEVV | - | 67.6 | 67.6 | 9.3 | 9.3 |
+| B | 7 | CRB | B | DVDVE | - | 67.7 | 69.7 | 6.7 | 6.7 |
+| B | 8 | Goias | B | EVVVD | - | 68.2 | 69.2 | 8.0 | 8.0 |
+| B | 9 | Sport | B | DVEDV | 380 | 67.5 | 67.5 | 6.9 | 6.9 |
+| B | 10 | Operario-PR | B | DVDVV | - | 65.6 | 66.6 | 7.0 | 7.0 |
+| B | 11 | Sao Bernardo | B | DVVDE | - | 68.8 | 71.8 | 3.4 | 3.4 |
+| B | 12 | Botafogo-SP | B | VVEVD | - | 68.8 | 70.8 | 5.1 | 5.1 |
+| B | 13 | Athletic | B | EDVDE | - | 68.1 | 68.1 | 36.2 | 36.2 |
+| B | 14 | Cuiaba | B | DDDDD | - | 68.8 | 61.8 | 8.1 | 8.1 |
+| B | 15 | Nautico | B | EDVDD | - | 68.5 | 66.5 | 4.7 | 4.7 |
+| B | 16 | Ceara | B | EDDDE | 161 | 67.9 | 59.9 | 7.6 | 9.9 |
+| B | 17 | Avai | C | EDDVV | - | 65.9 | 61.9 | 3.0 | 3.0 |
+| B | 18 | Londrina | C | VDDDV | - | 67.4 | 64.4 | 2.3 | 2.3 |
+| B | 19 | America-MG | C | VVVVD | - | 68.1 | 62.1 | 4.6 | 4.6 |
+| B | 20 | Ponte Preta | C | EEDDD | - | 68.9 | 62.9 | 3.4 | 3.4 |
+
 
 **Santos, "realista, com carinho"**: abre com moral de boa fase (+4: 7º, vaga na pré-Libertadores (fase preliminar), 3 vitórias nas últimas 5) **sem virar o mais rico nem
-o mais forte**: caixa de R$ 14,7 mi (o 19º entre os 20 da A do jogo, só o Atlético-MG abre com menos; o Flamengo abre com R$ 44 mi), reputação e overall idênticos aos de antes (a moral pesa 5%
+o mais forte**: caixa de R$ 12,7 mi (o 18º entre os 20 da A de 2027; só o Atlético-MG e o Vila Nova abrem com menos; o Flamengo abre com R$ 44 mi), reputação e overall idênticos aos de antes (a moral pesa 5%
 do rendimento em campo: ±0,5% na força).
 
 ## 5. Gates (nada pode regredir as metas da E4)
@@ -118,8 +137,9 @@ com os elencos novos) contra esta branch. Média das 4 sementes no ano 12:
    a receita são os mesmos; o que muda é o colchão inicial. Na dificuldade "Difícil" (caixa ×0,75) o multiplicador empilha: o Atlético-MG abre com ~R$ 7 mi.
 4. **A receita do jogo não segue a real** (Flamengo R$ 248 mi contra Cruzeiro R$ 201 mi no jogo; R$ 2,09 bi contra R$ 678 mi na vida real): não foi mexida, porque é o que
    sustenta as metas da E4. É uma rodada própria se o Kauã quiser.
-5. **Série A do jogo não é a de 2026** (Fortaleza, Ceará, Sport e Juventude lá; Athletico-PR, Coritiba, Remo e Chapecoense na B do jogo): ver
-   `docs/elencos-br-2026-12.md`, seção 7. A regra usa o nome do clube, então vale para onde ele estiver.
-6. **Séries B, C e D** não têm dado de fase nem de dívida: ficam como eram. Atualizar é editar `SITUACAO_2026` (campos `pos`, `forma`, `liq`, `rec`).
+5. **A série de 2027 não é a de 2026** (#128: rebaixados na B, acessos na A): a regra usa o nome do clube e a série de 2026 de onde vem a posição, então vale para onde ele estiver.
+   O caixa de abertura vem da série de 2027 (rep² × 3800 × múltiplo da série), por isso os rebaixados já abrem pobres (Botafogo R$ 7,2 mi, Internacional R$ 6,2 mi) e os acessos não ficam ricos na A (Novorizontino R$ 12,9 mi, Vila Nova R$ 11,9 mi).
+6. **A B tem fase (posição e forma); dívida só para Fortaleza, Ceará, Sport e Juventude.** Os outros 16 clubes da B de 2026 ficam sem ajuste de caixa. **C e D** não têm nenhum dado: ficam como eram. Atualizar é editar `SITUACAO_2026` (campos `serie`, `pos`, `forma`, `liq`, `rec`).
+8. **Athletic (B) abre com R$ 36 mi de caixa**, mais que o Botafogo, com reputação 39: já era assim antes desta regra (coluna "antes"), não vem dela e não foi investigado aqui.
 7. **A receita da EY é a total, não a recorrente**: a do Botafogo (R$ 1,41 bi) inclui R$ 746 mi de venda de jogador e a do Palmeiras (R$ 1,77 bi) R$ 653 mi. Com a receita
    recorrente a razão dívida/receita do Botafogo iria a ~2,0 a 3,0 (faixa crítica, ×0,35) e a do Palmeiras subiria de faixa. Foi mantida a receita publicada pela fonte, sem estimar a parte recorrente.

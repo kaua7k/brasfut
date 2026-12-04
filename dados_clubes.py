@@ -537,15 +537,16 @@ ESCUDOS = {
 # (brasfut.aplicar_situacao_inicial) a partir destes FATOS; a conta e as constantes
 # estao la e em docs/situacao-inicial.md, com a tabela antes/depois.
 #
-#   pos     colocacao final no Brasileirao Serie A 2026 (38 rodadas, encerrado em 02/12/2026)
+#   serie   a serie de 2026 de onde vem `pos` e `forma`: "A" (padrao, quando falta) ou "B"
+#   pos     colocacao final na serie de 2026 (38 rodadas; a A encerrou em 02/12/2026)
 #   forma   resultado das ultimas 5 rodadas (34 a 38), do mais antigo ao mais novo: V, E, D
 #   liq     divida liquida do clube em R$ milhoes, exercicio 2025 (EY)
 #   rec     receita 2025 em R$ milhoes (EY), so onde a fonte publica
 #
-# Clube fora da Serie A de 2026 (Fortaleza, Ceara, Sport, Juventude) ou sem
-# numero na fonte fica sem o campo: o motor usa o neutro (moral e caixa como
-# eram). Fontes:
-#   tabela e forma: ogol.com.br (edicao 210277, rodadas 34-38) e Wikipedia (infobox da Serie A 2026)
+# Clube sem numero na fonte fica sem o campo: o motor usa o neutro (moral e caixa
+# como eram). Serie C e D nao entram: sem tabela por clube no jogo (ver docs/mundo-2027.md). Fontes:
+#   tabela e forma da A: ogol.com.br (edicao 210277, rodadas 34-38) e Wikipedia (infobox da Serie A 2026)
+#   tabela e forma da B: ogol.com.br (edicao 210278, rodadas 34-38)
 #   divida liquida e receita: Times Brasil/CNBC com dados da EY, 22/11/2026
 #   conferencia de ordem de grandeza: Sports Value (divida operacional, 30/11/2026) e CNN Brasil (passivo, 07/10/2026)
 # Os numeros da fonte sao reais; a escala do jogo e outra (a receita do jogo e ~1/8 da real):
@@ -573,10 +574,29 @@ SITUACAO_2026 = {
     "Internacional": {"pos": 18, "forma": "VDDVD", "liq": 929},
     "Remo": {"pos": 19, "forma": "DVDDD"},
     "Chapecoense": {"pos": 20, "forma": "DDDVE"},
-    "Fortaleza": {"liq": 226},
-    "Ceara": {"liq": 161},
-    "Sport": {"liq": 380},
-    "Juventude": {"liq": 0},
+    # Serie B 2026 (38 rodadas, tabela final no oGol, edicao 210278; forma = rodadas 34 a 38, calendario paginas 7 e 8).
+    # `serie` "B" faz o motor medir o clube contra os 20 da B, nao contra os da A. Os 4 primeiros subiram
+    # (Novorizontino, Juventude, Vila Nova e Fortaleza, nos play-offs) e os 4 ultimos desceram para a C.
+    "Novorizontino": {"serie": "B", "pos": 1, "forma": "EVVVV"},
+    "Juventude": {"serie": "B", "pos": 2, "forma": "EVEVV", "liq": 0},
+    "Vila Nova": {"serie": "B", "pos": 3, "forma": "EDEVD"},
+    "Fortaleza": {"serie": "B", "pos": 4, "forma": "VEEDV", "liq": 226},
+    "Criciuma": {"serie": "B", "pos": 5, "forma": "VDVDD"},
+    "Atletico-GO": {"serie": "B", "pos": 6, "forma": "EDEVV"},
+    "CRB": {"serie": "B", "pos": 7, "forma": "DVDVE"},
+    "Goias": {"serie": "B", "pos": 8, "forma": "EVVVD"},
+    "Sport": {"serie": "B", "pos": 9, "forma": "DVEDV", "liq": 380},
+    "Operario-PR": {"serie": "B", "pos": 10, "forma": "DVDVV"},
+    "Sao Bernardo": {"serie": "B", "pos": 11, "forma": "DVVDE"},
+    "Botafogo-SP": {"serie": "B", "pos": 12, "forma": "VVEVD"},
+    "Athletic": {"serie": "B", "pos": 13, "forma": "EDVDE"},
+    "Cuiaba": {"serie": "B", "pos": 14, "forma": "DDDDD"},
+    "Nautico": {"serie": "B", "pos": 15, "forma": "EDVDD"},
+    "Ceara": {"serie": "B", "pos": 16, "forma": "EDDDE", "liq": 161},
+    "Avai": {"serie": "B", "pos": 17, "forma": "EDDVV"},
+    "Londrina": {"serie": "B", "pos": 18, "forma": "VDDDV"},
+    "America-MG": {"serie": "B", "pos": 19, "forma": "VVVVD"},
+    "Ponte Preta": {"serie": "B", "pos": 20, "forma": "EEDDD"},
 }
 
 

@@ -1212,7 +1212,7 @@ def caixa_inicial_mult(sit):
 
 def moral_inicial_delta(sit, rank_rep):
     """Pontos de moral que o elenco ganha ou perde ao abrir a carreira. rank_rep: ordem do
-    clube pela reputacao entre os da Serie A 2026 (1 = a maior)."""
+    clube pela reputacao entre os da mesma serie de 2026 (A ou B; 1 = a maior)."""
     pos = sit.get("pos")
     if not pos:
         return 0
@@ -1226,9 +1226,13 @@ def moral_inicial_delta(sit, rank_rep):
 def aplicar_situacao_inicial(G):
     sits = situacao_clubes()
     brasileiros = [c for c in G["clubes"].values() if brasileiro(c) and c["nome"] in sits]
-    da_serie_a = sorted((c for c in brasileiros if sits[c["nome"]].get("pos")),
-                        key=lambda c: (-c["reputacao"], c["id"]))
-    ordem = {c["id"]: i + 1 for i, c in enumerate(da_serie_a)}
+    # a ordem pela reputacao vale dentro da serie de onde veio a posicao (a B de 2026 e medida
+    # contra os 20 da B, nao contra os da A)
+    ordem = {}
+    for serie in sorted({sits[c["nome"]].get("serie", "A") for c in brasileiros}):
+        da_serie = sorted((c for c in brasileiros if sits[c["nome"]].get("pos") and sits[c["nome"]].get("serie", "A") == serie),
+                          key=lambda c: (-c["reputacao"], c["id"]))
+        ordem.update({c["id"]: i + 1 for i, c in enumerate(da_serie)})
     for c in brasileiros:
         sit = sits[c["nome"]]
         delta = moral_inicial_delta(sit, ordem.get(c["id"], 0))
