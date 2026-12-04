@@ -32,7 +32,7 @@ HISTORIA = {
             ("Copa do Brasil", [1990, 2006, 2013, 2022, 2024]),
             ("Supercopa do Brasil", [2020, 2021, 2025]),
         ],
-        "estadual": ("Carioca", 39),
+        "estadual": ("Carioca", 40),
     },
     "Palmeiras": {
         "fundacao": 1914, "apelido": "Verdao", "cidade": "Sao Paulo",
@@ -46,7 +46,7 @@ HISTORIA = {
             ("Supercopa do Brasil", [2023]),
             ("Brasileirao Serie B", [2003, 2013]),
         ],
-        "estadual": ("Paulista", 26),
+        "estadual": ("Paulista", 27),
     },
     "Botafogo": {
         "fundacao": 1894, "apelido": "Glorioso", "cidade": "Rio de Janeiro",
@@ -81,7 +81,7 @@ HISTORIA = {
             ("Recopa Sul-Americana", [2013]),
             ("Brasileirao Serie A", [1990, 1998, 1999, 2005, 2011, 2015, 2017]),
             ("Copa do Brasil", [1995, 2002, 2009, 2025]),
-            ("Supercopa do Brasil", [1991]),
+            ("Supercopa do Brasil", [1991, 2026]),
             ("Brasileirao Serie B", [2008]),
         ],
         "estadual": ("Paulista", 31),
@@ -122,7 +122,7 @@ HISTORIA = {
             ("Supercopa do Brasil", [1990]),
             ("Brasileirao Serie B", [2005]),
         ],
-        "estadual": ("Gaucho", 43),
+        "estadual": ("Gaucho", 44),
     },
     "Cruzeiro": {
         "fundacao": 1921, "apelido": "Raposa", "cidade": "Belo Horizonte",
@@ -134,7 +134,7 @@ HISTORIA = {
             ("Copa do Brasil", [1993, 1996, 2000, 2003, 2017, 2018]),
             ("Brasileirao Serie B", [2022]),
         ],
-        "estadual": ("Mineiro", 38),
+        "estadual": ("Mineiro", 39),
     },
     "Fluminense": {
         "fundacao": 1902, "apelido": "Tricolor das Laranjeiras", "cidade": "Rio de Janeiro",
@@ -153,7 +153,7 @@ HISTORIA = {
             ("Brasileirao Serie A", [1959, 1988]),
             ("Copa do Nordeste", [2001, 2002, 2017, 2021, 2025]),
         ],
-        "estadual": ("Baiano", 51),
+        "estadual": ("Baiano", 52),
     },
     "Vasco da Gama": {
         "fundacao": 1898, "apelido": "Gigante da Colina", "cidade": "Rio de Janeiro",
@@ -185,7 +185,7 @@ HISTORIA = {
             ("Copa do Nordeste", [2019, 2022, 2024]),
             ("Brasileirao Serie B", [2018]),
         ],
-        "estadual": ("Cearense", 46),
+        "estadual": ("Cearense", 47),
     },
     "Red Bull Bragantino": {
         "fundacao": 1928, "apelido": "Massa Bruta", "cidade": "Braganca Paulista",
@@ -210,12 +210,12 @@ HISTORIA = {
             ("Copa do Nordeste", [1994, 2000, 2014]),
             ("Brasileirao Serie B", [1990]),
         ],
-        "estadual": ("Pernambucano", 45),
+        "estadual": ("Pernambucano", 46),
     },
     "Vitoria": {
         "fundacao": 1899, "apelido": "Leao da Barra", "cidade": "Salvador",
         "titulos": [
-            ("Copa do Nordeste", [1997, 1999, 2003, 2010]),
+            ("Copa do Nordeste", [1997, 1999, 2003, 2010, 2026]),
             ("Brasileirao Serie B", [2023]),
         ],
         "estadual": ("Baiano", 30),
@@ -253,7 +253,7 @@ HISTORIA = {
     },
     "Goias": {
         "fundacao": 1943, "apelido": "Esmeraldino", "cidade": "Goiania",
-        "titulos": [("Brasileirao Serie B", [1999, 2012])],
+        "titulos": [("Copa Verde", [2023]), ("Brasileirao Serie B", [1999, 2012])],
     },
     "America-MG": {
         "fundacao": 1912, "apelido": "Coelho", "cidade": "Belo Horizonte",
@@ -269,7 +269,8 @@ HISTORIA = {
             ("Brasileirao Serie C", [1990, 2008]),
         ],
     },
-    "Cuiaba": {"fundacao": 2001, "apelido": "Dourado", "cidade": "Cuiaba"},
+    "Cuiaba": {"fundacao": 2001, "apelido": "Dourado", "cidade": "Cuiaba",
+               "titulos": [("Copa Verde", [2015, 2019])]},
     "Criciuma": {
         "fundacao": 1947, "apelido": "Tigre", "cidade": "Criciuma",
         "titulos": [
@@ -293,11 +294,16 @@ HISTORIA = {
     },
     "Paysandu": {
         "fundacao": 1914, "apelido": "Papao", "cidade": "Belem",
-        "titulos": [("Copa dos Campeoes", [2002]), ("Brasileirao Serie B", [1991, 2001])],
+        "titulos": [
+            ("Copa Verde", [2016, 2018, 2022, 2024, 2025, 2026]),
+            ("Copa dos Campeoes", [2002]),
+            ("Brasileirao Serie B", [1991, 2001]),
+        ],
     },
     "Remo": {
         "fundacao": 1905, "apelido": "Leao Azul", "cidade": "Belem",
         "titulos": [
+            ("Copa Verde", [2021]),
             ("Brasileirao Serie C", [2005]),
         ],
     },
@@ -415,6 +421,10 @@ HISTORIA = {
             ("Copa do Nordeste", [1998]),
             ("Brasileirao Serie D", [2022]),
         ],
+    },
+    "Maringa": {
+        "fundacao": 2010, "apelido": "Dogao", "cidade": "Maringa",
+        "titulos": [("Brasileirao Serie C", [2026])],
     },
     "Caxias": {"fundacao": 1935, "apelido": "Grena", "cidade": "Caxias do Sul"},
     "Brasil de Pelotas": {"fundacao": 1911, "apelido": "Xavante", "cidade": "Pelotas"},
