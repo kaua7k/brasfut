@@ -440,9 +440,11 @@ class TestContratoDoRedesign(unittest.TestCase):
 
     def test_classico_so_com_derbi_do_motor(self):
         G = self.G
-        par = next(iter(eng.CLASSICOS))
         ids = {G["clubes"][i]["nome"]: i for i in G["clubes"]}
-        a, b = (ids[n] for n in par if n in ids)
+        # CLASSICOS e um set (a ordem muda a cada processo) e guarda derbis de clubes que a carreira
+        # de 2027 tirou do jogo (Campinense): pega um par em que os dois existem
+        par = next(p for p in sorted(sorted(x) for x in eng.CLASSICOS) if all(n in ids for n in p))
+        a, b = (ids[n] for n in par)
         meu, jogo = G["clube"], {"competicao_formato": "pontos", "mando": "casa", "adversario_id": b}
         G["clube"] = a
         try:

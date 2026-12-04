@@ -114,7 +114,8 @@ class TestMundoNovo(unittest.TestCase):
         d, a = self.depois, self.antes
         self.assertGreater(_moral(d, _clube(d, "Cruzeiro")), _moral(a, _clube(a, "Cruzeiro")) + 5)
         self.assertLess(_moral(d, _clube(d, "Botafogo")), _moral(a, _clube(a, "Botafogo")) - 5)
-        self.assertLessEqual(_moral(d, _clube(d, "Internacional")), _moral(a, _clube(a, "Internacional")) - 5)
+        # o Internacional perde exatamente 5 por jogador: a media cai 5 na conta exata e o float erra por ~1e-14
+        self.assertLessEqual(_moral(d, _clube(d, "Internacional")), _moral(a, _clube(a, "Internacional")) - 5 + 1e-9)
         self.assertGreater(_moral(d, _clube(d, "Cruzeiro")), _moral(d, _clube(d, "Botafogo")) + 10)
 
     def test_santos_boa_fase_sem_virar_o_mais_rico(self):
