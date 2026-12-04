@@ -27,7 +27,7 @@ export function JanelaPendencia({ pendencia, ocupado, aoEscolher, aoEncerrar, ao
             <div className="dlg-textos">
               <div className="dlg-kicker">Fim de jogo</div>
               <h2>{pendencia.titulo}</h2>
-              <div className="dlg-sub">A historia que ficou:</div>
+              <div className="dlg-sub">A história que ficou:</div>
             </div>
           </header>
           <div className="dlg-corpo">
@@ -40,7 +40,7 @@ export function JanelaPendencia({ pendencia, ocupado, aoEscolher, aoEncerrar, ao
           <div className="modal-acoes">
             <button type="button" className="bt-acao bt-media" title={porque([[ocupado, AGUARDE]])}
             disabled={ocupado} onClick={aoNovaCarreira}>
-              Comecar nova carreira
+              Começar nova carreira
             </button>
           </div>
         </div>
@@ -53,11 +53,11 @@ export function JanelaPendencia({ pendencia, ocupado, aoEscolher, aoEncerrar, ao
       <div className="modal modal-largo dlg">
         <header className="dlg-cab">
           <div className="dlg-textos">
-            <div className="dlg-kicker">Voce foi demitido</div>
+            <div className="dlg-kicker">Você foi demitido</div>
             <h2>{pendencia.titulo}</h2>
             <div className="dlg-sub">
               {pendencia.opcoes.length
-                ? `Estes clubes querem voce${pendencia.de ? ` depois do ${pendencia.de}` : ''}. Escolha um para continuar a carreira.`
+                ? `Estes clubes querem você${pendencia.de ? ` depois do ${pendencia.de}` : ''}. Escolha um para continuar a carreira.`
                 : 'Nenhum clube fez oferta.'}
             </div>
           </div>
@@ -76,7 +76,7 @@ export function JanelaPendencia({ pendencia, ocupado, aoEscolher, aoEncerrar, ao
             >
               <span className="clube-oferta-nome">
                 {c.nome}
-                <span className="serie">SERIE {c.divisao}</span>
+                <span className="serie">SÉRIE {c.divisao}</span>
               </span>
               {c.reputacao !== undefined && (
                 <span className="tag-fraco clube-oferta-info">

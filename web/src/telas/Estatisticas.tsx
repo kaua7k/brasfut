@@ -29,7 +29,7 @@ function Ranking({ r, aoAbrirFicha }: { r: RankingEstat; aoAbrirFicha: (id: numb
         {r.sub && <span className="tag-fraco">{r.sub}</span>}
       </div>
       {r.itens.length === 0 ? (
-        <div className="vazio justo">Ninguem ainda.</div>
+        <div className="vazio justo">Ninguém ainda.</div>
       ) : (
         <ol className="estat-lista">
           {r.itens.map((i, k) => (

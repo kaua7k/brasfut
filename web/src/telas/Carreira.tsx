@@ -22,7 +22,7 @@ export function Carreira({ tela, ocupado, aoPedirDemissao, aoResponderProposta }
   const aprov = totais.j ? Math.round((100 * (3 * totais.v + totais.e)) / (3 * totais.j)) : null
   const modificadores = [
     `Dificuldade ${opcoes.dificuldade}`,
-    opcoes.sem_demissao && 'sem demissao',
+    opcoes.sem_demissao && 'sem demissão',
     opcoes.investidor && 'com investidor',
   ].filter(Boolean)
 
@@ -32,7 +32,7 @@ export function Carreira({ tela, ocupado, aoPedirDemissao, aoResponderProposta }
         titulo={tela.titulo}
         sub={tela.subtitulo}
         metricas={[
-          { nome: 'titulos', valor: String(totais.titulos), estado: totais.titulos ? 'ok' : null },
+          { nome: 'títulos', valor: String(totais.titulos), estado: totais.titulos ? 'ok' : null },
           { nome: 'temporadas', valor: String(totais.temporadas) },
           { nome: 'clubes', valor: String(totais.clubes) },
           { nome: 'jogos', valor: String(totais.j) },
@@ -55,10 +55,10 @@ export function Carreira({ tela, ocupado, aoPedirDemissao, aoResponderProposta }
             ))}
           </div>
         </div>
-        <div className="carreira-rep" aria-label={`Reputacao ${tecnico.reputacao} de 99`}>
+        <div className="carreira-rep" aria-label={`Reputação ${tecnico.reputacao} de 99`}>
           <div className="carreira-rep-topo">
             <span className="valor">{tecnico.reputacao}</span>
-            <span className="tag-fraco">reputacao</span>
+            <span className="tag-fraco">reputação</span>
           </div>
           <div className="carreira-rep-barra">
             <span style={{ width: `${Math.min(100, (100 * tecnico.reputacao) / 99)}%` }} />
@@ -87,7 +87,7 @@ export function Carreira({ tela, ocupado, aoPedirDemissao, aoResponderProposta }
         <div className="painel-titulo mb-3">Sala de troféus</div>
         {trofeus.length === 0 ? (
           <div className="vazio justo">
-            Nenhuma taca ainda. Estadual, Copa, Serie, continental: tudo que voce ganhar fica aqui para sempre.
+            Nenhuma taça ainda. Estadual, Copa, Série, continental: tudo que você ganhar fica aqui para sempre.
           </div>
         ) : (
           <ul className="clube-sala">
@@ -171,7 +171,7 @@ function Passagem({ p }: { p: PassagemCarreira }) {
         </ul>
       )}
       {p.parcial && (
-        <div className="tag-fraco">O registro desta passagem comeca na versao 2.5: o que veio antes nao foi guardado.</div>
+        <div className="tag-fraco">O registro desta passagem começa na versão 2.5: o que veio antes não foi guardado.</div>
       )}
     </li>
   )
@@ -193,7 +193,7 @@ function LinhaProposta({
         <strong>{proposta.clube}</strong>{' '}
         <span className="tag-fraco">
           {proposta.liga}, REP {proposta.reputacao} ·{' '}
-          {proposta.semanas > 1 ? `vale por mais ${proposta.semanas} semanas` : 'vence ao avancar esta semana'}
+          {proposta.semanas > 1 ? `vale por mais ${proposta.semanas} semanas` : 'vence ao avançar esta semana'}
         </span>
       </span>
       <span className="modal-acoes">
@@ -238,11 +238,11 @@ function SairDoClube({
   return (
     <section className="painel faixa critico mt-1">
       <div className="encolhe">
-        <div className="faixa-titulo">Pedir demissao</div>
+        <div className="faixa-titulo">Pedir demissão</div>
         <div className="faixa-detalhe">
           {certeza
-            ? `Voce deixa o ${clube ?? 'clube'} agora e escolhe entre os clubes que querem o seu trabalho. Nao da para voltar atras.`
-            : 'Sair por vontade propria, a qualquer momento. Quem oferece emprego depende da sua reputacao.'}
+            ? `Você deixa o ${clube ?? 'clube'} agora e escolhe entre os clubes que querem o seu trabalho. Não dá para voltar atrás.`
+            : 'Sair por vontade própria, a qualquer momento. Quem oferece emprego depende da sua reputação.'}
         </div>
       </div>
       <div className="espaco" />
@@ -251,15 +251,15 @@ function SairDoClube({
           <button type="button" className="bt-fantasma" onClick={() => setCerteza(false)}>
             Ficar
           </button>
-          <button type="button" className="bt-acao" title={porque([[ocupado, AGUARDE], [!pode, 'Nao da para pedir demissao agora']])}
+          <button type="button" className="bt-acao" title={porque([[ocupado, AGUARDE], [!pode, 'Não dá para pedir demissão agora']])}
           disabled={ocupado || !pode} onClick={aoSair}>
-            Confirmar demissao
+            Confirmar demissão
           </button>
         </>
       ) : (
-        <button type="button" className="bt-fantasma" title={porque([[!pode, 'Nao da para pedir demissao agora']])}
+        <button type="button" className="bt-fantasma" title={porque([[!pode, 'Não dá para pedir demissão agora']])}
         disabled={!pode} onClick={() => setCerteza(true)}>
-          Pedir demissao
+          Pedir demissão
         </button>
       )}
     </section>

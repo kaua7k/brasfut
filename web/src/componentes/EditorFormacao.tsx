@@ -137,7 +137,7 @@ export function EditorFormacao({ clube, inicial, limites, ocupado, aoAplicar, ao
                 <button
                   type="button"
                   ref={i === 0 ? primeiro : undefined}
-                  title={porque([[noMin, 'Ja esta no minimo para esta posicao']], noMin ? `Minimo ${lim.min} ${lim.min === 1 ? l.nome : l.plural.toLowerCase()}` : undefined)}
+                  title={porque([[noMin, 'Já está no mínimo para esta posição']], noMin ? `Mínimo ${lim.min} ${lim.min === 1 ? l.nome : l.plural.toLowerCase()}` : undefined)}
                   disabled={noMin}
                   aria-label={`Remover ${l.nome}, atual ${cont[l.id]}`}
                   onClick={() => mexer(l.id, -1)}
@@ -147,7 +147,7 @@ export function EditorFormacao({ clube, inicial, limites, ocupado, aoAplicar, ao
                 <span className="editor-num" aria-hidden="true">{cont[l.id]}</span>
                 <button
                   type="button"
-                  title={porque([[noMax, 'Ja esta no maximo para esta posicao']], noMax ? `Maximo ${lim.max} ${l.plural.toLowerCase()}` : undefined)}
+                  title={porque([[noMax, 'Já está no máximo para esta posição']], noMax ? `Máximo ${lim.max} ${l.plural.toLowerCase()}` : undefined)}
                   disabled={noMax}
                   aria-label={`Adicionar ${l.nome}, atual ${cont[l.id]}`}
                   onClick={() => mexer(l.id, +1)}
@@ -173,8 +173,8 @@ export function EditorFormacao({ clube, inicial, limites, ocupado, aoAplicar, ao
             <span className={carregando ? 'carregando-num' : undefined}>
               {' '}
               · {previa.rotulo} · Forca prevista: ataque {previa.ataque} / defesa {previa.defesa}
-              {previa.improvisados ? ` · ${plural(previa.improvisados, 'improvisado')}` : ' · ninguem improvisado'}
-              {previa.mantem_os_11 ? ' · mesmos 11, so as vagas mudam' : ' · o automatico remonta o time'}
+              {previa.improvisados ? ` · ${plural(previa.improvisados, 'improvisado')}` : ' · ninguém improvisado'}
+              {previa.mantem_os_11 ? ' · mesmos 11, só as vagas mudam' : ' · o automático remonta o time'}
             </span>
           )}
           {erro && <span className="linha-critica"> · {erro}</span>}
@@ -182,7 +182,7 @@ export function EditorFormacao({ clube, inicial, limites, ocupado, aoAplicar, ao
 
         {confirmarSaida ? (
           <>
-            <span className="aviso">Descartar alteracoes na formacao?</span>
+            <span className="aviso">Descartar alterações na formação?</span>
             <button type="button" className="bt-fantasma bt-perigo" onClick={aoSair}>
               Descartar
             </button>
@@ -198,7 +198,7 @@ export function EditorFormacao({ clube, inicial, limites, ocupado, aoAplicar, ao
             <button
               type="button"
               className="bt-acao bt-media"
-              title={porque([[ocupado, AGUARDE], [falta !== 0, 'A formacao precisa de 10 jogadores de linha'], [!mudou, 'Nada mudou em relacao a formacao atual']], falta !== 0 ? ajuda : !mudou ? 'Nada mudou' : undefined)}
+              title={porque([[ocupado, AGUARDE], [falta !== 0, 'A formação precisa de 10 jogadores de linha'], [!mudou, 'Nada mudou em relação à formação atual']], falta !== 0 ? ajuda : !mudou ? 'Nada mudou' : undefined)}
               disabled={ocupado || falta !== 0 || !mudou}
               onClick={() => aoAplicar(cont)}
             >

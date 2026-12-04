@@ -73,7 +73,7 @@ const BASE: Coluna<LinhaMercado>[] = [
         {j.marca === 'a_venda' && <span className="selo ok" title="O clube quer vender">a venda</span>}
         {j.livre && <span className="selo ok" title="Sem clube: sem passe a pagar">livre</span>}
         {j.precontrato && (
-          <span className="selo-observado" title="Ultimo ano de contrato: da para assinar pre-contrato, sem passe">
+          <span className="selo-observado" title="Último ano de contrato: dá para assinar pré-contrato, sem passe">
             pre-contrato
           </span>
         )}
@@ -108,7 +108,7 @@ const BASE: Coluna<LinhaMercado>[] = [
         </span>
       ),
   },
-  { chave: 'sal', secundaria: true, rotulo: 'Salario', largura: '88px', classe: 'num', render: (j) => <span className="preco-fraco">{j.salario}</span> },
+  { chave: 'sal', secundaria: true, rotulo: 'Salário', largura: '88px', classe: 'num', render: (j) => <span className="preco-fraco">{j.salario}</span> },
 ]
 
 const COLUNAS_COMPRA: Coluna<LinhaMercado>[] = [
@@ -140,7 +140,7 @@ const COLUNAS_OBSERVADOS: Coluna<LinhaMercado>[] = [
     largura: '64px',
     classe: 'centro',
     ordem: (j) => j.meses ?? null,
-    render: (j) => (j.meses ? `${j.meses} ${j.meses === 1 ? 'mes' : 'meses'}` : 'novo'),
+    render: (j) => (j.meses ? `${j.meses} ${j.meses === 1 ? 'mês' : 'meses'}` : 'novo'),
   },
 ]
 
@@ -160,9 +160,9 @@ const COLUNAS_VITRINE: Coluna<LinhaVitrine>[] = [
   },
   { chave: 'pos', rotulo: 'Pos', largura: '46px', classe: 'centro', render: (j) => seloPos(j.pos) },
   { chave: 'ovr', rotulo: 'Ovr', largura: '42px', classe: 'num', render: (j) => seloOvr(j.ovr) },
-  { chave: 'sal', secundaria: true, rotulo: 'Salario', largura: '88px', classe: 'num', render: (j) => j.salario },
+  { chave: 'sal', secundaria: true, rotulo: 'Salário', largura: '88px', classe: 'num', render: (j) => j.salario },
   { chave: 'val', secundaria: true, rotulo: 'Valor', largura: '92px', classe: 'num', render: (j) => j.valor },
-  { chave: 'ped', rotulo: 'Voce pede', largura: '96px', classe: 'num', render: (j) => j.pede },
+  { chave: 'ped', rotulo: 'Você pede', largura: '96px', classe: 'num', render: (j) => j.pede },
   { chave: 'pct', secundaria: true, rotulo: '%', largura: '48px', classe: 'num', render: (j) => `${j.pct}%` },
   {
     chave: 'quem',
@@ -193,7 +193,7 @@ const COLUNAS_OFERTAS: Coluna<OfertaRecebida & { indice: number }>[] = [
       </span>
     ),
   },
-  { chave: 'ped', secundaria: true, rotulo: 'Voce pede', largura: '120px', classe: 'num', render: (o) => o.pede },
+  { chave: 'ped', secundaria: true, rotulo: 'Você pede', largura: '120px', classe: 'num', render: (o) => o.pede },
   {
     chave: 'dif',
     secundaria: true,
@@ -206,7 +206,7 @@ const COLUNAS_OFERTAS: Coluna<OfertaRecebida & { indice: number }>[] = [
 
 const COLUNAS_AGENDADAS: Coluna<Agendada>[] = [
   { chave: 'quem', rotulo: 'Jogador', largura: 'minmax(120px, 1.2fr)', classe: 'corta', render: (a) => a.jogador },
-  { chave: 'tipo', secundaria: true, rotulo: 'Negocio', largura: '90px', classe: 'centro', render: (a) => a.tipo },
+  { chave: 'tipo', secundaria: true, rotulo: 'Negócio', largura: '90px', classe: 'centro', render: (a) => a.tipo },
   { chave: 'com', rotulo: 'Com', largura: 'minmax(110px, 1fr)', classe: 'corta', render: (a) => a.com },
   { chave: 'valor', rotulo: 'Valor', largura: '100px', classe: 'num', render: (a) => a.valor },
   { chave: 'quando', secundaria: true, rotulo: 'Acertado em', largura: '96px', classe: 'centro', render: (a) => a.quando },
@@ -230,7 +230,7 @@ const COLUNAS_CONTRATOS: Coluna<ContratoAcabando>[] = [
     classe: 'corta',
     render: (j) => <span className={`tag-${j.estado}`}>{j.quando}</span>,
   },
-  { chave: 'sal', secundaria: true, rotulo: 'Salario', largura: '88px', classe: 'num', render: (j) => j.salario },
+  { chave: 'sal', secundaria: true, rotulo: 'Salário', largura: '88px', classe: 'num', render: (j) => j.salario },
   { chave: 'pede', secundaria: true, rotulo: 'Pede p/ 3 anos', largura: '104px', classe: 'num', render: (j) => j.pede },
 ]
 
@@ -249,7 +249,7 @@ function FaixaVerba({ f }: { f: Financeiro }) {
       {/* uma linha so; a conta por extenso fica no title (a lista precisa da altura) */}
       <div
         className="verba-texto"
-        title={`Caixa ${f.caixa}; ${f.reserva} reservados para ${f.meses} meses de folha e custos (${f.custos_mes} por mes). Saldo do mes: ${f.saldo_mes}. O salario de quem chega entra na reserva antes do passe.`}
+        title={`Caixa ${f.caixa}; ${f.reserva} reservados para ${f.meses} meses de folha e custos (${f.custos_mes} por mês). Saldo do mês: ${f.saldo_mes}. O salário de quem chega entra na reserva antes do passe.`}
       >
         <div className="faixa-titulo">Verba para contratar: {f.verba}</div>
         <div className="faixa-detalhe">
@@ -308,7 +308,7 @@ function Contraproposta({
         </span>
       </div>
       <div className="contra-linha">
-        <CampoDinheiro rotulo="Voce quer" valor={valor} aoMudar={setValor} />
+        <CampoDinheiro rotulo="Você quer" valor={valor} aoMudar={setValor} />
         <div className="contra-atalhos">
           {atalhos.map((a) => (
             <button
@@ -327,7 +327,7 @@ function Contraproposta({
         <button
           type="button"
           className="bt-acao bt-media"
-          title={porque([[ocupado, AGUARDE], [!valor, 'Diga quanto voce quer'], [o.contras <= 0, 'Sem contraproposta restante nesta semana']])}
+          title={porque([[ocupado, AGUARDE], [!valor, 'Diga quanto você quer'], [o.contras <= 0, 'Sem contraproposta restante nesta semana']])}
           disabled={ocupado || !valor || o.contras <= 0}
           onClick={() => aoEnviar(valor)}
         >
@@ -336,11 +336,11 @@ function Contraproposta({
       </div>
       <p className="contra-dica">
         Como funciona: o {o.clube} compara o seu valor com o quanto ele acha que {o.nome} vale para ele e com a verba
-        dele. Se couber, a venda fecha na hora pelo seu valor. Se passar um pouco, ele sobe a oferta ate um meio-termo.
+        dele. Se couber, a venda fecha na hora pelo seu valor. Se passar um pouco, ele sobe a oferta até um meio-termo.
         Se voce pedir muito acima, ele retira a proposta.{' '}
         {o.contras > 0
           ? `${o.contras === 1 ? 'Resta 1 contraproposta' : `Restam ${o.contras} contrapropostas`} nesta oferta nesta semana.`
-          : 'Ele ja deu a ultima palavra nesta semana: aceite ou recuse.'}
+          : 'Ele já deu a última palavra nesta semana: aceite ou recuse.'}
       </p>
     </div>
   )
@@ -497,8 +497,8 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
             <section className="painel barra-acoes">
               <span className="resumo">
                 O olheiro acompanha {tela.observacao.usadas} de {tela.observacao.vagas} nomes (as vagas sobem com CT e
-                base). Cada mes na lista aperta a leitura do teto, e ele avisa nas Noticias quando alguem vai a venda,
-                fica livre, troca de clube ou entra no ultimo ano de contrato.
+                base). Cada mês na lista aperta a leitura do teto, e ele avisa nas Notícias quando alguém vai à venda,
+                fica livre, troca de clube ou entra no último ano de contrato.
               </span>
             </section>
           ) : (
@@ -617,7 +617,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
                 </select>
               </label>
             )}
-            {aba !== 'livres' && <CampoDinheiro rotulo="Pedido ate" valor={teto} aoMudar={setTeto} />}
+            {aba !== 'livres' && <CampoDinheiro rotulo="Pedido até" valor={teto} aoMudar={setTeto} />}
             {aba === 'compra' && (
               <label className="avanco-parada filtro-marca">
                 <input type="checkbox" checked={soVenda} onChange={(e) => setSoVenda(e.target.checked)} />
@@ -662,10 +662,10 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               aoAbrir={(j) => aoAbrirFicha(j.id)}
               vazio={
                 aba === 'observados'
-                  ? 'Ninguem na lista. Marque um jogador nas outras abas e use Observar.'
+                  ? 'Ninguém na lista. Marque um jogador nas outras abas e use Observar.'
                   : tela.jogadores.length > 0
                     ? 'Nada na lista com esse filtro.'
-                    : 'Ninguem com esse perfil agora. Afrouxe os filtros.'
+                    : 'Ninguém com esse perfil agora. Afrouxe os filtros.'
               }
             />
             <LegendaCores />
@@ -683,9 +683,9 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
                     {aba === 'emprestimo' ? `dono quer ${alvo.pct}%` : alvo.livre ? 'agente livre' : `pede ${alvo.pedido}`}
                   </strong>
                 ) : aba === 'emprestimo' ? (
-                  'marque um jogador · aqui aparece so quem foi oferecido; para pedir qualquer outro, use Pedir emprestado na aba Comprar'
+                  'marque um jogador · aqui aparece só quem foi oferecido; para pedir qualquer outro, use Pedir emprestado na aba Comprar'
                 ) : (
-                  'marque um jogador · * o clube quer vender · ! nao quer vender (pede mais caro) · Emp: tambem sai por emprestimo'
+                  'marque um jogador · * o clube quer vender · ! não quer vender (pede mais caro) · Emp: também sai por empréstimo'
                 )}
               </span>
               <button type="button" className="bt-fantasma" title={porque([[!alvo, 'Marque um jogador na lista']])}
@@ -699,7 +699,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
                   [!alvo, 'Marque um jogador na lista'],
                   [
                     Boolean(alvo && !alvo.observado && tela.observacao.usadas >= tela.observacao.vagas),
-                    'A lista do olheiro esta cheia: tire alguem antes',
+                    'A lista do olheiro está cheia: tire alguém antes',
                   ],
                   [ocupado, AGUARDE],
                 ])}
@@ -714,7 +714,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
                 <button
                   type="button"
                   className="bt-fantasma"
-                  title={porque([[!alvo, 'Marque um jogador na lista'], [Boolean(alvo?.acertado), 'Ja acertado com voce: ele chega na abertura da janela'], [ocupado, AGUARDE]])}
+                  title={porque([[!alvo, 'Marque um jogador na lista'], [Boolean(alvo?.acertado), 'Já acertado com voce: ele chega na abertura da janela'], [ocupado, AGUARDE]])}
                   disabled={!alvo || alvo.acertado || ocupado}
                   onClick={() => alvo && aoAgir({ tipo: 'negociar', mesa: 'emprestimo', id: alvo.id })}
                 >
@@ -724,7 +724,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               <button
                 type="button"
                 className="bt-acao bt-media"
-                title={porque([[!alvo, 'Marque um jogador na lista'], [Boolean(alvo?.acertado), 'Ja acertado com voce: ele chega na abertura da janela'], [ocupado, AGUARDE]])}
+                title={porque([[!alvo, 'Marque um jogador na lista'], [Boolean(alvo?.acertado), 'Já acertado com voce: ele chega na abertura da janela'], [ocupado, AGUARDE]])}
                 disabled={!alvo || alvo.acertado || ocupado}
                 onClick={() =>
                   alvo && aoAgir({ tipo: 'negociar', mesa: aba === 'emprestimo' ? 'emprestimo' : 'compra', id: alvo.id })
@@ -749,7 +749,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
                       ['Valor', emFoco.valor],
                       ['Salario', emFoco.salario],
                       ['Clube', emFoco.livre ? 'sem clube' : emFoco.clube],
-                      ...(emFoco.emprestimo ? ([['Emprestimo', 'tambem sai']] as [string, string][]) : []),
+                      ...(emFoco.emprestimo ? ([['Emprestimo', 'também sai']] as [string, string][]) : []),
                     ]
                   : []
               }
@@ -778,7 +778,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
                   <span className="resumo">
                     {contratos.size
                       ? `${plural(contratos.size, 'marcado')}: as mesas abrem uma depois da outra`
-                      : 'sem marcar ninguem, renova todos da lista, um por vez'}
+                      : 'sem marcar ninguém, renova todos da lista, um por vez'}
                   </span>
                   <button
                     type="button"
@@ -811,12 +811,12 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               aoMarcarTodos={(ids) => setVitrine(new Set(ids))}
               memoria="mercado-vitrine"
               aoAbrir={(j) => aoAbrirFicha(j.id)}
-              vazio="Ninguem na vitrine. Marque jogadores no Elenco e use Por a venda - da para precificar varios de uma vez."
+              vazio="Ninguém na vitrine. Marque jogadores no Elenco e use Por a venda - dá para precificar vários de uma vez."
             />
             {tela.vitrine.length > 0 && (
               <div className="barra-acoes barra-presa">
                 <span className="resumo">
-                  {vitrine.size ? plural(vitrine.size, 'marcado') : 'sem marcar ninguem, a acao vale para todos da vitrine'}
+                  {vitrine.size ? plural(vitrine.size, 'marcado') : 'sem marcar ninguém, a ação vale para todos da vitrine'}
                 </span>
                 <button
                   type="button"
@@ -852,7 +852,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               aoMarcarTodos={(ids) => setOfertas(new Set(ids))}
               memoria="mercado-ofertas"
               aoAbrir={(o) => aoAbrirFicha(o.id)}
-              vazio="Nenhuma proposta nesta semana. Ponha alguem na vitrine, ou baixe o preco: pedir muito acima do valor afasta comprador."
+              vazio="Nenhuma proposta nesta semana. Ponha alguém na vitrine, ou baixe o preco: pedir muito acima do valor afasta comprador."
             />
             {umaOferta && (
               <Contraproposta
@@ -865,7 +865,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               <div className="barra-acoes barra-presa">
                 <span className="resumo">
                   {!umaOferta && 'marque UMA proposta para fazer contraproposta · '}
-                  as mesmas ate a semana virar: nao adianta sair e voltar
+                  as mesmas até a semana virar: não adianta sair e voltar
                   {itensOfertas.length > 0 &&
                     ` · ${plural(itensOfertas.length, 'marcada')}, entram ${dinheiro(entra)}`}
                 </span>
@@ -911,7 +911,7 @@ export function Mercado({ tela, ocupado, aoAbrirFicha, aoAgir }: Props) {
               <button
                 type="button"
                 className="bt-fantasma bt-perigo"
-                title={porque([[ocupado, AGUARDE], [agendadas.size === 0, 'Marque o acerto que voce quer desfazer']])}
+                title={porque([[ocupado, AGUARDE], [agendadas.size === 0, 'Marque o acerto que você quer desfazer']])}
                 disabled={ocupado || agendadas.size === 0}
                 onClick={() => aoAgir({ tipo: 'cancelar', indices: [...agendadas] })}
               >

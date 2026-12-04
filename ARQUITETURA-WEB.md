@@ -1261,11 +1261,17 @@ confere que cada uma desenhou. O visual segue conferido à mão, com
   o que sai de uma rota por `exibir`, que troca o nome ASCII pelo acentuado em todo texto (tabela, notícia, relato, manchete,
   ficha, título de tela), inclusive o que o motor monta com `c["nome"]` direto e o que já está gravado em save antigo. Entram:
   clubes brasileiros, estádios brasileiros, nomes de competição e títulos/rótulos de tela (palavra inteira). Ficam de fora: nome de
-  jogador (área do Mosaico), clube e estádio estrangeiro, frase corrida do motor, ids, chaves e `/api/save/*`. Palavra que também
+  jogador (área do Mosaico), clube e estádio estrangeiro, ids, chaves e `/api/save/*`. O texto corrido (alerta, dica, relato, frase
+  de tela) acentua por palavra inteira (`PALAVRAS_DE_TEXTO`: patrocínio, três, séries, mês, não…) **só em string com espaço**: a palavra
+  solta em minúscula ("patrocinio", "estadio") é id e chega igual; "esta" só vira "está" antes de palavra de verbo; hífen, ":", "/"
+  e "_" colados indicam id e protegem. Palavra que também
   é id de tela ("noticias", "estadio") só troca com maiúscula inicial ou em MAIÚSCULAS, nunca em minúscula. Para acentuar um
   nome novo, acrescente ao dicionário de `api/exibicao.py`; `testes/test_exibicao.py` garante chave ASCII e tela com acento
   (`exibicao.ATIVO` fica desligado nos outros testes, que comparam com o dado do motor). Apelido e cidade da ficha
-  (`dados_clubes.py`) já estão acentuados no dado; títulos de seção do front também. Falta a acentuação de frase corrida.
+  (`dados_clubes.py`) já estão acentuados no dado. O texto fixo do front (`web/src`) está escrito com acento no próprio fonte; o código
+  do front que lê palavra-chave do texto da API (hoje só `Noticias.tsx`, `leitura`) tira o acento antes de comparar.
+  `testes/test_exibicao_texto.py` acha, nas respostas da API e no fonte do front, palavra da lista curta (patrocinio, tres, series,
+  mes, nao…) sem acento em frase.
 - **Testes de interface.** A API tem testes; o React não.
 - **Agentes de UX do plugin `bnp-frontend`** (*Design Director* e *SE: UX
   Designer*) não sobem no Claude Code: o `tools` deles usa nomes do VS Code

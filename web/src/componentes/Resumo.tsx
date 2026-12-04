@@ -46,14 +46,14 @@ export function Resumo({ resumo, rotuloFechar, aoFechar }: Props) {
                   {c.tipo === 'titulo' ? '★' : '▲'}
                 </span>
                 <div>
-                  <div className="tipo">{c.tipo === 'titulo' ? 'Campeao' : 'Acesso'}</div>
+                  <div className="tipo">{c.tipo === 'titulo' ? 'Campeão' : 'Acesso'}</div>
                   <div className="nome">{c.nome}</div>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="resumo-sem-titulo">Nenhum titulo nesta temporada.</div>
+          <div className="resumo-sem-titulo">Nenhum título nesta temporada.</div>
         )}
 
         <div className="resumo-vereditos">

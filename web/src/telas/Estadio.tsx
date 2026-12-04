@@ -62,9 +62,9 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
 
       {tela.interdicao && (
         <div className="estadio-interdicao" role="status">
-          <strong>Estadio interditado.</strong> {tela.interdicao.fechados} dos {tela.interdicao.total} lugares estao
+          <strong>Estádio interditado.</strong> {tela.interdicao.fechados} dos {tela.interdicao.total} lugares estao
           fechados{tela.interdicao.semanas > 0 ? ` por mais ${plural(tela.interdicao.semanas, 'semana')}` : ''}. Eles
-          voltam sozinhos, e uma obra feita agora soma ao estadio inteiro.
+          voltam sozinhos, e uma obra feita agora soma ao estádio inteiro.
         </div>
       )}
 
@@ -79,7 +79,7 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
           </div>
           <div className="estadio-lotacao-nota">
             {torcida.toLocaleString('pt-BR')} pessoas em {lugaresTotal.toLocaleString('pt-BR')} lugares
-            {ocupacao < 60 ? ': lugar sobrando so custa manutencao' : ocupacao >= 95 && !tela.interdicao ? ': casa cheia, da para subir o ingresso ou ampliar' : ''}
+            {ocupacao < 60 ? ': lugar sobrando só custa manutenção' : ocupacao >= 95 && !tela.interdicao ? ': casa cheia, dá para subir o ingresso ou ampliar' : ''}
           </div>
         </section>
       )}
@@ -100,7 +100,7 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
 
       <div className="estadio-acoes">
       <section className="cartao">
-        <div className="titulo">Preco do ingresso</div>
+        <div className="titulo">Preço do ingresso</div>
         <div className="desc">
           Caro afasta publico, barato enche o estadio. Vale de R$ {tela.preco_min} a R$ {tela.preco_max}.
         </div>
@@ -112,7 +112,7 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
           }}
         >
           <label className="campo-rotulo">
-            Novo preco (R$)
+            Novo preço (R$)
             <input
               className="seletor entrada"
               inputMode="numeric"
@@ -124,7 +124,7 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
           <input
             type="range"
             className="estadio-deslizante"
-            aria-label="Preco do ingresso"
+            aria-label="Preço do ingresso"
             min={tela.preco_min}
             max={tela.preco_max}
             value={posicao}
@@ -133,10 +133,10 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
           <button
             type="submit"
             className="bt-acao bt-media"
-            title={porque([[ocupado, AGUARDE], [!precoValido, 'Preco fora da faixa permitida'], [precoNum === tela.preco, 'Esse ja e o preco atual']])}
+            title={porque([[ocupado, AGUARDE], [!precoValido, 'Preço fora da faixa permitida'], [precoNum === tela.preco, 'Esse já é o preço atual']])}
             disabled={ocupado || !precoValido || precoNum === tela.preco}
           >
-            Aplicar preco
+            Aplicar preço
           </button>
           {!precoValido && preco !== '' && (
             <span className="linha-critica txt-p">
@@ -147,7 +147,7 @@ export function Estadio({ tela, ocupado, aoAgir }: Props) {
       </section>
 
       <section className="cartao">
-        <div className="titulo">Ampliar o estadio</div>
+        <div className="titulo">Ampliar o estádio</div>
         <div className="desc">
           {reais(tela.custo_lugar)} por lugar, uma semana de obra a cada 1.500 lugares. Caixa: {tela.caixa}.
         </div>

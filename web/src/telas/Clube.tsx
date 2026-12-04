@@ -23,7 +23,7 @@ export function Clube({ tela, aoAbrirFicha, aoTrocar }: Props) {
           <span className="tag-fraco">Ver outro clube</span>
           <select value={tela.id} onChange={(e) => aoTrocar(Number(e.target.value))}>
             {['A', 'B', 'C', 'D'].map((d) => (
-              <optgroup key={d} label={`Serie ${d}`}>
+              <optgroup key={d} label={`Série ${d}`}>
                 {tela.clubes
                   .filter((c) => c.divisao === d)
                   .map((c) => (

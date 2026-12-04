@@ -38,10 +38,10 @@ interface Props {
 }
 
 const TEXTO_PARADA: Record<keyof Paradas, string> = {
-  lesao: 'alguem do time titular se machucar',
+  lesao: 'alguém do time titular se machucar',
   proposta: 'chegar proposta por um jogador seu',
-  quebrado: 'o time ficar sem condicao de entrar em campo',
-  emprego: 'outro clube quiser contratar voce',
+  quebrado: 'o time ficar sem condição de entrar em campo',
+  emprego: 'outro clube quiser contratar você',
 }
 
 function lembrar<T>(chave: string, padrao: T): T {
@@ -93,7 +93,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
         setOpcoes(r.opcoes)
         // preferencia antiga salva no navegador nao tem as paradas novas: o servidor completa
         setParadas({ ...r.paradas, ...lembrar('brasfut.avanco.paradas', r.paradas) })
-        // a escolha guardada pode nao existir nesta fase (pre-temporada so tem uma)
+        // a escolha guardada pode nao existir nesta fase (pré-temporada so tem uma)
         if (!r.opcoes.some((o) => o.id === escolha && o.semanas > 0)) setEscolha(r.opcoes[0]?.id ?? 'semana')
       })
       .catch((e) => setErro(e instanceof ErroDaApi ? e.message : String(e)))
@@ -166,7 +166,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
     try {
       for (let i = 0; i < opcao.semanas; i++) {
         if (pedirParada.current) {
-          fim = 'voce mandou parar'
+          fim = 'você mandou parar'
           break
         }
         const r = await api.passoAvanco(confirmar, paradas, true)
@@ -175,7 +175,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
           // "jogar assim mesmo" vale para o pulo inteiro, nao so a primeira semana
           if (paradas.quebrado && !confirmarQuebrado) {
             setQuebrado(r.confirmar.texto)
-            fim = 'o time nao tem condicao de entrar em campo'
+            fim = 'o time não tem condição de entrar em campo'
             break
           }
           confirmar = true
@@ -199,8 +199,8 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
         // a janela abriu: a simulacao acaba aqui e o dialogo fecha - seguir
         // dali atravessava a janela inteira sem o tecnico ver
         if (r.janela_abriu) {
-          janelaAbriu = `A janela de transferencias abriu (${r.semana?.titulo ?? 'esta semana'}). A simulacao parou aqui.`
-          fim = r.parar ?? 'a janela de transferencias abriu'
+          janelaAbriu = `A janela de transferências abriu (${r.semana?.titulo ?? 'esta semana'}). A simulação parou aqui.`
+          fim = r.parar ?? 'a janela de transferências abriu'
           break
         }
         if (r.parar) {
@@ -241,7 +241,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
       <div className="modal modal-largo simular dlg" ref={caixa} tabIndex={-1}>
         <header className="dlg-cab">
           <div className="dlg-textos">
-            <div className="dlg-kicker">Avancar o calendario</div>
+            <div className="dlg-kicker">Avançar o calendario</div>
             <h2>Simular</h2>
             <div className="dlg-sub">Escolha o tamanho do pulo. Fim do estadual e fim da temporada param sempre.</div>
           </div>
@@ -253,13 +253,13 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
 
         {opcoes.length === 0 && !erro && (
           <div className="mesa-bloco tag-atencao">
-            Nada para simular agora: a virada do ano e o comeco do estadual tem aviso e resumo
-            proprios. Feche e use o botao do topo.
+            Nada para simular agora: a virada do ano e o começo do estadual têm aviso e resumo
+            próprios. Feche e use o botão do topo.
           </div>
         )}
 
         <fieldset className="simular-bloco" disabled={rodando} hidden={opcoes.length === 0}>
-          <legend className="painel-titulo">Quanto avancar</legend>
+          <legend className="painel-titulo">Quanto avançar</legend>
           <div className="ritmos">
             {opcoes.map((o) => (
               <label
@@ -316,7 +316,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
             <div className="linha-critica pre-linha">{quebrado}</div>
             <div className="modal-acoes a-esquerda">
               <button type="button" className="bt-fantasma" onClick={aoAbrirEscalacao}>
-                Abrir escalacao
+                Abrir escalação
               </button>
               <button type="button" className="bt-fantasma bt-perigo" onClick={() => rodar(true)}>
                 Jogar assim mesmo
@@ -434,7 +434,7 @@ export function DialogoAvanco({ aoFechar, aoAbrirEscalacao, oculto }: Props) {
             <button
               type="button"
               className="bt-acao bt-media"
-              title={porque([[!opcao, 'Escolha um ritmo'], [!opcao || opcao.semanas <= 0, 'Nao ha semanas para simular nesse ritmo']])}
+              title={porque([[!opcao, 'Escolha um ritmo'], [!opcao || opcao.semanas <= 0, 'Não há semanas para simular nesse ritmo']])}
               disabled={!opcao || opcao.semanas <= 0}
               onClick={() => rodar(false)}
             >

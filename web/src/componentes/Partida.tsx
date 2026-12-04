@@ -27,7 +27,7 @@ interface PropsResumo {
 
 const LETRA: Record<Partida['resultado'], string> = { V: 'vitoria', E: 'empate', D: 'derrota' }
 
-export function ResumoPartida({ partidas, historico = 5, alerta, rotulo = 'Ultima partida' }: PropsResumo) {
+export function ResumoPartida({ partidas, historico = 5, alerta, rotulo = 'Última partida' }: PropsResumo) {
   const [escolhida, setEscolhida] = useState<string | null>(null)
   const [detalhe, setDetalhe] = useState(false)
   const abrirPartida = useContext(AbrirPartida)
@@ -165,7 +165,7 @@ function Lances({ p, lado }: { p: Partida; lado: Lado }) {
   ].sort((a, b) => a.minuto - b.minuto)
   return (
     <ul className={`partida-lista${lado === 1 ? ' fora' : ''}`} aria-label={`Lances do ${p.times[lado]}`}>
-      {itens.length === 0 && <li className="tag-fraco">sem gol nem cartao</li>}
+      {itens.length === 0 && <li className="tag-fraco">sem gol nem cartão</li>}
       {itens.map((l, i) => (
         <li key={i}>
           <span className="lance-minuto">{l.minuto}'</span>
@@ -176,7 +176,7 @@ function Lances({ p, lado }: { p: Partida; lado: Lado }) {
               <span className="tag-fraco"> · {l.extra}</span>
             ) : (
               <>
-                <span className="so-leitor"> ({l.tipo === 'gol' ? 'gol' : `cartao ${l.tipo.replace('_', ' ')}`})</span>
+                <span className="so-leitor"> ({l.tipo === 'gol' ? 'gol' : `cartão ${l.tipo.replace('_', ' ')}`})</span>
                 {l.tipo === 'segundo_amarelo' && <span className="tag-critico"> · 2o amarelo, expulso</span>}
                 {l.tipo === 'vermelho' && <span className="tag-critico"> · vermelho direto</span>}
                 {l.extra && <span className="tag-fraco"> · assist. {l.extra}</span>}
@@ -279,7 +279,7 @@ export function DetalhePartida({ p, aoFechar }: { p: Partida; aoFechar: () => vo
           </section>
           <section>
             <h3 className="painel-titulo mb-2">Substituições</h3>
-            {d.subs.length === 0 && <p className="tag-fraco m-0">ninguem saiu</p>}
+            {d.subs.length === 0 && <p className="tag-fraco m-0">ninguém saiu</p>}
             <ul className="partida-lista">
               {d.subs.map((s, i) => (
                 <li key={i}>

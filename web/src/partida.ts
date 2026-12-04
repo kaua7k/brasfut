@@ -65,7 +65,7 @@ export function placarAte(lances: Lance[], minuto: number): [number, number] {
 export function descreve(l: Lance) {
   switch (l.tipo) {
     case 'gol':
-      return { titulo: `GOL! ${l.texto}`, sub: l.extra ? `assistencia de ${l.extra}` : '' }
+      return { titulo: `GOL! ${l.texto}`, sub: l.extra ? `assistência de ${l.extra}` : '' }
     case 'amarelo':
       return { titulo: `Amarelo para ${l.texto}`, sub: '' }
     case 'segundo_amarelo':

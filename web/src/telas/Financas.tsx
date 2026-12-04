@@ -20,7 +20,7 @@ type Maior = TelaFinancas['maiores'][number]
 const COLUNAS: Coluna<Maior>[] = [
   { chave: 'nome', rotulo: 'Jogador', largura: 'minmax(150px, 2fr)', classe: 'corta', render: (j) => j.nome },
   { chave: 'pos', rotulo: 'Pos', largura: '46px', classe: 'centro', render: (j) => j.pos },
-  { chave: 'sal', rotulo: 'Salario por mes', largura: '130px', classe: 'num', render: (j) => j.salario },
+  { chave: 'sal', rotulo: 'Salário por mês', largura: '130px', classe: 'num', render: (j) => j.salario },
   { chave: 'val', rotulo: 'Valor', largura: '110px', classe: 'num', render: (j) => j.valor },
   { chave: 'obs', rotulo: 'Observacao', largura: 'minmax(120px, 1.4fr)', classe: 'corta', render: (j) => j.obs },
 ]
@@ -166,7 +166,7 @@ function CartaoPatrocinio({ k, titulo, acao }: { k: ContratoPatrocinio; titulo?:
           + bonus de {k.bonus} pela meta: {k.meta}
         </div>
       ) : (
-        <div className="tag-fraco">sem bonus</div>
+        <div className="tag-fraco">sem bônus</div>
       )}
       {acao}
     </div>
@@ -215,7 +215,7 @@ function BlocoCredito({ cr, ocupado, aoTomar, aoQuitar }: {
       <div className="painel-titulo">Crédito do clube</div>
       <p className="tag-fraco m-0 mb-3">
         O banco empresta ate {cr.limite} (3 meses de receita) a {cr.juros}, em parcelas fixas que saem
-        na virada do mes. Sem caixa para a parcela, ela atrasa: juro e multa vao para o saldo e a
+        na virada do mês. Sem caixa para a parcela, ela atrasa: juro e multa vão para o saldo e a
         diretoria cobra.
       </p>
       <div className="linha-flex larga">
@@ -231,7 +231,7 @@ function BlocoCredito({ cr, ocupado, aoTomar, aoQuitar }: {
           </select>
         </label>
         <span className="tag-fraco">
-          {valor > 0 ? `parcela de R$ ${parcelaPrice(valor, meses, juros).toLocaleString('pt-BR')} por mes` : ''}
+          {valor > 0 ? `parcela de R$ ${parcelaPrice(valor, meses, juros).toLocaleString('pt-BR')} por mês` : ''}
         </span>
         <div className="espaco" />
         <button type="button" className="bt-acao" disabled={ocupado || !cabe} onClick={() => aoTomar(valor, meses)}>
@@ -248,12 +248,12 @@ function BlocoBicho({ b, ocupado, aoMudar }: { b: TelaFinancas['bicho']; ocupado
     <section className="painel enxuto">
       <div className="painel-titulo">Bicho por vitória</div>
       <p className="tag-fraco m-0 mb-3">
-        O premio que voce promete ao elenco. Sai do caixa a cada vitoria (uma fatia da folha semanal) e
+        O prêmio que você promete ao elenco. Sai do caixa a cada vitória (uma fatia da folha semanal) e
         da moral extra a quem entrou em campo.
       </p>
       <div className="linha-flex larga">
         <label className="campo-rotulo">
-          Nivel
+          Nível
           <select
             className="seletor"
             value={b.nivel}
@@ -262,15 +262,15 @@ function BlocoBicho({ b, ocupado, aoMudar }: { b: TelaFinancas['bicho']; ocupado
           >
             {b.niveis.map((n) => (
               <option key={n.id} value={n.id}>
-                {n.id === 'nenhum' ? n.rotulo : `${n.rotulo}: ${n.custo} por vitoria, +${n.moral} de moral`}
+                {n.id === 'nenhum' ? n.rotulo : `${n.rotulo}: ${n.custo} por vitória, +${n.moral} de moral`}
               </option>
             ))}
           </select>
         </label>
         <span className="tag-fraco">
           {atual && atual.id !== 'nenhum'
-            ? `cada vitoria custa ${atual.custo} e da +${atual.moral} de moral a quem jogou`
-            : 'vitoria vale so a moral do resultado'}
+            ? `cada vitória custa ${atual.custo} e dá +${atual.moral} de moral a quem jogou`
+            : 'vitória vale só a moral do resultado'}
         </span>
       </div>
     </section>
@@ -350,7 +350,7 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
   const metricas = [
     { nome: 'Caixa', valor: ex.caixa, estado: undefined },
     { nome: 'Verba p/ contratar', valor: tela.mensal.verba, estado: tela.mensal.estado },
-    { nome: 'Saldo do mes', valor: tela.mensal.linhas.find((l) => l.destaque)?.valor ?? '-', estado: tela.mensal.linhas.find((l) => l.destaque)?.estado },
+    { nome: 'Saldo do mês', valor: tela.mensal.linhas.find((l) => l.destaque)?.valor ?? '-', estado: tela.mensal.linhas.find((l) => l.destaque)?.estado },
     { nome: 'Resultado do ano', valor: ex.resultado, estado: ex.estado },
   ] as Metrica[]
   return (
@@ -403,7 +403,7 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
 
       <div className="financas-colunas">
         <section className="painel corte">
-          <div className="painel-titulo cab-tabela">Toda semana (sem bilheteria e premio)</div>
+          <div className="painel-titulo cab-tabela">Toda semana (sem bilheteria e prêmio)</div>
           <Linhas linhas={tela.linhas} />
         </section>
         <section className="painel corte">
@@ -411,7 +411,7 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
           {tela.premiacao.length ? (
             <Linhas linhas={tela.premiacao} />
           ) : (
-            <p className="verba-explica">Nenhuma premiacao em disputa agora.</p>
+            <p className="verba-explica">Nenhuma premiação em disputa agora.</p>
           )}
         </section>
       </div>
@@ -419,8 +419,8 @@ export function Financas({ tela, ocupado, aoAssinarPatrocinio, aoAssinarEquilibr
       {pat.vagos.length === 0 && blocoPatrocinio}
 
       <div className="painel-titulo">
-        Elenco: {tela.elenco.jogadores} jogadores · valor de mercado {tela.elenco.valor} · folha {tela.elenco.folha_mes} por mes
-        {tela.elenco.emprestados > 0 && ` · ${tela.elenco.emprestados} emprestados aqui (valor nao conta)`}
+        Elenco: {tela.elenco.jogadores} jogadores · valor de mercado {tela.elenco.valor} · folha {tela.elenco.folha_mes} por mês
+        {tela.elenco.emprestados > 0 && ` · ${tela.elenco.emprestados} emprestados aqui (valor não conta)`}
       </div>
       <section className="painel corte">
         <Grade colunas={COLUNAS} itens={tela.maiores} idDe={(j) => j.id} vazio="Elenco vazio." />

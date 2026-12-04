@@ -1,10 +1,10 @@
 // Renovar varios de uma vez: um prazo para todos e cada um pelo que pede.
 //
-// Antes, marcar dez jogadores abria dez mesas de negociacao seguidas. A mesa
+// Antes, marcar dez jogadores abria dez mesas de negociação seguidas. A mesa
 // continua existindo para quem quer pechinchar um nome (um jogador marcado
 // abre a mesa); aqui o jogo mostra o pedido de cada um no prazo escolhido e o
 // peso na folha, e um clique fecha todos. Pagar o que o jogador pede e sempre
-// aceito. O prazo mais longo sai um pouco mais barato por mes.
+// aceito. O prazo mais longo sai um pouco mais barato por mês.
 
 import { porque, AGUARDE } from '../motivo'
 import { useEffect, useState } from 'react'
@@ -51,7 +51,7 @@ export function DialogoRenovar({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
             <div className="dlg-kicker">Contratos em lote</div>
             <h2>Renovar contratos</h2>
             <div className="dlg-sub">
-              Cada um renova pelo salario que pede, todos no mesmo prazo. Para negociar um jogador so, marque apenas ele.
+              Cada um renova pelo salário que pede, todos no mesmo prazo. Para negociar um jogador só, marque apenas ele.
             </div>
           </div>
           <div className="dlg-selo">{plural(ids.length, 'jogador', 'jogadores')}</div>
@@ -108,18 +108,18 @@ export function DialogoRenovar({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
             <div className="total-cel">
               <span>Folha hoje</span>
               <b>{previa.folha_mes}</b>
-              <small>por mes</small>
+              <small>por mês</small>
             </div>
             <div className="total-seta" aria-hidden="true">→</div>
             <div className="total-cel principal">
               <span>Folha depois</span>
               <b>{previa.folha_mes_depois}</b>
-              <small>por mes</small>
+              <small>por mês</small>
             </div>
             <div className="total-cel">
               <span>Diferenca</span>
               <b className={previa.diferenca_mes.startsWith('-') ? 'ok' : 'atencao'}>{previa.diferenca_mes}</b>
-              <small>por mes</small>
+              <small>por mês</small>
             </div>
           </div>
         )}
@@ -133,7 +133,7 @@ export function DialogoRenovar({ ids, ocupado, aoConfirmar, aoFechar }: Props) {
           <button
             type="button"
             className="bt-acao bt-media"
-            title={porque([[ocupado, AGUARDE], [!validos.length, 'Ninguem desta lista pode renovar com voce']])}
+            title={porque([[ocupado, AGUARDE], [!validos.length, 'Ninguém desta lista pode renovar com você']])}
             disabled={ocupado || !validos.length}
             onClick={() => aoConfirmar(anos)}
           >

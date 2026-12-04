@@ -160,7 +160,7 @@ function Pontos({ d }: { d: DetalhePontos }) {
             <button
               type="button"
               className="bt-fantasma bt-mini"
-              title={porque([[rodada <= 0, 'Esta e a primeira rodada']])}
+              title={porque([[rodada <= 0, 'Esta é a primeira rodada']])}
               disabled={rodada <= 0}
               aria-label="Rodada anterior"
               onClick={() => setRodada(rodada - 1)}
@@ -175,9 +175,9 @@ function Pontos({ d }: { d: DetalhePontos }) {
             <button
               type="button"
               className="bt-fantasma bt-mini"
-              title={porque([[rodada >= d.rodadas.length - 1, 'Esta e a ultima rodada']])}
+              title={porque([[rodada >= d.rodadas.length - 1, 'Esta é a última rodada']])}
               disabled={rodada >= d.rodadas.length - 1}
-              aria-label="Proxima rodada"
+              aria-label="Próxima rodada"
               onClick={() => setRodada(rodada + 1)}
             >
               ▶
@@ -238,7 +238,7 @@ function Fase({ f }: { f: FaseCopa }) {
           {f.semana !== null && ` · semana ${f.semana}`}
           {f.nota
             ? ` · ${f.nota}`
-            : (f.estado === 'sorteada' && ' · proxima fase, ja sorteada') || (f.estado === 'futura' && ' · a sortear')}
+            : (f.estado === 'sorteada' && ' · próxima fase, já sorteada') || (f.estado === 'futura' && ' · a sortear')}
         </span>
         {f.jogos.length > 4 && (
           <button type="button" className="bt-fantasma bt-mini" aria-expanded={aberta} onClick={() => setAberta(!aberta)}>
@@ -250,7 +250,7 @@ function Fase({ f }: { f: FaseCopa }) {
         <LinhaCopa j={j} key={i} />
       ))}
       {f.estado !== 'futura' && !aberta && meus.length === 0 && (
-        <div className="vazio">Seu clube nao jogou esta fase.</div>
+        <div className="vazio">Seu clube não jogou esta fase.</div>
       )}
     </section>
   )
@@ -359,14 +359,14 @@ function Grupos({ grupos, titulo, nota }: { grupos: GrupoCopa[]; titulo: string;
 
 // ====================================================================== mosaico
 const TELAS_VIZINHAS: [string, string, string][] = [
-  ['tabela', 'Classificacao', 'As quatro series e os estaduais, a tabela inteira de cada um.'],
-  ['estatisticas', 'Estatísticas', 'Artilheiros, assistencias e o que o campeonato tem de melhor.'],
+  ['tabela', 'Classificacao', 'As quatro séries e os estaduais, a tabela inteira de cada um.'],
+  ['estatisticas', 'Estatísticas', 'Artilheiros, assistências e o que o campeonato tem de melhor.'],
 ]
 
 /** "rodada 0 de 38" na semana 1 le melhor como o que vem: Comeca na rodada 1. */
 function estadoLegivel(estado: string) {
   const m = /^rodada 0 de (\d+)/i.exec(estado)
-  return m ? `Comeca na rodada 1 de ${m[1]}` : estado
+  return m ? `Começa na rodada 1 de ${m[1]}` : estado
 }
 
 /** O jogo da fase em palavras: "ida em casa", "jogo unico, campo neutro"... */
@@ -401,7 +401,7 @@ function MiniResumo({ r }: { r?: ResumoTorneio | null }) {
   }
   return (
     <>
-      <span className="txt-p">{r.adversario ? `x ${r.adversario}` : 'voce espera esta fase'}</span>
+      <span className="txt-p">{r.adversario ? `x ${r.adversario}` : 'você espera esta fase'}</span>
       {r.adversario && <span className="tag-fraco">{ondeJoga(r)}</span>}
       {r.ida && (
         <span className="tag-fraco">
@@ -449,7 +449,7 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
   // em 2 colunas (641-900 px) um total impar deixaria a ultima fileira com uma celula vazia
   const vao2 = celulas % 2 ? 2 : 1
   return (
-    <div className="mosaico" role="group" aria-label="Competicoes" ref={raiz} onKeyDown={andarPelasSetas}>
+    <div className="mosaico" role="group" aria-label="Competições" ref={raiz} onKeyDown={andarPelasSetas}>
       {ordenados.map((c) => (
         <button
           key={c.id}
@@ -464,7 +464,7 @@ function Mosaico({ meus, outros, ocupado, foco, aoAbrir, aoIrPara, aoVerTodos }:
           <Pele chave={c.competicao_chave} titulo={nomeParaPele(c.competicao_chave, c.nome)} />
           <span className="hub-corpo">
             <span className="hub-estado">{estadoLegivel(c.estado)}</span>
-            <span className={c.vivo ? 'tag-ok' : 'tag-fraco'}>{c.vivo ? 'em disputa' : 'encerrado para voce'}</span>
+            <span className={c.vivo ? 'tag-ok' : 'tag-fraco'}>{c.vivo ? 'em disputa' : 'encerrado para você'}</span>
             <MiniResumo r={c.resumo} />
             <span className="hub-ir">{c.tipo === 'pontos' ? 'tabela e rodadas' : 'jogos e chaveamento'} →</span>
           </span>

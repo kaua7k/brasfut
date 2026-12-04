@@ -151,7 +151,7 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar,
     setRodando(true)
   }
 
-  const fase = acabou ? 'Fim de jogo' : decidindo || noIntervalo ? 'Intervalo' : minuto === 0 ? 'Bola rolando' : minuto <= 45 ? '1o tempo' : '2o tempo'
+  const fase = acabou ? 'Fim de jogo' : decidindo || noIntervalo ? 'Intervalo' : minuto === 0 ? 'Bola rolando' : minuto <= 45 ? '1º tempo' : '2º tempo'
 
   return (
     <section
@@ -208,7 +208,7 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar,
 
         {campo2d && chances && decidindo && modo.tipo === 'intervalo' && (
           // a posse do 1o tempo: o campo e aria-hidden, entao o leitor de tela a recebe por aqui
-          <p className="so-leitor">{`Posse de bola no 1o tempo: ${modo.dados.posse[0]}% x ${modo.dados.posse[1]}%`}</p>
+          <p className="so-leitor">{`Posse de bola no 1º tempo: ${modo.dados.posse[0]}% x ${modo.dados.posse[1]}%`}</p>
         )}
         {campo2d && chances && (
           <Suspense fallback={null}>
@@ -237,11 +237,11 @@ export function JogoAoVivo({ modo, campo2d, ocupado, aoSegundoTempo, aoTerminar,
                 </button>
               ) : indice + 1 < fila.length ? (
                 <button type="button" className="bt-acao" onClick={proximo}>
-                  Proximo jogo da semana
+                  Próximo jogo da semana
                 </button>
               ) : final?.r?.intervalo ? (
                 <button type="button" className="bt-acao" onClick={() => aoTerminar(final.r!)}>
-                  Proximo jogo da semana
+                  Próximo jogo da semana
                 </button>
               ) : (
                 <button type="button" className="bt-acao" onClick={() => final?.r && aoTerminar(final.r)}>

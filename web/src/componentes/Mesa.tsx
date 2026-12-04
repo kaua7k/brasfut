@@ -1,4 +1,4 @@
-// A mesa de negociacao: comprar, pegar emprestado ou renovar.
+// A mesa de negociação: comprar, pegar emprestado ou renovar.
 //
 // Nao decide nada. A cada mexida pergunta ao servidor como o outro lado esta
 // lendo a proposta (o semaforo embaixo de cada campo) e, no Enviar, manda o
@@ -24,13 +24,13 @@ interface Props {
 
 const TIPO_ROTULO: Record<TipoMesa, string> = {
   compra: 'Mesa de compra',
-  emprestimo: 'Mesa de emprestimo',
+  emprestimo: 'Mesa de empréstimo',
   renovacao: 'Renovacao de contrato',
 }
 
 const TITULO: Record<TipoMesa, string> = {
   compra: 'Negociar',
-  emprestimo: 'Emprestimo de',
+  emprestimo: 'Empréstimo de',
   renovacao: 'Renovar',
 }
 
@@ -138,7 +138,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
   }, [fechou])
 
   // negocio fechado: o formulario sai de cena. Deixar os campos e os atalhos
-  // na tela depois do sim parecia que a negociacao continuava
+  // na tela depois do sim parecia que a negociação continuava
   const concluido = fechou ?? mesa?.fechada_com ?? null
   const bloqueada = !mesa || mesa.encerrada || enviando
   const semCaixa = Boolean(mesa?.falta_caixa)
@@ -148,7 +148,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
       className="fundo-modal"
       role="dialog"
       aria-modal="true"
-      aria-label={mesa ? `${TITULO[tipo]} ${mesa.nome}` : 'Mesa de negociacao'}
+      aria-label={mesa ? `${TITULO[tipo]} ${mesa.nome}` : 'Mesa de negociação'}
       onKeyDown={(e) => e.key === 'Escape' && sair()}
     >
       <div className="modal modal-largo dlg" ref={caixa} tabIndex={-1}>
@@ -202,7 +202,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
             <div className={`mesa-sub ${mesa.aberto ? 'tag-ok' : 'tag-atencao'}`}>{mesa.janela}</div>
             {mesa.acabando && (
               <div className="mesa-sub linha-critica">
-                Contrato acabando: se nao renovar, ele sai de graca na virada da temporada.
+                Contrato acabando: se não renovar, ele sai de graça na virada da temporada.
               </div>
             )}
 
@@ -230,13 +230,13 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                     <div className="mesa-ficha-linha" role="row">
                       <span role="cell">Opção de compra</span>
                       <span role="cell" className="pede">-</span>
-                      <span role="cell" className={`oferta ${mesa.leitura_opcao?.estado ?? ''}`}>{proposta.opcao ? dinheiro(proposta.opcao) : 'sem opcao'}</span>
+                      <span role="cell" className={`oferta ${mesa.leitura_opcao?.estado ?? ''}`}>{proposta.opcao ? dinheiro(proposta.opcao) : 'sem opção'}</span>
                     </div>
                   </>
                 )}
                 {tipo !== 'emprestimo' && (
                   <div className="mesa-ficha-linha" role="row">
-                    <span role="cell">Salario por mes</span>
+                    <span role="cell">Salário por mês</span>
                     <span role="cell" className="pede">{mesa.exigencia}</span>
                     <span role="cell" className={`oferta ${mesa.leitura_salario?.estado ?? ''}`}>{dinheiro(proposta.salario ?? 0)}</span>
                   </div>
@@ -253,13 +253,13 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
 
             {concluido && (
               <section className="mesa-bloco mesa-fechada" role="status">
-                <div className="mesa-fechada-titulo">Negocio fechado</div>
+                <div className="mesa-fechada-titulo">Negócio fechado</div>
                 <div>{concluido}</div>
                 <div className="tag-fraco">
                   {mesa.precontrato?.ativo
                     ? 'Ele termina a temporada onde esta e chega na virada; da para cancelar em Mercado > Vender.'
                     : mesa.aberto
-                      ? 'Ele ja esta no seu elenco.'
+                      ? 'Ele já está no seu elenco.'
                       : 'Fica acertado para a abertura da janela; da para cancelar em Mercado > Vender.'}
                 </div>
               </section>
@@ -271,7 +271,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
             {tipo === 'compra' && (
               <section className="mesa-bloco">
                 <div className="painel-titulo">
-                  Passe{mesa.intocavel && !proposta.precontrato ? ' — ele nao esta a venda' : ''}
+                  Passe{mesa.intocavel && !proposta.precontrato ? ' — ele não está à venda' : ''}
                 </div>
                 {mesa.precontrato?.pode && (
                   <div className="segmento mesa-linha" role="group" aria-label="Tipo de contratacao">
@@ -294,15 +294,15 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                   </div>
                 )}
                 {mesa.precontrato?.porque_nao && (
-                  <div className="tag-fraco mesa-linha">Ultimo ano de contrato: {mesa.precontrato.porque_nao}.</div>
+                  <div className="tag-fraco mesa-linha">Último ano de contrato: {mesa.precontrato.porque_nao}.</div>
                 )}
                 {proposta.precontrato ? (
                   <div className="tag-ok mesa-linha">
                     Pre-contrato: o contrato dele com o {mesa.clube} acaba no fim da temporada. Sem passe a pagar;
-                    ele termina o ano la e chega de graca na virada. So falta acertar o salario.
+                    ele termina o ano lá e chega de graça na virada. Só falta acertar o salário.
                   </div>
                 ) : mesa.livre ? (
-                  <div className="tag-ok mesa-linha">Agente livre: nao ha passe a pagar, so acertar contrato.</div>
+                  <div className="tag-ok mesa-linha">Agente livre: não há passe a pagar, só acertar contrato.</div>
                 ) : (
                   <>
                     <div className="mesa-linha tag-atencao">
@@ -323,8 +323,8 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                     <Semaforo leitura={mesa.leitura_passe} />
                     <div className={`mesa-linha ${semCaixa ? 'linha-critica' : 'tag-fraco'}`}>
                       {semCaixa
-                        ? `Passa da sua verba: com esse salario, o maximo pelo passe e ${mesa.verba_com_salario}. O resto do caixa paga a folha.`
-                        : `Caixa depois de pagar o passe: ${mesa.caixa_depois} · verba com o salario dele: ${mesa.verba_com_salario}`}
+                        ? `Passa da sua verba: com esse salário, o máximo pelo passe é ${mesa.verba_com_salario}. O resto do caixa paga a folha.`
+                        : `Caixa depois de pagar o passe: ${mesa.caixa_depois} · verba com o salário dele: ${mesa.verba_com_salario}`}
                     </div>
                   </>
                 )}
@@ -337,11 +337,11 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                 <section className="mesa-bloco">
                   <div className="painel-titulo">Fatia do salário</div>
                   <div className="mesa-linha tag-atencao">
-                    Salario dele: {mesa.salario_atual} por mes. O {mesa.clube} quer que voce assuma ao
+                    Salario dele: {mesa.salario_atual} por mês. O {mesa.clube} quer que voce assuma ao
                     menos {mesa.exigencia_pct}%.
                   </div>
                   <CampoDinheiro
-                    rotulo="Voce banca"
+                    rotulo="Você banca"
                     unidade="%"
                     maximo={100}
                     valor={proposta.pct ?? 0}
@@ -349,7 +349,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                   />
                   <Atalhos
                     itens={[
-                      { rotulo: 'o minimo pedido', valor: mesa.exigencia_pct ?? 0 },
+                      { rotulo: 'o mínimo pedido', valor: mesa.exigencia_pct ?? 0 },
                       { rotulo: '50%', valor: 50 },
                       { rotulo: '100%', valor: 100 },
                     ]}
@@ -400,7 +400,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                   <span className="tag-fraco txt-p">contrato curto sai mais caro</span>
                 </div>
                 <CampoDinheiro
-                  rotulo="Salario mensal oferecido"
+                  rotulo="Salário mensal oferecido"
                   valor={proposta.salario ?? 0}
                   aoMudar={(v) => mudar('salario', v)}
                 />
@@ -427,7 +427,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
             <div className="modal-acoes">
               <span className="resumo-mesa">
                 {concluido
-                  ? 'negocio fechado'
+                  ? 'negócio fechado'
                   : mesa.encerrada
                     ? 'mesa encerrada nesta semana'
                     : `tentativa ${mesa.rodada + 1} de ${mesa.tentativas}`}
@@ -439,7 +439,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                 <button
                   type="button"
                   className="bt-acao bt-media"
-                  title={porque([[bloqueada, 'Esta mesa ja fechou nesta semana'], [semCaixa, 'Falta verba para esta proposta']], semCaixa ? 'passa da verba para contratar' : undefined)}
+                  title={porque([[bloqueada, 'Esta mesa já fechou nesta semana'], [semCaixa, 'Falta verba para esta proposta']], semCaixa ? 'passa da verba para contratar' : undefined)}
                   disabled={bloqueada || semCaixa}
                   onClick={enviar}
                 >
@@ -450,7 +450,7 @@ export function Mesa({ tipo, id, aoFechar }: Props) {
                         ? 'Propor contrato'
                         : 'Enviar proposta'
                     : tipo === 'emprestimo'
-                      ? 'Propor emprestimo'
+                      ? 'Propor empréstimo'
                       : 'Propor renovacao'}
                 </button>
               )}

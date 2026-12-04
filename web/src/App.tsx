@@ -170,13 +170,13 @@ export function App() {
   useEffect(() => ouvirFalhaAoSalvar(setFalhaAoSalvar), [])
   const [pendencia, setPendencia] = useState<Pendencia | null>(null)
   const [ficha, setFicha] = useState<FichaJogador | null>(null)
-  // dialogos do mercado: mesa de negociacao, vitrine e renovacao em lote, cessao.
+  // dialogos do mercado: mesa de negociação, vitrine e renovacao em lote, cessao.
   const [mesa, setMesa] = useState<{ tipo: TipoMesa; id: number } | null>(null)
   const [dialogoVitrine, setDialogoVitrine] = useState<number[] | null>(null)
   const [dialogoRenovar, setDialogoRenovar] = useState<number[] | null>(null)
   const [dialogoCeder, setDialogoCeder] = useState<number[] | null>(null)
   const [simulando, setSimulando] = useState(false)
-  // o resumo do ano: abre sozinho na virada e pelo Painel na pre-temporada.
+  // o resumo do ano: abre sozinho na virada e pelo Painel na pré-temporada.
   // Enquanto ele esta aberto a janela de demissao espera - o resumo explica
   // a demissao, entao vem antes dela
   const [resumo, setResumo] = useState<ResumoTemporada | null>(null)
@@ -272,7 +272,7 @@ export function App() {
               break
             default:
               // tela ainda nao migrada: o menu ja impede o clique, isto e a rede
-              setRecado('Essa tela ainda nao migrou. Use o jogo na janela antiga.')
+              setRecado('Essa tela ainda não migrou. Use o jogo na janela antiga.')
           }
           setSituacao('pronto')
           if (window.location.hash.slice(1) !== id) window.location.hash = id
@@ -434,11 +434,11 @@ export function App() {
     if (r.resumo) setResumo(r.resumo)
     if (r.pendencia) setPendencia(r.pendencia)
     if (r.encerrada) setRecado('Carreira encerrada.')
-    else if (r.resumo) setRecado(`Ano novo: pre-temporada ${r.resumo.temporada + 1}, mercado aberto.`)
+    else if (r.resumo) setRecado(`Ano novo: pré-temporada ${r.resumo.temporada + 1}, mercado aberto.`)
     else if (r.painel?.cabecalho.fase === 'encerrada')
       setRecado(`A temporada acabou. ${r.painel.cabecalho.acao} vira o ano e mostra o resumo.`)
-    else if (r.fim_do_estadual) setRecado('O estadual acabou. Comeca a Serie A.')
-    else if (r.janela_abriu) setRecado('A janela de transferencias abriu. Semana processada e salva.')
+    else if (r.fim_do_estadual) setRecado('O estadual acabou. Começa a Série A.')
+    else if (r.janela_abriu) setRecado('A janela de transferências abriu. Semana processada e salva.')
     else setRecado('Semana processada e salva.')
   }
 
@@ -604,8 +604,8 @@ export function App() {
           aplicar(r.tela)
           if (r.mudou) {
             setRecado(acao.ligada
-              ? 'Escalacao automatica ligada - o XI foi remontado.'
-              : 'Escalacao manual ligada - voce responde pelo XI.')
+              ? 'Escalação automática ligada - o XI foi remontado.'
+              : 'Escalação manual ligada - você responde pelo XI.')
           }
         } finally {
           setMudandoAuto(false)
@@ -760,8 +760,8 @@ export function App() {
         setConteudo({ tipo: 'painel', dados: r.painel })
         if (r.mudou) {
           setRecado(ligada
-            ? 'Escalacao automatica ligada - o XI foi remontado.'
-            : 'Escalacao manual ligada - voce responde pelo XI.')
+            ? 'Escalação automática ligada - o XI foi remontado.'
+            : 'Escalação manual ligada - você responde pelo XI.')
         }
       } finally {
         setMudandoAuto(false)
@@ -815,7 +815,7 @@ export function App() {
               const feito = await api.importarSave(dados, { confirmar: true })
               if (feito.slots) setSlots(feito.slots)
               setPendencia(feito.pendencia ?? null)
-              setRecado('Save importado: esta carreira agora e a do arquivo.')
+              setRecado('Save importado: esta carreira agora é a do arquivo.')
             } finally {
               setOcupado(false)
             }
@@ -935,7 +935,7 @@ export function App() {
           aoSimular={() =>
             puxarSimular().then(
               () => setSimulando(true),
-              () => setErro('Nao deu para abrir o Simular. Recarregue a pagina (F5): o jogo pode ter sido atualizado.'),
+              () => setErro('Não deu para abrir o Simular. Recarregue a página (F5): o jogo pode ter sido atualizado.'),
             )
           }
           avancando={ocupado}
@@ -960,7 +960,7 @@ export function App() {
 
         {falhaAoSalvar && (
           <div role="alert" className="recado-app erro aviso-save">
-            <strong>O jogo nao esta sendo salvo.</strong> Confira o espaco em disco e se a pasta do jogo aceita
+            <strong>O jogo não está sendo salvo.</strong> Confira o espaço em disco e se a pasta do jogo aceita
             gravacao, depois use Salvar no menu de tres pontos. Motivo: {falhaAoSalvar}
           </div>
         )}
@@ -1176,7 +1176,7 @@ export function App() {
               : []),
             ...((conteudo.tipo !== 'mercado' || conteudo.dados.aba === 'vitrine'
               ? ficha.pode_capitao
-                ? [{ rotulo: 'Tornar capitao', aoClicar: () => tornarCapitao(ficha.id) }]
+                ? [{ rotulo: 'Tornar capitão', aoClicar: () => tornarCapitao(ficha.id) }]
                 : undefined
               : conteudo.dados.aba === 'emprestimo'
                 ? [{ rotulo: 'Pegar emprestado', principal: true,
@@ -1291,7 +1291,7 @@ export function App() {
         <Resumo
           resumo={resumo}
           rotuloFechar={
-            pendencia ? 'Continuar' : resumo.previa ? 'Fechar' : `Comecar a pre-temporada ${resumo.temporada + 1}`
+            pendencia ? 'Continuar' : resumo.previa ? 'Fechar' : `Começar a pré-temporada ${resumo.temporada + 1}`
           }
           aoFechar={() => setResumo(null)}
         />

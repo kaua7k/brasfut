@@ -19,9 +19,9 @@ export const LIMITE_CANSADO = 70
 
 function descrever(j: JogadorEmCampo, novaVaga = false) {
   const partes = [
-    `${j.nome}${j.capitao ? ' (capitao)' : ''}, ${j.pos}${j.improvisado ? ` jogando de ${j.vaga}` : ''}`,
+    `${j.nome}${j.capitao ? ' (capitão)' : ''}, ${j.pos}${j.improvisado ? ` jogando de ${j.vaga}` : ''}`,
     `overall ${j.ovr}`,
-    `fisico ${j.cond}`,
+    `físico ${j.cond}`,
   ]
   if (j.obs) partes.push(j.obs)
   if (novaVaga) partes.push('nova vaga')

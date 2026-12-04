@@ -22,7 +22,7 @@ export function seloOvr(ovr: number) {
 
 /** A bracadeira: um "C" dourado ao lado do nome do capitao. */
 export function seloCapitao() {
-  return <span className="selo-capitao" title="Capitao" aria-label="Capitao">C</span>
+  return <span className="selo-capitao" title="Capitão" aria-label="Capitão">C</span>
 }
 
 /** Meio da faixa do olheiro: "74-80" vira 77, "~75" vira 75, outra coisa vira null. */

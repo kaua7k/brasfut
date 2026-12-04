@@ -176,7 +176,7 @@ self.onmessage = async (ev: MessageEvent<PedidoAoMotor>) => {
       responder({ id: msg.id, tipo: 'resposta', status: 200, corpo: m.carga })
       return
     }
-    if (!motor) throw new Error('motor nao iniciado')
+    if (!motor) throw new Error('motor não iniciado')
     const m = await motor
     if (msg.tipo === 'pedido') {
       const corpo = msg.corpo === undefined ? null : JSON.stringify(msg.corpo)

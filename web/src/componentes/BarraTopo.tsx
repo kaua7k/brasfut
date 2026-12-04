@@ -91,7 +91,7 @@ export function BarraTopo({ cabecalho, aoAvancar, aoJogar, aoIrParaOJogo, aoSimu
           type="button"
           className="bt-fantasma bt-simular"
           onClick={aoSimular}
-          title={porque([[avancando, AGUARDE]], 'Jogo a jogo, 1 mes, ate a janela ou a temporada toda')}
+          title={porque([[avancando, AGUARDE]], 'Jogo a jogo, 1 mês, até a janela ou a temporada toda')}
           disabled={avancando}
         >
           Simular…
