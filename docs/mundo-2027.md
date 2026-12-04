@@ -27,9 +27,9 @@ Só carreira nova: save aberto não muda.
 
 `dados_clubes.CLASSIFICADOS_2027` (lido por `classificados_2027` no mundo novo; antes a Libertadores era "os 8 de maior reputação"):
 
-- **Libertadores (8 vagas do Brasil)**: Palmeiras (campeão da Libertadores 2026), Flamengo (campeão da A), Cruzeiro, Fluminense, Bahia, **Grêmio (vaga da Copa do Brasil, PENDENTE)**, Athletico-PR e Santos (fase preliminar).
+- **Libertadores (8 vagas do Brasil)**: Palmeiras (campeão da Libertadores 2026), Flamengo (campeão da A), Cruzeiro, Fluminense, Bahia, **Grêmio (vaga da Copa do Brasil)**, Athletico-PR e Santos (fase preliminar).
 - **Sul-Americana**: Bragantino, Vasco, Atlético-MG, São Paulo, Corinthians e Coritiba (as 6 vagas) + Vitória e Mirassol (14º e 15º da A 2026), que completam as 8 do jogo.
-- **PENDENTE**: a vaga da Copa do Brasil sai da final de **06/12/2026 (Grêmio x Palmeiras)**. Está marcada `pendente: True` e com o Grêmio. Se o resultado mudar a lista (o Palmeiras já está na Libertadores), basta trocar `vaga_copa_do_brasil` e a lista `lib` em `dados_clubes.py`.
+- **Copa do Brasil**: a final de 06/12/2026 (Grêmio x Palmeiras) dá vaga aos **dois finalistas** (campeão direto nos grupos, vice na fase preliminar; [Folha Vitória](https://www.folhavitoria.com.br/esportes/libertadores-2027-quem-ja-garantiu-vaga-e-quem-ainda-tem-chances-de-classificacao/), [Olympics.com](https://www.olympics.com/pt/noticias/copa-libertadores-2027-times-classificados)). O Grêmio está na Libertadores de qualquer jeito e o Palmeiras já entrou como campeão de 2026, então a lista não depende do resultado.
 - **Copa do Brasil 2027**: 64 times como antes (A + B + C + 4 da D); a real foi ampliada para 126 clubes em 2026, e a de 2026 só termina em 06/12 (título pendente, fora da `HISTORIA`).
 
 ## 4. Reputação pelo ranking CBF 2026
