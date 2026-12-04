@@ -210,7 +210,12 @@ class TestRegras(unittest.TestCase):
         adv = [c for c in G["clubes"].values() if eng.nome_clube(G, c["id"]) == proximo["adversario"]][0]
         comp = [k for k, casa, fora in eng.jogos_da_semana(G, G["clube"])
                 if adv["id"] in (casa, fora) or casa is None][0]
-        at, de, _ = eng.forcas(G, adv, comp)
+        # o painel mede o adversario com a tatica que a maquina deve usar contra mim (proximo['estilo']), nao com a de base
+        guardada, adv["tatica"] = adv["tatica"], proximo["estilo"]["tatica"]
+        try:
+            at, de, _ = eng.forcas(G, adv, comp)
+        finally:
+            adv["tatica"] = guardada
         meu_at, meu_de, _ = eng.forcas(G, self.c, comp)
         self.assertEqual(proximo["ataque"], {"meu": round(meu_at, 1), "dele": round(de, 1)})
         self.assertEqual(proximo["defesa"], {"meu": round(meu_de, 1), "dele": round(at, 1)})

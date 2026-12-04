@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Historia real dos clubes brasileiros, ate a temporada 2025.
+"""Historia real dos clubes brasileiros, ate a temporada 2026.
 
 A carreira comeca em 2026: o que vem daqui e o passado do clube na vida real,
 e o que o clube ganhar no jogo entra por cima (titulos_hist no save). A tela
@@ -28,7 +28,7 @@ HISTORIA = {
             ("Recopa Sul-Americana", [2020]),
             ("Copa Mercosul", [1999]),
             ("Copa dos Campeoes", [2001]),
-            ("Brasileirao Serie A", [1980, 1982, 1983, 1992, 2009, 2019, 2020, 2025]),
+            ("Brasileirao Serie A", [1980, 1982, 1983, 1992, 2009, 2019, 2020, 2025, 2026]),
             ("Copa do Brasil", [1990, 2006, 2013, 2022, 2024]),
             ("Supercopa do Brasil", [2020, 2021, 2025]),
         ],
@@ -37,7 +37,7 @@ HISTORIA = {
     "Palmeiras": {
         "fundacao": 1914, "apelido": "Verdao", "cidade": "Sao Paulo",
         "titulos": [
-            ("Libertadores", [1999, 2020, 2021]),
+            ("Libertadores", [1999, 2020, 2021, 2026]),
             ("Recopa Sul-Americana", [2022]),
             ("Copa Mercosul", [1998]),
             ("Copa dos Campeoes", [2000]),
@@ -308,7 +308,10 @@ HISTORIA = {
         ],
     },
     "CRB": {"fundacao": 1912, "apelido": "Galo da Praia", "cidade": "Maceio"},
-    "Novorizontino": {"fundacao": 2010, "apelido": "Tigre do Vale", "cidade": "Novo Horizonte"},
+    "Novorizontino": {
+        "fundacao": 2010, "apelido": "Tigre do Vale", "cidade": "Novo Horizonte",
+        "titulos": [("Brasileirao Serie B", [2026])],
+    },
     "Operario-PR": {
         "fundacao": 1912, "apelido": "Fantasma", "cidade": "Ponta Grossa",
         "titulos": [
@@ -413,17 +416,9 @@ HISTORIA = {
             ("Brasileirao Serie D", [2022]),
         ],
     },
-    "Joinville": {
-        "fundacao": 1976, "apelido": "Coelho", "cidade": "Joinville",
-        "titulos": [
-            ("Brasileirao Serie B", [2014]),
-            ("Brasileirao Serie C", [2011]),
-        ],
-    },
     "Caxias": {"fundacao": 1935, "apelido": "Grena", "cidade": "Caxias do Sul"},
     "Brasil de Pelotas": {"fundacao": 1911, "apelido": "Xavante", "cidade": "Pelotas"},
     "Treze": {"fundacao": 1925, "apelido": "Galo da Borborema", "cidade": "Campina Grande"},
-    "Campinense": {"fundacao": 1915, "apelido": "Raposa", "cidade": "Campina Grande"},
 }
 
 
@@ -582,4 +577,27 @@ SITUACAO_2026 = {
     "Ceara": {"liq": 161},
     "Sport": {"liq": 380},
     "Juventude": {"liq": 0},
+}
+
+
+# ---------------------------------------------------------------------------
+# CLASSIFICADOS DE 2027 (carreira nova; docs/mundo-2027.md)
+#
+# Quem joga a Libertadores e a Sul-Americana de 2027 pelo Brasil, pela classificacao final da Serie A 2026 (encerrada
+# em 02/12/2026), em ordem de entrada. O jogo tem 8 vagas brasileiras em cada copa: a Libertadores segue as 8 vagas
+# reais (campeao da Libertadores 2026, 6 pela tabela da A e a vaga da Copa do Brasil); a Sul-Americana tem 6 vagas reais
+# e as duas ultimas (Vitoria e Mirassol, 14o e 15o) completam o numero do jogo.
+#
+# PENDENTE: a vaga da Copa do Brasil e decidida na final de 06/12/2026 (Gremio x Palmeiras). Hoje esta com o Gremio,
+# um dos finalistas; se o resultado mudar a lista (o Palmeiras ja esta na Libertadores como campeao de 2026), e so
+# trocar "vaga_copa_do_brasil" e a lista "lib". Fontes: Wikipedia 2027 Copa Libertadores / 2027 Copa Sudamericana
+# (3/12/2026) e classificacao final da A no oGol; conferir no ge/CBF depois de 06/12.
+# ---------------------------------------------------------------------------
+
+CLASSIFICADOS_2027 = {
+    "lib": ["Palmeiras", "Flamengo", "Cruzeiro", "Fluminense", "Bahia", "Gremio", "Athletico-PR", "Santos"],
+    "sul": ["Red Bull Bragantino", "Vasco da Gama", "Atletico-MG", "Sao Paulo", "Corinthians", "Coritiba",
+            "Vitoria", "Mirassol"],
+    "vaga_copa_do_brasil": "Gremio",
+    "pendente": True,
 }
