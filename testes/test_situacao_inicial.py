@@ -69,7 +69,7 @@ class TestRegra(unittest.TestCase):
 
     def test_tabela_cobre_a_serie_a_de_2026(self):
         s = eng.situacao_clubes()
-        for serie in ("A", "B"):
+        for serie in ("A", "B", "C"):
             posicoes = sorted(v["pos"] for v in s.values() if v.get("pos") and v.get("serie", "A") == serie)
             self.assertEqual(posicoes, list(range(1, 21)), serie)
         for nome, v in s.items():
@@ -186,8 +186,19 @@ class TestAcessosERebaixados2027(unittest.TestCase):
         # mesma serie, posicao parecida: 5 derrotas seguidas (Cuiaba, 14o) abre abaixo de quem fechou invicto (Goias, 8o)
         self.assertLess(self._dif("Cuiaba"), self._dif("Goias"))
 
-    def test_clube_da_c_e_da_d_nao_ganha_moral_sem_dado(self):
-        for nome in ("Maringa", "ABC", "Confianca", "Itabaiana"):
+    def test_acessos_da_c_para_a_b_abrem_em_alta(self):
+        for nome in ("Maringa", "Ferroviaria", "Santa Cruz", "Inter de Limeira"):
+            self.assertGreater(self._dif(nome), 2, nome)
+            self.assertEqual(_clube(self.depois, nome)["divisao"], "B", nome)
+
+    def test_rebaixados_da_c_para_a_d_abrem_em_baixa(self):
+        for nome in ("Itabaiana", "Confianca"):
+            self.assertLess(self._dif(nome), -2, nome)
+            self.assertEqual(_clube(self.depois, nome)["divisao"], "D", nome)
+
+    def test_clube_que_veio_da_d_nao_ganha_moral_sem_dado(self):
+        # a D de 2026 tem 96 clubes em varios grupos e nenhuma fonte por clube: fica como era
+        for nome in ("ABC", "CSA", "Tombense", "Sampaio Correa"):
             self.assertEqual(self._dif(nome), 0, nome)
 
 

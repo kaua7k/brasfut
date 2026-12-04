@@ -130,8 +130,8 @@ Só carreira nova: save aberto não muda.
 
 ## 7. O que fica para a etapa 2 e limites
 
-- **Etapa 2, feita (moral inicial da B):** `SITUACAO_2026` agora cobre a B de 2026 (posição e forma das rodadas 34 a 38, oGol 210278), medida contra os 20 da B: acessos abrem em alta (Novorizontino +10, Juventude +4), rebaixados da B para a C em baixa (-3 a -6), rebaixados da A seguem em baixa. C e D ficam sem moral (sem tabela por clube). Detalhes e tabela antes/depois em `docs/situacao-inicial.md`.
-- **Etapa 2, aberta (pergunta ao Kauã):** caixa pela receita real (a fonte da EY só publica receita de 7 clubes; a conta de hoje é a dívida), a restrição do Botafogo (sem definição no repositório) e a tela de escolha com a força do elenco (PR separado).
+- **Etapa 2, feita (moral inicial da B e da C):** `SITUACAO_2026` cobre a A, a B e a C de 2026 (posição e forma, oGol 210278 e 210279), cada clube medido contra os 20 da sua série: acessos abrem em alta (Novorizontino +10, Juventude +4; Maringá +7, Santa Cruz +7, Ferroviária +5 e Inter de Limeira +5), rebaixados em baixa (Ponte Preta e América-MG -6; Itabaiana -6 e Confiança -9; os da A, como já era). A D fica sem moral (96 clubes, sem fonte por clube). Detalhes, convenção da C e tabela antes/depois em `docs/situacao-inicial.md`.
+- **Etapa 2, aberta:** caixa pela receita real, limite conhecido registrado em `docs/situacao-inicial.md` (a EY só publica receita de 7 dos 20 clubes; decisão de não mexer na escala, que sustenta as metas da E4).
 - Elencos reais de A e B (40 clubes) são do Mosaico; C e D seguem gerados.
 - Estaduais: o jogo tem 80 clubes e a composição por UF mudou (Bahia, com 2 clubes, continua sem campeonato próprio).
 - Estádio e capacidade de Inter de Limeira, ASA, Barra e Maranhão são estimativas.
