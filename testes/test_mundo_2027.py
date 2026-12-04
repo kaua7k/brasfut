@@ -73,6 +73,22 @@ class TestMundo2027(unittest.TestCase):
             self.assertTrue(c["uf"] and c["estadio"] and c["capacidade"] > 0, nome)
             self.assertGreaterEqual(len(c["elenco"]), 18, nome)       # elenco gerado, completo
 
+    def test_estadios_conferidos_com_fonte(self):
+        """Estadio e capacidade conferidos (docs/estadios-2027.md): nao voltam ao palpite."""
+        por_nome = {c["nome"]: c for c in self.G["clubes"].values() if c["divisao"] in "ABCD"}   # "Athletic" e tambem o de Bilbao
+        esperado = {
+            "Inter de Limeira": ("Major Jose Levy Sobrinho", 18000),
+            "ASA": ("Coaracy da Mata Fonseca", 12000),
+            "Barra": ("Arena Barra FC", 5500),
+            "Maranhao": ("Castelao-MA", 40149),
+            "Vila Nova": ("OBA", 11788),            # 14525 era o numero do Goias, copiado
+            "Floresta": ("Presidente Vargas", 20268),
+            "Ypiranga": ("Colosso da Lagoa", 22000),
+            "Athletic": ("Joaquim Portugal", 6324),
+        }
+        for nome, (estadio, cap) in esperado.items():
+            self.assertEqual((por_nome[nome]["estadio"], por_nome[nome]["capacidade"]), (estadio, cap), nome)
+
     def test_libertadores_e_sul_americana_com_os_classificados_reais(self):
         import dados_clubes
         cl = dados_clubes.CLASSIFICADOS_2027

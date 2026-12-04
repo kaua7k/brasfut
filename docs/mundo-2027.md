@@ -21,7 +21,7 @@ Só carreira nova: save aberto não muda.
 - **Série B (20)** = os 4 rebaixados da A (Botafogo, Internacional, Remo, Chapecoense) + os 12 que ficaram (Ceará, Sport, Atlético-GO, Botafogo-SP, CRB, Criciúma, Cuiabá, Goiás, Náutico, Operário-PR, São Bernardo, Athletic) + os 4 acessos da C (Maringá, Ferroviária, Santa Cruz, Inter de Limeira).
 - **Série C (20 dos 24 reais)**: a C de 2027 tem 24 clubes (os 14 que ficaram, os 4 rebaixados da B e os 6 acessos da D) e o jogo é fixo em 20 por série. **Regra: ficam os 20 de melhor posição no ranking da CBF 2026**; saem os 4 de pior posição, os de menor porte: Uberlândia (143º), Goiatuba (146º), Nacional-AM (185º) e Gama (217º). Ficam ABC, América-MG, Anápolis, ASA, Avaí, Amazonas, Barra, Botafogo-PB, Brusque, Caxias, Figueirense, Floresta, Guarani, Ituano, Londrina, Maranhão, Paysandu, Ponte Preta, Volta Redonda e Ypiranga.
 - **Série D (20)**: a D real tem 96 clubes e o jogo usa 20: os 2 rebaixados da C (Confiança, Itabaiana) + os clubes do jogo que estão na lista da D 2026 e não subiram (CSA, Sampaio Corrêa, Tombense, Retrô, Portuguesa, América-RN, Brasil de Pelotas, São José-RS, Marcílio Dias, Nova Iguaçu, Águia de Marabá, Sergipe, Altos, Aparecidense, Treze, Ferroviário, Cascavel, Porto Velho). Saem do jogo **Joinville e Central** (os 2 de pior ranking entre os candidatos) e **Campinense e Boavista** (não aparecem na lista de 96 da D 2026 da Wikipédia pt: conferir na CBF).
-- **Clubes que não existiam no jogo** (dados mínimos e elenco gerado; **estádio e capacidade estimados, a confirmar**): Inter de Limeira (SP, B), ASA (AL, C), Barra (SC, C) e Maranhão (MA, C). O Mosaico preenche o elenco real de A e B (inclui o Inter de Limeira).
+- **Clubes que não existiam no jogo** (dados mínimos e elenco gerado; estádio e capacidade conferidos em `docs/estadios-2027.md`): Inter de Limeira (SP, B), ASA (AL, C), Barra (SC, C) e Maranhão (MA, C). O Mosaico preenche o elenco real de A e B (inclui o Inter de Limeira).
 
 ## 3. Libertadores, Sul-Americana e Copa do Brasil de 2027
 
@@ -134,4 +134,4 @@ Só carreira nova: save aberto não muda.
 - **Etapa 2, aberta:** caixa pela receita real, limite conhecido registrado em `docs/situacao-inicial.md` (a EY só publica receita de 7 dos 20 clubes; decisão de não mexer na escala, que sustenta as metas da E4).
 - Elencos reais de A e B (40 clubes) são do Mosaico; C e D seguem gerados.
 - Estaduais: o jogo tem 80 clubes e a composição por UF mudou (Bahia, com 2 clubes, continua sem campeonato próprio).
-- Estádio e capacidade de Inter de Limeira, ASA, Barra e Maranhão são estimativas.
+- Estádio e capacidade de Inter de Limeira, ASA, Barra e Maranhão: conferidos em `docs/estadios-2027.md` (eram estimativas).
