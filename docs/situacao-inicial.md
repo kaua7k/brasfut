@@ -62,43 +62,43 @@ Moral média do elenco profissional e caixa de abertura (R$ milhões do jogo), s
 |---|---|---|---|---|---|---|---|---|---|
 | A | 1 | Flamengo | A | VVEEE | 473 | 67.3 | 70.3 | 34.1 | 44.3 |
 | A | 2 | Palmeiras | A | VDEDE | 1150 | 68.5 | 70.5 | 29.3 | 29.3 |
-| A | 3 | Cruzeiro | A | VVVVV | 335 | 67.3 | 75.3 | 25.9 | 25.9 |
-| A | 4 | Fluminense | A | VVVDD | 824 | 68.1 | 71.1 | 28.0 | 16.8 |
-| A | 5 | Bahia | A | DEDVV | 168 | 66.1 | 68.1 | 27.5 | 35.8 |
-| A | 6 | Athletico-PR | A | DDVDE | - | 69.1 | 70.1 | 27.1 | 27.1 |
-| A | 7 | Santos | A | DVDVV | 890 | 67.8 | 71.8 | 21.2 | 12.7 |
+| A | 3 | Cruzeiro | A | VVVVV | 335 | 66.9 | 74.9 | 25.9 | 25.9 |
+| A | 4 | Fluminense | A | VVVDD | 824 | 68.4 | 71.4 | 28.0 | 16.8 |
+| A | 5 | Bahia | A | DEDVV | 168 | 66.3 | 68.3 | 27.5 | 35.8 |
+| A | 6 | Athletico-PR | A | DDVDE | - | 68.3 | 69.3 | 27.1 | 27.1 |
+| A | 7 | Santos | A | DVDVV | 890 | 68.2 | 72.2 | 21.2 | 12.7 |
 | A | 8 | Red Bull Bragantino | A | VDVDV | 422 | 67.4 | 71.4 | 20.8 | 20.8 |
-| A | 9 | Vasco da Gama | A | VVDVV | 665 | 67.4 | 70.4 | 27.0 | 27.0 |
+| A | 9 | Vasco da Gama | A | VVDVV | 665 | 68.6 | 71.6 | 27.0 | 27.0 |
 | A | 10 | Atletico-MG | A | DEEDD | 2288 | 68.3 | 64.3 | 30.0 | 10.5 |
-| A | 11 | Sao Paulo | A | EDEVE | 858 | 67.5 | 64.5 | 29.3 | 17.6 |
+| A | 11 | Sao Paulo | A | EDEVE | 858 | 68.0 | 65.0 | 29.3 | 17.6 |
 | A | 12 | Corinthians | A | EVEVV | 1538 | 68.6 | 65.6 | 33.0 | 19.8 |
-| A | 13 | Coritiba | A | DDVEE | - | 67.5 | 67.5 | 15.5 | 15.5 |
-| A | 14 | Vitoria | A | DVVDD | 351 | 69.1 | 68.1 | 18.1 | 18.1 |
-| A | 15 | Mirassol | A | VEDVD | 0 | 69.0 | 69.0 | 12.4 | 19.9 |
-| A | 16 | Gremio | A | DEVDV | 733 | 67.5 | 64.5 | 24.9 | 14.9 |
-| A | 17 | Botafogo | B | VDEDD | 2003 | 69.1 | 63.1 | 11.9 | 7.2 |
-| A | 18 | Internacional | B | VDDVD | 929 | 67.6 | 62.6 | 10.4 | 6.2 |
-| A | 19 | Remo | B | DVDDD | - | 66.7 | 62.7 | 4.9 | 4.9 |
-| A | 20 | Chapecoense | B | DDDVE | - | 66.6 | 61.6 | 5.5 | 5.5 |
-| B | 1 | Novorizontino | A | EVVVV | - | 67.5 | 77.5 | 12.9 | 12.9 |
-| B | 2 | Juventude | A | EVEVV | 0 | 65.8 | 69.8 | 21.3 | 34.1 |
-| B | 3 | Vila Nova | A | EDEVD | - | 67.1 | 71.1 | 11.9 | 11.9 |
-| B | 4 | Fortaleza | A | VEEDV | 226 | 68.1 | 69.1 | 24.2 | 31.4 |
-| B | 5 | Criciuma | B | VDVDD | - | 66.9 | 69.9 | 6.3 | 6.3 |
-| B | 6 | Atletico-GO | B | EDEVV | - | 67.6 | 67.6 | 9.3 | 9.3 |
-| B | 7 | CRB | B | DVDVE | - | 67.7 | 69.7 | 6.7 | 6.7 |
-| B | 8 | Goias | B | EVVVD | - | 68.2 | 69.2 | 8.0 | 8.0 |
-| B | 9 | Sport | B | DVEDV | 380 | 67.5 | 67.5 | 6.9 | 6.9 |
-| B | 10 | Operario-PR | B | DVDVV | - | 65.6 | 66.6 | 7.0 | 7.0 |
-| B | 11 | Sao Bernardo | B | DVVDE | - | 68.8 | 71.8 | 3.4 | 3.4 |
-| B | 12 | Botafogo-SP | B | VVEVD | - | 68.8 | 70.8 | 5.1 | 5.1 |
-| B | 13 | Athletic | B | EDVDE | - | 68.1 | 68.1 | 36.2 | 36.2 |
-| B | 14 | Cuiaba | B | DDDDD | - | 68.8 | 61.8 | 8.1 | 8.1 |
-| B | 15 | Nautico | B | EDVDD | - | 68.5 | 66.5 | 4.7 | 4.7 |
-| B | 16 | Ceara | B | EDDDE | 161 | 67.9 | 59.9 | 7.6 | 9.9 |
-| B | 17 | Avai | C | EDDVV | - | 65.9 | 61.9 | 3.0 | 3.0 |
+| A | 13 | Coritiba | A | DDVEE | - | 68.7 | 68.7 | 15.5 | 15.5 |
+| A | 14 | Vitoria | A | DVVDD | 351 | 68.5 | 67.5 | 18.1 | 18.1 |
+| A | 15 | Mirassol | A | VEDVD | 0 | 66.9 | 66.9 | 12.4 | 19.9 |
+| A | 16 | Gremio | A | DEVDV | 733 | 67.3 | 64.3 | 24.9 | 14.9 |
+| A | 17 | Botafogo | B | VDEDD | 2003 | 68.5 | 62.5 | 11.9 | 7.2 |
+| A | 18 | Internacional | B | VDDVD | 929 | 67.8 | 62.8 | 10.4 | 6.2 |
+| A | 19 | Remo | B | DVDDD | - | 66.0 | 62.0 | 4.9 | 4.9 |
+| A | 20 | Chapecoense | B | DDDVE | - | 67.0 | 62.0 | 5.5 | 5.5 |
+| B | 1 | Novorizontino | A | EVVVV | - | 68.8 | 78.8 | 12.9 | 12.9 |
+| B | 2 | Juventude | A | EVEVV | 0 | 64.0 | 68.0 | 21.3 | 34.1 |
+| B | 3 | Vila Nova | A | EDEVD | - | 68.1 | 72.1 | 11.9 | 11.9 |
+| B | 4 | Fortaleza | A | VEEDV | 226 | 66.5 | 67.5 | 24.2 | 31.4 |
+| B | 5 | Criciuma | B | VDVDD | - | 67.2 | 70.2 | 6.3 | 6.3 |
+| B | 6 | Atletico-GO | B | EDEVV | - | 68.2 | 68.2 | 9.3 | 9.3 |
+| B | 7 | CRB | B | DVDVE | - | 66.3 | 68.3 | 6.7 | 6.7 |
+| B | 8 | Goias | B | EVVVD | - | 67.7 | 68.7 | 8.0 | 8.0 |
+| B | 9 | Sport | B | DVEDV | 380 | 67.7 | 67.7 | 6.9 | 6.9 |
+| B | 10 | Operario-PR | B | DVDVV | - | 68.3 | 69.3 | 7.0 | 7.0 |
+| B | 11 | Sao Bernardo | B | DVVDE | - | 66.2 | 69.2 | 3.4 | 3.4 |
+| B | 12 | Botafogo-SP | B | VVEVD | - | 66.5 | 68.5 | 5.1 | 5.1 |
+| B | 13 | Athletic | B | EDVDE | - | 67.6 | 67.6 | 35.7 | 35.7 |
+| B | 14 | Cuiaba | B | DDDDD | - | 66.1 | 59.1 | 8.1 | 8.1 |
+| B | 15 | Nautico | B | EDVDD | - | 68.2 | 66.2 | 4.7 | 4.7 |
+| B | 16 | Ceara | B | EDDDE | 161 | 67.5 | 59.5 | 7.6 | 9.9 |
+| B | 17 | Avai | C | EDDVV | - | 66.4 | 62.4 | 3.0 | 3.0 |
 | B | 18 | Londrina | C | VDDDV | - | 67.4 | 64.4 | 2.3 | 2.3 |
-| B | 19 | America-MG | C | VVVVD | - | 68.1 | 62.1 | 4.6 | 4.6 |
+| B | 19 | America-MG | C | VVVVD | - | 66.9 | 60.9 | 4.6 | 4.6 |
 | B | 20 | Ponte Preta | C | EEDDD | - | 68.9 | 62.9 | 3.4 | 3.4 |
 
 
